@@ -1376,6 +1376,10 @@
   overflow-y: auto;
   padding: 8px 24px 24px;
 }
+/* The booking summary sticks to the top of the body; keep keyboard focus from scrolling under it. */
+.adm-drawer.booking .adm-drawer-body {
+  scroll-padding-top: 150px;
+}
 .adm-drawer-foot {
   display: flex;
   align-items: center;

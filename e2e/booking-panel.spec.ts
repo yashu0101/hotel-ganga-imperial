@@ -99,13 +99,13 @@ test("room and event bookings send and save exactly what they did before", async
 
   // Banquet hall: no room-only fields are sent.
   await page.getByRole("button", { name: "New booking" }).click();
-  await page.getByRole("radio", { name: /Banquet hall/ }).dispatchEvent("click");
+  await page.locator("label.adm-type-card", { hasText: "Banquet hall" }).click();
   const eventName = uniqueGuest("E2E Event Guest");
   const day = hotelDate(50);
   await page.locator("#bk-checkin").fill(day);
   await page.locator("#bk-guests").fill("120");
   await fillGuest(page, eventName);
-  await page.getByRole("radio", { name: "Pending" }).dispatchEvent("click");
+  await page.locator(".adm-segmented label", { hasText: "Pending" }).click();
   const eventBody = await submitAndCapture(page);
 
   expect(Object.keys(eventBody).sort()).toEqual(
@@ -129,4 +129,22 @@ test("room and event bookings send and save exactly what they did before", async
     specialRequests: "Late arrival",
   });
   expect(saved(eventName)).not.toHaveProperty("roomId", expect.stringMatching(/.+/));
+});
+
+test("keyboard focus on a type card is never hidden under the sticky summary", async ({ page }) => {
+  await openNewBooking(page);
+  const body = page.locator(".adm-drawer-body");
+  const summary = page.locator(".adm-booking-summary");
+  const firstCard = page.locator("label.adm-type-card").first();
+  // Scroll until the card is half hidden above the view, so focusing it scrolls it the shortest way (to the edge).
+  await firstCard.evaluate(card => {
+    const scroller = card.closest(".adm-drawer-body")!;
+    const offset = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTop += offset + 20;
+  });
+  await firstCard.locator("input").focus();
+  await expect(firstCard.locator("input")).toBeFocused();
+  const summaryBox = (await summary.boundingBox())!;
+  const cardBox = (await firstCard.boundingBox())!;
+  expect(cardBox.y).toBeGreaterThanOrEqual(summaryBox.y + summaryBox.height);
 });
