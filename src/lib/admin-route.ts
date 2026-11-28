@@ -76,6 +76,8 @@ interface Collection<T> {
   remove: (id: string) => Promise<boolean>;
   /** Unauthenticated GET returns only what guests may see; omit to make GET admin-only. */
   publicFilter?: (item: T) => boolean;
+  /** What a guest receives of each item that passes publicFilter (e.g. without staff-only fields). */
+  publicView?: (item: T) => unknown;
 }
 
 /** How an item is named in the activity log: its title or name. */
@@ -92,7 +94,7 @@ export function adminCollectionRoute<T>(c: Collection<T>) {
       if (!admin && !c.publicFilter) return unauthorized();
       try {
         const items = await c.list();
-        return json(admin ? items : items.filter(c.publicFilter!));
+        return json(admin ? items : items.filter(c.publicFilter!).map(c.publicView ?? (item => item)));
       } catch (error) {
         return serverError(error);
       }

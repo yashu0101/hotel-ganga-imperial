@@ -15,6 +15,7 @@ import Experience from "@/components/Experience";
 import MotionEffects from "@/components/MotionEffects";
 import MobileReserve from "@/components/MobileReserve";
 import { getOffers, getRooms, getSettings } from "@/lib/db";
+import { publicRooms } from "@/lib/hotel-content";
 import { SITE_CONFIG } from "@/lib/config";
 import { canonical, hotelJsonLd, jsonLdScript } from "@/lib/seo";
 
@@ -24,7 +25,7 @@ export const metadata = { ...canonical("/") };
 
 export default async function Home() {
   const [allRooms, offers, settings] = await Promise.all([getRooms(), getOffers(), getSettings()]);
-  const rooms = allRooms.filter(r => !r.hidden);
+  const rooms = publicRooms(allRooms.filter(r => !r.hidden));
   return (
     <>
       <script

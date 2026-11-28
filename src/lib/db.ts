@@ -405,6 +405,10 @@ const ROOM_FIELDS = [
   ...ROOM_FACTS,
   "inRoom",
   "services",
+  "inventory",
+  "maxGuests",
+  "baseRate",
+  "weekendRate",
 ] as const;
 type RoomInput = Omit<Room, "id" | "previousSlugs">;
 /** Postgres column per room field where the names differ. Lists are stored as JSON text. */
@@ -413,6 +417,9 @@ const ROOM_COLUMNS: Record<string, string> = {
   previousSlugs: "previous_slugs",
   view: "room_view",
   sampleRate: "sample_rate",
+  maxGuests: "max_guests",
+  baseRate: "base_rate",
+  weekendRate: "weekend_rate",
 };
 const ROOM_LISTS = new Set(["inRoom", "services", "previousSlugs"]);
 const roomColumn = (key: string) => ROOM_COLUMNS[key] ?? key;
@@ -473,6 +480,10 @@ function normalizeRooms(data: DB): DB {
     ids.add(room.id);
     if (room.inRoom === undefined) Object.assign(room, legacyRoomUpgrade(room));
     room.services ??= [];
+    room.inventory ??= 0;
+    room.maxGuests ??= 2;
+    room.baseRate ??= 0;
+    room.weekendRate ??= 0;
     for (const key of ROOM_FACTS) room[key] ??= "";
     room.slug = room.slug && !slugs.has(room.slug) ? room.slug : freeSlug(slugify(room.name), slugs);
     slugs.add(room.slug);
@@ -495,6 +506,10 @@ const roomRow = (r: Record<string, unknown>): Room =>
     ...Object.fromEntries(ROOM_FACTS.map(k => [k, r[roomColumn(k)] ?? ""])),
     inRoom: parseList(r.in_room),
     services: parseList(r.services),
+    inventory: Number(r.inventory ?? 0),
+    maxGuests: Number(r.max_guests ?? 2),
+    baseRate: Number(r.base_rate ?? 0),
+    weekendRate: Number(r.weekend_rate ?? 0),
   }) as Room;
 const pgRoomKey = (id: string) => (/^\d+$/.test(id) ? Number(id) : null);
 const isUniqueViolation = (error: unknown) => (error as { code?: string })?.code === "23505";
@@ -522,6 +537,10 @@ async function prepareRooms() {
     await sql.query("ALTER TABLE rooms ALTER COLUMN sample_rate SET DEFAULT false");
     for (const key of ROOM_FACTS)
       await sql.query(`ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ${roomColumn(key)} TEXT DEFAULT ''`);
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS inventory INT DEFAULT 0");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS max_guests INT DEFAULT 2");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS base_rate INT DEFAULT 0");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS weekend_rate INT DEFAULT 0");
     const rows: Record<string, unknown>[] = await sql.query("SELECT * FROM rooms ORDER BY idx");
     const taken = new Set(rows.map(r => String(r.slug ?? "")).filter(Boolean));
     for (const r of rows) {

@@ -7,7 +7,7 @@ import ContactActions from "@/components/ContactActions";
 import { AMENITY_LIST } from "@/components/Amenities";
 import { getRooms, getSettings } from "@/lib/db";
 import { PHOTOS } from "@/lib/config";
-import { roomFacts } from "@/lib/hotel-content";
+import { publicRooms, roomFacts } from "@/lib/hotel-content";
 import Icon from "@/components/Icon";
 
 export const revalidate = 300;
@@ -18,7 +18,7 @@ export async function generateStaticParams() {
 
 /** Visible rooms, and the one at this address: its current slug, or one it had before staff changed it. */
 async function roomFor(slug: string) {
-  const rooms = (await getRooms()).filter(r => !r.hidden);
+  const rooms = publicRooms((await getRooms()).filter(r => !r.hidden));
   const room = rooms.find(r => r.slug === slug) ?? rooms.find(r => r.previousSlugs?.includes(slug));
   return { rooms, room };
 }

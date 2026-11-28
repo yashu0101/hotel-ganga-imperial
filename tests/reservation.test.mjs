@@ -155,6 +155,7 @@ function adminRoute(name, db, authenticated, revalidated = [], audits = []) {
     "@/lib/db": db,
     "@/lib/validation": validation,
     "@/lib/reservation": dates,
+    "@/lib/hotel-content": hotelContent,
   });
 }
 const jsonRequest = (method, body, query = "") =>
@@ -3014,4 +3015,52 @@ test("admin request failures read in the admin's language; the server's own mess
     "The code is already used.",
   );
   assert.equal(offline.errorText(t, "plain"), "plain");
+});
+
+test("rooms store inventory, guest limit and rates; invalid values are rejected", async () => {
+  const added = [];
+  const route = adminRoute("rooms", { addRoom: async room => (added.push(room), { id: "1", ...room }) }, true);
+  const base = { name: "Deluxe Room", inventory: 8, maxGuests: 3, baseRate: 4500, weekendRate: 5200 };
+  assert.equal((await route.POST(jsonRequest("POST", base))).status, 201);
+  const stored = added[0];
+  assert.deepEqual([stored.inventory, stored.maxGuests, stored.baseRate, stored.weekendRate], [8, 3, 4500, 5200]);
+  for (const bad of [{ inventory: -1 }, { maxGuests: 0 }, { baseRate: 4500.5 }, { weekendRate: "5200" }])
+    assert.equal((await route.POST(jsonRequest("POST", { ...base, ...bad }))).status, 400, JSON.stringify(bad));
+  const store = jsonStore({
+    bookings: [],
+    config: { rooms: [{ name: "Deluxe Room", text: "", image: "", rate: "", sample: true }] },
+  });
+  const [room] = await store.db.getRooms();
+  assert.deepEqual(
+    [room.inventory, room.maxGuests, room.baseRate, room.weekendRate],
+    [0, 2, 0, 0],
+    "older rooms get the defaults",
+  );
+});
+
+test("guests never receive room inventory or rates", async () => {
+  const getRooms = async () => [
+    { id: "1", name: "Deluxe Room", hidden: false, inventory: 8, maxGuests: 3, baseRate: 4500, weekendRate: 5200 },
+    { id: "2", name: "Hidden", hidden: true },
+  ];
+  const guest = await (await adminRoute("rooms", { getRooms }, false).GET()).json();
+  assert.equal(guest.length, 1);
+  for (const key of ["inventory", "maxGuests", "baseRate", "weekendRate"]) assert.equal(key in guest[0], false, key);
+  const staff = await (await adminRoute("rooms", { getRooms }, true).GET()).json();
+  assert.equal(staff.length, 2);
+  assert.equal(staff[0].inventory, 8);
+  const projected = hotelContent.publicRoom({
+    id: "1",
+    slug: "deluxe",
+    name: "Deluxe",
+    rate: "x",
+    inventory: 3,
+    baseRate: 1,
+  });
+  assert.deepEqual(
+    [projected.id, projected.slug, projected.name, projected.rate, "inventory" in projected, "baseRate" in projected],
+    ["1", "deluxe", "Deluxe", "x", false, false],
+  );
+  for (const page of ["src/app/page.tsx", "src/app/rooms/page.tsx", "src/app/rooms/[slug]/page.tsx"])
+    assert.match(fs.readFileSync(page, "utf8"), /publicRooms\(/, page);
 });

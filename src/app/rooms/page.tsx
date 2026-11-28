@@ -4,6 +4,7 @@ import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
 import Rooms from "@/components/Rooms";
 import { getRooms } from "@/lib/db";
+import { publicRooms } from "@/lib/hotel-content";
 import Icon from "@/components/Icon";
 
 export const revalidate = 300;
@@ -19,7 +20,7 @@ const COMPARE_COLUMNS = [
   ["occupancy", "Occupancy"],
 ] as const;
 export default async function RoomsPage() {
-  const rooms = (await getRooms()).filter(r => !r.hidden);
+  const rooms = publicRooms((await getRooms()).filter(r => !r.hidden));
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
   return (
     <InteriorShell>

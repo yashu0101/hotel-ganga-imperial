@@ -1,5 +1,6 @@
 import { adminCollectionRoute } from "@/lib/admin-route";
 import { getRooms, addRoom, updateRoom, deleteRoom } from "@/lib/db";
+import { publicRoom } from "@/lib/hotel-content";
 import { ROOM_SCHEMA } from "@/lib/validation";
 import type { Room } from "@/lib/types";
 
@@ -12,4 +13,5 @@ export const { GET, POST, PATCH, DELETE } = adminCollectionRoute<Room>({
   update: updateRoom,
   remove: deleteRoom,
   publicFilter: r => !r.hidden,
+  publicView: publicRoom,
 });

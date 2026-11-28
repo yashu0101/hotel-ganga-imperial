@@ -1,4 +1,4 @@
-import type { HotelSettings, RoomSpecification } from "./types";
+import type { HotelSettings, PublicRoom, Room, RoomSpecification } from "./types";
 
 /**
  * Hotel policies and privacy-notice facts as first shipped. Staff change them under Admin → Settings (stored in the
@@ -49,6 +49,14 @@ export function findRoom<T extends { slug: string; name: string; previousSlugs?:
     rooms.find(r => r.name === wanted)
   );
 }
+
+/** A room without the fields guests must not receive: inventory, guest limit and rates. */
+export function publicRoom(room: Room): PublicRoom {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { inventory, maxGuests, baseRate, weekendRate, ...rest } = room;
+  return rest;
+}
+export const publicRooms = (rooms: Room[]): PublicRoom[] => rooms.map(publicRoom);
 
 /** Approved facts for a room as [label, value] pairs. Unknown facts are left out. */
 export function roomFacts(spec: Partial<RoomSpecification> | undefined): [string, string][] {

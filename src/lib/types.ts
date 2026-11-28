@@ -28,7 +28,18 @@ export interface Room extends RoomSpecification {
   /** What comes with the room, shown on its detail page. Only list what the description promises. */
   inRoom: string[];
   services: string[];
+  /** Rooms of this type sold online; 0 = none. Staff only: guests never receive it (see PublicRoom). */
+  inventory?: number;
+  /** Most guests in one room of this type. Staff only. */
+  maxGuests?: number;
+  /** Nightly rate in whole rupees. Staff only. */
+  baseRate?: number;
+  /** Friday and Saturday nightly rate in whole rupees; 0 = same as baseRate. Staff only. */
+  weekendRate?: number;
 }
+
+/** A room as guests may see it: without inventory, guest limit or rates. */
+export type PublicRoom = Omit<Room, "inventory" | "maxGuests" | "baseRate" | "weekendRate">;
 
 export interface Offer {
   id: string;

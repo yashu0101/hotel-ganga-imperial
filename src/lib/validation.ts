@@ -117,6 +117,12 @@ export const ROOM_SCHEMA: Schema = {
   view: { type: "string", max: 80 },
   inRoom: { type: "list", maxItems: 20, itemMax: 80 },
   services: { type: "list", maxItems: 20, itemMax: 80 },
+  /** Rooms of this type the hotel can sell online; 0 = not sold online. */
+  inventory: { type: "int", min: 0, max: 200, default: 0 },
+  maxGuests: { type: "int", min: 1, max: 10, default: 2 },
+  /** Whole rupees per night; weekendRate 0 = same as baseRate. */
+  baseRate: { type: "int", min: 0, max: 1_000_000, default: 0 },
+  weekendRate: { type: "int", min: 0, max: 1_000_000, default: 0 },
 };
 export const OFFER_SCHEMA: Schema = {
   title: { type: "string", max: 100, required: true },
