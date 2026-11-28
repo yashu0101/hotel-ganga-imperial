@@ -214,6 +214,27 @@ export interface HotelSettings {
   privacyLastUpdated: string;
 }
 
+/** Rooms taken out of sale for a date range (`to` is exclusive, `from < to`). */
+export interface RoomBlock {
+  id: string;
+  roomId: string;
+  from: string;
+  to: string;
+  units: number;
+  note: string;
+  createdAt: string;
+}
+/** A nightly rate (whole rupees) that replaces the room's base/weekend rate for a date range (`to` exclusive). */
+export interface RateOverride {
+  id: string;
+  roomId: string;
+  from: string;
+  to: string;
+  rate: number;
+  note: string;
+  createdAt: string;
+}
+
 export interface DB {
   /** Newest last; capped. */
   auditLog?: AuditEntry[];
@@ -230,5 +251,7 @@ export interface DB {
   banquetPackages: BanquetPackage[];
   diningOptions: DiningOption[];
   reviews: Review[];
+  roomBlocks?: RoomBlock[];
+  rateOverrides?: RateOverride[];
   config: SiteConfig;
 }

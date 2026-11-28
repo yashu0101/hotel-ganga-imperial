@@ -78,6 +78,10 @@ interface Collection<T> {
   publicFilter?: (item: T) => boolean;
   /** What a guest receives of each item that passes publicFilter (e.g. without staff-only fields). */
   publicView?: (item: T) => unknown;
+  /** Cross-field check on the whole item; a message becomes a 400. On PATCH it sees the stored item plus the changes. */
+  refine?: (data: Record<string, unknown>) => string | null;
+  /** false when the collection never appears on public pages (default true). */
+  revalidate?: boolean;
 }
 
 /** How an item is named in the activity log: its title or name. */
@@ -105,8 +109,10 @@ export function adminCollectionRoute<T>(c: Collection<T>) {
       try {
         const parsed = parseInput(c.schema, await readBody(req));
         if (!parsed.ok) return json({ error: parsed.error }, 400);
+        const problem = c.refine?.(parsed.data);
+        if (problem) return json({ error: problem }, 400);
         const item = await c.add(parsed.data as never);
-        refreshPublicPages();
+        if (c.revalidate !== false) refreshPublicPages();
         await recordChange(
           actor,
           "create",
@@ -128,9 +134,15 @@ export function adminCollectionRoute<T>(c: Collection<T>) {
         if (typeof id !== "string" || !id) return json({ error: "id required" }, 400);
         const parsed = parseInput(c.schema, updates, { partial: true });
         if (!parsed.ok) return json({ error: parsed.error }, 400);
+        if (c.refine) {
+          const stored = (await c.list()).find(i => itemId(i) === id);
+          if (!stored) return json({ error: "Not found" }, 404);
+          const problem = c.refine({ ...(stored as Record<string, unknown>), ...parsed.data });
+          if (problem) return json({ error: problem }, 400);
+        }
         const item = await c.update(id, parsed.data as never);
         if (!item) return json({ error: "Not found" }, 404);
-        refreshPublicPages();
+        if (c.revalidate !== false) refreshPublicPages();
         await recordChange(actor, "update", c.name, id, {
           ...(c.logNames === false ? {} : { label: itemLabel(item) }),
           fields: Object.keys(parsed.data).sort(),
@@ -147,7 +159,7 @@ export function adminCollectionRoute<T>(c: Collection<T>) {
         const id = new URL(req.url).searchParams.get("id");
         if (!id) return json({ error: "id required" }, 400);
         if (!(await c.remove(id))) return json({ error: "Not found" }, 404);
-        refreshPublicPages();
+        if (c.revalidate !== false) refreshPublicPages();
         await recordChange(actor, "delete", c.name, id);
         return json({ success: true });
       } catch (error) {

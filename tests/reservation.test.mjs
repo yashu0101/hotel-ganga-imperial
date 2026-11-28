@@ -3064,3 +3064,80 @@ test("guests never receive room inventory or rates", async () => {
   for (const page of ["src/app/page.tsx", "src/app/rooms/page.tsx", "src/app/rooms/[slug]/page.tsx"])
     assert.match(fs.readFileSync(page, "utf8"), /publicRooms\(/, page);
 });
+
+test("blocks and rate overrides are admin-only, validated and stored with declared fields only", async () => {
+  for (const [name, extra, add, update, bad] of [
+    ["room-blocks", { units: 2 }, "addRoomBlock", "updateRoomBlock", { units: 0 }],
+    ["rate-overrides", { rate: 6000 }, "addRateOverride", "updateRateOverride", { rate: 0 }],
+  ]) {
+    const list = name === "room-blocks" ? "getRoomBlocks" : "getRateOverrides";
+    const rows = [];
+    const db = {
+      [list]: async () => rows,
+      [add]: async data => (rows.push({ id: "x1", ...data }), rows[rows.length - 1]),
+      [update]: async (id, data) =>
+        Object.assign(
+          rows.find(r => r.id === id),
+          data,
+        ),
+    };
+    const denied = adminRoute(name, db, false);
+    assert.equal((await denied.GET()).status, 401, name);
+    assert.equal((await denied.POST(jsonRequest("POST", {}))).status, 401, name);
+
+    const revalidated = [];
+    const route = adminRoute(name, db, true, revalidated);
+    const valid = { roomId: "r1", from: "2027-01-10", to: "2027-01-12", ...extra };
+    const created = await route.POST(jsonRequest("POST", valid));
+    assert.equal(created.status, 201, name);
+    assert.equal((await created.json()).item.roomId, "r1");
+    assert.deepEqual(revalidated, [], name + " does not refresh public pages");
+
+    for (const body of [
+      { ...valid, to: "2027-01-10" },
+      { ...valid, from: "2027-01-13" },
+      { ...valid, from: "" },
+      { roomId: "r1", from: "2027-01-10", ...extra },
+      { ...valid, ...bad },
+      { ...valid, surprise: 1 },
+    ])
+      assert.equal((await route.POST(jsonRequest("POST", body))).status, 400, name + JSON.stringify(body));
+    const message = await (await route.POST(jsonRequest("POST", { ...valid, to: "2027-01-10" }))).json();
+    assert.equal(message.error, "to must be after from");
+
+    // A PATCH of `to` alone is checked against the stored `from`.
+    const early = await route.PATCH(jsonRequest("PATCH", { id: "x1", to: "2027-01-05" }));
+    assert.equal(early.status, 400);
+    assert.equal((await early.json()).error, "to must be after from");
+    assert.equal((await route.PATCH(jsonRequest("PATCH", { id: "x1", to: "2027-01-20" }))).status, 200);
+    assert.equal((await route.PATCH(jsonRequest("PATCH", { id: "missing", to: "2027-01-20" }))).status, 404);
+    assert.deepEqual(revalidated, []);
+  }
+});
+
+test("blocks and overrides use from_date and to_date columns and start empty in an older JSON file", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [] } });
+  assert.deepEqual(await store.db.getRoomBlocks(), []);
+  assert.deepEqual(await store.db.getRateOverrides(), []);
+
+  const queries = [];
+  const sql = async () => [];
+  sql.query = async (text, params = []) => (queries.push({ text, params }), []);
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.addRoomBlock({ roomId: "r1", from: "2027-01-10", to: "2027-01-12", units: 1, note: "" });
+  const insert = queries.find(q => q.text.startsWith("INSERT INTO room_blocks"));
+  assert.ok(insert.text.includes("from_date, to_date"), insert.text);
+  assert.ok(!/\bfrom,/.test(insert.text), insert.text);
+  assert.ok(queries.some(q => q.text.startsWith("CREATE TABLE IF NOT EXISTS room_blocks")));
+});

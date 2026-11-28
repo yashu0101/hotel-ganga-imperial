@@ -5,7 +5,7 @@ export type Rule =
   | { type: "string"; max: number; required?: boolean; default?: string; email?: boolean }
   | { type: "boolean"; default: boolean }
   | { type: "int"; min: number; max: number; default: number }
-  | { type: "date" }
+  | { type: "date"; required?: boolean }
   | { type: "enum"; values: readonly string[]; default: string }
   | { type: "list"; maxItems: number; itemMax: number }
   | { type: "imagePath"; default: string }
@@ -39,6 +39,7 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
         ? { value }
         : { error: `${key} must be a whole number from ${rule.min} to ${rule.max}` };
     case "date":
+      if (value === "" && rule.required) return { error: `${key} is required` };
       return value === "" || (typeof value === "string" && DATE.test(value) && !isNaN(Date.parse(value)))
         ? { value }
         : { error: `${key} must be a date (YYYY-MM-DD) or empty` };
@@ -86,7 +87,8 @@ export function parseInput(schema: Schema, body: unknown, { partial = false } = 
   for (const [key, rule] of Object.entries(schema)) {
     if (!(key in input) || input[key] === undefined) {
       if (partial) continue;
-      if (rule.type === "string" && rule.required) return { ok: false, error: `${key} is required` };
+      if ((rule.type === "string" || rule.type === "date") && rule.required)
+        return { ok: false, error: `${key} is required` };
       data[key] = fallback(rule);
       continue;
     }
@@ -97,6 +99,23 @@ export function parseInput(schema: Schema, body: unknown, { partial = false } = 
   if (partial && !Object.keys(data).length) return { ok: false, error: "Nothing to update" };
   return { ok: true, data };
 }
+
+const dateRange = { from: { type: "date", required: true }, to: { type: "date", required: true } } as const;
+export const ROOM_BLOCK_SCHEMA: Schema = {
+  roomId: { type: "string", max: 80, required: true },
+  ...dateRange,
+  units: { type: "int", min: 1, max: 200, default: 1 },
+  note: { type: "string", max: 200 },
+};
+export const RATE_OVERRIDE_SCHEMA: Schema = {
+  roomId: { type: "string", max: 80, required: true },
+  ...dateRange,
+  rate: { type: "int", min: 1, max: 1_000_000, default: 1 },
+  note: { type: "string", max: 200 },
+};
+/** `to` is exclusive, so a range must end after it starts. */
+export const rangeError = (data: Record<string, unknown>): string | null =>
+  String(data.from) < String(data.to) ? null : "to must be after from";
 
 export const ROOM_SCHEMA: Schema = {
   name: { type: "string", max: 80, required: true },

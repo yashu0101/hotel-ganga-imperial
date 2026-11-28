@@ -428,6 +428,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.target.banquet": "Banquet package",
     "admin.target.dining": "Dining option",
     "admin.target.reviews": "Review",
+    "admin.target.room-blocks": "Room block",
+    "admin.target.rate-overrides": "Rate override",
     "admin.target.settings": "Settings",
     "admin.settings.policies": "Hotel policies",
     "admin.settings.policiesHint":
@@ -900,6 +902,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.target.banquet": "बैंक्वेट पैकेज",
     "admin.target.dining": "भोजन विकल्प",
     "admin.target.reviews": "समीक्षा",
+    "admin.target.room-blocks": "कमरा ब्लॉक",
+    "admin.target.rate-overrides": "दर बदलाव",
     "admin.target.settings": "सेटिंग्स",
     "admin.settings.policies": "होटल नीतियाँ",
     "admin.settings.policiesHint":

@@ -8,6 +8,8 @@ import type {
   Room,
   BanquetPackage,
   DiningOption,
+  RoomBlock,
+  RateOverride,
   Review,
   DB,
   HotelSettings,
@@ -82,6 +84,8 @@ function readDB(): DB {
     "diningOptions",
     "reviews",
     "notificationJobs",
+    "roomBlocks",
+    "rateOverrides",
   ] as const)
     data[key] ??= [];
   data.config ??= emptyDB().config;
@@ -116,7 +120,7 @@ interface Field {
 }
 interface CollectionDef {
   table: string;
-  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews";
+  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "roomBlocks" | "rateOverrides";
   newestFirst: boolean;
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
@@ -219,6 +223,26 @@ const REVIEWS: CollectionDef = {
   fields: [f("name"), f("rating"), f("text"), f("city"), f("active")],
 };
 
+// `from` and `to` are reserved words in Postgres and collection() does not quote column names.
+const ROOM_BLOCKS: CollectionDef = {
+  table: "room_blocks",
+  jsonKey: "roomBlocks",
+  newestFirst: false,
+  fields: [f("roomId", "room_id"), f("from", "from_date"), f("to", "to_date"), f("units"), f("note")],
+  migrations: [
+    "CREATE TABLE IF NOT EXISTS room_blocks (id TEXT PRIMARY KEY, room_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT NOT NULL, units INT NOT NULL, note TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW())",
+  ],
+};
+const RATE_OVERRIDES: CollectionDef = {
+  table: "rate_overrides",
+  jsonKey: "rateOverrides",
+  newestFirst: false,
+  fields: [f("roomId", "room_id"), f("from", "from_date"), f("to", "to_date"), f("rate"), f("note")],
+  migrations: [
+    "CREATE TABLE IF NOT EXISTS rate_overrides (id TEXT PRIMARY KEY, room_id TEXT NOT NULL, from_date TEXT NOT NULL, to_date TEXT NOT NULL, rate INT NOT NULL, note TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW())",
+  ],
+};
+
 type Item = { id: string; createdAt: string };
 /** Only declared fields are stored, in both backends. */
 function pick(def: CollectionDef, input: Record<string, unknown>) {
@@ -254,7 +278,7 @@ function collection<T extends Item>(def: CollectionDef) {
         return (await (await sql()).query(`SELECT * FROM ${def.table} ${order}`)).map((r: Record<string, unknown>) =>
           fromRow<T>(def, r),
         );
-      return ([...readDB()[def.jsonKey]] as unknown as T[]).sort(byCreated(def.newestFirst));
+      return ([...readDB()[def.jsonKey]!] as unknown as T[]).sort(byCreated(def.newestFirst));
     },
     async add(input: Omit<T, "id" | "createdAt">): Promise<T> {
       const item = {
@@ -329,6 +353,8 @@ const offers = collection<Offer>(OFFERS);
 const banquet = collection<BanquetPackage>(BANQUET);
 const dining = collection<DiningOption>(DINING);
 const reviews = collection<Review>(REVIEWS);
+const roomBlocks = collection<RoomBlock>(ROOM_BLOCKS);
+const rateOverrides = collection<RateOverride>(RATE_OVERRIDES);
 
 /** Older enquiries; `deleted: true` lists the ones in Deleted instead. */
 export const getEnquiries = async ({ deleted = false } = {}) =>
@@ -377,6 +403,14 @@ export const getBanquetPackages = banquet.list,
   addBanquetPackage = banquet.add,
   updateBanquetPackage = banquet.update,
   deleteBanquetPackage = banquet.remove;
+export const getRoomBlocks = roomBlocks.list,
+  addRoomBlock = roomBlocks.add,
+  updateRoomBlock = roomBlocks.update,
+  deleteRoomBlock = roomBlocks.remove;
+export const getRateOverrides = rateOverrides.list,
+  addRateOverride = rateOverrides.add,
+  updateRateOverride = rateOverrides.update,
+  deleteRateOverride = rateOverrides.remove;
 export const getDiningOptions = dining.list,
   addDiningOption = dining.add,
   updateDiningOption = dining.update,
@@ -763,7 +797,7 @@ export async function prepareStorage() {
   await prepareRooms();
   await prepareSettings();
   await prepareAudit();
-  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS])
+  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, ROOM_BLOCKS, RATE_OVERRIDES])
     for (const statement of def.migrations ?? []) await getSQL().query(statement);
 }
 
