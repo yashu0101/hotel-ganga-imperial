@@ -1,33 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import ts from "typescript";
 import path from "node:path";
 import * as nodeCrypto from "node:crypto";
 import { createHmac } from "node:crypto";
 import * as jose from "jose";
-// Silent logger used unless a test passes its own "@/lib/log" mock.
-const silentLog = { logError: () => {}, logWarning: () => {} };
-function load(file, mocks = {}, runtime = {}) {
-  mocks = { "@/lib/log": silentLog, ...mocks };
-  const source = ts.transpileModule(fs.readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const compiledModule = { exports: {} };
-  new Function("require", "module", "exports", "process", "fetch", source)(
-    id => {
-      if (!(id in mocks)) throw Error("Unexpected dependency: " + id);
-      return mocks[id];
-    },
-    compiledModule,
-    compiledModule.exports,
-    runtime.process || process,
-    runtime.fetch || fetch,
-  );
-  return compiledModule.exports;
-}
+import { load } from "./load.mjs";
 const dates = load("src/lib/reservation.ts");
 const hotelContent = load("src/lib/hotel-content.ts");
+const inventory = load("src/lib/inventory.ts");
 // Arrival dates must be within two years, so tests use dates a month ahead.
 const inDays = n => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const future = inDays(30),
@@ -156,6 +137,7 @@ function adminRoute(name, db, authenticated, revalidated = [], audits = []) {
     "@/lib/validation": validation,
     "@/lib/reservation": dates,
     "@/lib/hotel-content": hotelContent,
+    "@/lib/inventory": inventory,
   });
 }
 const jsonRequest = (method, body, query = "") =>
