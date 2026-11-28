@@ -7,14 +7,17 @@ import {
   addDays,
   clampCount,
   counted,
-  daysBetween,
   DINING,
   formatDay,
   HALL,
   hotelDay,
   localeFor,
   PACKAGE_PREFIX,
+  ROOM_PREFIX,
   roomValue,
+  stepCount,
+  stepperBounds,
+  summaryWhen,
 } from "./format";
 import Icon from "./icons";
 import { StatusBadge } from "./status";
@@ -39,6 +42,7 @@ function Stepper({
   min,
   max,
   onChange,
+  onStep,
 }: {
   id: string;
   label: string;
@@ -46,17 +50,19 @@ function Stepper({
   min: number;
   max: number;
   onChange: (value: string) => void;
+  /** One click on − or +: applied to the latest value, so it steps exactly once. */
+  onStep: (delta: 1 | -1) => void;
 }) {
   const { t } = useApp();
-  const n = clampCount(value, min, max);
+  const { atMin, atMax } = stepperBounds(value, min, max);
   return (
     <div className="adm-field">
       <label htmlFor={id}>{label}</label>
       <div className="adm-stepper">
         <button
           type="button"
-          onClick={() => onChange(String(clampCount(n - 1, min, max)))}
-          disabled={n <= min}
+          onClick={() => onStep(-1)}
+          disabled={atMin}
           aria-label={t("admin.decrease") + ": " + label}
         >
           <Icon name="minus" size={16} />
@@ -70,12 +76,12 @@ function Stepper({
           required
           value={value}
           onChange={e => onChange(e.target.value)}
-          onBlur={() => onChange(String(n))}
+          onBlur={() => onChange(String(clampCount(value, min, max)))}
         />
         <button
           type="button"
-          onClick={() => onChange(String(clampCount(n + 1, min, max)))}
-          disabled={n >= max}
+          onClick={() => onStep(1)}
+          disabled={atMax}
           aria-label={t("admin.increase") + ": " + label}
         >
           <Icon name="plus" size={16} />
@@ -129,6 +135,8 @@ export default function BookingForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (key: keyof typeof start, value: string) => setValues(v => ({ ...v, [key]: value }));
+  const step = (key: "roomsRequested" | "guests", delta: 1 | -1, min: number, max: number) =>
+    setValues(v => ({ ...v, [key]: stepCount(v[key], delta, min, max) }));
   const room = visibleRooms.find(r => roomValue(r) === values.type);
   const pkg = activePackages.find(p => PACKAGE_PREFIX + p.name === values.type);
   const event = values.type === HALL || !!pkg;
@@ -137,13 +145,17 @@ export default function BookingForm({
 
   // Room stays need a check-out after check-in; moving check-in past it moves check-out along.
   const setCheckin = (day: string) =>
-    setValues(v => ({ ...v, checkin: day, checkout: v.checkout > day ? v.checkout : addDays(day, 1) }));
-  // Leaving an event for a room or dining keeps the guest count inside the lower limit.
+    setValues(v => ({ ...v, checkin: day, checkout: !day || v.checkout > day ? v.checkout : addDays(day, 1) }));
+  // Leaving an event for a room or dining keeps the guest count inside the lower limit; choosing a room keeps the
+  // number of rooms inside its limit.
   const setType = (type: string) =>
     setValues(v => {
       const isEvent = type === HALL || type.startsWith(PACKAGE_PREFIX);
       const max = isEvent ? LIMITS.eventGuests[1] : LIMITS.guests[1];
-      return { ...v, type, guests: String(clampCount(v.guests, 1, max)) };
+      const rooms = type.startsWith(ROOM_PREFIX)
+        ? { roomsRequested: String(clampCount(v.roomsRequested, ...LIMITS.rooms)) }
+        : {};
+      return { ...v, ...rooms, type, guests: String(clampCount(v.guests, 1, max)) };
     });
 
   async function close() {
@@ -193,7 +205,7 @@ export default function BookingForm({
   }
 
   const day = (d: string) => formatDay(d, locale, { weekday: "short", day: "numeric", month: "short" });
-  const nights = room ? daysBetween(values.checkin, values.checkout) : 0;
+  const when = summaryWhen(!!room, values.checkin, values.checkout);
   const typeName = room
     ? room.name
     : pkg
@@ -245,20 +257,31 @@ export default function BookingForm({
         </header>
 
         <div className="adm-drawer-body">
-          <section className="adm-booking-summary" aria-label={t("admin.summary")} aria-live="polite">
+          <section
+            className="adm-booking-summary"
+            aria-label={t("admin.summary")}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <p className="what">
               {event && <Icon name="banquet" size={16} />}
               <strong>{typeName}</strong>
-              {room && roomsCount > 1 && <span className="qty">× {roomsCount}</span>}
+              {room && <span className="qty">× {roomsCount}</span>}
             </p>
             <p className="when">
-              {room ? (
+              {when.kind === "none" && <span className="prompt">{t("admin.summary.pickDate")}</span>}
+              {when.kind === "day" && day(when.day)}
+              {when.kind === "open" && (
                 <>
-                  {day(values.checkin)} <Icon name="right" size={14} /> {day(values.checkout)}
-                  {nights > 0 && <span className="nights">{counted(t, "admin.nights", nights)}</span>}
+                  {day(when.checkin)} <Icon name="right" size={14} />{" "}
+                  <span className="prompt">{t("admin.summary.pickCheckout")}</span>
                 </>
-              ) : (
-                day(values.checkin)
+              )}
+              {when.kind === "stay" && (
+                <>
+                  {day(when.checkin)} <Icon name="right" size={14} /> {day(when.checkout)}
+                  <span className="nights">{counted(t, "admin.nights", when.nights)}</span>
+                </>
               )}
             </p>
             <p className="meta">
@@ -279,15 +302,19 @@ export default function BookingForm({
           <fieldset className="adm-fieldset">
             <legend>{t("admin.f.type")}</legend>
             {visibleRooms.length > 0 && (
-              <div className="adm-type-group" role="radiogroup" aria-label={t("admin.opt.rooms")}>
-                <p className="adm-type-label">{t("admin.opt.rooms")}</p>
+              <div className="adm-type-group" role="group" aria-labelledby="bk-group-rooms">
+                <p className="adm-type-label" id="bk-group-rooms">
+                  {t("admin.opt.rooms")}
+                </p>
                 <div className="adm-type-cards">
                   {visibleRooms.map(r => card(roomValue(r), r.name, r.rate || undefined))}
                 </div>
               </div>
             )}
-            <div className="adm-type-group" role="radiogroup" aria-label={t("admin.opt.events")}>
-              <p className="adm-type-label">{t("admin.opt.events")}</p>
+            <div className="adm-type-group" role="group" aria-labelledby="bk-group-events">
+              <p className="adm-type-label" id="bk-group-events">
+                {t("admin.opt.events")}
+              </p>
               <div className="adm-type-cards">
                 {card(HALL, t("admin.opt.hall"))}
                 {activePackages.map(p => card(PACKAGE_PREFIX + p.name, p.name, p.capacity || p.price || undefined))}
@@ -319,6 +346,7 @@ export default function BookingForm({
                   min={LIMITS.rooms[0]}
                   max={LIMITS.rooms[1]}
                   onChange={v => set("roomsRequested", v)}
+                  onStep={d => step("roomsRequested", d, ...LIMITS.rooms)}
                 />
               )}
               <Stepper
@@ -328,6 +356,7 @@ export default function BookingForm({
                 min={guestMin}
                 max={guestMax}
                 onChange={v => set("guests", v)}
+                onStep={d => step("guests", d, guestMin, guestMax)}
               />
             </div>
           </fieldset>
@@ -348,8 +377,8 @@ export default function BookingForm({
                 placeholder: "+91 98765 43210",
               })}
               {input("email", t("admin.email"), { type: "email", maxLength: 150, placeholder: "guest@example.com" })}
-              {input("city", t("admin.f.city"), { maxLength: 100, placeholder: t("admin.ph.city") }, true)}
-              <div className="adm-field full">
+              {input("city", t("admin.f.city"), { maxLength: 100, placeholder: t("admin.ph.city") })}
+              <div className="adm-field">
                 <label htmlFor="bk-notes">{t("admin.specialRequests")}</label>
                 <textarea
                   id="bk-notes"

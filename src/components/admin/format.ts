@@ -120,12 +120,37 @@ export function roomsRequested(requests: { roomType: string; roomsRequested?: nu
   return requests.reduce((n, b) => n + (isRoomStay(b) ? b.roomsRequested || 1 : 0), 0);
 }
 /** The booking form's value for a room. The calendar uses it too, so a filtered day opens the form on that room. */
-export const roomValue = (r: { id?: string; name: string }) => "room:" + (r.id || r.name);
+export const ROOM_PREFIX = "room:";
+export const roomValue = (r: { id?: string; name: string }) => ROOM_PREFIX + (r.id || r.name);
 
 /** A whole number within [min, max] for the booking steppers; anything unreadable becomes min. */
 export function clampCount(value: string | number, min: number, max: number) {
   const n = Math.floor(Number(value));
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+}
+
+/** One stepper click: steps from the value the input would show after a blur, so a click applies exactly one step. */
+export function stepCount(raw: string, delta: 1 | -1, min: number, max: number) {
+  return String(clampCount(clampCount(raw, min, max) + delta, min, max));
+}
+
+/** A stepper button is at its bound only when the input already shows that bound; an out-of-range value leaves both on. */
+export function stepperBounds(raw: string, min: number, max: number) {
+  const shown = raw.trim();
+  return { atMin: shown === String(min), atMax: shown === String(max) };
+}
+
+/** What the booking summary's date line shows: nothing yet, one day, a stay still missing a check-out, or a stay. */
+export type SummaryWhen =
+  | { kind: "none" }
+  | { kind: "day"; day: string }
+  | { kind: "open"; checkin: string }
+  | { kind: "stay"; checkin: string; checkout: string; nights: number };
+export function summaryWhen(room: boolean, checkin: string, checkout: string): SummaryWhen {
+  if (!checkin) return { kind: "none" };
+  if (!room) return { kind: "day", day: checkin };
+  if (!checkout || checkout <= checkin) return { kind: "open", checkin };
+  return { kind: "stay", checkin, checkout, nights: daysBetween(checkin, checkout) };
 }
 
 /** An entry's details (stored as JSON by recordChange) in the admin's language. */
