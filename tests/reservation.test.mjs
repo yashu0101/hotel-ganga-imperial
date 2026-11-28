@@ -3141,3 +3141,11 @@ test("blocks and overrides use from_date and to_date columns and start empty in 
   assert.ok(!/\bfrom,/.test(insert.text), insert.text);
   assert.ok(queries.some(q => q.text.startsWith("CREATE TABLE IF NOT EXISTS room_blocks")));
 });
+
+test("blocks and overrides can be listed and added when the JSON file does not exist yet", async () => {
+  const store = jsonStore(undefined);
+  assert.deepEqual(await store.db.getRoomBlocks(), []);
+  assert.deepEqual(await store.db.getRateOverrides(), []);
+  await store.db.addRoomBlock({ roomId: "r1", from: "2027-01-10", to: "2027-01-12", units: 1, note: "" });
+  assert.equal((await store.db.getRoomBlocks()).length, 1);
+});

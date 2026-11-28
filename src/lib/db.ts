@@ -59,6 +59,8 @@ const emptyDB = (): DB => ({
   diningOptions: [],
   reviews: [],
   notificationJobs: [],
+  roomBlocks: [],
+  rateOverrides: [],
   config: { ...SITE_CONFIG, rooms: SITE_CONFIG.rooms.map(r => ({ ...r })) },
 });
 
@@ -278,7 +280,7 @@ function collection<T extends Item>(def: CollectionDef) {
         return (await (await sql()).query(`SELECT * FROM ${def.table} ${order}`)).map((r: Record<string, unknown>) =>
           fromRow<T>(def, r),
         );
-      return ([...readDB()[def.jsonKey]!] as unknown as T[]).sort(byCreated(def.newestFirst));
+      return ([...(readDB()[def.jsonKey] ?? [])] as unknown as T[]).sort(byCreated(def.newestFirst));
     },
     async add(input: Omit<T, "id" | "createdAt">): Promise<T> {
       const item = {
