@@ -7,6 +7,8 @@ export const translations: Record<Lang, Record<string, string>> = {
   en: {
     "admin.actions": "Actions",
     "admin.summary": "Booking summary",
+    "admin.summary.pickDate": "Choose a date",
+    "admin.summary.pickCheckout": "Choose check-out",
     "admin.decrease": "Decrease",
     "admin.increase": "Increase",
     "admin.g.when": "Dates and guests",
@@ -469,6 +471,8 @@ export const translations: Record<Lang, Record<string, string>> = {
   hi: {
     "admin.actions": "कार्रवाई",
     "admin.summary": "बुकिंग सारांश",
+    "admin.summary.pickDate": "तारीख चुनें",
+    "admin.summary.pickCheckout": "चेक-आउट चुनें",
     "admin.decrease": "घटाएँ",
     "admin.increase": "बढ़ाएँ",
     "admin.g.when": "तिथियाँ और मेहमान",

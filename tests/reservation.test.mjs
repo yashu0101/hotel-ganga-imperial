@@ -2081,6 +2081,41 @@ test("booking steppers stay within the server's limits", () => {
   assert.equal(format.clampCount(250, 1, 20), 20);
 });
 
+test("stepper buttons step from the in-range value exactly once", () => {
+  const format = load("src/components/admin/format.ts");
+  assert.equal(format.stepCount("50", -1, 1, 10), "9");
+  assert.equal(format.stepCount("10", -1, 1, 10), "9"); // same result after a blur
+  assert.equal(format.stepCount("50", 1, 1, 10), "10");
+  assert.equal(format.stepCount("0", -1, 1, 10), "1");
+  assert.equal(format.stepCount("0", 1, 1, 10), "2");
+  assert.equal(format.stepCount("abc", 1, 1, 20), "2");
+  assert.equal(format.stepCount("99", 1, 1, 20), "20");
+  assert.equal(format.stepCount("3", 1, 1, 10), "4");
+});
+
+test("stepper buttons are disabled only at a bound the input already shows", () => {
+  const format = load("src/components/admin/format.ts");
+  assert.deepEqual(format.stepperBounds("1", 1, 10), { atMin: true, atMax: false });
+  assert.deepEqual(format.stepperBounds("10", 1, 10), { atMin: false, atMax: true });
+  assert.deepEqual(format.stepperBounds("0", 1, 10), { atMin: false, atMax: false });
+  assert.deepEqual(format.stepperBounds("50", 1, 10), { atMin: false, atMax: false });
+});
+
+test("booking summary dates for rooms, events and missing or invalid dates", () => {
+  const format = load("src/components/admin/format.ts");
+  assert.deepEqual(format.summaryWhen(true, "", ""), { kind: "none" });
+  assert.deepEqual(format.summaryWhen(false, "", ""), { kind: "none" });
+  assert.deepEqual(format.summaryWhen(true, "2026-12-02", ""), { kind: "open", checkin: "2026-12-02" });
+  assert.deepEqual(format.summaryWhen(true, "2026-12-02", "2026-12-02"), { kind: "open", checkin: "2026-12-02" });
+  assert.deepEqual(format.summaryWhen(true, "2026-12-02", "2026-12-04"), {
+    kind: "stay",
+    checkin: "2026-12-02",
+    checkout: "2026-12-04",
+    nights: 2,
+  });
+  assert.deepEqual(format.summaryWhen(false, "2026-12-02", "2026-12-04"), { kind: "day", day: "2026-12-02" });
+});
+
 test("admin shows the fixed request types in the admin's language and leaves names as entered", () => {
   const format = load("src/components/admin/format.ts");
   const hi = {

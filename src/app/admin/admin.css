@@ -1487,7 +1487,7 @@
 
 /* New booking panel: summary, type cards, steppers, segmented status. */
 .adm-drawer.booking {
-  width: min(540px, 100vw);
+  width: min(520px, 100vw);
 }
 .adm-booking-summary {
   position: sticky;
@@ -1522,6 +1522,11 @@
   color: var(--a-ink-2);
   font-weight: 600;
 }
+.adm-booking-summary .when .prompt {
+  color: var(--a-muted);
+  font-style: normal;
+  font-weight: 400;
+}
 .adm-booking-summary .when .adm-icon {
   color: var(--a-muted);
 }
@@ -1552,11 +1557,12 @@
 }
 .adm-type-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
   gap: 8px;
 }
 .adm-type-card {
   position: relative;
+  min-width: 0;
   display: grid;
   align-content: start;
   gap: 2px;
@@ -1585,6 +1591,10 @@
 .adm-type-card .sub {
   font-size: 0.8rem;
   color: var(--a-muted);
+}
+.adm-type-card .title,
+.adm-type-card .sub {
+  overflow-wrap: anywhere;
 }
 .adm-type-card .tick {
   position: absolute;
