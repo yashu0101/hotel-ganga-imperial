@@ -32,7 +32,7 @@ export function isUnpaidHold(b: Pick<Booking, "source" | "paymentStatus">): bool
 
 /** Whether a booking takes rooms right now: confirmed/checked-in, or an online payment still within its hold. */
 export function occupies(b: Booking, now: Date): boolean {
-  if (b.deletedAt) return false;
+  if (b.deletedAt || b.bookingStatus === "cancelled") return false;
   if ((b.roomsRequested ?? 1) <= 0) return false;
   if (b.bookingStatus === "confirmed" || b.bookingStatus === "checked-in") return true;
   const { source, paymentStatus, holdExpiresAt } = b as HoldFields;

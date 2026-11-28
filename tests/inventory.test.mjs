@@ -31,6 +31,7 @@ test("only confirmed, checked-in and unexpired holds occupy rooms", () => {
     booking({ bookingStatus: "cancelled" }),
     booking({ bookingStatus: "confirmed", deletedAt: "2027-01-01T00:00:00Z" }),
     booking({ bookingStatus: "checked-out" }),
+    hold("2027-01-10T10:01:00Z", { bookingStatus: "cancelled" }),
     hold("2027-01-10T09:59:00Z"),
     booking({ bookingStatus: "confirmed", roomsRequested: 0 }),
   ]) {
@@ -101,8 +102,15 @@ test("rates: latest override, then weekend, then base", () => {
     note: "",
     createdAt,
   });
-  const overrides = [ov(6500, "2027-01-02T00:00:00Z"), ov(6000, "2027-01-01T00:00:00Z")];
-  assert.equal(inv.rateForNight(r, overrides, "2027-02-01"), 6500);
+  const older = ov(6000, "2027-01-01T00:00:00Z"),
+    newer = ov(6500, "2027-01-02T00:00:00Z");
+  for (const overrides of [
+    [older, newer],
+    [newer, older],
+  ]) {
+    assert.equal(inv.rateForNight(r, overrides, "2027-02-01"), 6500);
+  }
+  const overrides = [older, newer];
   assert.equal(inv.rateForNight(r, overrides, "2027-02-05"), 5200); // Friday
   assert.equal(inv.rateForNight(r, overrides, "2027-02-02"), 4500); // Tuesday
   assert.equal(inv.rateForNight({ ...r, weekendRate: 0 }, [], "2027-02-05"), 4500);
@@ -116,4 +124,32 @@ test("a room is bookable online only with the switch on, Razorpay ready, invento
   assert.equal(inv.onlineBookable(r, on, false), false);
   assert.equal(inv.onlineBookable({ ...r, inventory: 0 }, on, true), false);
   assert.equal(inv.onlineBookable({ ...r, baseRate: 0 }, on, true), false);
+});
+
+test("weekend nights are Friday and Saturday only", () => {
+  assert.equal(inv.isWeekendNight("2027-02-05"), true); // Friday
+  assert.equal(inv.isWeekendNight("2027-02-06"), true); // Saturday
+  assert.equal(inv.isWeekendNight("2027-02-07"), false); // Sunday
+  assert.equal(inv.isWeekendNight("2027-02-04"), false); // Thursday
+});
+
+test("a booking's check-out night is free", () => {
+  const leaving = booking({
+    bookingStatus: "confirmed",
+    roomsRequested: 2,
+    checkin: "2027-02-01",
+    checkout: "2027-02-03",
+  });
+  const rows = inv.freeByNight({
+    room,
+    blocks: [],
+    bookings: [leaving],
+    now,
+    checkin: "2027-02-01",
+    checkout: "2027-02-05",
+  });
+  assert.deepEqual(
+    rows.map(n => n.free),
+    [0, 0, 2, 2],
+  );
 });
