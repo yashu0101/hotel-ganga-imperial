@@ -365,6 +365,7 @@ test("local booking and its notification event are persisted in one atomic file 
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -407,6 +408,7 @@ test("a notification that keeps failing is marked failed and can be requeued", a
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -447,6 +449,7 @@ function jsonDb(initial) {
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -721,6 +724,7 @@ test("sign-in works on a new Postgres database before /api/seed has created any 
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -749,6 +753,7 @@ test("Postgres saves the booking and event in the same transaction", async () =>
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -786,6 +791,7 @@ test("Postgres marks repeatedly failing notifications failed, requeues them and 
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -908,6 +914,7 @@ test("Postgres stores special requests and staff notifications include them", as
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1283,6 +1290,7 @@ function jsonStore(
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: builtInRooms } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
     },
     { process: { env, cwd: () => "/virtual" } },
   );
@@ -1453,6 +1461,7 @@ test("Postgres gives older rooms an address and their inclusions once, then keep
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [{ name: "Suite", inRoom: ["King bed"], services: ["Butler service"] }] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1559,6 +1568,7 @@ test("Postgres collections use parameterised statements for only the changed col
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1785,6 +1795,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -1813,6 +1824,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1835,6 +1847,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => Object.assign(() => sqlRows, { transaction: async () => [] }) },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1972,6 +1985,7 @@ test("requests sent before offer codes had their own fields show the code there"
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": {
         neon: () =>
           Object.assign(
@@ -2251,6 +2265,7 @@ test("Postgres keeps hotel settings in one row, created on first use", async () 
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2703,6 +2718,7 @@ test("Postgres leaves notifications of deleted requests waiting and refuses thei
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2746,6 +2762,7 @@ test("an existing Postgres database gets the seeded content flagged as samples o
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹3,000/night", sampleRate: true }] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2922,6 +2939,7 @@ test("Postgres merges a settings change into the stored settings in one statemen
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -3113,6 +3131,7 @@ test("blocks and overrides use from_date and to_date columns and start empty in 
       "./validation": validation,
       "./config": { SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./inventory": inventory,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -3130,4 +3149,341 @@ test("blocks and overrides can be listed and added when the JSON file does not e
   assert.deepEqual(await store.db.getRateOverrides(), []);
   await store.db.addRoomBlock({ roomId: "r1", from: "2027-01-10", to: "2027-01-12", units: 1, note: "" });
   assert.equal((await store.db.getRoomBlocks()).length, 1);
+});
+
+// Instant booking: holds in storage.
+const holdRoom = {
+  id: "deluxe",
+  name: "Deluxe Room",
+  text: "",
+  image: "",
+  rate: "",
+  inRoom: [],
+  services: [],
+  inventory: 2,
+  maxGuests: 2,
+  baseRate: 4500,
+  weekendRate: 0,
+};
+const holdQuote = { totalPaise: 945000, payNowPaise: 283500, subtotalPaise: 900000, currency: "INR" };
+const holdGuest = (extra = {}) => ({
+  name: "Asha Rao",
+  mobile: "+919999999999",
+  email: "asha@example.com",
+  city: "",
+  country: "",
+  gender: "other",
+  roomType: "Deluxe Room",
+  roomId: "deluxe",
+  checkin: future,
+  checkout: futureOut,
+  guests: 2,
+  amount: 0,
+  roomsRequested: 1,
+  specialRequests: "",
+  price: holdQuote,
+  ...extra,
+});
+const storedBooking = (id, extra = {}) => ({
+  id,
+  name: "Guest " + id,
+  mobile: "+919999999999",
+  email: "guest@example.com",
+  city: "",
+  country: "",
+  gender: "other",
+  roomType: "Deluxe Room",
+  roomId: "deluxe",
+  checkin: future,
+  checkout: futureOut,
+  guests: 2,
+  amount: 0,
+  paymentStatus: "pending",
+  bookingStatus: "pending",
+  paymentId: "",
+  roomsRequested: 1,
+  createdAt: new Date(Date.now() - 60_000).toISOString(),
+  ...extra,
+});
+const fakePostgresDb = sql =>
+  load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "./inventory": inventory,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+
+test("JSON: holds succeed until the last room and then report sold out", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [{ ...holdRoom, inventory: 2 }] } });
+  const now = new Date();
+  const first = await store.db.holdBooking(holdGuest(), { holdMinutes: 15, now });
+  assert.equal(first.holdExpiresAt, new Date(now.getTime() + 15 * 60_000).toISOString());
+  await store.db.holdBooking(holdGuest(), { holdMinutes: 15, now: new Date(now.getTime() + 5 * 60_000) });
+  const soldOut = await store.db.holdBooking(holdGuest(), { holdMinutes: 15, now }).catch(e => e);
+  assert.ok(soldOut instanceof store.db.SoldOutError, String(soldOut));
+  assert.ok(soldOut instanceof store.db.ConflictError, "a sold-out hold is a conflict (409)");
+  assert.equal(store.saved().bookings.length, 2, "nothing is saved for the refused hold");
+  // Once the first hold has run out, its room can be held again; the second hold still takes the other one.
+  const afterFirst = new Date(Date.parse(first.holdExpiresAt) + 1000);
+  await store.db.holdBooking(holdGuest(), { holdMinutes: 15, now: afterFirst });
+  await assert.rejects(store.db.holdBooking(holdGuest(), { holdMinutes: 15, now: afterFirst }), store.db.SoldOutError);
+  // A stay needing more rooms than are left on any night is refused too.
+  const empty = jsonStore({ bookings: [], config: { rooms: [{ ...holdRoom, inventory: 1 }] } });
+  await assert.rejects(
+    empty.db.holdBooking(holdGuest({ roomsRequested: 2 }), { holdMinutes: 15 }),
+    empty.db.SoldOutError,
+  );
+  await assert.rejects(
+    empty.db.holdBooking(holdGuest({ roomId: "missing" }), { holdMinutes: 15 }),
+    empty.db.SoldOutError,
+    "a room that no longer exists cannot be held",
+  );
+});
+
+test("JSON: a confirmed request saved without roomId takes a room from the hold count", async () => {
+  const older = storedBooking("older", { bookingStatus: "confirmed" });
+  delete older.roomId;
+  const store = jsonStore({ bookings: [older], config: { rooms: [{ ...holdRoom, inventory: 1 }] } });
+  await assert.rejects(store.db.holdBooking(holdGuest(), { holdMinutes: 15 }), store.db.SoldOutError);
+  // A pending request (no hold) or a cancelled one never blocks the room.
+  for (const bookingStatus of ["pending", "cancelled"]) {
+    const free = jsonStore({
+      bookings: [{ ...older, bookingStatus }],
+      config: { rooms: [{ ...holdRoom, inventory: 1 }] },
+    });
+    assert.equal((await free.db.holdBooking(holdGuest(), { holdMinutes: 15 })).bookingStatus, "pending");
+  }
+});
+
+test("JSON: a hold saves the quoted price and queues no notification", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [holdRoom] } });
+  const held = await store.db.holdBooking(holdGuest(), { holdMinutes: 20 });
+  const saved = store.saved().bookings[0];
+  assert.equal(saved.id, held.id);
+  assert.deepEqual(saved.price, holdQuote);
+  assert.equal(saved.source, "online");
+  assert.equal(saved.paymentStatus, "pending");
+  assert.equal(saved.bookingStatus, "pending");
+  assert.equal(saved.amountTotalPaise, 945000);
+  assert.equal(saved.amountDuePaise, 283500);
+  assert.equal(saved.amountPaidPaise, 0);
+  assert.equal(saved.amountRefundedPaise, 0);
+  assert.equal(saved.paymentId, "");
+  assert.deepEqual(store.saved().notificationJobs, []);
+});
+
+test("Postgres: a hold locks the room and inserts only when every night has room", async () => {
+  const transactions = [];
+  let insertReturns = [{ id: "x" }];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async () => [];
+  sql.transaction = async queries => (transactions.push(queries), [[], insertReturns]);
+  const dbModule = fakePostgresDb(sql);
+  const held = await dbModule.holdBooking(holdGuest({ roomId: "3", roomsRequested: 2 }), { holdMinutes: 15 });
+  assert.equal(held.source, "online");
+  assert.equal(transactions.length, 1);
+  const [lock, insert] = transactions[0];
+  assert.equal(transactions[0].length, 2);
+  assert.match(lock.query, /pg_advisory_xact_lock/);
+  assert.ok(lock.values.includes("3"));
+  for (const part of [
+    "INSERT INTO bookings",
+    "generate_series",
+    ">=",
+    "from_date",
+    "room_type = r.name",
+    "deleted_at IS NULL",
+  ])
+    assert.ok(insert.query.includes(part), part);
+  for (const value of [future, futureOut, 2, "3", held.id]) assert.ok(insert.values.includes(value), String(value));
+  assert.ok(insert.values.includes(JSON.stringify(holdQuote)), "the quote is stored");
+  insertReturns = [];
+  await assert.rejects(dbModule.holdBooking(holdGuest({ roomId: "3" }), { holdMinutes: 15 }), dbModule.SoldOutError);
+});
+
+test("endHold only ends holds that are still pending", async () => {
+  const store = jsonStore({
+    bookings: [
+      storedBooking("held", { source: "online", holdExpiresAt: new Date(Date.now() + 600_000).toISOString() }),
+      storedBooking("paid", { source: "online", paymentStatus: "paid", bookingStatus: "confirmed" }),
+      storedBooking("gone", { source: "online", paymentStatus: "expired" }),
+      storedBooking("request"),
+    ],
+    config: { rooms: [holdRoom] },
+  });
+  await store.db.endHold("held", "expired");
+  await store.db.endHold("paid", "failed");
+  await store.db.endHold("gone", "failed");
+  await store.db.endHold("request", "failed");
+  assert.deepEqual(
+    store.saved().bookings.map(b => [b.id, b.paymentStatus]),
+    [
+      ["held", "expired"],
+      ["paid", "paid"],
+      ["gone", "expired"],
+      ["request", "pending"],
+    ],
+  );
+  // The order id is stored with the hold and finds it again.
+  await store.db.setBookingOrder("held", "order_123");
+  assert.equal((await store.db.getBookingByOrderId("order_123")).id, "held");
+  assert.equal(await store.db.getBookingByOrderId("order_none"), null);
+  assert.equal(await store.db.getBookingByOrderId(""), null);
+
+  const queries = [];
+  const sql = (strings, ...values) => (queries.push({ query: strings.join("?"), values }), []);
+  sql.query = async () => [];
+  await fakePostgresDb(sql).endHold("b1", "failed");
+  const update = queries.find(q => q.query.startsWith("UPDATE bookings"));
+  assert.match(update.query, /payment_status = 'pending'/);
+  assert.match(update.query, /source = 'online'/);
+  assert.deepEqual(update.values, ["failed", "b1"]);
+});
+
+test("occupancy lists the rooms, blocks and bookings that overlap the dates, unpaid holds included", async () => {
+  const hold = storedBooking("hold", { source: "online", holdExpiresAt: new Date(Date.now() + 600_000).toISOString() });
+  const store = jsonStore({
+    bookings: [
+      hold,
+      storedBooking("before", { checkin: inDays(20), checkout: future }),
+      storedBooking("other", { roomId: "suite", roomType: "Suite" }),
+      storedBooking("deleted", { deletedAt: new Date().toISOString() }),
+    ],
+    roomBlocks: [
+      { id: "k1", roomId: "deluxe", from: future, to: futureOut, units: 1, note: "", createdAt: "" },
+      { id: "k2", roomId: "deluxe", from: inDays(40), to: inDays(41), units: 1, note: "", createdAt: "" },
+      { id: "k3", roomId: "suite", from: future, to: futureOut, units: 1, note: "", createdAt: "" },
+    ],
+    config: { rooms: [holdRoom, { ...holdRoom, id: "suite", name: "Suite" }] },
+  });
+  const one = await store.db.getOccupancy({ roomId: "deluxe", from: future, to: futureOut });
+  assert.deepEqual(
+    one.rooms.map(r => r.id),
+    ["deluxe"],
+  );
+  assert.deepEqual(
+    one.blocks.map(k => k.id),
+    ["k1"],
+  );
+  assert.deepEqual(
+    one.bookings.map(b => b.id),
+    ["hold"],
+  );
+  const all = await store.db.getOccupancy({ from: future, to: futureOut });
+  assert.deepEqual(all.rooms.map(r => r.id).sort(), ["deluxe", "suite"]);
+  assert.deepEqual(all.blocks.map(k => k.id).sort(), ["k1", "k3"]);
+  assert.deepEqual(all.bookings.map(b => b.id).sort(), ["hold", "other"]);
+});
+
+test("unpaid online holds are hidden from staff lists and tracking; paid ones show", async () => {
+  const email = "guest@example.com";
+  const store = jsonStore({
+    bookings: [
+      storedBooking("aaaaaaaa-0001", { source: "online", paymentStatus: "pending" }),
+      storedBooking("aaaaaaaa-0002", { source: "online", paymentStatus: "failed" }),
+      storedBooking("aaaaaaaa-0003", { source: "online", paymentStatus: "expired" }),
+      storedBooking("aaaaaaaa-0004", { source: "online", paymentStatus: "paid", bookingStatus: "confirmed" }),
+      storedBooking("aaaaaaaa-0005"),
+      storedBooking("aaaaaaaa-0006", {
+        source: "online",
+        paymentStatus: "expired",
+        deletedAt: new Date().toISOString(),
+      }),
+      storedBooking("aaaaaaaa-0007", { deletedAt: new Date().toISOString() }),
+    ],
+    config: { rooms: [holdRoom] },
+  });
+  const visible = ["aaaaaaaa-0004", "aaaaaaaa-0005"];
+  const ids = list => list.map(b => b.id).sort();
+  assert.deepEqual(ids(await store.db.getBookings()), visible);
+  assert.deepEqual(ids(await store.db.getBookings({ since: inDays(-1) })), visible);
+  assert.deepEqual(
+    ids(await store.db.getBookings({ before: new Date(Date.now() + 1000).toISOString(), limit: 50 })),
+    visible,
+  );
+  assert.deepEqual(ids(await store.db.getBookings({ staysFrom: future, staysTo: futureOut })), visible);
+  assert.deepEqual(ids(await store.db.getBookings({ deleted: true })), ["aaaaaaaa-0007"]);
+  for (const id of ["aaaaaaaa-0001", "aaaaaaaa-0002", "aaaaaaaa-0003"])
+    assert.equal(await store.db.getBookingByIdAndEmail(id, email), null, id);
+  for (const id of visible) assert.equal((await store.db.getBookingByIdAndEmail(id, email)).id, id);
+
+  const queries = [];
+  const sql = strings => (queries.push(strings.join("?")), []);
+  sql.query = async () => [];
+  const pg = fakePostgresDb(sql);
+  const hidden = "AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired'))";
+  for (const query of [
+    {},
+    { since: "2026-11-01" },
+    { before: "2026-11-01T00:00:00Z", limit: 50 },
+    { staysFrom: "2026-12-01", staysTo: "2026-12-31" },
+    { deleted: true },
+  ]) {
+    queries.length = 0;
+    await pg.getBookings(query);
+    const select = queries.find(q => q.startsWith("SELECT * FROM bookings"));
+    assert.ok(select.includes(hidden), JSON.stringify(query) + ": " + select);
+  }
+  queries.length = 0;
+  await pg.getBookingByIdAndEmail("aaaaaaaa", email);
+  assert.ok(queries.find(q => q.startsWith("SELECT * FROM bookings")).includes(hidden));
+});
+
+test("a paid online booking cannot be deleted or erased until it is cancelled or fully refunded", async () => {
+  const paid = { source: "online", paymentStatus: "paid", bookingStatus: "confirmed", amountPaidPaise: 500000 };
+  const store = jsonStore({
+    bookings: [
+      storedBooking("paid", { ...paid, amountRefundedPaise: 0 }),
+      storedBooking("refunded", { ...paid, amountRefundedPaise: 500000 }),
+      storedBooking("in-deleted", { ...paid, amountRefundedPaise: 100000, deletedAt: new Date().toISOString() }),
+      storedBooking("staff", { source: "staff", bookingStatus: "confirmed", amountPaidPaise: 500000 }),
+    ],
+    config: { rooms: [holdRoom] },
+  });
+  const refused = await store.db.deleteBooking("paid").catch(e => e);
+  assert.ok(refused instanceof store.db.PaidBookingError, String(refused));
+  assert.ok(refused instanceof store.db.ConflictError);
+  assert.equal(refused.message, "Cancel and refund it first");
+  assert.equal(store.saved().bookings[0].deletedAt, undefined, "nothing changed");
+  await store.db.updateBooking("paid", { bookingStatus: "cancelled" });
+  assert.equal(await store.db.deleteBooking("paid"), true);
+  assert.equal(await store.db.deleteBooking("refunded"), true);
+  assert.equal(await store.db.deleteBooking("staff"), true);
+  await assert.rejects(store.db.eraseBooking("in-deleted"), { message: "Cancel and refund it first" });
+  assert.equal(await store.db.eraseBooking("paid"), true);
+
+  const route = adminRoute(
+    "bookings",
+    {
+      deleteBooking: async () => {
+        throw new ConflictError("Cancel and refund it first");
+      },
+    },
+    true,
+  );
+  const res = await route.DELETE(new Request("http://localhost/api/bookings?id=b1", { method: "DELETE" }));
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), { error: "Cancel and refund it first" });
+
+  // Postgres reads the payment fields first and changes nothing while the booking is still paid.
+  const queries = [];
+  const sql = strings => {
+    const query = strings.join("?");
+    queries.push(query);
+    return query.startsWith("SELECT source")
+      ? [{ source: "online", booking_status: "confirmed", amount_paid_paise: "500000", amount_refunded_paise: "0" }]
+      : [];
+  };
+  sql.query = async () => [];
+  const pg = fakePostgresDb(sql);
+  await assert.rejects(pg.deleteBooking("b1"), { message: "Cancel and refund it first" });
+  await assert.rejects(pg.eraseBooking("b1"), { message: "Cancel and refund it first" });
+  assert.ok(!queries.some(q => /^UPDATE bookings|DELETE FROM bookings|^WITH gone/.test(q)), queries.join("\n"));
 });

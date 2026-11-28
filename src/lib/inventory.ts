@@ -1,12 +1,10 @@
 import type { Booking, RateOverride, Room, RoomBlock } from "./types";
 
 // Pure inventory and rate rules for instant room booking. Dates are YYYY-MM-DD; money is whole rupees.
-// Online fields (source "online", "expired" payments, holdExpiresAt, the onlineBooking switch) are read
-// through loose local shapes so this module stays free of runtime imports.
+// Type-only imports keep this module free of runtime dependencies. The onlineBooking setting is read through a
+// loose local shape until HotelSettings has it.
 
-const UNPAID = ["pending", "failed", "expired"];
-
-type HoldFields = { source?: string; paymentStatus?: string; holdExpiresAt?: string };
+const UNPAID: Booking["paymentStatus"][] = ["pending", "failed", "expired"];
 
 /** Each night from check-in up to (not including) check-out. */
 export function stayNights(checkin: string, checkout: string): string[] {
@@ -26,18 +24,22 @@ export function isWeekendNight(night: string): boolean {
 
 /** An online booking whose payment has not completed: hidden from staff lists, but it may still hold a room. */
 export function isUnpaidHold(b: Pick<Booking, "source" | "paymentStatus">): boolean {
-  const { source, paymentStatus } = b as HoldFields;
-  return source === "online" && UNPAID.includes(paymentStatus ?? "");
+  return b.source === "online" && UNPAID.includes(b.paymentStatus);
 }
 
-/** Whether a booking takes rooms right now: confirmed/checked-in, or an online payment still within its hold. */
+/**
+ * Whether a booking takes rooms right now: confirmed/checked-in, or an online payment still within its hold.
+ * A cancelled booking never does, even while its hold runs.
+ */
 export function occupies(b: Booking, now: Date): boolean {
   if (b.deletedAt || b.bookingStatus === "cancelled") return false;
   if ((b.roomsRequested ?? 1) <= 0) return false;
   if (b.bookingStatus === "confirmed" || b.bookingStatus === "checked-in") return true;
-  const { source, paymentStatus, holdExpiresAt } = b as HoldFields;
   return (
-    source === "online" && paymentStatus === "pending" && !!holdExpiresAt && Date.parse(holdExpiresAt) > now.getTime()
+    b.source === "online" &&
+    b.paymentStatus === "pending" &&
+    !!b.holdExpiresAt &&
+    Date.parse(b.holdExpiresAt) > now.getTime()
   );
 }
 

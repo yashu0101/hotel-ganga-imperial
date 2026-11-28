@@ -103,18 +103,43 @@ export interface Booking {
   roomType: string;
   /** The requested room's stable id, so the request still matches the room after a rename. Absent on older requests. */
   roomId?: string;
-  /** "staff" when staff added it from the dashboard (no guest notification); absent for website requests. */
-  source?: "staff";
+  /**
+   * "staff" when staff added it from the dashboard (no guest notification); "online" when the guest pays online
+   * (an instant booking); absent for website requests.
+   */
+  source?: "staff" | "online";
   checkin: string;
   checkout: string;
   guests: number;
+  /** Always 0 (requests carry no amount); online bookings use the `*Paise` fields. */
   amount: number;
-  paymentStatus: "pending" | "paid" | "failed" | "refunded";
+  paymentStatus: "pending" | "paid" | "failed" | "expired" | "refunded" | "partially-refunded";
   bookingStatus: "pending" | "confirmed" | "checked-in" | "checked-out" | "cancelled";
+  /** The Razorpay payment id of an online booking; "" otherwise. */
   paymentId: string;
   createdAt: string;
   /** Set while it is in Deleted (restorable for 30 days, then erased). */
   deletedAt?: string;
+  /** Online booking: its rooms are held for the guest until then while the payment is pending. */
+  holdExpiresAt?: string;
+  /** Online booking: the Razorpay order id. */
+  orderId?: string;
+  /** Online booking: the price quoted when the room was held, which is what the guest pays. */
+  price?: unknown;
+  /** Online booking, in paise: the quoted total, what is payable online, what was paid and what was refunded. */
+  amountTotalPaise?: number;
+  amountDuePaise?: number;
+  amountPaidPaise?: number;
+  amountRefundedPaise?: number;
+  refunds?: Refund[];
+}
+
+/** A refund of an online payment, made through Razorpay. */
+export interface Refund {
+  id: string;
+  amountPaise: number;
+  status: "pending" | "processed" | "failed";
+  createdAt: string;
 }
 
 /** One staff change, for the activity log. Never holds guest details: requests are named by their reference. */

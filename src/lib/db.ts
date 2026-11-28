@@ -18,6 +18,7 @@ import type {
 import { SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
 import { slugify } from "./validation";
+import { availableUnits, bookingMatchesRoom, isUnpaidHold } from "./inventory";
 
 // Storage has two interchangeable backends with identical behaviour:
 //   - Postgres (Neon) when DATABASE_URL is set, e.g. on Vercel;
@@ -36,6 +37,20 @@ export class StorageUnavailableError extends Error {
 }
 /** A change that clashes with stored content, which staff can fix in the form. Admin routes answer 409. */
 export class ConflictError extends Error {}
+/** No room of the type is left on some night of the stay (another guest took the last one). Routes answer 409. */
+export class SoldOutError extends ConflictError {
+  constructor() {
+    super("Sorry, this room has just been booked for these dates. Please choose other dates or another room.");
+    this.name = "SoldOutError";
+  }
+}
+/** A paid online booking can only be deleted or erased once it is cancelled or fully refunded. */
+export class PaidBookingError extends ConflictError {
+  constructor() {
+    super("Cancel and refund it first");
+    this.name = "PaidBookingError";
+  }
+}
 
 function getSQL() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -710,7 +725,24 @@ export async function deleteRoom(id: string): Promise<boolean> {
 // ============================================================
 // Bookings and the notification outbox (written in one transaction / one file write)
 // ============================================================
-type NewBooking = Omit<Booking, "id" | "createdAt" | "paymentId" | "paymentStatus" | "bookingStatus" | "source">;
+/** Payment fields are set by holdBooking() and the payment code, never by the caller. */
+type NewBooking = Omit<
+  Booking,
+  | "id"
+  | "createdAt"
+  | "paymentId"
+  | "paymentStatus"
+  | "bookingStatus"
+  | "source"
+  | "holdExpiresAt"
+  | "orderId"
+  | "price"
+  | "amountTotalPaise"
+  | "amountDuePaise"
+  | "amountPaidPaise"
+  | "amountRefundedPaise"
+  | "refunds"
+>;
 /** Staff-added bookings choose their status, are marked as staff and queue no guest notification. */
 export interface NewBookingOptions {
   status?: "pending" | "confirmed";
@@ -728,7 +760,7 @@ function mapBookingRow(r: Record<string, unknown>): Booking {
     gender: r.gender,
     roomType: r.room_type,
     roomId: r.room_id ? String(r.room_id) : undefined,
-    source: r.source === "staff" ? "staff" : undefined,
+    source: r.source === "staff" || r.source === "online" ? r.source : undefined,
     checkin: r.checkin,
     checkout: r.checkout,
     guests: r.guests,
@@ -743,6 +775,14 @@ function mapBookingRow(r: Record<string, unknown>): Booking {
     couponOffer: r.coupon_offer == null ? undefined : String(r.coupon_offer),
     createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : r.created_at,
     ...(r.deleted_at ? { deletedAt: isoString(r.deleted_at) } : {}),
+    ...(r.hold_expires_at ? { holdExpiresAt: isoString(r.hold_expires_at) } : {}),
+    ...(r.order_id ? { orderId: String(r.order_id) } : {}),
+    ...(r.price != null ? { price: typeof r.price === "string" ? JSON.parse(r.price) : r.price } : {}),
+    // BIGINT arrives from Neon as a string.
+    amountTotalPaise: Number(r.amount_total_paise ?? 0),
+    amountDuePaise: Number(r.amount_due_paise ?? 0),
+    amountPaidPaise: Number(r.amount_paid_paise ?? 0),
+    amountRefundedPaise: Number(r.amount_refunded_paise ?? 0),
   } as Booking);
 }
 /**
@@ -769,6 +809,14 @@ async function prepareBookingExtensions() {
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`;
     await sql`CREATE TABLE IF NOT EXISTS notification_outbox (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW())`;
     await sql`ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS last_attempt_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS hold_expires_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS order_id TEXT DEFAULT ''`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS price JSONB`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS amount_total_paise BIGINT DEFAULT 0`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS amount_due_paise BIGINT DEFAULT 0`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS amount_paid_paise BIGINT DEFAULT 0`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS amount_refunded_paise BIGINT DEFAULT 0`;
+    await sql`CREATE TABLE IF NOT EXISTS payment_refunds (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, amount_paise BIGINT NOT NULL, status TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())`;
   })().catch(error => {
     bookingSetup = undefined;
     throw error;
@@ -816,7 +864,7 @@ export async function getBookingByIdAndEmail(reference: string, email: string): 
     await prepareBookingExtensions();
     const sql = getSQL();
     const rows =
-      await sql`SELECT * FROM bookings WHERE id LIKE ${ref + "%"} AND LOWER(TRIM(email)) = ${wanted} AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`;
+      await sql`SELECT * FROM bookings WHERE id LIKE ${ref + "%"} AND LOWER(TRIM(email)) = ${wanted} AND deleted_at IS NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) ORDER BY created_at DESC LIMIT 1`;
     return rows[0] ? mapBookingRow(rows[0]) : null;
   }
   return (
@@ -895,17 +943,18 @@ export async function getBookings({
     await prepareBookingExtensions();
     const sql = getSQL();
     const rows = deleted
-      ? await sql`SELECT * FROM bookings WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC`
+      ? await sql`SELECT * FROM bookings WHERE deleted_at IS NOT NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) ORDER BY deleted_at DESC`
       : since
-        ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND (created_at >= ${since + "T00:00:00Z"} OR checkin >= ${since} OR checkout >= ${since} OR booking_status = ANY(${OPEN_STATUSES})) ORDER BY created_at DESC`
+        ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) AND (created_at >= ${since + "T00:00:00Z"} OR checkin >= ${since} OR checkout >= ${since} OR booking_status = ANY(${OPEN_STATUSES})) ORDER BY created_at DESC`
         : before
-          ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND (created_at < ${before} OR (created_at = ${before} AND id < ${beforeId})) ORDER BY created_at DESC, id DESC LIMIT ${limit}`
+          ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) AND (created_at < ${before} OR (created_at = ${before} AND id < ${beforeId})) ORDER BY created_at DESC, id DESC LIMIT ${limit}`
           : staysFrom && staysTo
-            ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND checkin <> '' AND checkin <= ${staysTo} AND COALESCE(NULLIF(checkout, ''), checkin) >= ${staysFrom} ORDER BY created_at DESC`
-            : await sql`SELECT * FROM bookings WHERE deleted_at IS NULL ORDER BY created_at DESC`;
+            ? await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) AND checkin <> '' AND checkin <= ${staysTo} AND COALESCE(NULLIF(checkout, ''), checkin) >= ${staysFrom} ORDER BY created_at DESC`
+            : await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND NOT (source = 'online' AND payment_status IN ('pending', 'failed', 'expired')) ORDER BY created_at DESC`;
     return rows.map(mapBookingRow);
   }
-  const all = readDB().bookings;
+  // Unpaid online holds are not requests staff answer: they stay out of every list (and /track).
+  const all = readDB().bookings.filter(b => !isUnpaidHold(b));
   if (deleted) return all.filter(b => b.deletedAt).sort((a, b) => b.deletedAt!.localeCompare(a.deletedAt!));
   const live = all
     .filter(b => !b.deletedAt)
@@ -976,6 +1025,192 @@ export async function updateBooking(id: string, updates: Pick<Booking, "bookingS
   writeDB(db);
   return booking;
 }
+/** An online booking whose payment is kept (not cancelled, not fully refunded): staff must not delete it. */
+function paidAndOpen(
+  b: Pick<Booking, "source" | "bookingStatus" | "amountPaidPaise" | "amountRefundedPaise">,
+): boolean {
+  const paid = b.amountPaidPaise ?? 0;
+  return b.source === "online" && paid > 0 && (b.amountRefundedPaise ?? 0) < paid && b.bookingStatus !== "cancelled";
+}
+async function refusePaidBooking(id: string) {
+  const sql = getSQL();
+  const rows =
+    await sql`SELECT source, booking_status, amount_paid_paise, amount_refunded_paise FROM bookings WHERE id = ${id}`;
+  const r = rows[0];
+  if (
+    r &&
+    paidAndOpen({
+      source: r.source,
+      bookingStatus: r.booking_status,
+      amountPaidPaise: Number(r.amount_paid_paise ?? 0),
+      amountRefundedPaise: Number(r.amount_refunded_paise ?? 0),
+    })
+  )
+    throw new PaidBookingError();
+}
+
+let holdSetup: Promise<void> | undefined;
+/** The hold statement reads rooms and room blocks, so their newer columns and the blocks table must exist. */
+async function prepareHolds() {
+  await prepareBookingExtensions();
+  await prepareRooms();
+  holdSetup ??= (async () => {
+    for (const statement of ROOM_BLOCKS.migrations ?? []) await getSQL().query(statement);
+  })().catch(error => {
+    holdSetup = undefined;
+    throw error;
+  });
+  await holdSetup;
+}
+/** The parts of the price quote a hold stores as amounts (the quote itself is stored whole). */
+type HoldQuote = { totalPaise: number; payNowPaise: number };
+/**
+ * Saves an online booking that holds its rooms for `holdMinutes` while the guest pays, but only when every night of
+ * the stay still has `roomsRequested` rooms free; otherwise throws SoldOutError and saves nothing. It is hidden from
+ * staff until paid and queues no notification. Postgres locks the room for the transaction and inserts only when the
+ * guard holds; the JSON store checks and writes in one synchronous step.
+ */
+export async function holdBooking(
+  b: NewBooking & { price: HoldQuote },
+  { holdMinutes, now = new Date() }: { holdMinutes: number; now?: Date },
+): Promise<Booking> {
+  const id = crypto.randomUUID(),
+    rooms = b.roomsRequested ?? 1,
+    roomId = b.roomId ?? "";
+  const booking: Booking = {
+    ...b,
+    id,
+    roomsRequested: rooms,
+    createdAt: now.toISOString(),
+    paymentId: "",
+    paymentStatus: "pending",
+    bookingStatus: "pending",
+    source: "online",
+    holdExpiresAt: new Date(now.getTime() + holdMinutes * 60_000).toISOString(),
+    amountTotalPaise: b.price.totalPaise,
+    amountDuePaise: b.price.payNowPaise,
+    amountPaidPaise: 0,
+    amountRefundedPaise: 0,
+  };
+  if (IS_POSTGRES) {
+    await prepareHolds();
+    const sql = getSQL();
+    // Nights are compared as text with the TEXT checkin/checkout columns. A booking saved before roomId existed
+    // counts against the room whose current name it carries. A room that no longer exists has no nights: sold out.
+    const [, inserted] = await sql.transaction([
+      sql`SELECT pg_advisory_xact_lock(hashtext('room:' || ${roomId}))`,
+      sql`INSERT INTO bookings (
+        id, name, mobile, email, city, country, gender, room_type, checkin, checkout, guests, amount,
+        payment_status, booking_status, payment_id, created_at, rooms_requested, special_requests, room_id, source, coupon_code, coupon_offer,
+        hold_expires_at, order_id, price, amount_total_paise, amount_due_paise, amount_paid_paise, amount_refunded_paise)
+      SELECT ${id}, ${b.name}, ${b.mobile}, ${b.email}, ${b.city}, ${b.country}, ${b.gender}, ${b.roomType}, ${b.checkin}, ${b.checkout}, ${b.guests}::int, ${b.amount}::int,
+        'pending', 'pending', '', ${booking.createdAt}::timestamptz, ${rooms}::int, ${b.specialRequests ?? ""}, ${roomId}, 'online', ${b.couponCode ?? ""}, ${b.couponOffer ?? ""},
+        ${booking.holdExpiresAt}::timestamptz, '', ${JSON.stringify(b.price)}::jsonb, ${booking.amountTotalPaise}::bigint, ${booking.amountDuePaise}::bigint, 0, 0
+      WHERE (
+        SELECT MIN(free) FROM (SELECT r.inventory
+          - (SELECT COALESCE(SUM(k.units), 0) FROM room_blocks k
+              WHERE k.room_id = ${roomId} AND k.from_date <= to_char(n.night, 'YYYY-MM-DD') AND k.to_date > to_char(n.night, 'YYYY-MM-DD'))
+          - (SELECT COALESCE(SUM(b.rooms_requested), 0) FROM bookings b
+              WHERE b.deleted_at IS NULL AND b.rooms_requested > 0
+                AND (b.room_id = ${roomId} OR (b.room_id = '' AND b.room_type = r.name))
+                AND b.checkin <= to_char(n.night, 'YYYY-MM-DD') AND b.checkout > to_char(n.night, 'YYYY-MM-DD')
+                AND (b.booking_status IN ('confirmed', 'checked-in')
+                  OR (b.source = 'online' AND b.payment_status = 'pending' AND b.hold_expires_at > NOW() AND b.booking_status <> 'cancelled'))) AS free
+        FROM rooms r, generate_series(${b.checkin}::date, ${b.checkout}::date - 1, '1 day') AS n(night)
+        WHERE r.idx::text = ${roomId}) AS nights
+      ) >= ${rooms}
+      RETURNING id`,
+    ]);
+    if (!inserted?.length) throw new SoldOutError();
+    return booking;
+  }
+  const db = readDB();
+  const room = db.config.rooms.find(r => r.id === roomId);
+  // An empty stay or a room that no longer exists has no free nights, as in the Postgres guard.
+  const free =
+    room && b.checkin < b.checkout
+      ? availableUnits({
+          room,
+          blocks: db.roomBlocks ?? [],
+          bookings: db.bookings,
+          checkin: b.checkin,
+          checkout: b.checkout,
+          now,
+        })
+      : 0;
+  if (free < rooms) throw new SoldOutError();
+  db.bookings.push(booking);
+  writeDB(db);
+  return booking;
+}
+/** Stores the Razorpay order created for a hold. */
+export async function setBookingOrder(id: string, orderId: string): Promise<void> {
+  if (IS_POSTGRES) {
+    await prepareBookingExtensions();
+    const sql = getSQL();
+    await sql`UPDATE bookings SET order_id = ${orderId} WHERE id = ${id}`;
+    return;
+  }
+  const db = readDB();
+  const booking = db.bookings.find(b => b.id === id);
+  if (!booking) return;
+  booking.orderId = orderId;
+  writeDB(db);
+}
+/** Releases a hold whose payment failed or ran out. Anything no longer pending (e.g. already paid) is left alone. */
+export async function endHold(id: string, paymentStatus: "failed" | "expired"): Promise<void> {
+  if (IS_POSTGRES) {
+    await prepareBookingExtensions();
+    const sql = getSQL();
+    await sql`UPDATE bookings SET payment_status = ${paymentStatus} WHERE id = ${id} AND source = 'online' AND payment_status = 'pending'`;
+    return;
+  }
+  const db = readDB();
+  const booking = db.bookings.find(b => b.id === id && b.source === "online" && b.paymentStatus === "pending");
+  if (!booking) return;
+  booking.paymentStatus = paymentStatus;
+  writeDB(db);
+}
+/** The booking a Razorpay order belongs to, even one in Deleted, so a payment for it is never lost. */
+export async function getBookingByOrderId(orderId: string): Promise<Booking | null> {
+  if (!orderId) return null;
+  if (IS_POSTGRES) {
+    await prepareBookingExtensions();
+    const sql = getSQL();
+    const rows = await sql`SELECT * FROM bookings WHERE order_id = ${orderId} LIMIT 1`;
+    return rows[0] ? mapBookingRow(rows[0]) : null;
+  }
+  return readDB().bookings.find(b => b.orderId === orderId) ?? null;
+}
+/**
+ * What takes rooms between `from` and `to` (exclusive): the rooms (one, with `roomId`), their blocks, and the
+ * bookings not in Deleted whose stay overlaps, unpaid holds included. Callers decide what occupies with occupies().
+ */
+export async function getOccupancy({
+  roomId,
+  from,
+  to,
+}: {
+  roomId?: string;
+  from: string;
+  to: string;
+}): Promise<{ rooms: Room[]; blocks: RoomBlock[]; bookings: Booking[] }> {
+  const rooms = (await getRooms()).filter(r => !roomId || r.id === roomId);
+  const ids = new Set(rooms.map(r => r.id));
+  const blocks = (await getRoomBlocks()).filter(k => ids.has(k.roomId) && k.from < to && k.to > from);
+  let overlapping: Booking[];
+  if (IS_POSTGRES) {
+    await prepareBookingExtensions();
+    const sql = getSQL();
+    overlapping = (
+      await sql`SELECT * FROM bookings WHERE deleted_at IS NULL AND checkin < ${to} AND checkout > ${from} ORDER BY created_at`
+    ).map(mapBookingRow);
+  } else
+    overlapping = readDB().bookings.filter(b => !b.deletedAt && !!b.checkin && b.checkin < to && b.checkout > from);
+  const bookings = overlapping.filter(b => rooms.some(r => bookingMatchesRoom(b, r)));
+  return { rooms, blocks, bookings };
+}
+
 /**
  * Moves a request to Deleted. It disappears from the dashboard and tracking, its queued notification waits unsent,
  * and it can be restored for 30 days before the retention job erases it.
@@ -984,12 +1219,14 @@ export async function deleteBooking(id: string): Promise<boolean> {
   if (IS_POSTGRES) {
     await prepareBookingExtensions();
     const sql = getSQL();
+    await refusePaidBooking(id);
     const rows = await sql`UPDATE bookings SET deleted_at = NOW() WHERE id = ${id} AND deleted_at IS NULL RETURNING id`;
     return rows.length > 0;
   }
   const db = readDB();
   const booking = db.bookings.find(x => x.id === id && !x.deletedAt);
   if (!booking) return false;
+  if (paidAndOpen(booking)) throw new PaidBookingError();
   booking.deletedAt = new Date().toISOString();
   writeDB(db);
   return true;
@@ -1024,12 +1261,15 @@ export async function eraseBooking(id: string): Promise<boolean> {
   if (IS_POSTGRES) {
     await prepareBookingExtensions();
     const sql = getSQL();
+    await refusePaidBooking(id);
     const rows =
       await sql`WITH gone AS (DELETE FROM bookings WHERE id = ${id} AND deleted_at IS NOT NULL RETURNING id), events AS (DELETE FROM notification_outbox WHERE booking_id IN (SELECT id FROM gone)) SELECT COUNT(*)::int AS n FROM gone`;
     return Number(rows[0]?.n ?? 0) > 0;
   }
   const db = readDB();
-  if (!db.bookings.some(x => x.id === id && x.deletedAt)) return false;
+  const booking = db.bookings.find(x => x.id === id && x.deletedAt);
+  if (!booking) return false;
+  if (paidAndOpen(booking)) throw new PaidBookingError();
   db.bookings = db.bookings.filter(x => x.id !== id);
   db.notificationJobs = db.notificationJobs!.filter(j => j.bookingId !== id);
   writeDB(db);
