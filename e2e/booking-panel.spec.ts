@@ -192,6 +192,21 @@ test.describe("at 1440x900", () => {
     expect(saved(name).guests).toBe(20);
   });
 
+  test("clearing a date shows its prompt, and the browser blocks saving", async ({ page }) => {
+    let posts = 0;
+    page.on("request", r => {
+      if (r.method() === "POST" && new URL(r.url()).pathname === "/api/bookings") posts++;
+    });
+    await openNewBooking(page);
+    await page.locator("#bk-checkout").fill("");
+    await expect(summary(page)).toContainText("Choose check-out");
+    await page.locator("#bk-checkin").fill("");
+    await expect(summary(page)).toContainText("Choose a date");
+    await page.getByRole("button", { name: "Add booking" }).click();
+    await expect(page.getByRole("dialog", { name: "New booking" })).toBeVisible();
+    expect(posts).toBe(0);
+  });
+
   test("dining caps guests at 20", async ({ page }) => {
     await openNewBooking(page);
     await page.locator("label.adm-type-card", { hasText: "Dining enquiry" }).click();
@@ -272,8 +287,8 @@ test.describe("at 1440x900", () => {
   test("the panel is named in Hindi when the admin language is Hindi", async ({ page }) => {
     await signIn(page);
     await page.evaluate(() => localStorage.setItem("lang", "hi"));
-    await page.goto("/admin#requests");
     await page.reload();
+    await page.evaluate(() => (location.hash = "#requests"));
     await page.getByRole("button", { name: "नई बुकिंग" }).click();
     const dialog = page.getByRole("dialog", { name: "नई बुकिंग" });
     await expect(dialog.getByRole("heading", { name: "नई बुकिंग" })).toBeVisible();
@@ -391,7 +406,10 @@ test.describe("many long packages", () => {
       await page.locator("label.adm-type-card", { hasText: longWord }).click();
       await expect(summary(page)).toContainText(longWord);
 
-      expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
+      // The drawer body (overflow-y:auto) absorbs horizontal overflow, so the dialog alone never reports it.
+      for (const el of [dialog, page.locator(".adm-drawer-body"), summary(page)]) {
+        expect(await el.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const outside = await page.evaluate(() => {
         const bad: string[] = [];
@@ -406,6 +424,7 @@ test.describe("many long packages", () => {
       });
       expect(outside).toEqual([]);
 
+      await page.screenshot({ path: `test-results/booking-panel/long-names-${width}.png` });
       await expectFocusClearsSummary(page);
 
       await page.locator(".adm-drawer-body").evaluate(b => (b.scrollTop = b.scrollHeight));

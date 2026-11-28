@@ -120,7 +120,8 @@ export function roomsRequested(requests: { roomType: string; roomsRequested?: nu
   return requests.reduce((n, b) => n + (isRoomStay(b) ? b.roomsRequested || 1 : 0), 0);
 }
 /** The booking form's value for a room. The calendar uses it too, so a filtered day opens the form on that room. */
-export const roomValue = (r: { id?: string; name: string }) => "room:" + (r.id || r.name);
+export const ROOM_PREFIX = "room:";
+export const roomValue = (r: { id?: string; name: string }) => ROOM_PREFIX + (r.id || r.name);
 
 /** A whole number within [min, max] for the booking steppers; anything unreadable becomes min. */
 export function clampCount(value: string | number, min: number, max: number) {

@@ -13,6 +13,7 @@ import {
   hotelDay,
   localeFor,
   PACKAGE_PREFIX,
+  ROOM_PREFIX,
   roomValue,
   stepCount,
   stepperBounds,
@@ -144,14 +145,14 @@ export default function BookingForm({
 
   // Room stays need a check-out after check-in; moving check-in past it moves check-out along.
   const setCheckin = (day: string) =>
-    setValues(v => ({ ...v, checkin: day, checkout: v.checkout > day ? v.checkout : addDays(day, 1) }));
+    setValues(v => ({ ...v, checkin: day, checkout: !day || v.checkout > day ? v.checkout : addDays(day, 1) }));
   // Leaving an event for a room or dining keeps the guest count inside the lower limit; choosing a room keeps the
   // number of rooms inside its limit.
   const setType = (type: string) =>
     setValues(v => {
       const isEvent = type === HALL || type.startsWith(PACKAGE_PREFIX);
       const max = isEvent ? LIMITS.eventGuests[1] : LIMITS.guests[1];
-      const rooms = type.startsWith("room:")
+      const rooms = type.startsWith(ROOM_PREFIX)
         ? { roomsRequested: String(clampCount(v.roomsRequested, ...LIMITS.rooms)) }
         : {};
       return { ...v, ...rooms, type, guests: String(clampCount(v.guests, 1, max)) };

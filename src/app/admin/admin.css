@@ -1376,7 +1376,8 @@
   overflow-y: auto;
   padding: 8px 24px 24px;
 }
-/* The booking summary sticks to the top of the body; keep keyboard focus from scrolling under it. */
+/* The booking summary sticks to the top of the body; keep keyboard focus from scrolling under it. This must stay at
+   least as tall as the summary, which is why its name is clamped to 2 lines (see .adm-booking-summary .what strong). */
 .adm-drawer.booking .adm-drawer-body {
   scroll-padding-top: 150px;
 }
@@ -1514,6 +1515,15 @@
 }
 .adm-booking-summary .what {
   font-size: 1.05rem;
+}
+/* A long name wraps and stops at 2 lines, so the summary stays within the body's scroll-padding-top (150px). */
+.adm-booking-summary .what strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .adm-booking-summary .what .adm-icon {
   color: var(--a-accent);
