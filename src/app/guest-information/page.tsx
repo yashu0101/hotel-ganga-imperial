@@ -1,14 +1,20 @@
 import { canonical } from "@/lib/seo";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
-import { HOTEL_INFORMATION as info, GUEST_FAQS } from "@/lib/hotel-content";
+import { GUEST_FAQS } from "@/lib/hotel-content";
+import { getSettings } from "@/lib/db";
+import Icon from "@/components/Icon";
 export const metadata = {
   ...canonical("/guest-information"),
   title: "Guest information & policies | Hotel Ganga Imperial",
   description:
     "How reservation requests work at Hotel Ganga Imperial, plus cancellation, payment, children, identification and accessibility information.",
 };
-export default function Guide() {
+// Policies are edited under Admin → Settings: static, refreshed every 5 minutes and right after a change.
+export const revalidate = 300;
+
+export default async function Guide() {
+  const info = await getSettings();
   return (
     <InteriorShell>
       <div className="wrap guide-page">
@@ -66,7 +72,7 @@ export default function Guide() {
         </div>
         <div className="guide-actions">
           <Link className="btn btn-solid" href="/book" data-reserve-cta>
-            Request a reservation <span aria-hidden="true">↗</span>
+            Request a reservation <Icon name="arrow-right" position="end" />
           </Link>
           <Link href="/contact">Contact & location</Link>
         </div>

@@ -14,11 +14,24 @@ export function validDate(value: unknown): value is string {
     new Date(value).toISOString().slice(0, 10) === value
   );
 }
+/** Requests can be made up to two years ahead, for at most 90 nights. */
+export const MAX_DAYS_AHEAD = 730,
+  MAX_NIGHTS = 90;
+/** The ISO date `days` after an ISO date; "" when the input isn't one (e.g. a date still being typed). */
+export function addDaysISO(iso: string, days: number) {
+  if (!validDate(iso)) return "";
+  return new Date(Date.parse(iso + "T00:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
+}
 export function dateError(checkin: unknown, checkout: unknown, overnight: boolean) {
-  if (!validDate(checkin) || checkin < hotelToday()) return "Choose a valid arrival or event date today or later.";
+  const today = hotelToday();
+  if (!validDate(checkin) || checkin < today) return "Choose a valid arrival or event date today or later.";
+  if (checkin > addDaysISO(today, MAX_DAYS_AHEAD))
+    return "Requests can be made up to two years ahead. Please choose an earlier date.";
   if (overnight && !checkout) return "Choose a check-out date.";
   if (checkout && (!validDate(checkout) || checkout <= checkin))
     return "The end date must be after the arrival or event date.";
+  if (checkout && checkout > addDaysISO(checkin, MAX_NIGHTS))
+    return `Requests can cover up to ${MAX_NIGHTS} nights. For a longer stay, please contact the hotel.`;
   return "";
 }
 /** Same rule in the browser and on the server: 10–15 digits, with only + space ( ) - as separators. */
@@ -59,7 +72,23 @@ type CouponOffer = {
   validFrom: string;
   validTo: string;
   active: boolean;
+  /** Days between today and arrival the offer needs (0 or absent: none). */
+  minAdvanceDays?: number;
+  /** Nights the stay must cover (0 or absent: none). */
+  minNights?: number;
 };
+const nightsBetween = (checkin: string, checkout: string) =>
+  Math.round((Date.parse(checkout + "T00:00:00Z") - Date.parse(checkin + "T00:00:00Z")) / 86_400_000);
+/** Why the requested dates don't meet the offer's conditions, or "" when they do. */
+export function offerConditionError(offer: CouponOffer, stay: { checkin: string; checkout: string }, today: string) {
+  const notice = offer.minAdvanceDays ?? 0;
+  if (notice > 0 && stay.checkin < addDaysISO(today, notice))
+    return `The ${offer.title} offer needs your arrival to be at least ${notice} days from today.`;
+  const nights = offer.minNights ?? 0;
+  if (nights > 0 && (!stay.checkout || nightsBetween(stay.checkin, stay.checkout) < nights))
+    return `The ${offer.title} offer needs a stay of at least ${nights} nights.`;
+  return "";
+}
 export const normalizeCoupon = (value: unknown) => cleanText(value, 30).toUpperCase();
 /** An active offer whose code matches (case-insensitive) and whose validity window includes `today`. */
 export function findCoupon<T extends CouponOffer>(offers: T[], code: string, today = hotelToday()): T | null {
@@ -79,4 +108,93 @@ export function findCoupon<T extends CouponOffer>(offers: T[], code: string, tod
 export function couponPercent(offer: Pick<CouponOffer, "discount">) {
   const pct = Number(offer.discount.match(/(\d{1,2})\s*%/)?.[1] ?? 0);
   return pct > 0 && pct < 100 ? pct : 0;
+}
+export interface Coupon {
+  code: string;
+  /** The offer's title. */
+  title: string;
+  /** From the offer's badge; 0 when it is not a percentage. */
+  percent: number;
+}
+/**
+ * What an entered offer code means, for the website form and staff alike: null when none was entered, otherwise the
+ * matching current offer or an error to show. With the requested dates, the offer's conditions are checked too.
+ */
+export function resolveCoupon(
+  offers: CouponOffer[],
+  entered: unknown,
+  today = hotelToday(),
+  stay?: { checkin: string; checkout: string },
+): null | { error: string } | { coupon: Coupon } {
+  const code = normalizeCoupon(entered);
+  if (!code) return null;
+  const offer = findCoupon(offers, code, today);
+  if (!offer) return { error: "That offer code is not valid or has expired." };
+  const condition = stay ? offerConditionError(offer, stay, today) : "";
+  if (condition) return { error: condition };
+  return { coupon: { code, title: offer.title, percent: couponPercent(offer) } };
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The guest's name, phone and optional email: "" when valid, otherwise the message to show. */
+export function contactError({ name, mobile, email }: { name: string; mobile: string; email: string }) {
+  if (!name) return "Enter your full name.";
+  const phone = phoneError(mobile);
+  if (phone) return phone;
+  if (email && !EMAIL.test(email)) return "Enter a valid email address, or leave it blank.";
+  return "";
+}
+
+export type StayRoom = { id?: string; name: string; hidden?: boolean };
+export type StayPackage = { name: string; active: boolean };
+export interface Stay {
+  /** The room's current name, or the event / dining choice. */
+  roomType: string;
+  roomId?: string;
+  /** 0 for events and dining. */
+  roomsRequested: number;
+  checkin: string;
+  checkout: string;
+  guests: number;
+  event: boolean;
+}
+/**
+ * What is being requested and when, with the website's rules: a visible room (by id, else by name), the banquet hall,
+ * an active banquet package or a dining enquiry; 1–10 rooms; valid dates from today; 1–20 guests (1–300 for events).
+ * Used by the public form and by staff adding a booking, so both follow the same rules.
+ */
+export function resolveStay(
+  b: Record<string, unknown>,
+  rooms: StayRoom[],
+  packages: StayPackage[],
+): { error: string } | { stay: Stay } {
+  const roomType = cleanText(b.roomType, 150),
+    roomId = cleanText(b.roomId, 80);
+  // Rooms are matched by id (the form sends it), so a rename between loading the form and sending it is harmless.
+  const room = rooms.find(r => !r.hidden && (roomId ? r.id === roomId : r.name === roomType));
+  const pkg = packages.find(p => p.active && "Banquet - " + p.name === roomType);
+  // A matched room is a room stay, whatever else the request names, so it keeps the room guest limit.
+  const event = !room && (roomType === "Banquet hall" || !!pkg);
+  if (!room && !event && roomType !== "Dining enquiry")
+    return { error: "Please choose an available room or enquiry type." };
+  const roomsRequested = room ? Number(b.roomsRequested ?? 1) : 0;
+  if (room && (!Number.isInteger(roomsRequested) || roomsRequested < 1 || roomsRequested > 10))
+    return { error: "Request between 1 and 10 rooms." };
+  const error = dateError(b.checkin, b.checkout, !!room);
+  if (error) return { error };
+  const guests = Number(b.guests),
+    maximum = event ? 300 : 20;
+  if (!Number.isInteger(guests) || guests < 1 || guests > maximum)
+    return { error: "Enter a guest count between 1 and " + maximum + "." };
+  return {
+    stay: {
+      roomType: room ? room.name : roomType,
+      ...(room?.id ? { roomId: room.id } : {}),
+      roomsRequested,
+      checkin: b.checkin as string,
+      checkout: typeof b.checkout === "string" ? b.checkout : "",
+      guests,
+      event,
+    },
+  };
 }

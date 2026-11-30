@@ -2,17 +2,26 @@
 // limits; anything else in a request body is rejected, so the admin API cannot write
 // arbitrary fields (ids, timestamps, unknown keys) into storage.
 export type Rule =
-  | { type: "string"; max: number; required?: boolean; default?: string }
+  | { type: "string"; max: number; required?: boolean; default?: string; email?: boolean }
   | { type: "boolean"; default: boolean }
   | { type: "int"; min: number; max: number; default: number }
   | { type: "date" }
   | { type: "enum"; values: readonly string[]; default: string }
   | { type: "list"; maxItems: number; itemMax: number }
-  | { type: "imagePath"; default: string };
+  | { type: "imagePath"; default: string }
+  /** A web-address segment. Input is normalised ("Deluxe King" → "deluxe-king"); "" means "choose one for me". */
+  | { type: "slug"; max: number };
 export type Schema = Record<string, Rule>;
 export type Parsed = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Lower-case words joined by hyphens, as used in web addresses: "Deluxe Room" → "deluxe-room". */
+export const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 function check(key: string, rule: Rule, value: unknown): { value: unknown } | { error: string } {
   switch (rule.type) {
@@ -20,6 +29,7 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
       if (typeof value !== "string") return { error: `${key} must be text` };
       const v = value.trim();
       if (rule.required && !v) return { error: `${key} is required` };
+      if (rule.email && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `${key} must be an email address` };
       return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
     }
     case "boolean":
@@ -45,6 +55,12 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
         return { error: `${key} must be a list of up to ${rule.maxItems} short items` };
       return { value: value.map((i: string) => i.trim()).filter(Boolean) };
     }
+    case "slug": {
+      if (typeof value !== "string") return { error: `${key} must be text` };
+      const v = slugify(value.trim());
+      if (value.trim() && !v) return { error: `${key} must contain letters or numbers` };
+      return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
+    }
     case "imagePath":
       return typeof value === "string" && /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i.test(value)
         ? { value }
@@ -56,6 +72,7 @@ function fallback(rule: Rule): unknown {
   if (rule.type === "date") return "";
   if (rule.type === "list") return [];
   if (rule.type === "string") return rule.default ?? "";
+  if (rule.type === "slug") return "";
   return rule.default;
 }
 
@@ -83,11 +100,23 @@ export function parseInput(schema: Schema, body: unknown, { partial = false } = 
 
 export const ROOM_SCHEMA: Schema = {
   name: { type: "string", max: 80, required: true },
+  /** "" when adding: made from the name. "" when editing: the current address is kept. */
+  slug: { type: "slug", max: 80 },
   text: { type: "string", max: 600 },
   image: { type: "imagePath", default: "/images/image-49.jpeg" },
   rate: { type: "string", max: 40 },
+  /** The rate is sample content (listed in the launch checklist until staff untick it). */
+  sampleRate: { type: "boolean", default: false },
   sample: { type: "boolean", default: false },
   hidden: { type: "boolean", default: false },
+  size: { type: "string", max: 80 },
+  bed: { type: "string", max: 80 },
+  occupancy: { type: "string", max: 80 },
+  bathroom: { type: "string", max: 80 },
+  location: { type: "string", max: 120 },
+  view: { type: "string", max: 80 },
+  inRoom: { type: "list", maxItems: 20, itemMax: 80 },
+  services: { type: "list", maxItems: 20, itemMax: 80 },
 };
 export const OFFER_SCHEMA: Schema = {
   title: { type: "string", max: 100, required: true },
@@ -97,6 +126,9 @@ export const OFFER_SCHEMA: Schema = {
   validFrom: { type: "date" },
   validTo: { type: "date" },
   active: { type: "boolean", default: true },
+  minAdvanceDays: { type: "int", min: 0, max: 365, default: 0 },
+  minNights: { type: "int", min: 0, max: 30, default: 0 },
+  sample: { type: "boolean", default: false },
 };
 export const BANQUET_SCHEMA: Schema = {
   name: { type: "string", max: 100, required: true },
@@ -105,6 +137,7 @@ export const BANQUET_SCHEMA: Schema = {
   price: { type: "string", max: 40 },
   includes: { type: "list", maxItems: 20, itemMax: 80 },
   active: { type: "boolean", default: true },
+  sample: { type: "boolean", default: false },
 };
 export const DINING_CATEGORIES = ["breakfast", "lunch", "dinner", "room-service", "event-catering"] as const;
 export const DINING_SCHEMA: Schema = {
@@ -113,6 +146,24 @@ export const DINING_SCHEMA: Schema = {
   price: { type: "string", max: 40 },
   category: { type: "enum", values: DINING_CATEGORIES, default: "dinner" },
   active: { type: "boolean", default: true },
+  sample: { type: "boolean", default: false },
+};
+/** Hotel policies and privacy facts (Admin → Settings). Always saved as partial updates. */
+export const SETTINGS_SCHEMA: Schema = {
+  checkIn: { type: "string", max: 40 },
+  checkOut: { type: "string", max: 40 },
+  cancellation: { type: "string", max: 400 },
+  deposits: { type: "string", max: 400 },
+  children: { type: "string", max: 400 },
+  identification: { type: "string", max: 400 },
+  accessibility: { type: "string", max: 400 },
+  responseTime: { type: "string", max: 80 },
+  legalEntity: { type: "string", max: 150 },
+  privacyContactName: { type: "string", max: 100 },
+  privacyContactEmail: { type: "string", max: 150, email: true },
+  retentionMonths: { type: "int", min: 0, max: 120, default: 0 },
+  providers: { type: "list", maxItems: 10, itemMax: 120 },
+  privacyLastUpdated: { type: "string", max: 40 },
 };
 export const REVIEW_SCHEMA: Schema = {
   name: { type: "string", max: 80, required: true },
