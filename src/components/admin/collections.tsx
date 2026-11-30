@@ -1,7 +1,8 @@
 import type { CollectionConfig } from "./CollectionEditor";
 import { DINING_CATEGORIES } from "@/lib/validation";
 import { rateText } from "@/lib/reservation";
-import type { Room, Offer, BanquetPackage, DiningOption, Review } from "@/lib/types";
+import { TEAM_PHOTOS } from "@/lib/config";
+import type { Room, Offer, BanquetPackage, DiningOption, Review, TeamMember } from "@/lib/types";
 
 // Admin editor configuration per collection. Field limits mirror src/lib/validation.ts,
 // which the API enforces. Labels follow the admin's language; placeholders are English
@@ -352,6 +353,48 @@ export const COLLECTIONS = (t: T, locale: string) => ({
     ],
     toggle: { key: "active", label: t("admin.c.onSite") },
   } satisfies CollectionConfig<DiningOption & Record<string, unknown>>,
+  team: {
+    endpoint: "/api/team",
+    addLabel: t("admin.addMember"),
+    newTitle: t("admin.newMember"),
+    editTitle: t("admin.editMember"),
+    intro: t("admin.teamNote"),
+    empty: t("admin.emptyTeam"),
+    fields: [
+      { key: "name", label: t("admin.f.name"), kind: "text", required: true, placeholder: "Dinesh Ji" },
+      { key: "role", label: t("admin.f.role"), kind: "text", placeholder: "General Manager" },
+      { key: "phone", label: t("admin.f.phone"), kind: "text", placeholder: "+91 96218 50293" },
+      {
+        key: "position",
+        label: t("admin.f.position"),
+        kind: "number",
+        min: 0,
+        max: 99,
+        defaultValue: 0,
+        hint: t("admin.h.position"),
+      },
+      {
+        key: "image",
+        label: t("admin.f.teamPhoto"),
+        kind: "image",
+        defaultValue: "",
+        hint: t("admin.h.teamPhoto"),
+        options: [
+          { value: "", label: t("admin.noPhoto") },
+          ...TEAM_PHOTOS.map(p => ({ value: p.src, label: p.caption })),
+        ],
+      },
+      { key: "active", label: t("admin.f.activeMember"), kind: "checkbox", defaultValue: true },
+    ],
+    itemName: m => m.name,
+    subtitle: m => m.role,
+    image: m => m.image || undefined,
+    columns: [
+      { label: t("admin.f.phone"), cell: m => m.phone || "–" },
+      { label: t("admin.f.position"), cell: m => m.position, numeric: true },
+    ],
+    toggle: { key: "active", label: t("admin.c.onSite") },
+  } satisfies CollectionConfig<TeamMember & Record<string, unknown>>,
   reviews: {
     endpoint: "/api/reviews",
     addLabel: t("admin.addReview"),

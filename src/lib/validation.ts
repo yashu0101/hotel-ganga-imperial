@@ -8,7 +8,7 @@ export type Rule =
   | { type: "date" }
   | { type: "enum"; values: readonly string[]; default: string }
   | { type: "list"; maxItems: number; itemMax: number }
-  | { type: "imagePath"; default: string }
+  | { type: "imagePath"; default: string; /** "" is allowed (no photo). */ optional?: boolean }
   /** A web-address segment. Input is normalised ("Deluxe King" → "deluxe-king"); "" means "choose one for me". */
   | { type: "slug"; max: number };
 export type Schema = Record<string, Rule>;
@@ -62,6 +62,7 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
       return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
     }
     case "imagePath":
+      if (rule.optional && value === "") return { value };
       return typeof value === "string" && /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i.test(value)
         ? { value }
         : { error: `${key} must be an image in /images/` };
@@ -148,6 +149,15 @@ export const DINING_SCHEMA: Schema = {
   category: { type: "enum", values: DINING_CATEGORIES, default: "dinner" },
   active: { type: "boolean", default: true },
   sample: { type: "boolean", default: false },
+};
+/** “Meet our team” on the Contact page (Admin → Team). No photo shows the person's initials. */
+export const TEAM_SCHEMA: Schema = {
+  name: { type: "string", max: 80, required: true },
+  role: { type: "string", max: 100 },
+  phone: { type: "string", max: 25 },
+  image: { type: "imagePath", default: "", optional: true },
+  active: { type: "boolean", default: true },
+  position: { type: "int", min: 0, max: 99, default: 0 },
 };
 /** Hotel policies and privacy facts (Admin → Settings). Always saved as partial updates. */
 export const SETTINGS_SCHEMA: Schema = {

@@ -16,6 +16,7 @@ export type Section =
   | "offers"
   | "banquet"
   | "dining"
+  | "team"
   | "reviews"
   | "analytics"
   | "activity"
@@ -40,6 +41,7 @@ export const NAV: { group: string; items: { id: Section; icon: IconName }[] }[] 
       { id: "offers", icon: "offers" },
       { id: "banquet", icon: "banquet" },
       { id: "dining", icon: "dining" },
+      { id: "team", icon: "guests" },
       { id: "reviews", icon: "reviews" },
     ],
   },

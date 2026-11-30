@@ -1,4 +1,4 @@
-import type { RoomSpecification, SiteConfig } from "./types";
+import type { RoomSpecification, SiteConfig, TeamMember } from "./types";
 
 /** Room facts the hotel has not approved yet ("" is hidden from guests and listed in the launch checklist). */
 export const unknownFacts = (): RoomSpecification => ({
@@ -130,6 +130,60 @@ export const PHOTOS = {
 
 /** Images that are drawings rather than photographs, so their disclosure says "illustration". */
 export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
+
+/**
+ * Square photos for the Contact page's team cards (the hotel's own, published with the client's approval, December
+ * 2026). Staff choose from these in Admin → Team; a new photo is added here by a developer.
+ */
+export const TEAM_PHOTOS = [
+  { src: "/images/team-gm.jpeg", caption: "Dinesh Ji, General Manager" },
+  { src: "/images/team-founder.jpeg", caption: "Ashfaque Ahmed, Founder" },
+  { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
+] as const;
+
+/** The team shown until staff change it (Admin → Team). Fixed ids, so the seed is recognisable and never doubled. */
+export const DEFAULT_TEAM: TeamMember[] = [
+  {
+    id: "team-gm",
+    name: "Dinesh Ji",
+    role: "General Manager",
+    phone: "+91 6388360881",
+    image: "/images/team-gm.jpeg",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  },
+  {
+    id: "team-md",
+    name: "Bushra Ashfaque",
+    role: "Managing Director",
+    phone: "+91 6388360881",
+    image: "",
+    active: true,
+    position: 2,
+    createdAt: "2026-12-01T00:00:01.000Z",
+  },
+  {
+    id: "team-founder",
+    name: "Ashfaque Ahmed",
+    role: "Founder, Atlas Tour & Travels (Est. 1983)",
+    phone: "+91 9616074995",
+    image: "/images/team-founder.jpeg",
+    active: true,
+    position: 3,
+    createdAt: "2026-12-01T00:00:02.000Z",
+  },
+  {
+    id: "team-front-desk",
+    name: "Our front desk team",
+    role: "Reception and reservations",
+    phone: "+91 96218 50293",
+    image: "/images/team-front-desk.jpeg",
+    active: true,
+    position: 4,
+    createdAt: "2026-12-01T00:00:03.000Z",
+  },
+];
 
 export const GALLERY_IMAGES: Photo[] = [
   PHOTOS.exterior,

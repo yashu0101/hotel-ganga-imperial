@@ -17,6 +17,7 @@ export interface FieldSpec {
   /** Fields are shown in groups, in the order the groups first appear. */
   group?: string;
   hint?: string;
+  /** For "select"; for "image", a dropdown of photos instead of a path box. */
   options?: { value: string; label: string }[];
   placeholder?: string;
   full?: boolean;
@@ -115,7 +116,23 @@ function Field({ f, value, set }: { f: FieldSpec; value: unknown; set: (v: unkno
           {/* Admin previews use plain img so any configured path renders without image optimisation. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {value ? <img src={String(value)} alt="" /> : <span className="adm-thumb-empty" />}
-          <input {...common} type="text" onChange={e => set(e.target.value)} />
+          {f.options ? (
+            // A choice of the site's photos (a photo saved earlier that is not in the list stays selectable).
+            <select {...common} onChange={e => set(e.target.value)}>
+              {[
+                ...f.options,
+                ...(value && !f.options.some(o => o.value === value)
+                  ? [{ value: String(value), label: String(value) }]
+                  : []),
+              ].map(o => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input {...common} type="text" onChange={e => set(e.target.value)} />
+          )}
         </div>
       ) : (
         <input

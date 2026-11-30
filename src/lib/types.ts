@@ -136,6 +136,22 @@ export interface BanquetPackage {
   createdAt: string;
 }
 
+/** A person (or team) shown in “Meet our team” on the Contact page; edited under Admin → Team. */
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  /** Shown as a call link; "" leaves it out. */
+  phone: string;
+  /** A photo in /images/; "" shows the person's initials instead. */
+  image: string;
+  /** Shown on the website. */
+  active: boolean;
+  /** Lower numbers come first. */
+  position: number;
+  createdAt: string;
+}
+
 export interface DiningOption {
   id: string;
   name: string;
@@ -228,5 +244,6 @@ export interface DB {
   banquetPackages: BanquetPackage[];
   diningOptions: DiningOption[];
   reviews: Review[];
+  teamMembers: TeamMember[];
   config: SiteConfig;
 }

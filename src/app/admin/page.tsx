@@ -30,6 +30,7 @@ import type {
   BanquetPackage,
   DiningOption,
   Review,
+  TeamMember,
   HotelSettings,
 } from "@/lib/types";
 
@@ -40,9 +41,19 @@ interface Data {
   offers: Offer[];
   banquet: BanquetPackage[];
   dining: DiningOption[];
+  team: TeamMember[];
   reviews: Review[];
 }
-const EMPTY: Data = { bookings: [], enquiries: [], rooms: [], offers: [], banquet: [], dining: [], reviews: [] };
+const EMPTY: Data = {
+  bookings: [],
+  enquiries: [],
+  rooms: [],
+  offers: [],
+  banquet: [],
+  dining: [],
+  team: [],
+  reviews: [],
+};
 /**
  * Requests load in pages: everything sent in the last 180 days, plus older ones that are still open or have dates
  * from then on. That covers Today, the calendar around now and the 90-day analytics; staff load older pages on demand.
@@ -57,6 +68,7 @@ const ENDPOINTS = (): [keyof Data, string][] => [
   ["offers", "/api/offers"],
   ["banquet", "/api/banquet"],
   ["dining", "/api/dining"],
+  ["team", "/api/team"],
   ["reviews", "/api/reviews"],
 ];
 /** The lists each section needs; a section whose list failed to load says so instead of looking empty. */
@@ -69,6 +81,7 @@ const NEEDS: Partial<Record<Section, (keyof Data)[]>> = {
   offers: ["offers"],
   banquet: ["banquet"],
   dining: ["dining"],
+  team: ["team"],
   reviews: ["reviews"],
   analytics: ["bookings"],
 };
@@ -661,6 +674,13 @@ function Dashboard() {
                   config={collections.dining}
                   items={data.dining as never[]}
                   setItems={set("dining") as never}
+                />
+              )}
+              {section === "team" && (
+                <CollectionEditor
+                  config={collections.team}
+                  items={data.team as never[]}
+                  setItems={set("team") as never}
                 />
               )}
               {section === "reviews" && (

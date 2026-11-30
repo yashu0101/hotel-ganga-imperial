@@ -9,11 +9,12 @@ import type {
   BanquetPackage,
   DiningOption,
   Review,
+  TeamMember,
   DB,
   HotelSettings,
   AuditEntry,
 } from "./types";
-import { SITE_CONFIG } from "./config";
+import { DEFAULT_TEAM, SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
 import { slugify } from "./validation";
 
@@ -56,6 +57,7 @@ const emptyDB = (): DB => ({
   banquetPackages: [],
   diningOptions: [],
   reviews: [],
+  teamMembers: DEFAULT_TEAM.map(m => ({ ...m })),
   notificationJobs: [],
   config: { ...SITE_CONFIG, rooms: SITE_CONFIG.rooms.map(r => ({ ...r })) },
 });
@@ -85,6 +87,8 @@ function readDB(): DB {
   ] as const)
     data[key] ??= [];
   data.config ??= emptyDB().config;
+  // Stores from before the team section start with the default team; after that, staff edits are kept as they are.
+  data.teamMembers ??= DEFAULT_TEAM.map(m => ({ ...m }));
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -116,7 +120,7 @@ interface Field {
 }
 interface CollectionDef {
   table: string;
-  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews";
+  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers";
   newestFirst: boolean;
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
@@ -217,6 +221,42 @@ const REVIEWS: CollectionDef = {
   jsonKey: "reviews",
   newestFirst: true,
   fields: [f("name"), f("rating"), f("text"), f("city"), f("active")],
+};
+const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+const TEAM: CollectionDef = {
+  table: "team_members",
+  jsonKey: "teamMembers",
+  newestFirst: false,
+  fields: [
+    f("name"),
+    f("role"),
+    f("phone"),
+    f("image"),
+    f("active", "active", { decode: v => !!v }),
+    f("position", "sort_order", { decode: v => Number(v ?? 0) }),
+  ],
+  // Created with the default team in one step, only when the table does not exist yet: people staff remove later
+  // never come back. (Content from config.ts, so the quoted values are known.)
+  migrations: [
+    `DO $$ BEGIN
+      IF to_regclass('team_members') IS NULL THEN
+        CREATE TABLE team_members (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          role TEXT DEFAULT '',
+          phone TEXT DEFAULT '',
+          image TEXT DEFAULT '',
+          active BOOLEAN DEFAULT true,
+          sort_order INT DEFAULT 0,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        INSERT INTO team_members (id, name, role, phone, image, active, sort_order, created_at) VALUES ${DEFAULT_TEAM.map(
+          m =>
+            `(${[m.id, m.name, m.role, m.phone, m.image].map(sqlText).join(", ")}, ${m.active}, ${m.position}, ${sqlText(m.createdAt)})`,
+        ).join(", ")};
+      END IF;
+    END $$`,
+  ],
 };
 
 type Item = { id: string; createdAt: string };
@@ -329,6 +369,7 @@ const offers = collection<Offer>(OFFERS);
 const banquet = collection<BanquetPackage>(BANQUET);
 const dining = collection<DiningOption>(DINING);
 const reviews = collection<Review>(REVIEWS);
+const team = collection<TeamMember>(TEAM);
 
 /** Older enquiries; `deleted: true` lists the ones in Deleted instead. */
 export const getEnquiries = async ({ deleted = false } = {}) =>
@@ -385,6 +426,12 @@ export const getReviews = reviews.list,
   addReview = reviews.add,
   updateReview = reviews.update,
   deleteReview = reviews.remove;
+/** The team in the order staff set (position), then by when each was added. */
+export const getTeamMembers = async () =>
+    (await team.list()).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt)),
+  addTeamMember = team.add,
+  updateTeamMember = team.update,
+  deleteTeamMember = team.remove;
 
 // ============================================================
 // Rooms: addressed by a stable id, never by list position or name.
@@ -757,7 +804,7 @@ export async function prepareStorage() {
   await prepareRooms();
   await prepareSettings();
   await prepareAudit();
-  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS])
+  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM])
     for (const statement of def.migrations ?? []) await getSQL().query(statement);
 }
 
