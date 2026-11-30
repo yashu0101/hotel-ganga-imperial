@@ -10,13 +10,15 @@ export const metadata = {
   description:
     "Get in touch with Hotel Ganga Imperial to plan a stay, a meal or a celebration, and find directions to the hotel.",
 };
+// Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the
+// straight-line distance × ~1.3, the ratio of the 8.7 km road distance to Varanasi Junction (November 2026).
 const landmarks = [
-  { name: "Banaras Hindu University", distance: "~6 km" },
+  { name: "Sarnath", distance: "~4 km" },
   { name: "Kashi Vishwanath Temple", distance: "~8 km" },
+  { name: "Varanasi Junction (railway station)", distance: "~9 km" },
   { name: "Dashashwamedh Ghat", distance: "~9 km" },
-  { name: "Varanasi Junction (railway station)", distance: "~10 km" },
-  { name: "Sarnath", distance: "~15 km" },
-  { name: "Lal Bahadur Shastri Airport", distance: "~28 km" },
+  { name: "Banaras Hindu University", distance: "~13 km" },
+  { name: "Lal Bahadur Shastri Airport", distance: "~26 km" },
 ];
 
 const management = [
