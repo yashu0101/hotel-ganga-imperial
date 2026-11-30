@@ -20,9 +20,11 @@ import {
   dateError,
   MAX_DAYS_AHEAD,
   MAX_NIGHTS,
-  nightlyRate,
   phoneError,
   PHONE_MAX_LENGTH,
+  rateText,
+  stayRates,
+  type RateLine,
 } from "@/lib/reservation";
 import type { Room, BanquetPackage } from "@/lib/types";
 import Icon from "@/components/Icon";
@@ -37,6 +39,11 @@ const CONTACT_MESSAGE = "Hello, I would like to ask about a reservation at Hotel
 const SPECIAL_REQUESTS_MAX = 500;
 const COUPON_MAX = 30;
 const inr = (n: number) => n.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+/** "₹5,500 double × 2", or "(1 single × ₹5,000 + 1 double × ₹5,500)" when the rooms are charged differently. */
+const rateLines = (lines: RateLine[]) =>
+  lines.length === 1
+    ? `${inr(lines[0].rate)}${lines[0].occupancy ? " " + lines[0].occupancy : ""} × ${lines[0].count}`
+    : "(" + lines.map(l => `${l.count} ${l.occupancy} × ${inr(l.rate)}`).join(" + ") + ")";
 
 type Selection = { type: Kind; choice: string };
 const defaultChoice = (type: Kind, rooms: Room[]) =>
@@ -197,7 +204,8 @@ export default function BookPage() {
   }, [loadOptions]);
 
   const room = type === "room" ? rooms.find(r => r.slug === choice) : undefined;
-  const nightly = room ? nightlyRate(room.rate) || 0 : 0;
+  // Single or double occupancy follows the party size: guests beyond one per room fill rooms as doubles.
+  const estimate = room ? stayRates(room, roomsRequested, guests) : null;
   const nights = nightsBetween(checkin, checkout);
   const photo = room
     ? { src: room.image, alt: room.name, sample: room.sample }
@@ -408,7 +416,7 @@ export default function BookPage() {
                           <Image src={r.image} alt="" width={96} height={96} sizes="72px" loading="eager" />
                           <span>
                             <strong>{r.name}</strong>
-                            <small>{r.rate}</small>
+                            <small>{rateText(r)}</small>
                           </span>
                         </label>
                       ))}
@@ -631,14 +639,13 @@ export default function BookPage() {
                   <dd>{guests}</dd>
                 </div>
               </dl>
-              {type === "room" && nightly > 0 && (
+              {type === "room" && estimate && (
                 <div className="slip-estimate">
                   <span>
-                    {nights > 0
-                      ? inr(nightly) + " × " + roomsRequested + " × " + nights + " night" + (nights === 1 ? "" : "s")
-                      : "From, per room per night"}
+                    {rateLines(estimate.lines) +
+                      (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
                   </span>
-                  <strong>{inr(nightly * roomsRequested * (nights > 0 ? nights : 1))}</strong>
+                  <strong>{inr(estimate.perNight * (nights > 0 ? nights : 1))}</strong>
                   <small>Indicative, before taxes. The hotel confirms the final rate.</small>
                 </div>
               )}

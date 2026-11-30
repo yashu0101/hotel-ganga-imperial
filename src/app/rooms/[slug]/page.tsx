@@ -8,6 +8,7 @@ import { AMENITY_LIST } from "@/components/Amenities";
 import { getRooms, getSettings } from "@/lib/db";
 import { PHOTOS } from "@/lib/config";
 import { roomFacts } from "@/lib/hotel-content";
+import { rateText } from "@/lib/reservation";
 import Icon from "@/components/Icon";
 
 export const revalidate = 300;
@@ -121,7 +122,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             )}
             <div className="detail-rate">
               <small>Indicative nightly rate, before taxes</small>
-              <strong>{room.rate || "On request"}</strong>
+              <strong>{rateText(room) || "On request"}</strong>
             </div>
             <Link className="btn btn-solid" href={bookHref} data-reserve-cta>
               Request this room <Icon name="arrow-right" position="end" />
@@ -278,7 +279,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                       sizes="(max-width:600px) 100vw, 33vw"
                     />
                     <strong>{r.name}</strong>
-                    <small>{r.rate ? r.rate + " · indicative" : "Rate on request"}</small>
+                    <small>{rateText(r) ? rateText(r) + " · indicative" : "Rate on request"}</small>
                   </Link>
                 </li>
               ))}

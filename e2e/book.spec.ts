@@ -51,6 +51,30 @@ test("a guest sends a room request and gets a pending receipt with a reference",
   expect(text).not.toMatch(/\b(booking|reservation|stay) (is|has been) confirmed\b/i);
 });
 
+test("the estimate charges the single or double rate by how many guests share each room", async ({ page }) => {
+  await skipWelcome(page);
+  // An old link: the Premium Room is now the Superior Room.
+  await page.goto("/book?room=premium-room");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /Superior Room/ })).toBeChecked();
+  await expect(page.locator(".room-choices")).toContainText("₹6,000 single · ₹6,500 double");
+  await page.getByLabel("Check-in").fill(hotelDate(60));
+  await page.getByLabel("Check-out").fill(hotelDate(63));
+  const estimate = page.getByRole("complementary", { name: "Your request" }).locator(".slip-estimate");
+  const guests = page.getByLabel("Guests in your party", { exact: true });
+
+  await expect(estimate).toContainText("₹6,500 double × 1 × 3 nights"); // 1 room, 2 guests
+  await guests.fill("1");
+  await expect(estimate).toContainText("₹6,000 single × 1 × 3 nights");
+  await page.getByLabel("Rooms", { exact: true }).fill("2");
+  await guests.fill("3");
+  await expect(estimate).toContainText("(1 single × ₹6,000 + 1 double × ₹6,500) × 3 nights");
+  await expect(estimate).toContainText("₹37,500");
+  // A room with one rate is charged it whatever the party size.
+  await page.getByRole("radio", { name: /Family Room/ }).check();
+  await expect(estimate).toContainText("₹5,500 × 2 × 3 nights");
+});
+
 test("submitting with missing details shows validation errors and sends nothing", async ({ page }) => {
   const sent = countBookRequests(page);
   await openForm(page);

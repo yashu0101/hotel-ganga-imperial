@@ -172,7 +172,8 @@
         "name": "Deluxe Room",
         "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
         "image": "/images/image-49.jpeg",
-        "rate": "₹3,000/night",
+        "rate": "₹5,000/night",
+        "doubleRate": "₹5,500/night",
         "sample": true,
         "size": "",
         "bed": "",
@@ -191,15 +192,19 @@
         "services": [
           "Complimentary breakfast"
         ],
-        "sampleRate": true
+        "sampleRate": false
       },
       {
         "id": "premium-room",
-        "slug": "premium-room",
-        "name": "Premium Room",
+        "slug": "superior-room",
+        "previousSlugs": [
+          "premium-room"
+        ],
+        "name": "Superior Room",
         "text": "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
         "image": "/images/image-49.jpeg",
-        "rate": "₹4,500/night",
+        "rate": "₹6,000/night",
+        "doubleRate": "₹6,500/night",
         "sample": true,
         "size": "",
         "bed": "",
@@ -218,7 +223,7 @@
         "services": [
           "Complimentary breakfast"
         ],
-        "sampleRate": true
+        "sampleRate": false
       },
       {
         "id": "suite",
@@ -226,7 +231,8 @@
         "name": "Suite",
         "text": "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
         "image": "/images/image-17.jpeg",
-        "rate": "₹8,000/night",
+        "rate": "₹6,500/night",
+        "doubleRate": "₹7,500/night",
         "sample": true,
         "size": "",
         "bed": "",
@@ -244,7 +250,7 @@
           "Welcome drink",
           "Late checkout"
         ],
-        "sampleRate": true
+        "sampleRate": false
       },
       {
         "id": "family-room",
@@ -269,7 +275,8 @@
           "Kids’ welcome kit",
           "Family breakfast"
         ],
-        "sampleRate": true
+        "sampleRate": true,
+        "doubleRate": ""
       }
     ],
     "venue": {
@@ -282,5 +289,47 @@
     }
   },
   "notificationJobs": [],
-  "reviews": []
+  "reviews": [],
+  "teamMembers": [
+    {
+      "id": "team-gm",
+      "name": "Dinesh Ji",
+      "role": "General Manager",
+      "phone": "+91 6388360881",
+      "image": "/images/team-gm.jpeg",
+      "active": true,
+      "position": 1,
+      "createdAt": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "id": "team-md",
+      "name": "Bushra Ashfaque",
+      "role": "Managing Director",
+      "phone": "+91 6388360881",
+      "image": "",
+      "active": true,
+      "position": 2,
+      "createdAt": "2026-12-01T00:00:01.000Z"
+    },
+    {
+      "id": "team-founder",
+      "name": "Ashfaque Ahmed",
+      "role": "Founder, Atlas Tour & Travels (Est. 1983)",
+      "phone": "+91 9616074995",
+      "image": "/images/team-founder.jpeg",
+      "active": true,
+      "position": 3,
+      "createdAt": "2026-12-01T00:00:02.000Z"
+    },
+    {
+      "id": "team-front-desk",
+      "name": "Our front desk team",
+      "role": "Reception and reservations",
+      "phone": "+91 96218 50293",
+      "image": "/images/team-front-desk.jpeg",
+      "active": true,
+      "position": 4,
+      "createdAt": "2026-12-01T00:00:03.000Z"
+    }
+  ]
 }

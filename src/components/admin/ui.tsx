@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "@/lib/context";
 import Icon from "./icons";
 import type { Notify } from "./api";
@@ -18,6 +19,12 @@ interface AdminUI {
 }
 const Ctx = createContext<AdminUI>({ notify: () => {}, confirm: async () => false });
 export const useAdminUI = () => useContext(Ctx);
+/**
+ * Open modal dialogs register here. A modal <dialog> makes everything outside it inert, so a toast shown outside it
+ * would sit on top but ignore clicks (its Dismiss button did nothing): the toast region is rendered inside the
+ * newest open dialog instead.
+ */
+const DialogHosts = createContext<(dialog: HTMLDialogElement, open: boolean) => void>(() => {});
 
 /**
  * A native modal <dialog>: focus is trapped and restored by the browser, Esc closes it.
@@ -35,11 +42,17 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const register = useContext(DialogHosts);
   useEffect(() => {
     const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
-  }, []);
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    register(dialog, true);
+    return () => {
+      register(dialog, false);
+      dialog.close();
+    };
+  }, [register]);
   return (
     <dialog
       ref={ref}
@@ -66,6 +79,13 @@ export function AdminUIProvider({ children }: { children: ReactNode }) {
   // The toast region is a manual popover, shown again for every toast, so it sits in the top layer above any open
   // modal <dialog> (drawers, the confirm dialog). Otherwise an error raised from a drawer would be hidden behind it.
   const region = useRef<HTMLDivElement>(null);
+  const [hosts, setHosts] = useState<HTMLDialogElement[]>([]);
+  const registerHost = useCallback(
+    (dialog: HTMLDialogElement, open: boolean) =>
+      setHosts(list => [...list.filter(d => d !== dialog), ...(open ? [dialog] : [])]),
+    [],
+  );
+  const host = hosts.at(-1);
   useEffect(() => {
     const el = region.current;
     if (!el?.showPopover) return;
@@ -75,7 +95,7 @@ export function AdminUIProvider({ children }: { children: ReactNode }) {
     } catch {
       // Not connected yet, or popovers unsupported: the region still shows in normal page flow.
     }
-  }, [toast]);
+  }, [toast, host]);
 
   const notify = useCallback<Notify>((message, kind = "ok") => {
     window.clearTimeout(timer.current);
@@ -93,51 +113,57 @@ export function AdminUIProvider({ children }: { children: ReactNode }) {
     setPending(null);
   };
 
-  return (
-    <Ctx.Provider value={{ notify, confirm }}>
-      {children}
-      {pending && (
-        <Modal className="adm-confirm" labelledBy="adm-confirm-title" onClose={() => answer(false)}>
-          <div className="adm-confirm-body">
-            <h2 id="adm-confirm-title">{pending.title}</h2>
-            {pending.body && <p>{pending.body}</p>}
-            <div className="adm-confirm-actions">
-              <button type="button" className="adm-btn" onClick={() => answer(false)} autoFocus>
-                {t("admin.cancel")}
-              </button>
-              <button
-                type="button"
-                className={"adm-btn " + (pending.danger ? "danger-solid" : "primary")}
-                onClick={() => answer(true)}
-              >
-                {pending.action}
-              </button>
-            </div>
-          </div>
-        </Modal>
+  const toastRegion = (
+    <div ref={region} popover="manual" className="adm-toast-region">
+      {toast && (
+        <div key={toast.key} className={"adm-toast " + toast.kind}>
+          <Icon name={toast.kind === "error" ? "alert" : "check"} />
+          <span>{toast.message}</span>
+          {toast.kind === "error" && (
+            <button type="button" className="adm-toast-close" onClick={() => setToast(null)}>
+              {t("admin.dismiss")}
+            </button>
+          )}
+        </div>
       )}
-      {/* Screen readers hear toasts from these regions, which are always in the page. The visible toast below is a
-          popover (shown only while there is one), and live regions that appear with their content often go unread. */}
-      <div className="sr-only" role="status">
-        {toast?.kind === "ok" ? toast.message : ""}
-      </div>
-      <div className="sr-only" role="alert">
-        {toast?.kind === "error" ? toast.message : ""}
-      </div>
-      <div ref={region} popover="manual" className="adm-toast-region">
-        {toast && (
-          <div key={toast.key} className={"adm-toast " + toast.kind}>
-            <Icon name={toast.kind === "error" ? "alert" : "check"} />
-            <span>{toast.message}</span>
-            {toast.kind === "error" && (
-              <button type="button" className="adm-toast-close" onClick={() => setToast(null)}>
-                {t("admin.dismiss")}
-              </button>
-            )}
-          </div>
+    </div>
+  );
+
+  return (
+    <DialogHosts.Provider value={registerHost}>
+      <Ctx.Provider value={{ notify, confirm }}>
+        {children}
+        {pending && (
+          <Modal className="adm-confirm" labelledBy="adm-confirm-title" onClose={() => answer(false)}>
+            <div className="adm-confirm-body">
+              <h2 id="adm-confirm-title">{pending.title}</h2>
+              {pending.body && <p>{pending.body}</p>}
+              <div className="adm-confirm-actions">
+                <button type="button" className="adm-btn" onClick={() => answer(false)} autoFocus>
+                  {t("admin.cancel")}
+                </button>
+                <button
+                  type="button"
+                  className={"adm-btn " + (pending.danger ? "danger-solid" : "primary")}
+                  onClick={() => answer(true)}
+                >
+                  {pending.action}
+                </button>
+              </div>
+            </div>
+          </Modal>
         )}
-      </div>
-    </Ctx.Provider>
+        {/* Screen readers hear toasts from these regions, which are always in the page. The visible toast below is a
+          popover (shown only while there is one), and live regions that appear with their content often go unread. */}
+        <div className="sr-only" role="status">
+          {toast?.kind === "ok" ? toast.message : ""}
+        </div>
+        <div className="sr-only" role="alert">
+          {toast?.kind === "error" ? toast.message : ""}
+        </div>
+        {host ? createPortal(toastRegion, host) : toastRegion}
+      </Ctx.Provider>
+    </DialogHosts.Provider>
   );
 }
 

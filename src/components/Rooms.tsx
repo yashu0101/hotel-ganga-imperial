@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ILLUSTRATION_IMAGES } from "@/lib/config";
+import { rateText } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 import Icon from "@/components/Icon";
 
@@ -57,7 +58,7 @@ export default function Rooms({
                 <div className="stay-price">
                   <div>
                     <small>Indicative nightly rate</small>
-                    <strong>{room.rate || "On request"}</strong>
+                    <strong>{rateText(room) || "On request"}</strong>
                   </div>
                   <Link href={"/book?room=" + encodeURIComponent(room.slug)}>
                     Request this room <Icon name="arrow-right" position="end" />

@@ -167,7 +167,8 @@ export default function CalendarView({ bookings, rooms, bookingRow, onAdd, onSta
                       (past ? " past" : "") +
                       (outside ? " outside" : "") +
                       (day === today ? " today" : "") +
-                      ([5, 6].includes(i) ? " weekend" : "")
+                      ([5, 6].includes(i) ? " weekend" : "") +
+                      (hidden[i] > 0 ? " has-more" : "")
                     }
                     style={{ gridColumn: i + 1 }}
                   >

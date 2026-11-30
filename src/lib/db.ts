@@ -9,11 +9,12 @@ import type {
   BanquetPackage,
   DiningOption,
   Review,
+  TeamMember,
   DB,
   HotelSettings,
   AuditEntry,
 } from "./types";
-import { SITE_CONFIG } from "./config";
+import { DEFAULT_TEAM, SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
 import { slugify } from "./validation";
 
@@ -56,6 +57,7 @@ const emptyDB = (): DB => ({
   banquetPackages: [],
   diningOptions: [],
   reviews: [],
+  teamMembers: DEFAULT_TEAM.map(m => ({ ...m })),
   notificationJobs: [],
   config: { ...SITE_CONFIG, rooms: SITE_CONFIG.rooms.map(r => ({ ...r })) },
 });
@@ -85,6 +87,8 @@ function readDB(): DB {
   ] as const)
     data[key] ??= [];
   data.config ??= emptyDB().config;
+  // Stores from before the team section start with the default team; after that, staff edits are kept as they are.
+  data.teamMembers ??= DEFAULT_TEAM.map(m => ({ ...m }));
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -116,7 +120,7 @@ interface Field {
 }
 interface CollectionDef {
   table: string;
-  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews";
+  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers";
   newestFirst: boolean;
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
@@ -217,6 +221,42 @@ const REVIEWS: CollectionDef = {
   jsonKey: "reviews",
   newestFirst: true,
   fields: [f("name"), f("rating"), f("text"), f("city"), f("active")],
+};
+const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+const TEAM: CollectionDef = {
+  table: "team_members",
+  jsonKey: "teamMembers",
+  newestFirst: false,
+  fields: [
+    f("name"),
+    f("role"),
+    f("phone"),
+    f("image"),
+    f("active", "active", { decode: v => !!v }),
+    f("position", "sort_order", { decode: v => Number(v ?? 0) }),
+  ],
+  // Created with the default team in one step, only when the table does not exist yet: people staff remove later
+  // never come back. (Content from config.ts, so the quoted values are known.)
+  migrations: [
+    `DO $$ BEGIN
+      IF to_regclass('team_members') IS NULL THEN
+        CREATE TABLE team_members (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          role TEXT DEFAULT '',
+          phone TEXT DEFAULT '',
+          image TEXT DEFAULT '',
+          active BOOLEAN DEFAULT true,
+          sort_order INT DEFAULT 0,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        INSERT INTO team_members (id, name, role, phone, image, active, sort_order, created_at) VALUES ${DEFAULT_TEAM.map(
+          m =>
+            `(${[m.id, m.name, m.role, m.phone, m.image].map(sqlText).join(", ")}, ${m.active}, ${m.position}, ${sqlText(m.createdAt)})`,
+        ).join(", ")};
+      END IF;
+    END $$`,
+  ],
 };
 
 type Item = { id: string; createdAt: string };
@@ -329,6 +369,7 @@ const offers = collection<Offer>(OFFERS);
 const banquet = collection<BanquetPackage>(BANQUET);
 const dining = collection<DiningOption>(DINING);
 const reviews = collection<Review>(REVIEWS);
+const team = collection<TeamMember>(TEAM);
 
 /** Older enquiries; `deleted: true` lists the ones in Deleted instead. */
 export const getEnquiries = async ({ deleted = false } = {}) =>
@@ -385,6 +426,12 @@ export const getReviews = reviews.list,
   addReview = reviews.add,
   updateReview = reviews.update,
   deleteReview = reviews.remove;
+/** The team in the order staff set (position), then by when each was added. */
+export const getTeamMembers = async () =>
+    (await team.list()).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt)),
+  addTeamMember = team.add,
+  updateTeamMember = team.update,
+  deleteTeamMember = team.remove;
 
 // ============================================================
 // Rooms: addressed by a stable id, never by list position or name.
@@ -399,6 +446,7 @@ const ROOM_FIELDS = [
   "text",
   "image",
   "rate",
+  "doubleRate",
   "sampleRate",
   "sample",
   "hidden",
@@ -413,6 +461,7 @@ const ROOM_COLUMNS: Record<string, string> = {
   previousSlugs: "previous_slugs",
   view: "room_view",
   sampleRate: "sample_rate",
+  doubleRate: "double_rate",
 };
 const ROOM_LISTS = new Set(["inRoom", "services", "previousSlugs"]);
 const roomColumn = (key: string) => ROOM_COLUMNS[key] ?? key;
@@ -456,8 +505,19 @@ const LEGACY_SAMPLE_PHOTOS: Record<string, string> = {
   "Family Room": "/images/image-40.jpeg",
   Suite: "/images/image-17.jpeg",
 };
+/**
+ * The sample rooms and rates the site was first seeded with. Rows stored before sample_rate existed still showing one
+ * of these are marked as sample rates. Fixed here because the built-in rooms now carry the hotel's real rates.
+ */
+const SEEDED_SAMPLE_RATES: [name: string, rate: string][] = [
+  ["Deluxe Room", "₹3,000/night"],
+  ["Premium Room", "₹4,500/night"],
+  ["Suite", "₹8,000/night"],
+  ["Family Room", "₹5,500/night"],
+];
 function legacyRoomUpgrade(room: { name: string; sample?: boolean }) {
-  const builtIn = SITE_CONFIG.rooms.find(r => r.name === room.name);
+  // By name, or by the address a renamed built-in room had under its old name ("Premium Room" is now Superior).
+  const builtIn = SITE_CONFIG.rooms.find(r => r.name === room.name || r.previousSlugs?.includes(slugify(room.name)));
   return {
     inRoom: builtIn?.inRoom ?? [],
     services: builtIn?.services ?? [],
@@ -473,6 +533,7 @@ function normalizeRooms(data: DB): DB {
     ids.add(room.id);
     if (room.inRoom === undefined) Object.assign(room, legacyRoomUpgrade(room));
     room.services ??= [];
+    room.doubleRate ??= "";
     for (const key of ROOM_FACTS) room[key] ??= "";
     room.slug = room.slug && !slugs.has(room.slug) ? room.slug : freeSlug(slugify(room.name), slugs);
     slugs.add(room.slug);
@@ -489,6 +550,7 @@ const roomRow = (r: Record<string, unknown>): Room =>
     text: r.text,
     image: r.image,
     rate: r.rate,
+    doubleRate: r.double_rate ?? "",
     sampleRate: !!r.sample_rate,
     sample: !!r.sample,
     hidden: !!r.hidden,
@@ -512,14 +574,12 @@ async function prepareRooms() {
     await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS services TEXT DEFAULT '[]'");
     // Rooms stored before sample_rate existed get it once: a room still showing its seeded name and rate is a sample.
     await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS sample_rate BOOLEAN");
-    const seeded = SITE_CONFIG.rooms.filter(r => r.sampleRate);
-    if (seeded.length)
-      await sql.query(
-        `UPDATE rooms SET sample_rate = ((name, rate) IN (${seeded.map((_, i) => `($${2 * i + 1}, $${2 * i + 2})`).join(", ")})) WHERE sample_rate IS NULL`,
-        seeded.flatMap(r => [r.name, r.rate]),
-      );
-    else await sql.query("UPDATE rooms SET sample_rate = false WHERE sample_rate IS NULL");
+    await sql.query(
+      `UPDATE rooms SET sample_rate = ((name, rate) IN (${SEEDED_SAMPLE_RATES.map((_, i) => `($${2 * i + 1}, $${2 * i + 2})`).join(", ")})) WHERE sample_rate IS NULL`,
+      SEEDED_SAMPLE_RATES.flat(),
+    );
     await sql.query("ALTER TABLE rooms ALTER COLUMN sample_rate SET DEFAULT false");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS double_rate TEXT DEFAULT ''");
     for (const key of ROOM_FACTS)
       await sql.query(`ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ${roomColumn(key)} TEXT DEFAULT ''`);
     const rows: Record<string, unknown>[] = await sql.query("SELECT * FROM rooms ORDER BY idx");
@@ -744,7 +804,7 @@ export async function prepareStorage() {
   await prepareRooms();
   await prepareSettings();
   await prepareAudit();
-  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS])
+  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM])
     for (const statement of def.migrations ?? []) await getSQL().query(statement);
 }
 

@@ -3,6 +3,7 @@ import "./globals.css";
 import "./hospitality.css";
 import { Marcellus, Mulish } from "next/font/google";
 import { AppProvider } from "@/lib/context";
+import { HOTEL_TAGLINE } from "@/lib/config";
 
 // Self-hosted by next/font: no third-party request, no layout shift while fonts load.
 const display = Marcellus({ weight: "400", subsets: ["latin"], display: "swap", variable: "--font-display" });
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   robots: { index: process.env.SITE_READY_FOR_INDEXING === "true", follow: true },
   openGraph: {
     title: "Hotel Ganga Imperial",
-    description: "A warmer welcome. Explore rooms, dining and celebrations.",
+    description: HOTEL_TAGLINE + ". Explore rooms, dining and celebrations.",
     ...(process.env.NEXT_PUBLIC_SITE_URL
       ? {
           images: [
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hotel Ganga Imperial",
-    description: "A warmer welcome. Explore rooms, dining and celebrations.",
+    description: HOTEL_TAGLINE + ". Explore rooms, dining and celebrations.",
     ...(process.env.NEXT_PUBLIC_SITE_URL ? { images: ["/images/og-image.jpg"] } : {}),
   },
   title: "Hotel Ganga Imperial - Rooms, rooftop pool & banquet hall",

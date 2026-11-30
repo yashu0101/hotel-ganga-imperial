@@ -1,7 +1,9 @@
 import { canonical } from "@/lib/seo";
+import Image from "next/image";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
 import { SITE_CONFIG } from "@/lib/config";
+import { getTeamMembers } from "@/lib/db";
 import { telHref, whatsappHref } from "@/lib/contact";
 import Icon, { NewTabNote } from "@/components/Icon";
 export const metadata = {
@@ -10,28 +12,37 @@ export const metadata = {
   description:
     "Get in touch with Hotel Ganga Imperial to plan a stay, a meal or a celebration, and find directions to the hotel.",
 };
+// Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the
+// straight-line distance × ~1.3, the ratio of the 8.7 km road distance to Varanasi Junction (November 2026).
 const landmarks = [
-  { name: "Banaras Hindu University", distance: "~6 km" },
+  { name: "Sarnath", distance: "~4 km" },
   { name: "Kashi Vishwanath Temple", distance: "~8 km" },
+  { name: "Varanasi Junction (railway station)", distance: "~9 km" },
   { name: "Dashashwamedh Ghat", distance: "~9 km" },
-  { name: "Varanasi Junction (railway station)", distance: "~10 km" },
-  { name: "Sarnath", distance: "~15 km" },
-  { name: "Lal Bahadur Shastri Airport", distance: "~28 km" },
+  { name: "Banaras Hindu University", distance: "~13 km" },
+  { name: "Lal Bahadur Shastri Airport", distance: "~26 km" },
 ];
 
-const management = [
-  { name: "Dinesh Ji", role: "General Manager", phone: "+91 6388360881" },
-  { name: "Bushra Ashfaque", role: "Managing Director", phone: "+91 6388360881" },
-  { name: "Ashfaque Ahmed", role: "Founder, Atlas Tour & Travels (Est. 1983)", phone: "+91 9616074995" },
-];
+// The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.
+export const revalidate = 300;
+
+/** "Dinesh Ji" → "DJ", shown when a team member has no photo. */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0].toUpperCase())
+    .join("");
 
 // Only configured details are shown. Missing ones are listed in the admin launch checklist.
-export default function Contact() {
+export default async function Contact() {
+  const team = (await getTeamMembers()).filter(m => m.active);
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone),
     whatsapp = whatsappHref(c.whatsapp);
   const details = [
-    ["Phone", c.phone],
+    ["Phone", [c.phone, c.phone2].filter(Boolean).join(" · ")],
     ["Email", c.email],
     ["Address", c.address],
   ].filter(([, value]) => value);
@@ -113,23 +124,44 @@ export default function Contact() {
             </p>
           </div>
         </div>
-        <div className="decision-note">
-          <h3>Management</h3>
-          <dl className="policy-list">
-            {management.map(m => (
-              <div key={m.name}>
-                <dt>
-                  {m.name}
-                  <br />
-                  <small>{m.role}</small>
-                </dt>
-                <dd>
-                  <a href={telHref(m.phone)}>{m.phone}</a>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {team.length > 0 && (
+          <section className="team-section" aria-labelledby="team-heading">
+            <span className="eyebrow">THE PEOPLE BEHIND YOUR STAY</span>
+            <h2 id="team-heading">Meet our team</h2>
+            <ul className="team-grid">
+              {team.map(m => {
+                const call = telHref(m.phone);
+                return (
+                  <li key={m.id} className="team-card">
+                    {m.image ? (
+                      <Image
+                        src={m.image}
+                        alt={m.name + (m.role ? ", " + m.role : "")}
+                        width={400}
+                        height={400}
+                        sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 280px"
+                      />
+                    ) : (
+                      <span className="team-initials" aria-hidden="true">
+                        {initials(m.name)}
+                      </span>
+                    )}
+                    <div className="team-body">
+                      <h3>{m.name}</h3>
+                      {m.role && <p>{m.role}</p>}
+                      {call && (
+                        <a href={call}>
+                          <Icon name="phone" position="start" />
+                          {m.phone}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </div>
     </InteriorShell>
   );

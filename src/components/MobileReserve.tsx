@@ -6,7 +6,8 @@ import Icon from "@/components/Icon";
 /**
  * The floating "Request a reservation" bar on phones (shown by CSS at ≤900px).
  * It steps aside while another reservation button marked `data-reserve-cta` is on screen,
- * so guests never see two copies of the same action at once.
+ * so guests never see two copies of the same action at once. A form's own submit button (e.g. on /track) carries the
+ * mark too, so the bar never sits on top of it.
  */
 export default function MobileReserve() {
   const [hidden, setHidden] = useState(false);

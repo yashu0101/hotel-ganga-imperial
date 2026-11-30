@@ -57,6 +57,40 @@ test("hotel policies saved in Settings appear on the guest information page", as
   await expect(page.getByText(checkIn)).toBeVisible();
 });
 
+test("the team staff manage under Admin → Team is what guests see on the Contact page", async ({ page }) => {
+  const team = page.getByRole("region", { name: "Meet our team" });
+  await page.goto("/contact");
+  await expect(team.getByRole("heading", { name: "Dinesh Ji" })).toBeVisible();
+  await expect(team.getByRole("img", { name: "Dinesh Ji, General Manager" })).toBeVisible();
+  await expect(team.getByRole("heading", { name: "Our front desk team" })).toBeVisible();
+  await expect(team.getByRole("link", { name: "+91 6388360881" }).first()).toHaveAttribute("href", "tel:+916388360881");
+
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Team\b/ })
+    .click();
+  // The photo is chosen from the hotel's own pictures, with a preview.
+  await page.getByRole("button", { name: "Add person" }).click();
+  const drawer = page.getByRole("dialog");
+  await drawer.getByLabel("Photo").selectOption({ label: "Ashfaque Ahmed, Founder" });
+  await expect(drawer.locator(".adm-image-field img")).toHaveAttribute("src", "/images/team-founder.jpeg");
+  await drawer.getByRole("button", { name: "Cancel" }).click();
+  const discard = page.getByRole("dialog").filter({ hasText: /discard/i });
+  if (await discard.count()) await discard.getByRole("button", { name: /Discard/ }).click();
+
+  // Hidden in the admin: gone from the Contact page; shown again: back.
+  const toggle = page.getByRole("switch", { name: "On website: Dinesh Ji" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await page.goto("/contact");
+  await expect(team.getByRole("heading", { name: "Our front desk team" })).toBeVisible();
+  await expect(team.getByRole("heading", { name: "Dinesh Ji" })).toHaveCount(0);
+  await page.goto("/admin#team");
+  await page.getByRole("switch", { name: "On website: Dinesh Ji" }).click();
+  await expect(page.getByRole("switch", { name: "On website: Dinesh Ji" })).toHaveAttribute("aria-checked", "true");
+});
+
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
   const name = uniqueGuest("E2E Export Guest");
   expect((await request.get("/api/bookings/export")).status()).toBe(401);

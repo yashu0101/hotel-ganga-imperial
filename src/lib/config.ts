@@ -1,4 +1,4 @@
-import type { RoomSpecification, SiteConfig } from "./types";
+import type { RoomSpecification, SiteConfig, TeamMember } from "./types";
 
 /** Room facts the hotel has not approved yet ("" is hidden from guests and listed in the launch checklist). */
 export const unknownFacts = (): RoomSpecification => ({
@@ -10,43 +10,52 @@ export const unknownFacts = (): RoomSpecification => ({
   view: "",
 });
 
+/** The hotel's own tagline, as printed on its tariff card. */
+export const HOTEL_TAGLINE = "Grandeur by the Ganges";
+
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
   contact: {
-    // Verified hotel details; deployment env vars can override them.
-    phone: process.env.NEXT_PUBLIC_HOTEL_PHONE || "+91 6388360881",
-    whatsapp: process.env.NEXT_PUBLIC_HOTEL_WHATSAPP || "916388360881",
-    email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "info@hotelgangaimperial.com",
+    // From the hotel's printed tariff card (November 2026); deployment env vars can override them.
+    // The card gives two mobiles: the first is the main and WhatsApp number, the second is shown beside it.
+    phone: process.env.NEXT_PUBLIC_HOTEL_PHONE || "+91 96218 50293",
+    phone2: process.env.NEXT_PUBLIC_HOTEL_PHONE_2 || "+91 96218 50294",
+    whatsapp: process.env.NEXT_PUBLIC_HOTEL_WHATSAPP || "919621850293",
+    email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "reservation.hgi1@gmail.com",
     address:
       process.env.NEXT_PUBLIC_HOTEL_ADDRESS ||
-      "Hotel Ganga Imperial, Tilamapur, Varanasi, Rustampur, Uttar Pradesh 221112",
+      "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
     mapEmbedUrl:
       process.env.NEXT_PUBLIC_HOTEL_MAP_URL ||
-      "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Tilamapur+Varanasi",
+      "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Ledhupur+Sarnath+Varanasi",
   },
   // Built-in rooms: used when storage is empty or read-only, and by /api/seed. Staff edit the stored copies in the
   // admin. Room facts stay "" until the hotel approves them; inclusions list only what the description promises.
+  // Deluxe, Superior and Suite rates (single / double occupancy) are from the hotel's printed tariff card
+  // (November 2026). The Family Room is not on the card, so its rate is still a sample.
   rooms: [
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
       text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
       image: "/images/image-49.jpeg",
-      rate: "\u20B93,000/night",
+      rate: "\u20B95,000/night",
+      doubleRate: "\u20B95,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
       services: ["Complimentary breakfast"],
     },
     {
-      slug: "premium-room",
-      name: "Premium Room",
+      // Called "Premium Room" until the tariff card named it Superior; /rooms/premium-room redirects here.
+      slug: "superior-room",
+      previousSlugs: ["premium-room"],
+      name: "Superior Room",
       text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
       image: "/images/image-49.jpeg",
-      rate: "\u20B94,500/night",
+      rate: "\u20B96,000/night",
+      doubleRate: "\u20B96,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
@@ -56,9 +65,9 @@ export const SITE_CONFIG: SiteConfig = {
       name: "Suite",
       text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
       image: "/images/image-17.jpeg",
-      rate: "\u20B98,000/night",
+      rate: "\u20B96,500/night",
+      doubleRate: "\u20B97,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
       services: ["Butler service", "Welcome drink", "Late checkout"],
@@ -105,6 +114,9 @@ export type Photo = { src: string; caption: string; sample: boolean };
  */
 export const PHOTOS = {
   exterior: { src: "/images/image-43.jpeg", caption: "Hotel exterior at night", sample: false },
+  // The hotel's own photo of its front desk team (published with the client's approval, December 2026); cropped
+  // to 4:3 from the top so the tour and gallery frames keep everyone's head in view.
+  frontDesk: { src: "/images/front-desk.jpeg", caption: "Our front desk team", sample: false },
   lobby: { src: "/images/image-14.jpeg", caption: "Lobby lounge with marble details", sample: true },
   guestRoom: { src: "/images/image-49.jpeg", caption: "Guest room with seating area", sample: true },
   roomDetail: { src: "/images/image-52.jpeg", caption: "Guest room interior detail", sample: true },
@@ -119,8 +131,63 @@ export const PHOTOS = {
 /** Images that are drawings rather than photographs, so their disclosure says "illustration". */
 export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
 
+/**
+ * Square photos for the Contact page's team cards (the hotel's own, published with the client's approval, December
+ * 2026). Staff choose from these in Admin → Team; a new photo is added here by a developer.
+ */
+export const TEAM_PHOTOS = [
+  { src: "/images/team-gm.jpeg", caption: "Dinesh Ji, General Manager" },
+  { src: "/images/team-founder.jpeg", caption: "Ashfaque Ahmed, Founder" },
+  { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
+] as const;
+
+/** The team shown until staff change it (Admin → Team). Fixed ids, so the seed is recognisable and never doubled. */
+export const DEFAULT_TEAM: TeamMember[] = [
+  {
+    id: "team-gm",
+    name: "Dinesh Ji",
+    role: "General Manager",
+    phone: "+91 6388360881",
+    image: "/images/team-gm.jpeg",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  },
+  {
+    id: "team-md",
+    name: "Bushra Ashfaque",
+    role: "Managing Director",
+    phone: "+91 6388360881",
+    image: "",
+    active: true,
+    position: 2,
+    createdAt: "2026-12-01T00:00:01.000Z",
+  },
+  {
+    id: "team-founder",
+    name: "Ashfaque Ahmed",
+    role: "Founder, Atlas Tour & Travels (Est. 1983)",
+    phone: "+91 9616074995",
+    image: "/images/team-founder.jpeg",
+    active: true,
+    position: 3,
+    createdAt: "2026-12-01T00:00:02.000Z",
+  },
+  {
+    id: "team-front-desk",
+    name: "Our front desk team",
+    role: "Reception and reservations",
+    phone: "+91 96218 50293",
+    image: "/images/team-front-desk.jpeg",
+    active: true,
+    position: 4,
+    createdAt: "2026-12-01T00:00:03.000Z",
+  },
+];
+
 export const GALLERY_IMAGES: Photo[] = [
   PHOTOS.exterior,
+  PHOTOS.frontDesk,
   PHOTOS.guestRoom,
   PHOTOS.roomDetail,
   PHOTOS.pool,
@@ -134,8 +201,9 @@ export const GALLERY_IMAGES: Photo[] = [
 export const EXPERIENCE_STEPS = [
   {
     title: "A welcome that glows",
-    description: "Step inside warm interiors, marble details and spaces made for slowing down.",
-    photo: PHOTOS.lobby,
+    description:
+      "Our front desk team welcomes you into warm interiors, marble details and spaces made for slowing down.",
+    photo: PHOTOS.frontDesk,
   },
   {
     title: "Your own quiet retreat",

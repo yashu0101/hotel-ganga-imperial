@@ -125,8 +125,16 @@
 .room-comparison {
   width: 100%;
   border-collapse: collapse;
-  min-width: 720px;
   font-size: 14px;
+}
+/* With room facts the table needs room for its columns and scrolls sideways on phones; without, it fits. */
+.room-comparison.has-facts {
+  min-width: 720px;
+}
+/* Single and double rates on a line each, never broken inside a price. */
+.room-comparison .rate-line {
+  display: block;
+  white-space: nowrap;
 }
 .room-comparison caption {
   padding: 18px;
@@ -607,9 +615,82 @@
 .location-card h2 {
   color: var(--ink-on-night);
 }
+/* The card is always dark: its landmark list uses the on-night colours in the light theme too. */
+.location-card .policy-list dt {
+  color: var(--accent-on-night);
+}
+.location-card .policy-list dd {
+  color: var(--muted-on-night);
+}
+.location-card .policy-list > div {
+  border-bottom-color: color-mix(in srgb, var(--ink-on-night) 14%, transparent);
+}
 .location-card .btn {
   align-self: start;
   margin-bottom: 32px;
+}
+/* Contact page: "Meet our team" (Admin → Team). Square photos, or initials when a person has no photo. */
+.team-section {
+  margin-top: 56px;
+}
+.team-section > h2 {
+  margin-bottom: 24px;
+}
+/* Four across (2 on tablets, 1 on phones), so the usual four people fill whole rows. */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.team-card > img,
+.team-initials {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.team-initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #263249, var(--night));
+  color: var(--accent-on-night);
+  font-family: var(--display);
+  font-size: clamp(40px, 6vw, 64px);
+  letter-spacing: 0.06em;
+}
+.team-body {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 20px;
+  overflow-wrap: anywhere;
+}
+.team-body h3 {
+  font-family: var(--display);
+  font-size: 1.25rem;
+}
+.team-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.team-body a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
 }
 /* /book header: back link at the far left, then the wordmark; theme toggle on the right. */
 .booking-header-start {
@@ -700,6 +781,9 @@
   }
 }
 @media (max-width: 900px) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .interior-header {
     padding: 20px 22px;
     flex-wrap: wrap;
@@ -836,6 +920,9 @@
   }
 }
 @media (max-width: 600px) {
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   /* Phones get the floating MobileReserve bar instead of a header button. */
   .interior-cta.btn {
     display: none;
@@ -846,6 +933,14 @@
   }
   .inclusion-list {
     grid-template-columns: 1fr;
+  }
+  /* The room cards above already show the photos; the table keeps to names, rates and links. */
+  .room-comparison tbody th img {
+    display: none;
+  }
+  .room-comparison th,
+  .room-comparison td {
+    padding: 14px 10px;
   }
 }
 @media (max-width: 360px) {
@@ -863,7 +958,8 @@
     font-size: 0;
     gap: 0;
   }
-  .booking-back span {
+  /* The icon is sized in em: give it its own size back, or it shrinks to nothing with the hidden text. */
+  .booking-back svg {
     font-size: 18px;
   }
   .reservation-header .wordmark {

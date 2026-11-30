@@ -8,7 +8,7 @@ export type Rule =
   | { type: "date" }
   | { type: "enum"; values: readonly string[]; default: string }
   | { type: "list"; maxItems: number; itemMax: number }
-  | { type: "imagePath"; default: string }
+  | { type: "imagePath"; default: string; /** "" is allowed (no photo). */ optional?: boolean }
   /** A web-address segment. Input is normalised ("Deluxe King" → "deluxe-king"); "" means "choose one for me". */
   | { type: "slug"; max: number };
 export type Schema = Record<string, Rule>;
@@ -62,6 +62,7 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
       return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
     }
     case "imagePath":
+      if (rule.optional && value === "") return { value };
       return typeof value === "string" && /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i.test(value)
         ? { value }
         : { error: `${key} must be an image in /images/` };
@@ -105,7 +106,8 @@ export const ROOM_SCHEMA: Schema = {
   text: { type: "string", max: 600 },
   image: { type: "imagePath", default: "/images/image-49.jpeg" },
   rate: { type: "string", max: 40 },
-  /** The rate is sample content (listed in the launch checklist until staff untick it). */
+  doubleRate: { type: "string", max: 40 },
+  /** The rates are sample content (listed in the launch checklist until staff untick it). */
   sampleRate: { type: "boolean", default: false },
   sample: { type: "boolean", default: false },
   hidden: { type: "boolean", default: false },
@@ -148,10 +150,21 @@ export const DINING_SCHEMA: Schema = {
   active: { type: "boolean", default: true },
   sample: { type: "boolean", default: false },
 };
+/** “Meet our team” on the Contact page (Admin → Team). No photo shows the person's initials. */
+export const TEAM_SCHEMA: Schema = {
+  name: { type: "string", max: 80, required: true },
+  role: { type: "string", max: 100 },
+  phone: { type: "string", max: 25 },
+  image: { type: "imagePath", default: "", optional: true },
+  active: { type: "boolean", default: true },
+  position: { type: "int", min: 0, max: 99, default: 0 },
+};
 /** Hotel policies and privacy facts (Admin → Settings). Always saved as partial updates. */
 export const SETTINGS_SCHEMA: Schema = {
   checkIn: { type: "string", max: 40 },
   checkOut: { type: "string", max: 40 },
+  restaurantHours: { type: "string", max: 80 },
+  barHours: { type: "string", max: 80 },
   cancellation: { type: "string", max: 400 },
   deposits: { type: "string", max: 400 },
   children: { type: "string", max: 400 },

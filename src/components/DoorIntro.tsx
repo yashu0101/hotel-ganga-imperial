@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import { HOTEL_TAGLINE } from "@/lib/config";
 
 // The welcome gates play once per browser session, on a guest's first homepage view.
 // The inline script in layout.tsx sets <html data-welcome-seen> before first paint for
@@ -73,7 +74,7 @@ export default function DoorIntro() {
       <div className="crest">
         <small>WELCOME TO</small>
         <span>Ganga Imperial</span>
-        <i>A warmer welcome awaits</i>
+        <i>{HOTEL_TAGLINE}</i>
       </div>
       <button type="button" className="gate-skip">
         Skip intro <Icon name="arrow-right" position="end" />

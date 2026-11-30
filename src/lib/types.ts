@@ -19,10 +19,13 @@ export interface Room extends RoomSpecification {
   name: string;
   text: string;
   image: string;
+  /** Nightly rate for one guest (single occupancy), e.g. "₹5,000/night". Also used when no double rate is set. */
   rate: string;
+  /** Nightly rate for two guests (double occupancy), e.g. "₹5,500/night"; "" or absent when the room has one rate. */
+  doubleRate?: string;
   /** The photo is representative, not of this room. */
   sample: boolean;
-  /** The rate is sample content the hotel has not approved yet (listed in the launch checklist). */
+  /** The rates are sample content the hotel has not approved yet (listed in the launch checklist). */
   sampleRate?: boolean;
   hidden?: boolean;
   /** What comes with the room, shown on its detail page. Only list what the description promises. */
@@ -133,6 +136,22 @@ export interface BanquetPackage {
   createdAt: string;
 }
 
+/** A person (or team) shown in “Meet our team” on the Contact page; edited under Admin → Team. */
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  /** Shown as a call link; "" leaves it out. */
+  phone: string;
+  /** A photo in /images/; "" shows the person's initials instead. */
+  image: string;
+  /** Shown on the website. */
+  active: boolean;
+  /** Lower numbers come first. */
+  position: number;
+  createdAt: string;
+}
+
 export interface DiningOption {
   id: string;
   name: string;
@@ -159,6 +178,8 @@ export interface SiteConfig {
   hotelName: string;
   contact: {
     phone: string;
+    /** A second reservations number, shown beside the main one; "" hides it. */
+    phone2: string;
     whatsapp: string;
     email: string;
     address: string;
@@ -187,6 +208,10 @@ export interface HotelSettings {
   children: string;
   identification: string;
   accessibility: string;
+  /** Restaurant opening hours, e.g. "7:30 am – 10:30 pm"; "" hides them. */
+  restaurantHours: string;
+  /** Bar opening hours, e.g. "2:00 pm – 11:00 pm"; "" hides them. */
+  barHours: string;
   /** Typical time to reply to a request, e.g. "within 4 hours". */
   responseTime: string;
   /** Registered name of the business responsible for guest data. */
@@ -219,5 +244,6 @@ export interface DB {
   banquetPackages: BanquetPackage[];
   diningOptions: DiningOption[];
   reviews: Review[];
+  teamMembers: TeamMember[];
   config: SiteConfig;
 }

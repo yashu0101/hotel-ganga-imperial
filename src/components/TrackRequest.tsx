@@ -90,11 +90,12 @@ export default function TrackRequest() {
           />
         </div>
         {error && (
-          <div className="reservation-error" role="alert">
+          <div className="reservation-error on-page" role="alert">
             {error}
           </div>
         )}
-        <button className="btn btn-solid" type="submit" disabled={busy}>
+        {/* data-reserve-cta: the floating "Request a reservation" bar steps aside while this button is on screen. */}
+        <button className="btn btn-solid" type="submit" disabled={busy} data-reserve-cta>
           {busy ? "Checking…" : "Check status"}
           {!busy && <Icon name="arrow-right" />}
         </button>
