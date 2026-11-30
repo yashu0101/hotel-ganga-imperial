@@ -4,6 +4,7 @@ import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
 import Rooms from "@/components/Rooms";
 import { getRooms } from "@/lib/db";
+import { rateText } from "@/lib/reservation";
 import Icon from "@/components/Icon";
 
 export const revalidate = 300;
@@ -44,7 +45,7 @@ export default async function RoomsPage() {
           hotel’s reply.
         </p>
         <div className="comparison-scroll" tabIndex={0} role="region" aria-label="Room comparison table">
-          <table className="room-comparison">
+          <table className={"room-comparison" + (columns.length ? " has-facts" : "")}>
             <caption>Compare room preferences and indicative nightly rates</caption>
             <thead>
               <tr>
@@ -65,7 +66,17 @@ export default async function RoomsPage() {
                     <Image src={r.image} alt="" width={80} height={60} />
                     {r.name}
                   </th>
-                  <td>{r.rate || "On request"}</td>
+                  <td>
+                    {rateText(r)
+                      ? rateText(r)
+                          .split(" · ")
+                          .map(part => (
+                            <span key={part} className="rate-line">
+                              {part}
+                            </span>
+                          ))
+                      : "On request"}
+                  </td>
                   {columns.map(([key]) => (
                     <td key={key}>{r[key]?.trim() || "On request"}</td>
                   ))}

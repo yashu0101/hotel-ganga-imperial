@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "./CollectionEditor";
 import { DINING_CATEGORIES } from "@/lib/validation";
+import { rateText } from "@/lib/reservation";
 import type { Room, Offer, BanquetPackage, DiningOption, Review } from "@/lib/types";
 
 // Admin editor configuration per collection. Field limits mirror src/lib/validation.ts,
@@ -51,7 +52,15 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         placeholder: "deluxe-room",
         hint: t("admin.h.slug"),
       },
-      { key: "rate", label: t("admin.f.rate"), kind: "text", placeholder: "₹3,000/night", group: t("admin.g.basics") },
+      { key: "rate", label: t("admin.f.rate"), kind: "text", placeholder: "₹5,000/night", group: t("admin.g.basics") },
+      {
+        key: "doubleRate",
+        label: t("admin.f.doubleRate"),
+        kind: "text",
+        placeholder: "₹5,500/night",
+        group: t("admin.g.basics"),
+        hint: t("admin.h.doubleRate"),
+      },
       {
         key: "sampleRate",
         label: t("admin.f.sampleRate"),
@@ -151,11 +160,19 @@ export const COLLECTIONS = (t: T, locale: string) => ({
     image: r => r.image,
     columns: [
       {
-        label: t("admin.f.rate"),
+        label: t("admin.c.rates"),
         cell: r =>
-          r.rate ? (
+          r.rate || r.doubleRate ? (
             <>
-              {r.rate} {r.sampleRate && <span className="adm-tag small">{t("admin.sampleTag")}</span>}
+              {/* Single and double on a line each, so the narrow column never breaks a price. */}
+              {rateText(r, { single: t("admin.rate.single"), double: t("admin.rate.double") })
+                .split(" · ")
+                .map(part => (
+                  <span key={part} className="adm-rate-line">
+                    {part}
+                  </span>
+                ))}
+              {r.sampleRate && <span className="adm-tag small">{t("admin.sampleTag")}</span>}
             </>
           ) : (
             <span className="adm-muted">{t("admin.onRequest")}</span>
@@ -234,7 +251,17 @@ export const COLLECTIONS = (t: T, locale: string) => ({
     columns: [
       { label: t("admin.f.badge"), cell: o => o.discount || "–" },
       { label: t("admin.f.code"), cell: o => (o.code ? <code>{o.code}</code> : "–") },
-      { label: t("admin.c.valid"), cell: o => dateRange(o.validFrom, o.validTo, locale) || t("admin.always") },
+      {
+        label: t("admin.c.valid"),
+        // Each date stays whole: the range breaks only after the dash (two lines at most, never five).
+        cell: o =>
+          (dateRange(o.validFrom, o.validTo, locale) || t("admin.always")).split(" – ").map((part, i, all) => (
+            <span key={i}>
+              {i > 0 && " "}
+              <span className="nowrap">{part + (i < all.length - 1 ? " –" : "")}</span>
+            </span>
+          )),
+      },
       sampleColumn<Offer>(t),
     ],
     toggle: { key: "active", label: t("admin.c.onSite") },

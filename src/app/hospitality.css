@@ -125,8 +125,16 @@
 .room-comparison {
   width: 100%;
   border-collapse: collapse;
-  min-width: 720px;
   font-size: 14px;
+}
+/* With room facts the table needs room for its columns and scrolls sideways on phones; without, it fits. */
+.room-comparison.has-facts {
+  min-width: 720px;
+}
+/* Single and double rates on a line each, never broken inside a price. */
+.room-comparison .rate-line {
+  display: block;
+  white-space: nowrap;
 }
 .room-comparison caption {
   padding: 18px;
@@ -607,6 +615,16 @@
 .location-card h2 {
   color: var(--ink-on-night);
 }
+/* The card is always dark: its landmark list uses the on-night colours in the light theme too. */
+.location-card .policy-list dt {
+  color: var(--accent-on-night);
+}
+.location-card .policy-list dd {
+  color: var(--muted-on-night);
+}
+.location-card .policy-list > div {
+  border-bottom-color: color-mix(in srgb, var(--ink-on-night) 14%, transparent);
+}
 .location-card .btn {
   align-self: start;
   margin-bottom: 32px;
@@ -847,6 +865,14 @@
   .inclusion-list {
     grid-template-columns: 1fr;
   }
+  /* The room cards above already show the photos; the table keeps to names, rates and links. */
+  .room-comparison tbody th img {
+    display: none;
+  }
+  .room-comparison th,
+  .room-comparison td {
+    padding: 14px 10px;
+  }
 }
 @media (max-width: 360px) {
   .interior-header nav {
@@ -863,7 +889,8 @@
     font-size: 0;
     gap: 0;
   }
-  .booking-back span {
+  /* The icon is sized in em: give it its own size back, or it shrinks to nothing with the hidden text. */
+  .booking-back svg {
     font-size: 18px;
   }
   .reservation-header .wordmark {

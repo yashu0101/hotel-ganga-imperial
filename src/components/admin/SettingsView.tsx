@@ -16,6 +16,8 @@ const GROUPS: { title: string; hint: string; fields: Spec[] }[] = [
     fields: [
       { key: "checkIn" },
       { key: "checkOut" },
+      { key: "restaurantHours" },
+      { key: "barHours" },
       { key: "responseTime", full: true },
       { key: "cancellation", kind: "textarea", full: true },
       { key: "deposits", kind: "textarea", full: true },

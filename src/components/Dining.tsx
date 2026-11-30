@@ -6,8 +6,23 @@ import Icon from "@/components/Icon";
 const photo = PHOTOS.lounge;
 
 // In preview mode (homepage) only the introduction is shown; /dining passes the menu options.
-export default function Dining({ options = [], preview = false }: { options?: DiningOption[]; preview?: boolean }) {
+// Opening hours come from Admin → Settings; an empty one is left out.
+export default function Dining({
+  options = [],
+  preview = false,
+  hours,
+}: {
+  options?: DiningOption[];
+  preview?: boolean;
+  hours: { restaurant: string; bar: string };
+}) {
   const active = options.filter(d => d.active);
+  const opening = (
+    [
+      ["Restaurant", hours.restaurant],
+      ["Bar", hours.bar],
+    ] as const
+  ).filter(([, value]) => value.trim());
   return (
     <section className={preview ? "dining" : "dining dining-full"} id="dining">
       <div className="wrap fan-wrap">
@@ -17,6 +32,16 @@ export default function Dining({ options = [], preview = false }: { options?: Di
           <p style={preview ? { marginTop: 24 } : undefined}>
             From a hearty breakfast to a candlelit dinner, every meal is prepared fresh by our in-house chefs.
           </p>
+          {opening.length > 0 && (
+            <dl className="dining-hours" aria-label="Opening hours">
+              {opening.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <a className="btn btn-solid" href="/book?type=dining">
             Ask about dining
           </a>

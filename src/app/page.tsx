@@ -55,7 +55,7 @@ export default async function Home() {
         <Amenities />
         <Experience />
         <Events preview />
-        <Dining preview />
+        <Dining preview hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
         <Gallery />
         <GuestClarity />
       </main>

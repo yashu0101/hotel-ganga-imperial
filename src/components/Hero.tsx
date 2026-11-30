@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PHOTOS } from "@/lib/config";
+import { HOTEL_TAGLINE, PHOTOS } from "@/lib/config";
+import { nightlyRate } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 
-/** Lowest parseable nightly rate among visible rooms, formatted for India, or "" when none is known. */
+/** Lowest parseable nightly (single occupancy) rate among visible rooms, formatted for India, or "" when none is known. */
 function lowestRate(rooms: Room[]): string {
-  const rates = rooms.map(room => Number(room.rate.replace(/[^\d]/g, ""))).filter(rate => rate > 0);
+  const rates = rooms.map(room => nightlyRate(room.rate)).filter((rate): rate is number => rate !== null);
   return rates.length ? `₹${Math.min(...rates).toLocaleString("en-IN")}` : "";
 }
 
@@ -24,6 +25,7 @@ export default function Hero({ rooms }: { rooms: Room[] }) {
         />
       </div>
       <div className="hero-inner">
+        <span className="eyebrow">{HOTEL_TAGLINE.toUpperCase()}</span>
         <h1>
           A little grandeur,
           <br /> a warmer welcome.

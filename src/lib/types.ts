@@ -19,10 +19,13 @@ export interface Room extends RoomSpecification {
   name: string;
   text: string;
   image: string;
+  /** Nightly rate for one guest (single occupancy), e.g. "₹5,000/night". Also used when no double rate is set. */
   rate: string;
+  /** Nightly rate for two guests (double occupancy), e.g. "₹5,500/night"; "" or absent when the room has one rate. */
+  doubleRate?: string;
   /** The photo is representative, not of this room. */
   sample: boolean;
-  /** The rate is sample content the hotel has not approved yet (listed in the launch checklist). */
+  /** The rates are sample content the hotel has not approved yet (listed in the launch checklist). */
   sampleRate?: boolean;
   hidden?: boolean;
   /** What comes with the room, shown on its detail page. Only list what the description promises. */
@@ -187,6 +190,10 @@ export interface HotelSettings {
   children: string;
   identification: string;
   accessibility: string;
+  /** Restaurant opening hours, e.g. "7:30 am – 10:30 pm"; "" hides them. */
+  restaurantHours: string;
+  /** Bar opening hours, e.g. "2:00 pm – 11:00 pm"; "" hides them. */
+  barHours: string;
   /** Typical time to reply to a request, e.g. "within 4 hours". */
   responseTime: string;
   /** Registered name of the business responsible for guest data. */

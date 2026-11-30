@@ -65,6 +65,47 @@ export function nightlyRate(value: string): number | null {
   return Number.isFinite(rate) && rate > 0 ? rate : null;
 }
 
+type RoomRates = { rate: string; doubleRate?: string };
+const withoutPerNight = (rate: string) => rate.replace(/\s*(?:\/\s*night|per\s+night)\s*$/i, "").trim();
+/**
+ * A room's rates for guests: "₹5,000 single · ₹5,500 double" when it has a separate double-occupancy rate,
+ * otherwise its one rate as entered ("" when it has none, so callers can say "On request"). The admin passes its own
+ * words for single and double.
+ */
+export function rateText({ rate, doubleRate = "" }: RoomRates, words = { single: "single", double: "double" }) {
+  const single = rate.trim(),
+    double = doubleRate.trim();
+  if (!double || double === single) return single;
+  if (!single) return `${withoutPerNight(double)} ${words.double}`;
+  return `${withoutPerNight(single)} ${words.single} · ${withoutPerNight(double)} ${words.double}`;
+}
+
+export type RateLine = { count: number; rate: number; occupancy?: "single" | "double" };
+/**
+ * The indicative nightly price for `rooms` rooms shared by `guests` guests. With a double rate, each room holds one
+ * or two guests: as many rooms as the party allows are double, the rest single. Without one, every room is charged
+ * the single rate (as before double rates existed). null when the room has no rate that can be worked out.
+ */
+export function stayRates(
+  room: RoomRates,
+  rooms: number,
+  guests: number,
+): { perNight: number; lines: RateLine[] } | null {
+  const single = nightlyRate(room.rate),
+    double = nightlyRate(room.doubleRate ?? "");
+  const count = Math.max(1, Math.floor(rooms) || 1);
+  if (!single || !double || single === double) {
+    const only = single ?? double;
+    return only ? { perNight: only * count, lines: [{ count, rate: only }] } : null;
+  }
+  const doubles = Math.min(count, Math.max(0, Math.floor(guests) - count));
+  const lines: RateLine[] = [
+    { count: count - doubles, rate: single, occupancy: "single" as const },
+    { count: doubles, rate: double, occupancy: "double" as const },
+  ].filter(line => line.count > 0);
+  return { perNight: lines.reduce((sum, line) => sum + line.count * line.rate, 0), lines };
+}
+
 type CouponOffer = {
   title: string;
   discount: string;

@@ -306,8 +306,9 @@ footer a:not(.btn):hover {
 .site-header.is-scrolled {
   --bar-h: 66px;
   background: color-mix(in srgb, var(--night-deep) 96%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
+  /* Standard property last: the CSS minifier keeps only the last of the pair, and Chrome ignores the -webkit- one. */
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--brass) 28%, transparent),
     0 12px 32px -20px rgba(0, 0, 0, 0.6);
@@ -579,11 +580,22 @@ footer a:not(.btn):hover {
   position: absolute;
   inset: 0 0 0 auto;
   z-index: -1;
-  width: min(60%, 1100px);
+  /* At least 800px wide, so the whole sign fits (at the hero's height the photo is cropped to about the sign's width). */
+  width: max(min(60%, 1100px), 800px);
 }
+/* Lowered so the sign sits below the heading's second line instead of behind "welcome." (the photo's top is
+   night sky that fades into the page anyway). */
 .hero-media img {
   object-fit: cover;
   object-position: 50% 40%;
+  transform: translateY(9%);
+}
+/* Between the stacked layout and 1280px an 800px photo would push the sign in under the buttons: keep it at 60%
+   (the sign's first letter is cropped, but nothing overlaps). */
+@media (max-width: 1279px) {
+  .hero-media {
+    width: min(60%, 1100px);
+  }
 }
 .hero-media::after {
   content: "";
@@ -603,6 +615,9 @@ footer a:not(.btn):hover {
   line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--cream-on-night);
+}
+.hero .eyebrow {
+  color: var(--gold-on-night);
 }
 .hero p {
   font-size: 17px;
@@ -998,6 +1013,23 @@ footer a:not(.btn):hover {
 .tile .chip,
 .intro-media .chip {
   z-index: 2;
+}
+.dining-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0 0 32px;
+}
+.dining-hours dt {
+  font: 600 11px/1.5 var(--body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.dining-hours dd {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
 }
 .dining-grid {
   display: grid;
@@ -1937,7 +1969,8 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
   justify-content: space-between;
   gap: 16px;
 }
-.reservation-form .field-meta small:last-child {
+/* The character counter beside a hint; a hint on its own (the offer code's) must still wrap. */
+.reservation-form .field-meta small:last-child:not(:only-child) {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -2222,6 +2255,12 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
   background: rgba(155, 37, 37, 0.18);
   color: #ffd9d4;
   font-size: 14px;
+}
+/* The same alert on a page that follows the theme (/track), not on the always-dark request slip. */
+.reservation-error.on-page {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--text);
 }
 .reservation-error p {
   margin: 0 0 8px;
@@ -2576,8 +2615,8 @@ html:not([data-welcome-seen]) .hero-facts::before {
     height: 100dvh;
     background: none;
     box-shadow: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .menu-is-open .bar > .wordmark {
     position: relative;
@@ -2611,7 +2650,10 @@ html:not([data-welcome-seen]) .hero-facts::before {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: calc(var(--bar-h) + 28px) clamp(20px, 3.2vw, 56px) max(24px, env(safe-area-inset-bottom));
+    /* The bar's height is an opaque border, not padding: borders don't scroll, so a long menu scrolled on a short
+       screen never runs under the wordmark and close button. */
+    border-top: var(--bar-h) solid var(--night-deep);
+    padding: 28px clamp(20px, 3.2vw, 56px) max(24px, env(safe-area-inset-bottom));
     background: var(--night-deep);
     overflow: auto;
     overscroll-behavior: contain;
@@ -2725,6 +2767,7 @@ html:not([data-welcome-seen]) .hero-facts::before {
   }
   .hero-media img {
     object-position: 50% 45%;
+    transform: none;
   }
   .hero-media::after {
     background:
@@ -2846,10 +2889,18 @@ html:not([data-welcome-seen]) .hero-facts::before {
   }
 }
 
+/* Short desktop windows (e.g. 1280×720): the sticky request slip would be taller than the window, leaving its send
+   button out of view while the form scrolls. Its photo is decoration; drop it so the button stays on screen. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .booking-slip .slip-photo {
+    display: none;
+  }
+}
+
 /* Compact-height screens (placed before ≤800 so narrower width rules still win): keep room for the menu, the building and the fixed reservation action */
 @media (max-width: 1100px) and (max-height: 740px) {
   .nav {
-    padding-top: calc(var(--bar-h) + 16px);
+    padding-top: 16px;
   }
   .mobile-menu-intro {
     margin-bottom: 10px;
@@ -3287,6 +3338,14 @@ html:not([data-welcome-seen]) .hero-facts::before {
   }
   .amen-feature {
     gap: 10px;
+  }
+  /* Small tiles: a one-line, smaller "Representative photo" label that stays clear of the caption at the bottom. */
+  .tile .chip {
+    top: 8px;
+    left: 8px;
+    padding: 2px 6px;
+    font-size: 0.65rem;
+    white-space: nowrap;
   }
   .tile figcaption {
     font-size: 13px;

@@ -105,7 +105,8 @@ export const ROOM_SCHEMA: Schema = {
   text: { type: "string", max: 600 },
   image: { type: "imagePath", default: "/images/image-49.jpeg" },
   rate: { type: "string", max: 40 },
-  /** The rate is sample content (listed in the launch checklist until staff untick it). */
+  doubleRate: { type: "string", max: 40 },
+  /** The rates are sample content (listed in the launch checklist until staff untick it). */
   sampleRate: { type: "boolean", default: false },
   sample: { type: "boolean", default: false },
   hidden: { type: "boolean", default: false },
@@ -152,6 +153,8 @@ export const DINING_SCHEMA: Schema = {
 export const SETTINGS_SCHEMA: Schema = {
   checkIn: { type: "string", max: 40 },
   checkOut: { type: "string", max: 40 },
+  restaurantHours: { type: "string", max: 80 },
+  barHours: { type: "string", max: 80 },
   cancellation: { type: "string", max: 400 },
   deposits: { type: "string", max: 400 },
   children: { type: "string", max: 400 },

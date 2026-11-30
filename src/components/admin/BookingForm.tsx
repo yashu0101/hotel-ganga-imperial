@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/lib/context";
+import { rateText } from "@/lib/reservation";
 import type { BanquetPackage, Booking, Offer, Room } from "@/lib/types";
 import { adminRequest, errorText } from "./api";
 import {
@@ -270,19 +271,19 @@ export default function BookingForm({
             </p>
           </section>
 
-          {error && (
-            <p className="adm-alert adm-form-error" role="alert">
-              {error}
-            </p>
-          )}
-
           <fieldset className="adm-fieldset">
             <legend>{t("admin.f.type")}</legend>
             {visibleRooms.length > 0 && (
               <div className="adm-type-group" role="radiogroup" aria-label={t("admin.opt.rooms")}>
                 <p className="adm-type-label">{t("admin.opt.rooms")}</p>
                 <div className="adm-type-cards">
-                  {visibleRooms.map(r => card(roomValue(r), r.name, r.rate || undefined))}
+                  {visibleRooms.map(r =>
+                    card(
+                      roomValue(r),
+                      r.name,
+                      rateText(r, { single: t("admin.rate.single"), double: t("admin.rate.double") }) || undefined,
+                    ),
+                  )}
                 </div>
               </div>
             )}
@@ -405,6 +406,12 @@ export default function BookingForm({
           </fieldset>
         </div>
 
+        {/* Outside the scrolling body, beside the button that was pressed, so it is seen wherever staff scrolled to. */}
+        {error && (
+          <p className="adm-alert adm-form-error adm-drawer-error" role="alert">
+            {error}
+          </p>
+        )}
         <footer className="adm-drawer-foot">
           <span />
           <button className="adm-btn" type="button" onClick={close} disabled={busy}>

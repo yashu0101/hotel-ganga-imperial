@@ -10,6 +10,9 @@ export const unknownFacts = (): RoomSpecification => ({
   view: "",
 });
 
+/** The hotel's own tagline, as printed on its tariff card. */
+export const HOTEL_TAGLINE = "Grandeur by the Ganges";
+
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
   contact: {
@@ -26,27 +29,31 @@ export const SITE_CONFIG: SiteConfig = {
   },
   // Built-in rooms: used when storage is empty or read-only, and by /api/seed. Staff edit the stored copies in the
   // admin. Room facts stay "" until the hotel approves them; inclusions list only what the description promises.
+  // Deluxe, Superior and Suite rates (single / double occupancy) are from the hotel's printed tariff card
+  // (November 2026). The Family Room is not on the card, so its rate is still a sample.
   rooms: [
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
       text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
       image: "/images/image-49.jpeg",
-      rate: "\u20B93,000/night",
+      rate: "\u20B95,000/night",
+      doubleRate: "\u20B95,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
       services: ["Complimentary breakfast"],
     },
     {
-      slug: "premium-room",
-      name: "Premium Room",
+      // Called "Premium Room" until the tariff card named it Superior; /rooms/premium-room redirects here.
+      slug: "superior-room",
+      previousSlugs: ["premium-room"],
+      name: "Superior Room",
       text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
       image: "/images/image-49.jpeg",
-      rate: "\u20B94,500/night",
+      rate: "\u20B96,000/night",
+      doubleRate: "\u20B96,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
@@ -56,9 +63,9 @@ export const SITE_CONFIG: SiteConfig = {
       name: "Suite",
       text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
       image: "/images/image-17.jpeg",
-      rate: "\u20B98,000/night",
+      rate: "\u20B96,500/night",
+      doubleRate: "\u20B97,500/night",
       sample: true,
-      sampleRate: true,
       ...unknownFacts(),
       inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
       services: ["Butler service", "Welcome drink", "Late checkout"],

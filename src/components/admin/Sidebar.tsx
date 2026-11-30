@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useApp } from "@/lib/context";
 import Icon, { type IconName } from "./icons";
 
@@ -68,8 +69,18 @@ export default function Sidebar({
   hidden?: readonly Section[];
 }) {
   const { t } = useApp();
+  // At ≤1100px the sidebar is a horizontal strip: bring the current section into view (only the strip scrolls).
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = strip.current,
+      link = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !link || bar.scrollWidth <= bar.clientWidth) return;
+    const box = bar.getBoundingClientRect(),
+      at = link.getBoundingClientRect();
+    if (at.left < box.left || at.right > box.right) bar.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+  }, [current]);
   return (
-    <aside className="adm-sidebar">
+    <aside className="adm-sidebar" ref={strip}>
       <a className="adm-brand" href="#today">
         <span className="mark">Ganga Imperial</span>
         <span className="sub">{t("admin.staffArea")}</span>

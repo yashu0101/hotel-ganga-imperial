@@ -657,16 +657,25 @@
     opacity: 0.55;
   }
 }
+/* Centred across the whole width (a translateX(-50%) box only gets the right half to grow into), and raised above
+   the sticky save bars and drawer footers so a toast never sits on their buttons. */
 .adm-toast-region {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: auto 0 96px 0;
   z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.adm-toast-region > * {
+  pointer-events: auto;
 }
 /* Shown as a popover so toasts appear above open dialogs; undo the browser's popover box. */
 .adm-toast-region[popover] {
-  inset: auto auto 24px 50%;
+  inset: auto 0 96px 0;
+  width: auto;
+  height: auto;
   margin: 0;
   padding: 0;
   border: 0;
@@ -676,6 +685,9 @@
 }
 .adm-toast-region[popover]:not(:popover-open) {
   display: none;
+}
+.adm-toast-region[popover]:popover-open {
+  display: flex;
 }
 .adm-toast {
   display: flex;
@@ -703,6 +715,9 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  /* "बंद करें" on one line: the message wraps instead. */
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 @keyframes adm-rise {
   from {
@@ -938,6 +953,8 @@
 .adm-link-row {
   flex: 1;
   min-width: 0;
+  /* A very long name wraps inside the row instead of running under the button beside it. */
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1009,6 +1026,8 @@
   grid-template-columns: minmax(0, 1fr) clamp(380px, 27vw, 480px);
 }
 .adm-table-wrap {
+  /* Contains the screen-reader-only column headings, which would otherwise widen the page. */
+  position: relative;
   overflow-x: auto;
   background: var(--a-surface);
   border: 1px solid var(--a-line);
@@ -1038,9 +1057,11 @@
 }
 .adm-table td:first-child {
   min-width: 150px;
+  /* A very long name wraps instead of pushing the last columns out of view. */
+  overflow-wrap: anywhere;
 }
 .adm-table .sub.clamp {
-  max-width: 44ch;
+  max-width: 30ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1119,6 +1140,9 @@
   border-bottom: 1px solid var(--a-line);
 }
 .adm-detail-head h2 {
+  /* A long guest name wraps; it never pushes the close button out of the panel. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--display);
   font-weight: 400;
   font-size: 1.45rem;
@@ -1237,7 +1261,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  min-width: 260px;
+  /* 220px leaves room for every column of the Offers table at 1024–1280 (its edit/delete buttons stay in view). */
+  min-width: 220px;
 }
 .adm-item-name > div {
   min-width: 0;
@@ -1268,6 +1293,7 @@
 .adm-tag {
   display: inline-block;
   padding: 1px 9px;
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--s-neutral-bg);
   color: var(--s-neutral);
@@ -1288,6 +1314,13 @@
 .adm-form-error {
   margin-top: 16px;
 }
+/* A drawer's error, pinned between its scrolling body and its footer. */
+.adm-drawer-error {
+  flex-shrink: 0;
+  margin: 0 24px 12px;
+  max-height: 30vh;
+  overflow-y: auto;
+}
 /* The request detail inside a drawer (calendar): the drawer is the frame. */
 .adm-detail.in-drawer {
   position: static;
@@ -1295,6 +1328,14 @@
   border: 0;
   border-radius: 0;
   animation: none;
+}
+/* Room to scroll the last button (Delete request) clear of a toast, which sits 96px above the bottom. */
+.adm-detail.in-drawer .adm-detail-foot {
+  padding-bottom: 168px;
+}
+.adm-rate-line {
+  display: block;
+  white-space: nowrap;
 }
 .adm-progress {
   display: inline-flex;
@@ -1491,7 +1532,8 @@
 }
 .adm-booking-summary {
   position: sticky;
-  top: 0;
+  /* Up into the drawer body's top padding, so scrolled fields don't show in a gap above the card. */
+  top: -8px;
   z-index: 3;
   display: grid;
   gap: 4px;
@@ -1910,6 +1952,10 @@
 }
 .adm-day-add:focus-visible {
   outline-offset: -2px;
+}
+/* A full day shows "+N more" where the hint would go: keep the hover tint (and the button's label) but not the text. */
+.adm-day.has-more .adm-day-add span {
+  display: none;
 }
 .adm-bar {
   position: relative;
@@ -2338,12 +2384,14 @@
     grid-template-columns: minmax(0, 1fr) 360px;
   }
   .adm-overview-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 1100px) {
   .adm-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    /* The nav row keeps its own height on short pages; the workspace takes the rest. */
+    grid-template-rows: auto 1fr;
     background: none;
   }
   .adm-sidebar {
@@ -2400,6 +2448,10 @@
     border-radius: 0;
     box-shadow: var(--a-shadow);
   }
+  /* As in the calendar drawer: let Delete request scroll clear of a toast. */
+  .adm-detail .adm-detail-foot {
+    padding-bottom: 168px;
+  }
 }
 @media (max-width: 900px) {
   .adm-topbar {
@@ -2430,6 +2482,17 @@
   .adm-facts.wide > div {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+@media (max-width: 600px) {
+  /* Day cells are too narrow for "5 rooms" beside the date; the day drawer still lists them. */
+  .adm-day-load {
+    display: none;
+  }
+  /* Analytics row labels wrap instead of losing their meaning to an ellipsis. */
+  .adm-hbars th {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 @media (prefers-reduced-motion: reduce) {
