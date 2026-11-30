@@ -16,16 +16,18 @@ export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
   contact: {
-    // Verified hotel details; deployment env vars can override them.
-    phone: process.env.NEXT_PUBLIC_HOTEL_PHONE || "+91 6388360881",
-    whatsapp: process.env.NEXT_PUBLIC_HOTEL_WHATSAPP || "916388360881",
-    email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "info@hotelgangaimperial.com",
+    // From the hotel's printed tariff card (November 2026); deployment env vars can override them.
+    // The card gives two mobiles: the first is the main and WhatsApp number, the second is shown beside it.
+    phone: process.env.NEXT_PUBLIC_HOTEL_PHONE || "+91 96218 50293",
+    phone2: process.env.NEXT_PUBLIC_HOTEL_PHONE_2 || "+91 96218 50294",
+    whatsapp: process.env.NEXT_PUBLIC_HOTEL_WHATSAPP || "919621850293",
+    email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "reservation.hgi1@gmail.com",
     address:
       process.env.NEXT_PUBLIC_HOTEL_ADDRESS ||
-      "Hotel Ganga Imperial, Tilamapur, Varanasi, Rustampur, Uttar Pradesh 221112",
+      "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
     mapEmbedUrl:
       process.env.NEXT_PUBLIC_HOTEL_MAP_URL ||
-      "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Tilamapur+Varanasi",
+      "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Ledhupur+Sarnath+Varanasi",
   },
   // Built-in rooms: used when storage is empty or read-only, and by /api/seed. Staff edit the stored copies in the
   // admin. Room facts stay "" until the hotel approves them; inclusions list only what the description promises.

@@ -27,6 +27,7 @@ function Letters() {
 export default function Footer() {
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone),
+    tel2 = telHref(c.phone2),
     whatsapp = whatsappHref(c.whatsapp);
   const anyContact = c.address || tel || c.email || whatsapp;
   return (
@@ -64,6 +65,13 @@ export default function Footer() {
               <li>
                 <a className="footer-link" href={tel}>
                   {c.phone}
+                </a>
+              </li>
+            )}
+            {tel2 && (
+              <li>
+                <a className="footer-link" href={tel2}>
+                  {c.phone2}
                 </a>
               </li>
             )}
@@ -122,7 +130,8 @@ export default function Footer() {
       <div className="wrap footer-base">
         <span>© {new Date().getFullYear()} Hotel Ganga Imperial</span>
         <p className="small-note">
-          Check-in/out times, cancellation terms and payment conditions are provided with your reservation quote.
+          Check-in and check-out times are on the <Link href="/guest-information">guest information</Link> page;
+          cancellation terms and payment conditions come with your reservation quote.
         </p>
         <nav aria-label="Guest information">
           <Link className="footer-link" href="/track">

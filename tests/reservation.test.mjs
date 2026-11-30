@@ -1198,6 +1198,22 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   );
 });
 
+test("the contact details default to the tariff card's, with working call and WhatsApp links", () => {
+  const { SITE_CONFIG } = load("src/lib/config.ts", {}, { process: { env: {} } });
+  const contactLinks = load("src/lib/contact.ts");
+  const c = SITE_CONFIG.contact;
+  assert.equal(contactLinks.telHref(c.phone), "tel:+919621850293");
+  assert.equal(contactLinks.telHref(c.phone2), "tel:+919621850294");
+  assert.equal(contactLinks.whatsappHref(c.whatsapp), "https://wa.me/919621850293");
+  assert.equal(c.email, "reservation.hgi1@gmail.com");
+  assert.match(c.address, /Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007$/);
+  assert.match(c.mapEmbedUrl, /Ledhupur\+Sarnath/);
+  // A deployment can still override them; an empty variable keeps the default.
+  const env = { NEXT_PUBLIC_HOTEL_PHONE: "+91 11111 22222", NEXT_PUBLIC_HOTEL_PHONE_2: "" };
+  const overridden = load("src/lib/config.ts", {}, { process: { env } }).SITE_CONFIG.contact;
+  assert.deepEqual([overridden.phone, overridden.phone2], ["+91 11111 22222", "+91 96218 50294"]);
+});
+
 test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag", () => {
   const seo = load("src/lib/seo.ts", {
     "@/lib/reservation": dates,

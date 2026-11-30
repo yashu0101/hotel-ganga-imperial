@@ -162,6 +162,8 @@ export interface SiteConfig {
   hotelName: string;
   contact: {
     phone: string;
+    /** A second reservations number, shown beside the main one; "" hides it. */
+    phone2: string;
     whatsapp: string;
     email: string;
     address: string;

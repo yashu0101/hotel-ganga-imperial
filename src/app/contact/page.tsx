@@ -31,7 +31,7 @@ export default function Contact() {
   const tel = telHref(c.phone),
     whatsapp = whatsappHref(c.whatsapp);
   const details = [
-    ["Phone", c.phone],
+    ["Phone", [c.phone, c.phone2].filter(Boolean).join(" · ")],
     ["Email", c.email],
     ["Address", c.address],
   ].filter(([, value]) => value);
