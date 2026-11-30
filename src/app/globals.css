@@ -1011,7 +1011,8 @@ footer a:not(.btn):hover {
 }
 .fan .chip,
 .tile .chip,
-.intro-media .chip {
+.intro-media .chip,
+.g-grid .chip {
   z-index: 2;
 }
 .dining-hours {
@@ -1172,6 +1173,18 @@ footer a:not(.btn):hover {
 }
 .g-grid button:hover::after {
   opacity: 1;
+}
+/* The exterior leads at double size: with nine photos the grid then fills 3 rows of 4 (and 5 rows of 2 on
+   phones) instead of leaving one photo alone on the last row. */
+.g-grid button:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+/* Fill the two rows the other tiles set, rather than sizing them by its own picture. */
+.g-grid button:first-child img {
+  position: absolute;
+  inset: 0;
 }
 .g-grid img {
   width: 100%;
@@ -3128,6 +3141,10 @@ html:not([data-welcome-seen]) .hero-facts::before {
 
   .g-grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .g-grid button:first-child {
+    grid-row: auto;
+    aspect-ratio: 8 / 3;
   }
   .photo-dialog {
     padding: 14px;

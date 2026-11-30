@@ -33,7 +33,10 @@ export default function Gallery() {
         <span className="eyebrow">A CLOSER LOOK</span>
         <div className="head">
           <h2>Picture your time here</h2>
-          <p>A selection of interiors and shared spaces. Images are representative; ask us about your chosen room.</p>
+          <p>
+            A selection of interiors and shared spaces. Photos marked “Representative” show our style rather than the
+            hotel itself; ask us about your chosen room.
+          </p>
         </div>
         <div className="g-grid">
           {GALLERY_IMAGES.map((p, i) => (
@@ -46,7 +49,16 @@ export default function Gallery() {
               }}
               aria-label={"View " + p.caption}
             >
-              <Image src={p.src} alt={p.caption} width={480} height={360} sizes="(max-width:900px) 50vw, 25vw" />
+              <Image
+                src={p.src}
+                alt={p.caption}
+                width={480}
+                height={360}
+                // The first photo is shown at double size (globals.css), so it needs a larger source.
+                sizes={i === 0 ? "(max-width:900px) 100vw, 50vw" : "(max-width:900px) 50vw, 25vw"}
+              />
+              {/* Real photos (the exterior, the front desk team) carry no label; representative ones say so. */}
+              {p.sample && <span className="chip">Representative</span>}
             </button>
           ))}
         </div>
@@ -80,7 +92,8 @@ export default function Gallery() {
               <Icon name="chevron-left" />
             </button>
             <p aria-live="polite">
-              {GALLERY_IMAGES[current].caption} · {current + 1} / {GALLERY_IMAGES.length}
+              {GALLERY_IMAGES[current].caption}
+              {GALLERY_IMAGES[current].sample && " (representative photo)"} · {current + 1} / {GALLERY_IMAGES.length}
             </p>
             <button type="button" onClick={() => move(1)} aria-label="Next photo">
               <Icon name="chevron-right" />

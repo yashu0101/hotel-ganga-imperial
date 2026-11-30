@@ -114,6 +114,9 @@ export type Photo = { src: string; caption: string; sample: boolean };
  */
 export const PHOTOS = {
   exterior: { src: "/images/image-43.jpeg", caption: "Hotel exterior at night", sample: false },
+  // The hotel's own photo of its front desk team (published with the client's approval, December 2026); cropped
+  // to 4:3 from the top so the tour and gallery frames keep everyone's head in view.
+  frontDesk: { src: "/images/front-desk.jpeg", caption: "Our front desk team", sample: false },
   lobby: { src: "/images/image-14.jpeg", caption: "Lobby lounge with marble details", sample: true },
   guestRoom: { src: "/images/image-49.jpeg", caption: "Guest room with seating area", sample: true },
   roomDetail: { src: "/images/image-52.jpeg", caption: "Guest room interior detail", sample: true },
@@ -130,6 +133,7 @@ export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
 
 export const GALLERY_IMAGES: Photo[] = [
   PHOTOS.exterior,
+  PHOTOS.frontDesk,
   PHOTOS.guestRoom,
   PHOTOS.roomDetail,
   PHOTOS.pool,
@@ -143,8 +147,9 @@ export const GALLERY_IMAGES: Photo[] = [
 export const EXPERIENCE_STEPS = [
   {
     title: "A welcome that glows",
-    description: "Step inside warm interiors, marble details and spaces made for slowing down.",
-    photo: PHOTOS.lobby,
+    description:
+      "Our front desk team welcomes you into warm interiors, marble details and spaces made for slowing down.",
+    photo: PHOTOS.frontDesk,
   },
   {
     title: "Your own quiet retreat",
