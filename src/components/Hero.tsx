@@ -55,7 +55,7 @@ export default function Hero({ rooms }: { rooms: Room[] }) {
         </li>
         <li>
           <a href="#events">
-            <strong>Banquet hall for up to 300</strong>
+            <strong>Banquet halls for up to 300</strong>
             <span>Weddings, receptions and functions</span>
           </a>
         </li>

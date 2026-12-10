@@ -138,7 +138,7 @@
     {
       "id": "din-004",
       "name": "Room Service",
-      "description": "Full menu delivered to your room 24 hours a day. Order anything from snacks to full meals.",
+      "description": "Full menu delivered to your room from 6:00 am to 10:30 pm. Order anything from snacks to full meals.",
       "price": "₹300–1,200",
       "category": "room-service",
       "active": true,
@@ -149,11 +149,11 @@
       "id": "din-005",
       "name": "Event Catering",
       "description": "Custom catering packages for banquet events, weddings and private parties. Veg and non-veg menus available.",
-      "price": "₹800/plate onwards",
+      "price": "₹1,000/plate onwards",
       "category": "event-catering",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
-      "sample": true
+      "sample": false
     }
   ],
   "config": {

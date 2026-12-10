@@ -13,13 +13,18 @@ export const unknownFacts = (): RoomSpecification => ({
 /** The hotel's own tagline, as printed on its tariff card. */
 export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 
+/** The hotel's multi-cuisine restaurant, as the hotel named it (December 2026). */
+export const RESTAURANT_NAME = "Re-Treat";
+
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
   contact: {
     // From the hotel's printed tariff card (November 2026); deployment env vars can override them.
-    // The card gives two mobiles: the first is the main and WhatsApp number, the second is shown beside it.
+    // The card gives two mobiles: the first is the main and WhatsApp number, the second is shown beside it. The
+    // hotel's checklist answers (December 2026) added a third reservations number.
     phone: process.env.NEXT_PUBLIC_HOTEL_PHONE || "+91 96218 50293",
     phone2: process.env.NEXT_PUBLIC_HOTEL_PHONE_2 || "+91 96218 50294",
+    phone3: process.env.NEXT_PUBLIC_HOTEL_PHONE_3 || "+91 96218 50292",
     whatsapp: process.env.NEXT_PUBLIC_HOTEL_WHATSAPP || "919621850293",
     email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "reservation.hgi1@gmail.com",
     address:

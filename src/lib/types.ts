@@ -180,6 +180,8 @@ export interface SiteConfig {
     phone: string;
     /** A second reservations number, shown beside the main one; "" hides it. */
     phone2: string;
+    /** A third reservations number, shown after the second; "" hides it. */
+    phone3: string;
     whatsapp: string;
     email: string;
     address: string;

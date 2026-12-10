@@ -27,8 +27,9 @@ function Letters() {
 export default function Footer() {
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone),
-    tel2 = telHref(c.phone2),
     whatsapp = whatsappHref(c.whatsapp);
+  // The main number, then any other reservations numbers (each once).
+  const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
   const anyContact = c.address || tel || c.email || whatsapp;
   return (
     <footer className="site-footer" id="enquire">
@@ -61,20 +62,13 @@ export default function Footer() {
           <h3>Reach the hotel</h3>
           {c.address && <address>{c.address}</address>}
           <ul>
-            {tel && (
-              <li>
-                <a className="footer-link" href={tel}>
-                  {c.phone}
+            {phones.map(phone => (
+              <li key={phone}>
+                <a className="footer-link" href={telHref(phone)}>
+                  {phone}
                 </a>
               </li>
-            )}
-            {tel2 && (
-              <li>
-                <a className="footer-link" href={tel2}>
-                  {c.phone2}
-                </a>
-              </li>
-            )}
+            ))}
             {c.email && (
               <li>
                 <a className="footer-link" href={"mailto:" + c.email}>

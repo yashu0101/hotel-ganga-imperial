@@ -42,7 +42,7 @@ export default async function Contact() {
   const tel = telHref(c.phone),
     whatsapp = whatsappHref(c.whatsapp);
   const details = [
-    ["Phone", [c.phone, c.phone2].filter(Boolean).join(" · ")],
+    ["Phone", [...new Set([c.phone, c.phone2, c.phone3].filter(Boolean))].join(" · ")],
     ["Email", c.email],
     ["Address", c.address],
   ].filter(([, value]) => value);

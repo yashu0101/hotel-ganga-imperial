@@ -6,10 +6,12 @@ import type { HotelSettings, RoomSpecification } from "./types";
  * values are hidden on the site (never shown as "to be updated") and listed in the admin launch checklist instead.
  */
 export const DEFAULT_SETTINGS: HotelSettings = {
-  // Times, opening hours and the extra-bed price are from the hotel's printed tariff card (November 2026).
-  checkIn: "1:00 pm",
+  // Check-out, the bar hours and the extra-bed price are from the hotel's printed tariff card (November 2026). The
+  // hotel's checklist answers (10 December 2026) moved check-in to noon (the card says 1:00 pm) and the restaurant's
+  // opening to 6:00 am (the card says 7:30 am; closing stays at the card's 10:30 pm).
+  checkIn: "12:00 noon",
   checkOut: "11:00 am",
-  restaurantHours: "7:30 am – 10:30 pm",
+  restaurantHours: "6:00 am – 10:30 pm",
   barHours: "2:00 pm – 11:00 pm",
   cancellation: "Cancellation terms are included in your individual quote.",
   deposits: "Deposit and payment terms are included in your individual quote.",
@@ -18,13 +20,14 @@ export const DEFAULT_SETTINGS: HotelSettings = {
   accessibility:
     "Please contact the hotel to confirm step-free access and accessible room features before making travel arrangements.",
   responseTime: "",
-  // The registered business name (e.g. "Ganga Imperial Hospitality Pvt. Ltd."), not yet confirmed by the hotel.
-  legalEntity: "",
+  // The registered business name and the privacy email, as the hotel gave them in its checklist answers
+  // (10 December 2026).
+  legalEntity: "Ganga Imperial Hospitality Pvt. Ltd.",
   privacyContactName: "the General Manager",
-  privacyContactEmail: "",
+  privacyContactEmail: "reservation.hgi1@gmail.com",
   retentionMonths: 12,
   providers: ["Vercel (website hosting)", "Neon (database that stores reservation requests)"],
-  privacyLastUpdated: "28 November 2026",
+  privacyLastUpdated: "10 December 2026",
 };
 
 // Room facts and inclusions are stored with each room and edited in the admin (Room Types).

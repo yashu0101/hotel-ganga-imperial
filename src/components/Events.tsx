@@ -12,10 +12,11 @@ export default function Events({ packages = [], preview = false }: { packages?: 
     <section id="events">
       <div className="wrap events">
         <div>
-          <h2>Banquet hall</h2>
+          <h2>Banquet halls</h2>
           <p style={{ marginTop: 24 }}>
-            A grand, chandeliered hall for weddings, receptions, corporate events and family functions. The space seats
-            up to 300 guests and includes in-house catering, AV equipment and dedicated event coordination.
+            Two halls for weddings, receptions, corporate events and family functions: one on the fourth floor for up to
+            300 guests, and one on the lower level for up to 150. Both come with in-house catering, AV equipment and
+            dedicated event coordination.
           </p>
           <p>Share your date and guest count and the team will come back with availability.</p>
           <a className="btn btn-solid" href="/book?type=banquet">
