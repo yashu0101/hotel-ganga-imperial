@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { PHOTOS } from "@/lib/config";
+import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 import Icon from "@/components/Icon";
 
@@ -19,7 +19,7 @@ export default function Dining({
   const active = options.filter(d => d.active);
   const opening = (
     [
-      ["Restaurant", hours.restaurant],
+      [RESTAURANT_NAME + " restaurant", hours.restaurant],
       ["Bar", hours.bar],
     ] as const
   ).filter(([, value]) => value.trim());
@@ -30,7 +30,8 @@ export default function Dining({
           {/* On /dining the page h1 already names the section. */}
           {preview && <h2>Dining</h2>}
           <p style={preview ? { marginTop: 24 } : undefined}>
-            From a hearty breakfast to a candlelit dinner, every meal is prepared fresh by our in-house chefs.
+            At {RESTAURANT_NAME}, our multi-cuisine restaurant, every meal from a hearty breakfast to a candlelit dinner
+            is prepared fresh by our in-house chefs.
           </p>
           {opening.length > 0 && (
             <dl className="dining-hours" aria-label="Opening hours">

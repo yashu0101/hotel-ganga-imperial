@@ -55,7 +55,7 @@ Before calling work done, run all of these: lint, `tsc --noEmit`, `format:check`
 
 **Content.**
 
-- `src/lib/hotel-content.ts`: `DEFAULT_SETTINGS` (hotel policies and privacy-notice facts as shipped; staff override them under Admin → Settings), room-fact labels/`findRoom()`, guest FAQs, and the launch checklist (`launchChecklist()` returns structured items the admin translates; `missingLaunchDetails()` is the English text). Unapproved facts stay `""`: guests never see them, and the checklist lists them. The legal business name is still `""` until the hotel confirms its registered name.
+- `src/lib/hotel-content.ts`: `DEFAULT_SETTINGS` (hotel policies and privacy-notice facts as shipped; staff override them under Admin → Settings), room-fact labels/`findRoom()`, guest FAQs, and the launch checklist (`launchChecklist()` returns structured items the admin translates; `missingLaunchDetails()` is the English text). Unapproved facts stay `""`: guests never see them, and the checklist lists them. The legal business name (`legalEntity`) is the one the hotel gave in December 2026.
 - `src/lib/config.ts`: site config, contact details and images. Representative images are flagged as samples.
 - `src/lib/context.tsx`: the client `AppProvider` (theme, plus the admin's language).
 - `src/lib/seo.ts`: Hotel JSON-LD built only from known facts.

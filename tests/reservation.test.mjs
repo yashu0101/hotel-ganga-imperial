@@ -1082,7 +1082,7 @@ test("admin launch checklist lists every missing guest-facing detail", () => {
   const empty = { phone: "", whatsapp: "", email: "", address: "", mapEmbedUrl: "" };
   const missing = content.missingLaunchDetails({
     contact: empty,
-    settings: { ...settings, checkIn: "", checkOut: "" },
+    settings: { ...settings, checkIn: "", checkOut: "", legalEntity: "" },
     rooms: [{ name: "Suite", sample: true }],
   });
   for (const item of [
@@ -1120,8 +1120,9 @@ test("admin launch checklist lists every missing guest-facing detail", () => {
     rooms: [],
   });
   assert.ok(!ready.some(m => /phone|whatsapp|email|address|directions/i.test(m)));
-  // The tariff card's check-in and check-out times ship as defaults, so they are not listed.
-  assert.ok(!ready.some(m => /check-in/i.test(m)), "times from the tariff card are approved");
+  // The hotel's check-in and check-out times ship as defaults, so they are not listed; nor does its legal name.
+  assert.ok(!ready.some(m => /check-in/i.test(m)), "the hotel's times are approved");
+  assert.ok(!ready.some(m => /legal business name/i.test(m)), "the hotel's legal name is approved");
   // Room facts are checked for the rooms that actually exist, so a room added or renamed in the admin is covered.
   const facts = { size: "28 m²", bed: "King", occupancy: "2", bathroom: "Shower", location: "Floor 2", view: "" };
   const rooms = content.missingLaunchDetails({
@@ -1174,7 +1175,12 @@ test("seeded sample offers ship switched off and every sample price is flagged",
     assert.equal(o.active, false, o.title + " is switched off");
     assert.equal(o.sample, true, o.title + " is flagged as a sample");
   }
-  for (const p of [...seeded.banquetPackages, ...seeded.diningOptions]) assert.equal(p.sample, true, p.name);
+  // A price the hotel has given is real; every other seeded price is still a flagged sample.
+  const confirmed = { "Event Catering": "₹1,000/plate onwards" };
+  for (const p of [...seeded.banquetPackages, ...seeded.diningOptions]) {
+    if (confirmed[p.name]) assert.deepEqual([p.price, p.sample], [confirmed[p.name], false], p.name);
+    else assert.equal(p.sample, true, p.name);
+  }
   const early = seeded.offers.find(o => o.code === "EARLY20");
   assert.equal(early.minAdvanceDays, 30, "its 30-day condition is checked");
   // Rates from the hotel's tariff card are real; any other built-in rate is still a flagged sample. The committed
@@ -1204,14 +1210,22 @@ test("the contact details default to the tariff card's, with working call and Wh
   const c = SITE_CONFIG.contact;
   assert.equal(contactLinks.telHref(c.phone), "tel:+919621850293");
   assert.equal(contactLinks.telHref(c.phone2), "tel:+919621850294");
+  assert.equal(contactLinks.telHref(c.phone3), "tel:+919621850292", "the third number from the hotel's answers");
   assert.equal(contactLinks.whatsappHref(c.whatsapp), "https://wa.me/919621850293");
   assert.equal(c.email, "reservation.hgi1@gmail.com");
   assert.match(c.address, /Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007$/);
   assert.match(c.mapEmbedUrl, /Ledhupur\+Sarnath/);
   // A deployment can still override them; an empty variable keeps the default.
-  const env = { NEXT_PUBLIC_HOTEL_PHONE: "+91 11111 22222", NEXT_PUBLIC_HOTEL_PHONE_2: "" };
+  const env = {
+    NEXT_PUBLIC_HOTEL_PHONE: "+91 11111 22222",
+    NEXT_PUBLIC_HOTEL_PHONE_2: "",
+    NEXT_PUBLIC_HOTEL_PHONE_3: "+91 33333 44444",
+  };
   const overridden = load("src/lib/config.ts", {}, { process: { env } }).SITE_CONFIG.contact;
-  assert.deepEqual([overridden.phone, overridden.phone2], ["+91 11111 22222", "+91 96218 50294"]);
+  assert.deepEqual(
+    [overridden.phone, overridden.phone2, overridden.phone3],
+    ["+91 11111 22222", "+91 96218 50294", "+91 33333 44444"],
+  );
 });
 
 test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag", () => {
@@ -2416,16 +2430,13 @@ test("hotel settings start from the built-in defaults and staff changes are stor
   const store = jsonStore({ bookings: [], config: { rooms: [] } });
   const db = store.db;
   const initial = await db.getSettings();
-  assert.equal(initial.legalEntity, "", "the registered business name is not known yet");
+  assert.equal(initial.legalEntity, "Ganga Imperial Hospitality Pvt. Ltd.", "the registered name the hotel gave");
   assert.equal(initial.retentionMonths, content.DEFAULT_SETTINGS.retentionMonths);
-  const saved = await db.updateSettings({ checkIn: "12:00 noon", legalEntity: "Ganga Imperial Hospitality Pvt. Ltd." });
-  assert.equal(saved.checkIn, "12:00 noon");
+  const saved = await db.updateSettings({ checkIn: "2:00 pm", legalEntity: "Example Hotels LLP" });
+  assert.equal(saved.checkIn, "2:00 pm");
   assert.equal(saved.cancellation, content.DEFAULT_SETTINGS.cancellation, "unchanged fields keep their default");
-  assert.deepEqual(store.saved().settings, {
-    checkIn: "12:00 noon",
-    legalEntity: "Ganga Imperial Hospitality Pvt. Ltd.",
-  });
-  assert.equal((await db.getSettings()).legalEntity, "Ganga Imperial Hospitality Pvt. Ltd.");
+  assert.deepEqual(store.saved().settings, { checkIn: "2:00 pm", legalEntity: "Example Hotels LLP" });
+  assert.equal((await db.getSettings()).legalEntity, "Example Hotels LLP");
 });
 
 test("Postgres keeps hotel settings in one row, created on first use", async () => {
