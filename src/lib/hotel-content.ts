@@ -7,8 +7,8 @@ import type { HotelSettings, RoomSpecification } from "./types";
  */
 export const DEFAULT_SETTINGS: HotelSettings = {
   // Check-out, the bar hours and the extra-bed price are from the hotel's printed tariff card (November 2026). The
-  // hotel's checklist answers (10 December 2026) moved check-in to noon (the card says 1:00 pm) and the restaurant's
-  // opening to 6:00 am (the card says 7:30 am; closing stays at the card's 10:30 pm).
+  // hotel confirmed (10 December 2026) check-in at noon and the restaurant open 6:00 am – 10:30 pm; the card's
+  // 1:00 pm check-in and 7:30 am opening are out of date.
   checkIn: "12:00 noon",
   checkOut: "11:00 am",
   restaurantHours: "6:00 am – 10:30 pm",
