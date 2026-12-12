@@ -132,3 +132,33 @@ test("staff can download requests as CSV; signed-out visitors can't", async ({ p
   expect(csv).toContain("Reference,Received,Name,Phone,Email");
   expect(csv).toContain(name);
 });
+
+test("staff can book a particular hall from the calendar, and Requests names the hall", async ({ page }) => {
+  const name = uniqueGuest("E2E Hall Booking");
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Calendar\b/ })
+    .click();
+  await page
+    .getByRole("button", { name: /^Add booking on / })
+    .last()
+    .click();
+  const drawer = page.getByRole("dialog", { name: "New booking" });
+  const events = drawer.getByRole("radiogroup", { name: "Events and dining" });
+  await expect(events.getByRole("radio", { name: /Lower-level banquet hall/ })).toBeVisible();
+  await events.locator("label", { hasText: "Fourth-floor banquet hall" }).click();
+  await expect(events.getByRole("radio", { name: /Fourth-floor banquet hall/ })).toBeChecked();
+  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Fourth-floor banquet hall");
+  await drawer.getByLabel("Guest name").fill(name);
+  await drawer.getByLabel("Phone").fill("+91 98765 43210");
+  await drawer.getByRole("button", { name: "Add booking" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Booking added for " + name })).toBeVisible();
+
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Requests\b/ })
+    .click();
+  await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Fourth-floor banquet hall");
+});

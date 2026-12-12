@@ -61,7 +61,7 @@ export default async function Home() {
         <Offers offers={offers} />
         <Amenities />
         <Experience />
-        <Events preview />
+        <Events />
         <Dining preview hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
         <Gallery />
         <Team members={team} />

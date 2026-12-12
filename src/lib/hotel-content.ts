@@ -1,4 +1,4 @@
-import type { HotelSettings, RoomSpecification } from "./types";
+import type { Hall, HotelSettings, RoomSpecification } from "./types";
 
 /**
  * Hotel policies and privacy-notice facts as first shipped. Staff change them under Admin → Settings (stored in the
@@ -59,6 +59,19 @@ export function findRoom<T extends { slug: string; name: string; previousSlugs?:
 /** Approved facts for a room as [label, value] pairs. Unknown facts are left out. */
 export function roomFacts(spec: Partial<RoomSpecification> | undefined): [string, string][] {
   return ROOM_FACT_LABELS.filter(([key]) => spec?.[key]?.trim()).map(([key, label]) => [label, spec![key]!.trim()]);
+}
+
+/** A hall's facts for guests, as [label, value]; facts the hotel hasn't given ("") are left out. */
+export function hallFacts(hall: Pick<Hall, "location" | "capacity" | "area">): [string, string][] {
+  return (
+    [
+      ["Location", hall.location],
+      ["Capacity", hall.capacity],
+      ["Area", hall.area],
+    ] as [string, string][]
+  )
+    .map(([label, value]): [string, string] => [label, value.trim()])
+    .filter(([, value]) => value);
 }
 
 type SampleItem = { active?: boolean; sample?: boolean };

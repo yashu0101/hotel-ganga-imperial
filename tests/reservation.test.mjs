@@ -28,6 +28,8 @@ function load(file, mocks = {}, runtime = {}) {
 }
 const dates = load("src/lib/reservation.ts");
 const hotelContent = load("src/lib/hotel-content.ts");
+// The admin's request labels share the hall prefix with the server's request rules.
+const loadFormat = () => load("src/components/admin/format.ts", { "@/lib/reservation": dates });
 // Arrival dates must be within two years, so tests use dates a month ahead.
 const inDays = n => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const future = inDays(30),
@@ -38,6 +40,10 @@ const db = {
   StorageUnavailableError: class extends Error {},
   getRooms: async () => [{ name: "Deluxe Room", hidden: false }],
   getBanquetPackages: async () => [{ name: "Gold", active: true }],
+  getHalls: async () => [
+    { name: "Fourth-floor banquet hall", active: true },
+    { name: "Lower-level banquet hall", active: false },
+  ],
   getOffers: async () => [
     {
       title: "Early Bird",
@@ -2415,6 +2421,7 @@ test("staff can add a confirmed booking without notifying the guest", async () =
   const db = {
     getRooms: async () => [{ id: "deluxe-room", name: "Deluxe Room", hidden: false }],
     getBanquetPackages: async () => [],
+    getHalls: async () => [],
     getOffers: offersForTests,
     addBooking: async (b, options) => (added.push({ b, options }), { ...b, id: "new", bookingStatus: options.status }),
   };
@@ -2592,6 +2599,115 @@ test("calendar weeks start on Monday and stays are split across weeks into lanes
   assert.equal(lane("after"), 1);
 });
 
+test("a request can name an active banquet hall, with the event guest limit", () => {
+  assert.equal(dates.HALL_PREFIX, "Banquet hall - ");
+  const halls = [
+    { name: "Fourth-floor banquet hall", active: true },
+    { name: "Lower-level banquet hall", active: false },
+  ];
+  const ask = (roomType, guests = 300) => dates.resolveStay({ roomType, checkin: future, guests }, [], [], halls);
+  const hall = ask("Banquet hall - Fourth-floor banquet hall");
+  assert.equal(hall.stay.event, true);
+  assert.equal(hall.stay.roomsRequested, 0);
+  assert.equal(hall.stay.guests, 300);
+  assert.equal(hall.stay.roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(ask("Banquet hall - Fourth-floor banquet hall", 301).error, "Enter a guest count between 1 and 300.");
+  const unknown = "Please choose an available room or enquiry type.";
+  // Switched off, renamed or never there: the guest is asked to choose again.
+  assert.equal(ask("Banquet hall - Lower-level banquet hall").error, unknown);
+  assert.equal(ask("Banquet hall - No such hall").error, unknown);
+  assert.equal(
+    dates.resolveStay({ roomType: "Banquet hall - Fourth-floor banquet hall", checkin: future, guests: 50 }, [], [])
+      .error,
+    unknown,
+    "no halls given, no hall accepted",
+  );
+});
+
+test("a hall shows guests only the facts the hotel has given", () => {
+  assert.deepEqual(hotelContent.hallFacts({ location: " Fourth floor ", capacity: "Up to 300 guests", area: "" }), [
+    ["Location", "Fourth floor"],
+    ["Capacity", "Up to 300 guests"],
+  ]);
+  assert.deepEqual(hotelContent.hallFacts({ location: "", capacity: "  ", area: "4,000 sq ft" }), [
+    ["Area", "4,000 sq ft"],
+  ]);
+});
+
+test("the booking API accepts an active hall and refuses one that is switched off", async () => {
+  const before = records.length;
+  const event = { ...payload, checkout: "", guests: 250 };
+  const ok = await booking.POST(request({ ...event, roomType: "Banquet hall - Fourth-floor banquet hall" }));
+  assert.equal(ok.status, 201);
+  assert.equal(records.at(-1).roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(records.at(-1).roomsRequested, 0);
+  const off = await booking.POST(request({ ...event, roomType: "Banquet hall - Lower-level banquet hall" }));
+  assert.equal(off.status, 400);
+  assert.equal((await off.json()).error, "Please choose an available room or enquiry type.");
+  assert.equal(records.length, before + 1);
+});
+
+test("staff can add a booking for an active hall, not for one that is switched off", async () => {
+  const added = [];
+  const route = adminRoute(
+    "bookings",
+    {
+      getRooms: async () => [],
+      getBanquetPackages: async () => [],
+      getHalls: async () => [
+        { name: "Fourth-floor banquet hall", active: true },
+        { name: "Lower-level banquet hall", active: false },
+      ],
+      getOffers: offersForTests,
+      addBooking: async (b, options) => (added.push(b), { ...b, id: "hall", bookingStatus: options.status }),
+    },
+    true,
+  );
+  const body = { name: "Event Guest", mobile: "+919999999999", checkin: future, guests: 280 };
+  const ok = await route.POST(jsonRequest("POST", { ...body, roomType: "Banquet hall - Fourth-floor banquet hall" }));
+  assert.equal(ok.status, 201);
+  assert.equal(added[0].roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(added[0].roomsRequested, 0);
+  const off = await route.POST(jsonRequest("POST", { ...body, roomType: "Banquet hall - Lower-level banquet hall" }));
+  assert.equal(off.status, 400);
+  assert.equal(added.length, 1);
+});
+
+test("admin names a hall request and counts it as an event, not a room stay", () => {
+  const format = loadFormat();
+  const { translations } = load("src/lib/i18n.ts");
+  const en = key => translations.en[key] ?? key;
+  const hi = key => translations.hi[key] ?? key;
+  assert.equal(format.requestType(en, "Banquet hall - Fourth-floor banquet hall"), "Hall: Fourth-floor banquet hall");
+  assert.equal(format.requestType(hi, "Banquet hall - Fourth-floor banquet hall"), "हॉल: Fourth-floor banquet hall");
+  assert.equal(format.requestType(en, "Banquet hall"), "Banquet hall", "the hall still to be chosen");
+  assert.equal(format.isRoomStay({ roomType: "Banquet hall - X", roomsRequested: 0 }), false);
+  assert.equal(format.isRoomStay({ roomType: "Banquet hall - X" }), false);
+  assert.equal(format.roomsRequested([{ roomType: "Banquet hall - X", roomsRequested: 0 }]), 0);
+});
+
+test("the sitemap lists the packages page and every active hall page", async () => {
+  const sitemap = load(
+    "src/app/sitemap.ts",
+    {
+      "@/lib/db": {
+        getRooms: async () => [{ slug: "deluxe-room", hidden: false }],
+        getHalls: async () => [
+          { slug: "fourth-floor-hall", active: true },
+          { slug: "lower-level-hall", active: false },
+        ],
+      },
+    },
+    { process: { env: { NEXT_PUBLIC_SITE_URL: "https://hotel.example" } } },
+  );
+  const urls = (await sitemap.default()).map(entry => entry.url);
+  assert.ok(urls.includes("https://hotel.example/celebrations"));
+  assert.ok(urls.includes("https://hotel.example/celebrations/packages"));
+  assert.ok(urls.includes("https://hotel.example/celebrations/halls/fourth-floor-hall"));
+  assert.ok(!urls.some(url => url.includes("lower-level-hall")), "a hall switched off has no page");
+  assert.ok(urls.includes("https://hotel.example/rooms/deluxe-room"));
+});
+
 test("a room request can't borrow the event guest limit by also naming an event", () => {
   const rooms = [{ id: "deluxe-room", name: "Deluxe Room", hidden: false }];
   const mixed = dates.resolveStay(
@@ -2619,7 +2735,7 @@ test("calendar places hidden-room stays under their room and shows every day of 
 });
 
 test("booking steppers stay within the server's limits", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.clampCount("0", 1, 10), 1);
   assert.equal(format.clampCount(11, 1, 10), 10);
   assert.equal(format.clampCount("abc", 1, 20), 1);
@@ -2628,7 +2744,7 @@ test("booking steppers stay within the server's limits", () => {
 });
 
 test("admin shows the fixed request types in the admin's language and leaves names as entered", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const hi = {
     "admin.opt.hall": "बैंक्वेट हॉल",
     "admin.opt.dining": "भोजन पूछताछ",
@@ -3156,7 +3272,7 @@ test("local storage never loses a request when many arrive at once", async () =>
 });
 
 test("the calendar tells room stays from events by the request itself, even after its room type is deleted", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.isRoomStay({ roomType: "Premium Room", roomsRequested: 1 }), true, "room since deleted");
   assert.equal(format.isRoomStay({ roomType: "Old Room Name" }), true, "older request without a room count");
   assert.equal(format.isRoomStay({ roomType: "Banquet hall", roomsRequested: 0 }), false);
@@ -3166,13 +3282,13 @@ test("the calendar tells room stays from events by the request itself, even afte
 });
 
 test("the calendar and the booking form name a room the same way", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.roomValue({ id: "7", name: "Suite", slug: "suite" }), "room:7");
   assert.equal(format.roomValue({ name: "Suite", slug: "suite" }), "room:Suite");
 });
 
 test("analytics counts the rooms requested, not banquet or dining requests", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const requests = [
     { roomType: "Deluxe Room", roomsRequested: 2 },
     { roomType: "Suite" },
@@ -3183,7 +3299,7 @@ test("analytics counts the rooms requested, not banquet or dining requests", () 
 });
 
 test("Leaving today includes single-day events and dining, not only stays with a check-out date", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const today = "2026-12-05";
   const checkedIn = b => ({ bookingStatus: "checked-in", checkout: "", ...b });
   assert.equal(format.dueToLeave(checkedIn({ checkin: "2026-12-05" }), today), true, "one-day banquet");
@@ -3502,7 +3618,7 @@ test("CSV cells with a semicolon are quoted, so spreadsheets that split on it ca
 });
 
 test("activity details read in the admin's language", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const hi = {
     "admin.status.confirmed": "पुष्ट",
     "admin.f.discount": "छूट",

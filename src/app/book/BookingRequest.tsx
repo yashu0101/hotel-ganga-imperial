@@ -19,6 +19,7 @@ import {
   hotelToday,
   dateError,
   emailError,
+  HALL_PREFIX,
   MAX_DAYS_AHEAD,
   MAX_NIGHTS,
   phoneError,
@@ -27,7 +28,7 @@ import {
   stayRates,
   type RateLine,
 } from "@/lib/reservation";
-import type { Room, BanquetPackage } from "@/lib/types";
+import type { Room, BanquetPackage, Hall } from "@/lib/types";
 import Icon from "@/components/Icon";
 
 const KINDS: { value: Kind; label: string; hint: string }[] = [
@@ -53,16 +54,18 @@ const defaultChoice = (type: Kind, rooms: Room[]) =>
  * Falls back to the default choice when the wanted one is not (or no longer) on offer. Rooms are chosen by slug;
  * a link with an older slug or a room name (links made before rooms had their own address) still finds the room.
  */
-function keepValid(wanted: Selection, rooms: Room[], packages: BanquetPackage[]): Selection {
+function keepValid(wanted: Selection, rooms: Room[], packages: BanquetPackage[], halls: Hall[]): Selection {
   if (wanted.type === "room") {
     const room = findRoom(rooms, wanted.choice);
     return { type: "room", choice: room ? room.slug : defaultChoice("room", rooms) };
   }
   const options =
-    wanted.type === "banquet" ? ["Banquet hall", ...packages.map(p => "Banquet - " + p.name)] : ["Dining enquiry"];
+    wanted.type === "banquet"
+      ? ["Banquet hall", ...halls.map(h => HALL_PREFIX + h.name), ...packages.map(p => "Banquet - " + p.name)]
+      : ["Dining enquiry"];
   return options.includes(wanted.choice) ? wanted : { type: wanted.type, choice: defaultChoice(wanted.type, rooms) };
 }
-/** What a link such as /book?type=banquet&package=… or /book?offer=…&code=… asks for. */
+/** What a link such as /book?type=banquet&package=…, /book?type=banquet&hall=<slug> or /book?offer=…&code=… asks for. */
 function parseLink(search: string) {
   const q = new URLSearchParams(search);
   const linked = q.get("type");
@@ -71,6 +74,8 @@ function parseLink(search: string) {
   return {
     type,
     choice,
+    /** A hall's address: the hall is chosen once the halls have loaded, if it is still offered. */
+    hall: type === "banquet" ? (q.get("hall") || "").trim() : "",
     offer: (q.get("offer") || "").trim().slice(0, 120),
     code: (q.get("code") || "").trim().toUpperCase().slice(0, COUPON_MAX),
   };
@@ -156,14 +161,20 @@ function Stepper({
 export default function BookingRequest({ initialSearch }: { initialSearch: string }) {
   const [rooms, setRooms] = useState<Room[]>(SITE_CONFIG.rooms);
   const [packages, setPackages] = useState<BanquetPackage[]>([]);
+  const [halls, setHalls] = useState<Hall[]>([]);
   // The link only provides defaults. Anything the guest picks is kept in state and always wins,
-  // including when the room and package lists finish loading.
+  // including when the room, hall and package lists finish loading.
   const link = parseLink(useSearch(initialSearch));
+  const linkedHall = link.hall ? halls.find(h => h.slug === link.hall) : undefined;
   const [picked, setPicked] = useState<Selection | null>(null);
   const { type, choice } = keepValid(
-    picked ?? { type: link.type, choice: link.choice || defaultChoice(link.type, rooms) },
+    picked ?? {
+      type: link.type,
+      choice: link.choice || (linkedHall ? HALL_PREFIX + linkedHall.name : "") || defaultChoice(link.type, rooms),
+    },
     rooms,
     packages,
+    halls,
   );
   const [checkin, setCheckin] = useState("");
   const [checkout, setCheckout] = useState("");
@@ -193,10 +204,11 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
       if (!r.ok) throw Error();
       return r.json();
     };
-    Promise.all([fetch("/api/rooms").then(json), fetch("/api/banquet").then(json)])
-      .then(([rs, ps]) => {
+    Promise.all([fetch("/api/rooms").then(json), fetch("/api/banquet").then(json), fetch("/api/halls").then(json)])
+      .then(([rs, ps, hs]) => {
         setRooms((rs as Room[]).filter(r => !r.hidden));
         setPackages((ps as BanquetPackage[]).filter(p => p.active));
+        setHalls((hs as Hall[]).filter(h => h.active));
         setOptions("ready");
       })
       .catch(() => setOptions("failed"));
@@ -207,15 +219,24 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
   }, [loadOptions]);
 
   const room = type === "room" ? rooms.find(r => r.slug === choice) : undefined;
+  const hall = type === "banquet" ? halls.find(h => HALL_PREFIX + h.name === choice) : undefined;
   // Single or double occupancy follows the party size: guests beyond one per room fill rooms as doubles.
   const estimate = room ? stayRates(room, roomsRequested, guests) : null;
   const nights = nightsBetween(checkin, checkout);
   const photo = room
     ? { src: room.image, alt: room.name, sample: room.sample }
-    : type === "room"
-      ? null
-      : { src: KIND_PHOTO[type].src, alt: KIND_PHOTO[type].caption, sample: KIND_PHOTO[type].sample };
-  const choiceLabel = room ? room.name : type === "dining" ? "Dining at the hotel" : choice.replace(/^Banquet - /, "");
+    : hall
+      ? { src: hall.image, alt: hall.name, sample: hall.sample }
+      : type === "room"
+        ? null
+        : { src: KIND_PHOTO[type].src, alt: KIND_PHOTO[type].caption, sample: KIND_PHOTO[type].sample };
+  const choiceLabel = room
+    ? room.name
+    : hall
+      ? hall.name
+      : type === "dining"
+        ? "Dining at the hotel"
+        : choice.replace(/^Banquet - /, "");
   const dateText = !checkin
     ? "Choose your dates"
     : whenText(type, checkin, checkout) + (type === "room" && !checkout ? ", check-out to choose" : "");
@@ -446,11 +467,16 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                 {type === "banquet" && (
                   <div className="choice-group" role="radiogroup" aria-labelledby="package-choice-label">
                     <p id="package-choice-label" className="choice-label">
-                      Package preference
+                      Hall or package preference
                     </p>
                     <div className="package-choices">
                       {[{ value: "Banquet hall", name: "Not sure yet", detail: "Talk through options with the hotel" }]
                         .concat(
+                          halls.map(h => ({
+                            value: HALL_PREFIX + h.name,
+                            name: h.name,
+                            detail: [h.capacity, h.location].filter(Boolean).join(" · "),
+                          })),
                           packages.map(p => ({
                             value: "Banquet - " + p.name,
                             name: p.name,
@@ -709,7 +735,9 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
               )}
               {options === "failed" && (
                 <div id="submit-status" className="reservation-error" role="alert">
-                  <p>The latest room and package options could not be loaded, so the request cannot be sent yet.</p>
+                  <p>
+                    The latest room, hall and package options could not be loaded, so the request cannot be sent yet.
+                  </p>
                   <p>
                     <button
                       type="button"
@@ -740,7 +768,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
               </button>
               {options === "loading" && (
                 <p id="submit-status" className="small-note">
-                  Getting the latest room and package options. This only takes a moment.
+                  Getting the latest room, hall and package options. This only takes a moment.
                 </p>
               )}
               <p className="small-note">

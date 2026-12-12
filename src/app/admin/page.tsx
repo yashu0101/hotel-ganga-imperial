@@ -735,6 +735,7 @@ function Dashboard() {
           <BookingForm
             rooms={data.rooms}
             packages={data.banquet}
+            halls={data.halls}
             offers={data.offers}
             initial={adding}
             onSaved={bookingAdded}

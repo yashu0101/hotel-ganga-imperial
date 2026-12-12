@@ -192,6 +192,9 @@ export function contactError({ name, mobile, email }: { name: string; mobile: st
 
 export type StayRoom = { id?: string; name: string; hidden?: boolean };
 export type StayPackage = { name: string; active: boolean };
+export type StayHall = { name: string; active: boolean };
+/** A request for one banquet hall is stored as this prefix plus the hall's name, e.g. "Banquet hall - Lawn hall". */
+export const HALL_PREFIX = "Banquet hall - ";
 export interface Stay {
   /** The room's current name, or the event / dining choice. */
   roomType: string;
@@ -204,22 +207,26 @@ export interface Stay {
   event: boolean;
 }
 /**
- * What is being requested and when, with the website's rules: a visible room (by id, else by name), the banquet hall,
- * an active banquet package or a dining enquiry; 1–10 rooms; valid dates from today; 1–20 guests (1–300 for events).
+ * What is being requested and when, with the website's rules: a visible room (by id, else by name), a banquet hall
+ * not yet chosen ("Banquet hall"), an active hall by name, an active banquet package or a dining enquiry; 1–10 rooms;
+ * valid dates from today; 1–20 guests (1–300 for events).
  * Used by the public form and by staff adding a booking, so both follow the same rules.
  */
 export function resolveStay(
   b: Record<string, unknown>,
   rooms: StayRoom[],
   packages: StayPackage[],
+  halls: StayHall[] = [],
 ): { error: string } | { stay: Stay } {
   const roomType = cleanText(b.roomType, 150),
     roomId = cleanText(b.roomId, 80);
   // Rooms are matched by id (the form sends it), so a rename between loading the form and sending it is harmless.
   const room = rooms.find(r => !r.hidden && (roomId ? r.id === roomId : r.name === roomType));
   const pkg = packages.find(p => p.active && "Banquet - " + p.name === roomType);
+  // A hall switched off or renamed since the guest opened the form is refused, so the guest chooses again.
+  const hall = halls.find(h => h.active && HALL_PREFIX + h.name === roomType);
   // A matched room is a room stay, whatever else the request names, so it keeps the room guest limit.
-  const event = !room && (roomType === "Banquet hall" || !!pkg);
+  const event = !room && (roomType === "Banquet hall" || !!pkg || !!hall);
   if (!room && !event && roomType !== "Dining enquiry")
     return { error: "Please choose an available room or enquiry type." };
   const roomsRequested = room ? Number(b.roomsRequested ?? 1) : 0;

@@ -1,6 +1,6 @@
 import { deliverNotifications } from "@/lib/notifications";
 import { NextRequest, NextResponse } from "next/server";
-import { addBooking, getRooms, getBanquetPackages, getOffers, StorageUnavailableError } from "@/lib/db";
+import { addBooking, getRooms, getBanquetPackages, getHalls, getOffers, StorageUnavailableError } from "@/lib/db";
 import { allowRequest, clientKey } from "@/lib/request-limit";
 import { logError } from "@/lib/log";
 import { cleanText, contactError, normalizeCoupon, resolveCoupon, resolveStay } from "@/lib/reservation";
@@ -27,8 +27,8 @@ export async function POST(req: NextRequest) {
     if (!allowRequest("reservation:" + clientKey(req.headers), 8))
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
 
-    const [rooms, packages] = await Promise.all([getRooms(), getBanquetPackages()]);
-    const resolved = resolveStay(b, rooms, packages);
+    const [rooms, packages, halls] = await Promise.all([getRooms(), getBanquetPackages(), getHalls()]);
+    const resolved = resolveStay(b, rooms, packages, halls);
     if ("error" in resolved) return NextResponse.json({ error: resolved.error }, { status: 400 });
     const { stay } = resolved;
 
