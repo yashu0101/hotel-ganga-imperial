@@ -83,6 +83,7 @@ export interface LaunchItem {
     | "roomRate"
     | "offer"
     | "package"
+    | "hallPhoto"
     | "dining";
   /** The room, offer, package or dining option it is about. */
   name?: string;
@@ -99,10 +100,19 @@ export interface LaunchInput {
   offers?: ({ title: string } & SampleItem)[];
   packages?: ({ name: string } & SampleItem)[];
   dining?: ({ name: string } & SampleItem)[];
+  halls?: ({ name: string } & SampleItem)[];
 }
 
 /** Guest-facing details still missing before launch, and sample content guests can see. */
-export function launchChecklist({ contact, settings, rooms, offers = [], packages = [], dining = [] }: LaunchInput) {
+export function launchChecklist({
+  contact,
+  settings,
+  rooms,
+  offers = [],
+  packages = [],
+  dining = [],
+  halls = [],
+}: LaunchInput) {
   const items: LaunchItem[] = [];
   const envs: [keyof LaunchInput["contact"], LaunchItem["key"], string][] = [
     ["phone", "phone", "NEXT_PUBLIC_HOTEL_PHONE"],
@@ -131,6 +141,7 @@ export function launchChecklist({ contact, settings, rooms, offers = [], package
   for (const o of offers) if (o.active && o.sample) items.push({ group: "content", key: "offer", name: o.title });
   for (const p of packages) if (p.active && p.sample) items.push({ group: "content", key: "package", name: p.name });
   for (const d of dining) if (d.active && d.sample) items.push({ group: "content", key: "dining", name: d.name });
+  for (const h of halls) if (h.active && h.sample) items.push({ group: "content", key: "hallPhoto", name: h.name });
   return items;
 }
 
@@ -169,6 +180,8 @@ export function launchItemText(item: LaunchItem): string {
       return `Offer “${item.name}”: sample offer, approve or remove it (admin → Offers)`;
     case "package":
       return `${item.name}: sample price and details (admin → Banquet Packages)`;
+    case "hallPhoto":
+      return `${item.name}: real photography (currently a representative image) (admin → Halls)`;
     case "dining":
       return `${item.name}: sample price and details (admin → Dining)`;
     default:

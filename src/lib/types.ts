@@ -156,6 +156,28 @@ export interface TeamMember {
   createdAt: string;
 }
 
+/** A banquet hall guests can see and ask about; edited under Admin → Halls. */
+export interface Hall {
+  id: string;
+  name: string;
+  /** Its address: /celebrations/halls/<slug>. Unique. */
+  slug: string;
+  /** "" = not approved yet; guests never see empty facts. */
+  location: string;
+  capacity: string;
+  area: string;
+  description: string;
+  idealFor: string[];
+  seating: string[];
+  features: string[];
+  image: string;
+  /** The photo is representative (shows a disclosure; listed in the launch checklist). */
+  sample: boolean;
+  active: boolean;
+  position: number;
+  createdAt: string;
+}
+
 export interface DiningOption {
   id: string;
   name: string;
@@ -251,5 +273,6 @@ export interface DB {
   diningOptions: DiningOption[];
   reviews: Review[];
   teamMembers: TeamMember[];
+  halls: Hall[];
   config: SiteConfig;
 }

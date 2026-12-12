@@ -91,6 +91,33 @@ test("the team staff manage under Admin → Team is what guests see on the Conta
   await expect(page.getByRole("switch", { name: "On website: Dinesh Ji" })).toHaveAttribute("aria-checked", "true");
 });
 
+test("both default halls are listed under Admin → Halls, and switching one off hides it from guests", async ({
+  page,
+  request,
+}) => {
+  // The separate request context has no staff session, so it sees what guests see.
+  const hallNames = async () =>
+    ((await (await request.get("/api/halls")).json()) as { name: string }[]).map(h => h.name);
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Halls\b/ })
+    .click();
+  await expect(page.getByRole("heading", { name: "Halls", level: 1 })).toBeVisible();
+  const fourth = page.getByRole("switch", { name: "On website: Fourth-floor banquet hall" });
+  await expect(fourth).toBeVisible();
+  await expect(page.getByRole("switch", { name: "On website: Lower-level banquet hall" })).toBeVisible();
+  expect(await hallNames()).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+
+  await fourth.click();
+  await expect(fourth).toHaveAttribute("aria-checked", "false");
+  await expect.poll(hallNames).toEqual(["Lower-level banquet hall"]);
+
+  await fourth.click();
+  await expect(fourth).toHaveAttribute("aria-checked", "true");
+  await expect.poll(hallNames).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+});
+
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
   const name = uniqueGuest("E2E Export Guest");
   expect((await request.get("/api/bookings/export")).status()).toBe(401);

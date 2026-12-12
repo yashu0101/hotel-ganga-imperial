@@ -131,6 +131,7 @@ class StorageUnavailableError extends Error {}
 class ConflictError extends Error {}
 class RoomAddressTakenError extends ConflictError {}
 class OfferCodeTakenError extends ConflictError {}
+class HallSlugTakenError extends ConflictError {}
 /** `audits` collects activity-log entries; "throw" makes writing them fail. */
 function adminRoute(name, db, authenticated, revalidated = [], audits = []) {
   const adminRouteModule = load("src/lib/admin-route.ts", {
@@ -172,7 +173,7 @@ test("unauthenticated users cannot read private data or change anything", async 
     {},
     { get: (_, key) => (key === "StorageUnavailableError" ? StorageUnavailableError : forbidden) },
   );
-  for (const name of ["rooms", "offers", "reviews", "dining", "team", "banquet", "enquiries", "bookings"]) {
+  for (const name of ["rooms", "offers", "reviews", "dining", "team", "banquet", "halls", "enquiries", "bookings"]) {
     const route = adminRoute(name, db, false);
     for (const method of ["POST", "PATCH", "DELETE"])
       if (route[method])
@@ -214,6 +215,21 @@ test("guests only receive visible rooms and active packages from the public endp
   assert.deepEqual(
     (await (await banquet.GET()).json()).map(p => p.id),
     ["p"],
+  );
+  const halls = adminRoute(
+    "halls",
+    {
+      getHalls: async () => [
+        { id: "h1", active: true },
+        { id: "h2", active: false },
+      ],
+    },
+    false,
+  );
+  assert.deepEqual(
+    (await (await halls.GET()).json()).map(h => h.id),
+    ["h1"],
+    "guests only receive active halls",
   );
 });
 
@@ -380,7 +396,7 @@ test("local booking and its notification event are persisted in one atomic file 
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -422,7 +438,7 @@ test("a notification that keeps failing is marked failed and can be requeued", a
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -462,7 +478,7 @@ function jsonDb(initial) {
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -736,7 +752,7 @@ test("sign-in works on a new Postgres database before /api/seed has created any 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -764,7 +780,7 @@ test("Postgres saves the booking and event in the same transaction", async () =>
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -801,7 +817,7 @@ test("Postgres marks repeatedly failing notifications failed, requeues them and 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -956,7 +972,7 @@ test("Postgres stores special requests and staff notifications include them", as
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -1384,7 +1400,7 @@ test("login rejects bad credentials, limits repeated failures and sets a secure 
 function jsonStore(
   initial,
   builtInRooms = [{ name: "Deluxe Room", text: "", image: "", rate: "", sample: true }],
-  { env = {}, file = "/virtual/data/db.json", team = [] } = {},
+  { env = {}, file = "/virtual/data/db.json", team = [], halls = [] } = {},
 ) {
   const files = new Map(initial === undefined ? [] : [[file, JSON.stringify(initial)]]);
   let readOnly = false;
@@ -1411,7 +1427,7 @@ function jsonStore(
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: builtInRooms } },
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: builtInRooms } },
       "./hotel-content": hotelContent,
     },
     { process: { env, cwd: () => "/virtual" } },
@@ -1542,7 +1558,7 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -1615,7 +1631,7 @@ test("Postgres creates the team table with the default team only when it does no
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -1629,6 +1645,182 @@ test("Postgres creates the team table with the default team only when it does no
     setup,
   );
   assert.ok(queries.includes("SELECT * FROM team_members ORDER BY created_at ASC"));
+});
+
+const hall = (id, name, slug, position, extra = {}) => ({
+  id,
+  name,
+  slug,
+  location: "Fourth floor",
+  capacity: "Up to 300 guests",
+  area: "",
+  description: "",
+  idealFor: ["Weddings"],
+  seating: [],
+  features: ["In-house catering"],
+  image: "/images/image-48.jpeg",
+  sample: true,
+  active: true,
+  position,
+  createdAt: "2026-12-12T00:00:00.000Z",
+  ...extra,
+});
+const hallInput = (name, slug = "") => ({
+  name,
+  slug,
+  location: "",
+  capacity: "",
+  area: "",
+  description: "",
+  idealFor: [],
+  seating: [],
+  features: [],
+  image: "/images/image-48.jpeg",
+  sample: false,
+  active: true,
+  position: 0,
+});
+
+test("halls start with the default halls, keep staff changes and are ordered by position (JSON store)", async () => {
+  const halls = [hall("hall-b", "Second", "second", 2), hall("hall-a", "First", "first", 1)];
+  const store = jsonStore({ bookings: [], config: { rooms: [] } }, undefined, { halls });
+  assert.deepEqual(
+    (await store.db.getHalls()).map(h => h.name),
+    ["First", "Second"],
+  );
+  await store.db.deleteHall("hall-b");
+  await store.db.updateHall("hall-a", { active: false });
+  assert.deepEqual(
+    store.saved().halls.map(h => h.id),
+    ["hall-a"],
+    "a deleted hall does not come back",
+  );
+  assert.equal(await store.db.getHallBySlug("first"), null, "inactive halls have no public page");
+  await store.db.updateHall("hall-a", { active: true });
+  assert.equal((await store.db.getHallBySlug("first")).id, "hall-a");
+  assert.equal(await store.db.getHallBySlug("missing"), null);
+  const emptied = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] }, undefined, { halls });
+  assert.deepEqual(await emptied.db.getHalls(), [], "an existing (even empty) list is kept");
+});
+
+test("a hall's address comes from its name, is unique, and a blank one on edit keeps the current address", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] });
+  const grand = await store.db.addHall(hallInput("Grand Hall"));
+  assert.equal(grand.slug, "grand-hall");
+  await assert.rejects(
+    store.db.addHall(hallInput("Another", "grand-hall")),
+    e =>
+      e.name === "HallSlugTakenError" &&
+      e.message ===
+        'The address "/celebrations/halls/grand-hall" is already used by “Grand Hall”. Choose a different one.',
+  );
+  const small = await store.db.addHall(hallInput("Small Hall", "small"));
+  await assert.rejects(store.db.updateHall(small.id, { slug: "grand-hall" }), e => e.name === "HallSlugTakenError");
+  assert.equal((await store.db.updateHall(small.id, { slug: "" })).slug, "small", "blank keeps the address");
+  assert.equal((await store.db.updateHall(grand.id, { slug: "grand-hall", name: "Grand" })).slug, "grand-hall");
+  // A name with no letters or digits cannot make an address: refused, nothing saved.
+  const before = store.saved().halls.length;
+  await assert.rejects(
+    store.db.addHall(hallInput("!!!", "")),
+    e => e.name === "HallSlugTakenError" && /letters or numbers/.test(e.message),
+  );
+  assert.equal(store.saved().halls.length, before);
+  const renamed = await store.db.updateHall(grand.id, { name: "!!!", slug: "" });
+  assert.equal(renamed.slug, "grand-hall", "renaming keeps the current address");
+});
+
+test("halls are validated, and an address clash reaches staff as 409", async () => {
+  const ok = validation.parseInput(validation.HALL_SCHEMA, { name: "Hall", slug: " Fourth Floor! " });
+  assert.deepEqual(ok.data, {
+    name: "Hall",
+    slug: "fourth-floor",
+    location: "",
+    capacity: "",
+    area: "",
+    description: "",
+    idealFor: [],
+    seating: [],
+    features: [],
+    image: "/images/image-48.jpeg",
+    sample: false,
+    active: true,
+    position: 0,
+  });
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { slug: "x" }).ok, false, "a name is required");
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", description: "x".repeat(801) }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", idealFor: Array(13).fill("a") }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", features: Array(20).fill("a") }).ok, true);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", position: 100 }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", image: "" }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", unknown: 1 }).ok, false);
+  const halls = adminRoute(
+    "halls",
+    {
+      addHall: async d => {
+        throw new HallSlugTakenError(`The address "/celebrations/halls/${d.slug}" is already used.`);
+      },
+    },
+    true,
+  );
+  const res = await halls.POST(jsonRequest("POST", { name: "Copy", slug: "grand-hall" }));
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /already used/);
+  const blank = adminRoute(
+    "halls",
+    {
+      addHall: async () => {
+        throw new HallSlugTakenError("Give this hall a web address that contains letters or numbers.");
+      },
+    },
+    true,
+  );
+  const refused = await blank.POST(jsonRequest("POST", { name: "!!!", slug: "" }));
+  assert.equal(refused.status, 409);
+  assert.match((await refused.json()).error, /letters or numbers/);
+});
+
+test("Postgres creates the halls table with the default halls only when it does not exist yet", async () => {
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const halls = [hall("hall-x", "Fran's Hall", "frans-hall", 1, { idealFor: ["Weddings", "Receptions"] })];
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.getHalls();
+  const setup = queries.find(q => q.includes("banquet_halls") && q.includes("CREATE TABLE"));
+  assert.match(setup, /IF to_regclass\('banquet_halls'\) IS NULL THEN\s+CREATE TABLE banquet_halls/);
+  assert.ok(setup.includes("'hall-x', 'Fran''s Hall', 'frans-hall'"), setup);
+  assert.ok(setup.includes(`'["Weddings","Receptions"]'`), setup);
+  assert.ok(queries.includes("SELECT * FROM banquet_halls ORDER BY created_at ASC"));
+});
+
+test("the launch checklist lists an active hall with a representative photo, not an inactive one", () => {
+  const base = {
+    contact: { phone: "1", whatsapp: "1", email: "a@b.in", address: "x", mapEmbedUrl: "x" },
+    settings: { ...hotelContent.DEFAULT_SETTINGS },
+    rooms: [],
+  };
+  const items = hotelContent
+    .launchChecklist({
+      ...base,
+      halls: [
+        { name: "Fourth floor", active: true, sample: true },
+        { name: "Hidden", active: false, sample: true },
+        { name: "Real photo", active: true, sample: false },
+      ],
+    })
+    .filter(i => i.key === "hallPhoto");
+  assert.deepEqual(items, [{ group: "content", key: "hallPhoto", name: "Fourth floor" }]);
 });
 
 test("HOTEL_DB_FILE points local storage at another file, so end-to-end tests never touch data/db.json", async () => {
@@ -1807,6 +1999,7 @@ test("Postgres gives older rooms an address and their inclusions once, then keep
       "./validation": validation,
       "./config": {
         DEFAULT_TEAM: [],
+        DEFAULT_HALLS: [],
         SITE_CONFIG: { rooms: [{ name: "Suite", inRoom: ["King bed"], services: ["Butler service"] }] },
       },
       "./hotel-content": hotelContent,
@@ -1914,7 +2107,7 @@ test("Postgres collections use parameterised statements for only the changed col
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2140,7 +2333,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -2168,7 +2361,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2190,7 +2383,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => Object.assign(() => sqlRows, { transaction: async () => [] }) },
     },
@@ -2327,7 +2520,7 @@ test("requests sent before offer codes had their own fields show the code there"
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": {
         neon: () =>
@@ -2568,7 +2761,7 @@ test("Postgres keeps hotel settings in one row, created on first use", async () 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -3031,7 +3224,7 @@ test("Postgres leaves notifications of deleted requests waiting and refuses thei
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -3075,7 +3268,11 @@ test("an existing Postgres database gets the seeded content flagged as samples o
       path: { default: path.posix },
       "./validation": validation,
       // The built-in rooms now carry real rates: the backfill must not depend on them.
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹5,000/night" }] } },
+      "./config": {
+        DEFAULT_TEAM: [],
+        DEFAULT_HALLS: [],
+        SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹5,000/night" }] },
+      },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -3258,7 +3455,7 @@ test("Postgres merges a settings change into the stored settings in one statemen
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
