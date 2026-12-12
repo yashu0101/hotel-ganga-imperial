@@ -274,6 +274,10 @@ const TEAM: CollectionDef = {
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
     `UPDATE team_members SET whatsapp = CASE id ${DEFAULT_TEAM.map(m => `WHEN ${sqlText(m.id)} THEN ${!!m.whatsapp}`).join(" ")} ELSE false END WHERE whatsapp IS NULL`,
     "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
+    // The Managing Director first seeded here belongs to the travel site only. (Anyone staff add gets a new id.)
+    "DELETE FROM team_members WHERE id = 'team-md'",
+    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
+    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
   ],
 };
 

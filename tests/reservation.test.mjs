@@ -1584,6 +1584,10 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
     "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false ELSE false END WHERE whatsapp IS NULL",
     "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
+    // The Managing Director first seeded here belongs to the travel site only.
+    "DELETE FROM team_members WHERE id = 'team-md'",
+    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
+    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
   ];
   for (const step of steps) assert.ok(at(step) >= 0, "missing: " + step + "\n" + queries.join("\n"));
   assert.deepEqual(

@@ -8,6 +8,12 @@ test.beforeEach(async ({ page }) => {
 async function checkTeam(page: import("@playwright/test").Page) {
   const team = page.getByRole("region", { name: "Meet our team" });
   await expect(team.getByRole("heading", { name: "Meet our team", level: 2 })).toBeVisible();
+  // The hotel's order: Founder, General Manager, front desk. (The Managing Director is on the travel site only.)
+  await expect(team.getByRole("heading", { level: 3 })).toHaveText([
+    "Ashfaque Ahmed",
+    "Dinesh Ji",
+    "Our front desk team",
+  ]);
 
   // Front desk: Call and WhatsApp.
   const frontDesk = team
