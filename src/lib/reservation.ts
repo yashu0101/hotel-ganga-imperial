@@ -177,13 +177,17 @@ export function resolveCoupon(
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The optional email: "" when blank or valid, otherwise the message to show. */
+export function emailError(value: unknown) {
+  const email = typeof value === "string" ? value.trim() : "";
+  return email && !EMAIL.test(email) ? "Enter a valid email address, or leave it blank." : "";
+}
 /** The guest's name, phone and optional email: "" when valid, otherwise the message to show. */
 export function contactError({ name, mobile, email }: { name: string; mobile: string; email: string }) {
-  if (!name) return "Enter your full name.";
+  if (!name.trim()) return "Enter your full name.";
   const phone = phoneError(mobile);
   if (phone) return phone;
-  if (email && !EMAIL.test(email)) return "Enter a valid email address, or leave it blank.";
-  return "";
+  return emailError(email);
 }
 
 export type StayRoom = { id?: string; name: string; hidden?: boolean };

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 import Icon from "@/components/Icon";
@@ -43,9 +44,9 @@ export default function Dining({
               ))}
             </dl>
           )}
-          <a className="btn btn-solid" href="/book?type=dining">
+          <Link className="btn btn-solid" href="/book?type=dining" data-reserve-cta>
             Ask about dining
-          </a>
+          </Link>
         </div>
         <div className="fan">
           <figure>
