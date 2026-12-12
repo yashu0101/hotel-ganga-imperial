@@ -8,13 +8,14 @@ import Amenities from "@/components/Amenities";
 import Events from "@/components/Events";
 import Dining from "@/components/Dining";
 import Gallery from "@/components/Gallery";
+import Team from "@/components/Team";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import DoorIntro from "@/components/DoorIntro";
 import Experience from "@/components/Experience";
 import MotionEffects from "@/components/MotionEffects";
 import MobileReserve from "@/components/MobileReserve";
-import { getOffers, getRooms, getSettings } from "@/lib/db";
+import { getOffers, getRooms, getSettings, getTeamMembers } from "@/lib/db";
 import { SITE_CONFIG } from "@/lib/config";
 import { canonical, hotelJsonLd, jsonLdScript } from "@/lib/seo";
 
@@ -23,8 +24,14 @@ export const revalidate = 300;
 export const metadata = { ...canonical("/") };
 
 export default async function Home() {
-  const [allRooms, offers, settings] = await Promise.all([getRooms(), getOffers(), getSettings()]);
+  const [allRooms, offers, settings, allTeam] = await Promise.all([
+    getRooms(),
+    getOffers(),
+    getSettings(),
+    getTeamMembers(),
+  ]);
   const rooms = allRooms.filter(r => !r.hidden);
+  const team = allTeam.filter(m => m.active);
   return (
     <>
       <script
@@ -57,6 +64,7 @@ export default async function Home() {
         <Events preview />
         <Dining preview hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
         <Gallery />
+        <Team members={team} />
         <GuestClarity />
       </main>
       <Footer />

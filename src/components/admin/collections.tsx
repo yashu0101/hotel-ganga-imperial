@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "./CollectionEditor";
 import { DINING_CATEGORIES } from "@/lib/validation";
 import { rateText } from "@/lib/reservation";
-import { TEAM_PHOTOS } from "@/lib/config";
+import { DEFAULT_TEAM, TEAM_PHOTOS } from "@/lib/config";
 import type { Room, Offer, BanquetPackage, DiningOption, Review, TeamMember } from "@/lib/types";
 
 // Admin editor configuration per collection. Field limits mirror src/lib/validation.ts,
@@ -364,6 +364,15 @@ export const COLLECTIONS = (t: T, locale: string) => ({
       { key: "name", label: t("admin.f.name"), kind: "text", required: true, placeholder: "Dinesh Ji" },
       { key: "role", label: t("admin.f.role"), kind: "text", placeholder: "General Manager" },
       { key: "phone", label: t("admin.f.phone"), kind: "text", placeholder: "+91 96218 50293" },
+      { key: "whatsapp", label: t("admin.f.whatsapp"), kind: "checkbox", defaultValue: false },
+      {
+        key: "bio",
+        label: t("admin.f.bio"),
+        kind: "textarea",
+        full: true,
+        placeholder: DEFAULT_TEAM[0].bio,
+        hint: t("admin.h.bio"),
+      },
       {
         key: "position",
         label: t("admin.f.position"),

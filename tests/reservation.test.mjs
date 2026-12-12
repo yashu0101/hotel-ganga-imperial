@@ -1468,9 +1468,122 @@ test("the team starts with the default people, in order, and keeps staff changes
   assert.deepEqual(await emptied.db.getTeamMembers(), []);
 });
 
+test("stored team members without a bio or WhatsApp switch read back with the defaults for their id (JSON store)", async () => {
+  const team = [
+    {
+      id: "team-a",
+      name: "A",
+      role: "",
+      phone: "1",
+      bio: "Default bio.",
+      whatsapp: true,
+      image: "",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    },
+  ];
+  const old = {
+    id: "team-a",
+    name: "A",
+    role: "",
+    phone: "1",
+    image: "",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  };
+  const other = { ...old, id: "team-z", createdAt: "2026-12-01T00:00:01.000Z" };
+  const kept = { ...old, id: "team-a", bio: "", whatsapp: false, createdAt: "2026-12-01T00:00:02.000Z" };
+  const read = async members =>
+    await jsonStore({ bookings: [], config: { rooms: [] }, teamMembers: members }, undefined, {
+      team,
+    }).db.getTeamMembers();
+  const [a, z] = await read([old, other]);
+  assert.deepEqual([a.bio, a.whatsapp], ["Default bio.", true]);
+  assert.deepEqual([z.bio, z.whatsapp], ["", false]);
+  const [k] = await read([kept]);
+  assert.deepEqual([k.bio, k.whatsapp], ["", false], "a stored value, even empty, is kept");
+});
+
+test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const team = [
+    {
+      id: "team-x",
+      name: "X",
+      role: "",
+      phone: "+91 1",
+      bio: "It's X.",
+      whatsapp: true,
+      image: "",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    },
+    {
+      id: "team-y",
+      name: "Y",
+      role: "",
+      phone: "+91 2",
+      bio: "",
+      whatsapp: false,
+      image: "",
+      active: true,
+      position: 2,
+      createdAt: "2026-12-01T00:00:01.000Z",
+    },
+  ];
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.getTeamMembers();
+  const at = text => queries.indexOf(text);
+  const steps = [
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
+    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' ELSE '' END WHERE bio IS NULL",
+    "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
+    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false ELSE false END WHERE whatsapp IS NULL",
+    "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
+  ];
+  for (const step of steps) assert.ok(at(step) >= 0, "missing: " + step + "\n" + queries.join("\n"));
+  assert.deepEqual(
+    steps.map(at),
+    [...steps.map(at)].sort((a, b) => a - b),
+    "in order",
+  );
+});
+
 test("team members are validated: optional photo from /images/, order 0–99", () => {
   const ok = validation.parseInput(validation.TEAM_SCHEMA, { name: "Dinesh Ji" });
-  assert.deepEqual(ok.data, { name: "Dinesh Ji", role: "", phone: "", image: "", active: true, position: 0 });
+  assert.deepEqual(ok.data, {
+    name: "Dinesh Ji",
+    role: "",
+    phone: "",
+    bio: "",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 0,
+  });
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(300) }).ok, true);
+  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(301) });
+  assert.equal(long.ok, false);
+  assert.match(JSON.stringify(long), /bio must be 300 characters or fewer/);
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: "yes" }).ok, false);
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: true }).data.whatsapp, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "/images/team-gm.jpeg" }).ok, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "https://x.test/a.jpg" }).ok, false);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", position: 100 }).ok, false);
