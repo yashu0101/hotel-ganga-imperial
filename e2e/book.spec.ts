@@ -97,13 +97,12 @@ test("submitting with missing details shows validation errors and sends nothing"
   await expect(phone).toBeFocused();
   await expect(phone).toHaveAccessibleDescription(/10 to 15 digits/);
 
-  // Check-out on the day of check-in: the date error appears on the dates.
+  // Check-out on the day of check-in: the browser's own check stops it on the check-out field.
   await phone.fill("+91 98765 43210");
   await page.getByLabel("Check-out").fill(hotelDate(60));
   await page.getByRole("button", { name: "Send reservation request" }).click();
   const checkout = page.getByLabel("Check-out");
-  await expect(checkout).toHaveAttribute("aria-invalid", "true");
-  await expect(checkout).toHaveAccessibleDescription(/end date must be after/);
+  expect(await checkout.evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
   await expect(checkout).toBeFocused();
 
   await expect(page.getByRole("heading", { name: "Thank you. We have your request." })).toHaveCount(0);
@@ -125,4 +124,106 @@ test("an invalid offer code is reported on the offer code field and the request 
   // Editing the code clears the error.
   await code.fill("");
   await expect(code).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("email without a dot is flagged on the field", async ({ page }) => {
+  const sent = countBookRequests(page);
+  await openForm(page);
+  await fillValidRoomRequest(page, uniqueGuest("E2E Email"));
+  await page.locator("#email").fill("a@b");
+  await page.getByRole("button", { name: "Send reservation request" }).click();
+
+  const email = page.locator("#email");
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/Enter a valid email address/);
+  await expect(page.getByText("Enter a valid email address").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thank you. We have your request." })).toHaveCount(0);
+  expect(sent).toEqual([]);
+});
+
+test("a name of only spaces is flagged on the field", async ({ page }) => {
+  const sent = countBookRequests(page);
+  await openForm(page);
+  await fillValidRoomRequest(page, "   ");
+  await page.getByRole("button", { name: "Send reservation request" }).click();
+
+  const name = page.locator("#name");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription(/Enter your full name\./);
+  expect(sent).toEqual([]);
+});
+
+test("check-out cannot be the arrival day", async ({ page }) => {
+  await openForm(page);
+  await page.locator("#arrival").fill(hotelDate(60));
+  await expect(page.locator("#departure")).toHaveAttribute("min", hotelDate(61));
+
+  await skipWelcome(page);
+  await page.goto("/book?type=banquet");
+  await expect(page.getByRole("heading", { level: 1, name: "Plan your celebration" })).toBeVisible();
+  await page.locator("#arrival").fill(hotelDate(60));
+  await expect(page.locator("#departure")).toHaveAttribute("min", hotelDate(61));
+});
+
+test("an invalid offer code is shown once", async ({ page }) => {
+  await openForm(page);
+  await fillValidRoomRequest(page, uniqueGuest("E2E Once"));
+  await page.getByLabel("Offer code").fill("NOPE");
+  await page.getByRole("button", { name: "Send reservation request" }).click();
+
+  const code = page.getByLabel("Offer code");
+  await expect(code).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText(/not valid or has expired/)).toHaveCount(1);
+  await expect(page.getByRole("complementary", { name: "Your request" })).not.toContainText("offer code");
+
+  // Changing a date clears the code error.
+  await page.locator("#arrival").fill(hotelDate(61));
+  await expect(code).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText(/not valid or has expired/)).toHaveCount(0);
+});
+
+test("banquet link opens the celebration form before scripts run", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/book?type=banquet");
+  await expect(page.getByRole("heading", { level: 1, name: "Plan your celebration" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /A celebration/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('input[name="packageChoice"][value="Banquet hall"]')).toBeChecked();
+  await context.close();
+});
+
+test("dining request is sent", async ({ page }) => {
+  await skipWelcome(page);
+  await page.goto("/book?type=dining");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByText("A table or a group meal (up to 20 guests)")).toBeVisible();
+  await page.locator("#arrival").fill(hotelDate(60));
+  await page.locator("#name").fill(uniqueGuest("E2E Dining"));
+  await page.locator("#mobile").fill("+91 98765 43210");
+  await page.getByRole("button", { name: "Send reservation request" }).click();
+  const receipt = page.getByRole("status").filter({ hasText: "Your plans, received." });
+  await expect(receipt).toContainText("Dining");
+});
+
+test("package link pre-selects the package and sends", async ({ page }) => {
+  await skipWelcome(page);
+  await page.goto("/book?type=banquet&package=Banquet%20-%20Gold%20Package");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.locator('input[name="packageChoice"][value="Banquet - Gold Package"]')).toBeChecked();
+  await page.locator("#arrival").fill(hotelDate(60));
+  await page.locator("#name").fill(uniqueGuest("E2E Gold"));
+  await page.locator("#mobile").fill("+91 98765 43210");
+  await page.getByRole("button", { name: "Send reservation request" }).click();
+  const receipt = page.getByRole("status").filter({ hasText: "Your plans, received." });
+  await expect(receipt).toContainText("Gold");
+});
+
+test("the estimate says it assumes two guests per room when the party is larger", async ({ page }) => {
+  await openForm(page);
+  await page.getByLabel("Guests in your party", { exact: true }).fill("5");
+  await expect(page.getByRole("complementary", { name: "Your request" })).toContainText(
+    "This estimate assumes up to two guests per room.",
+  );
 });

@@ -2311,6 +2311,19 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
     "Enter a valid email address, or leave it blank.",
   );
   assert.equal(dates.contactError({ name: "A", mobile: "+919999999999", email: "" }), "");
+  assert.equal(dates.contactError({ name: "   ", mobile: "+919999999999", email: "" }), "Enter your full name.");
+  assert.equal(
+    dates.contactError({ name: "A", mobile: "+91 98765 43210", email: "a@b" }),
+    "Enter a valid email address, or leave it blank.",
+  );
+});
+
+test("emailError accepts blank or a dotted address and flags the rest", () => {
+  const message = "Enter a valid email address, or leave it blank.";
+  assert.equal(dates.emailError("a@b"), message);
+  assert.equal(dates.emailError(""), "");
+  assert.equal(dates.emailError(undefined), "");
+  assert.equal(dates.emailError("guest@example.com"), "");
 });
 
 test("staff bookings are saved with their status and source and queue no notification", async () => {
