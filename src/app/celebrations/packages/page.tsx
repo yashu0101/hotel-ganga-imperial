@@ -1,6 +1,7 @@
 import { canonical } from "@/lib/seo";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
+import { CELEBRATION_REQUEST } from "@/components/BookingWays";
 import Icon from "@/components/Icon";
 import { getBanquetPackages } from "@/lib/db";
 
@@ -19,7 +20,7 @@ const shortName = (name: string) => name.replace(/\s+package$/i, "").trim() || n
 export default async function PackagesPage() {
   const packages = (await getBanquetPackages()).filter(p => p.active);
   return (
-    <InteriorShell>
+    <InteriorShell reserve={CELEBRATION_REQUEST}>
       <div className="wrap page-intro">
         <Link className="back-inline" href="/celebrations">
           <Icon name="arrow-left" position="start" />

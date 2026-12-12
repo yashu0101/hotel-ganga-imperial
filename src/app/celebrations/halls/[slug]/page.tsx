@@ -49,7 +49,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
   ).filter(([, items]) => items.length);
 
   return (
-    <InteriorShell>
+    <InteriorShell reserve={{ href: bookHref, label: "Enquire about this hall" }}>
       <div className="wrap room-detail">
         <nav className="crumbs" aria-label="Breadcrumb">
           <ol>

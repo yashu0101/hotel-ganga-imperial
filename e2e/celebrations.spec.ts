@@ -70,7 +70,7 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
 }) => {
   await skipWelcome(page);
   await page.goto("/celebrations/halls/fourth-floor-hall");
-  await page.getByRole("link", { name: "Enquire about this hall" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Enquire about this hall" }).click();
   await expect(page).toHaveURL(/\/book\?type=banquet&hall=fourth-floor-hall$/);
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });

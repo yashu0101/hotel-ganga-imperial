@@ -966,6 +966,108 @@
 .venue-call.btn:focus-visible {
   background: color-mix(in srgb, var(--brass) 14%, transparent);
 }
+/* Every way to book (BookingWays on /celebrations and /dining): an always-dark panel, like the location card. The
+   intro and what to have ready sit on the left; the ways to book sit on the right as a ruled list, like the tariff
+   card, because they are alternatives rather than steps. The rows share one grid (subgrid), so the three buttons
+   line up at the same width. */
+.booking-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 28px;
+}
+.booking-ways-wrap {
+  padding-bottom: 72px;
+}
+.booking-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 56px;
+  padding: 48px;
+  background: var(--night);
+  color: var(--ink-on-night);
+  border: 1px solid color-mix(in srgb, var(--brass) 33%, transparent);
+  scroll-margin-top: 96px;
+}
+.booking-ways h2 {
+  margin: 0 0 14px;
+  color: var(--cream-on-night);
+}
+.booking-ways-intro > p {
+  max-width: 46ch;
+  margin: 0 0 28px;
+  color: var(--muted-on-night);
+}
+.booking-ways-intro h3 {
+  margin: 0 0 8px;
+  font: 600 14px/1.5 var(--body);
+  color: var(--accent-on-night);
+}
+.booking-ways-ready {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.9;
+}
+.booking-ways-ready li::marker {
+  color: var(--brass);
+}
+.booking-ways-options ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.booking-ways-options li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line-on-night);
+}
+.booking-ways-options li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.booking-ways-options h3 {
+  margin: 0 0 4px;
+  font: 22px/1.25 var(--display);
+  color: var(--cream-on-night);
+}
+.booking-ways-options li p {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted-on-night);
+}
+.booking-ways-options .btn {
+  justify-self: stretch;
+  white-space: nowrap;
+}
+.booking-ways-alt.btn {
+  background: transparent;
+  color: var(--accent-on-night);
+  border-color: color-mix(in srgb, var(--brass) 60%, transparent);
+}
+.booking-ways-alt.btn:hover,
+.booking-ways-alt.btn:focus-visible {
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+}
+.booking-ways-email {
+  max-width: none;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-on-night);
+  font-size: 14px;
+  color: var(--muted-on-night);
+}
+.booking-ways-email a {
+  color: var(--accent-on-night);
+  text-underline-offset: 4px;
+}
 .venue-lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1080,6 +1182,11 @@
   }
 }
 @media (max-width: 900px) {
+  .booking-ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding: 36px 32px;
+  }
   /* Photo above the text; the offset edge stays inside the page width. */
   .team-row,
   .team-row:nth-child(even) {
@@ -1257,11 +1364,20 @@
   .venue-closing {
     padding-bottom: 56px;
   }
+  .booking-ways-wrap {
+    padding-bottom: 56px;
+  }
   .package-sheet {
     padding: 26px 22px;
   }
 }
 @media (max-width: 600px) {
+  .booking-ways {
+    padding: 28px 22px;
+  }
+  .booking-ways-options ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .team-btn {
     flex: 1 1 100%;
     justify-content: center;

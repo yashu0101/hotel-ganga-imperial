@@ -2,6 +2,7 @@ import { canonical } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
+import BookingWays, { CELEBRATION_REQUEST } from "@/components/BookingWays";
 import Icon from "@/components/Icon";
 import { getBanquetPackages, getHalls } from "@/lib/db";
 import { hallFacts } from "@/lib/hotel-content";
@@ -43,7 +44,7 @@ export default async function CelebrationsPage() {
   const halls = allHalls.filter(h => h.active),
     packages = allPackages.filter(p => p.active);
   return (
-    <InteriorShell>
+    <InteriorShell reserve={CELEBRATION_REQUEST}>
       <div className="wrap page-intro">
         <span className="eyebrow">HOTEL GANGA IMPERIAL</span>
         <h1>Celebrations & banquet halls</h1>
@@ -51,6 +52,14 @@ export default async function CelebrationsPage() {
           Weddings, receptions, corporate events and family functions. Choose a hall or a package, or send your date and
           guest count and the hotel will reply with availability and a quote.
         </p>
+        <div className="booking-start">
+          <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href} data-reserve-cta>
+            {CELEBRATION_REQUEST.label}
+          </Link>
+          <a className="text-action" href="#book">
+            Prefer to call or WhatsApp?
+          </a>
+        </div>
       </div>
 
       {halls.length > 0 && (
@@ -148,16 +157,22 @@ export default async function CelebrationsPage() {
         </ol>
       </section>
 
-      <div className="wrap venue-closing">
-        <section className="room-cta" aria-labelledby="celebration-cta-heading">
-          <h2 id="celebration-cta-heading">Planning a celebration?</h2>
-          <p>
-            Send your date and guest count. The hotel replies with availability and a quote. No payment is taken online.
-          </p>
-          <Link className="btn btn-solid" href="/book?type=banquet" data-reserve-cta>
-            Plan your celebration <Icon name="arrow-right" position="end" />
-          </Link>
-        </section>
+      <div className="wrap booking-ways-wrap">
+        <BookingWays
+          heading="Book your celebration"
+          lead="Choose whichever way suits you. The hotel checks your date and replies with availability and a quote. Nothing is reserved until you agree the details, and nothing is paid online."
+          ready={[
+            "The date of your event",
+            "Roughly how many guests",
+            "The occasion",
+            "A hall or package, if you have one in mind",
+          ]}
+          request={{
+            ...CELEBRATION_REQUEST,
+            text: "Choose a hall or package and share your date. The hotel replies by phone or email.",
+          }}
+          whatsappText="Hello, I’d like to ask about a celebration at Hotel Ganga Imperial."
+        />
       </div>
     </InteriorShell>
   );

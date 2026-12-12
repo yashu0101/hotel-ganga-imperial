@@ -3,12 +3,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const items = [
+// `id` is the home-page section the item marks while it is on screen. Items with an `href` open their own page
+// (where the booking options are); the others scroll to their section.
+const items: { id: string; href?: string; label: string; desktop: string; detail: string }[] = [
   { id: "about", label: "Our story", desktop: "About", detail: "A warmer welcome" },
   { id: "rooms", label: "Rooms & suites", desktop: "Stay", detail: "Find your quiet retreat" },
   { id: "amenities", label: "Unwind", desktop: "Amenities", detail: "Pool, spa & everyday comforts" },
-  { id: "events", label: "Celebrate", desktop: "Celebrate", detail: "Make an occasion of it" },
-  { id: "dining", label: "Dine with us", desktop: "Dining", detail: "Good food, shared moments" },
+  { id: "events", href: "/celebrations", label: "Celebrate", desktop: "Celebrate", detail: "Make an occasion of it" },
+  { id: "dining", href: "/dining", label: "Dine with us", desktop: "Dining", detail: "Good food, shared moments" },
   { id: "gallery", label: "Take a look", desktop: "Gallery", detail: "A glimpse of Ganga Imperial" },
 ];
 
@@ -122,21 +124,36 @@ export default function Header() {
           <p className="mobile-menu-intro">Make yourself at home.</p>
           <div className="nav-links" ref={links}>
             <span className="nav-mark" aria-hidden="true" />
-            {items.map((item, index) => (
-              <a
-                href={"#" + item.id}
-                key={item.id}
-                data-section={item.id}
-                aria-current={active === item.id ? "location" : undefined}
-                onClick={close}
-                className="menu-destination"
-                style={{ "--menu-order": index } as React.CSSProperties}
-              >
-                <span className="desktop-menu-label">{item.desktop}</span>
-                <span className="mobile-menu-label">{item.label}</span>
-                <small>{item.detail}</small>
-              </a>
-            ))}
+            {items.map((item, index) => {
+              const props = {
+                "data-section": item.id,
+                onClick: close,
+                className: "menu-destination",
+                style: { "--menu-order": index } as React.CSSProperties,
+              };
+              const label = (
+                <>
+                  <span className="desktop-menu-label">{item.desktop}</span>
+                  <span className="mobile-menu-label">{item.label}</span>
+                  <small>{item.detail}</small>
+                </>
+              );
+              // A page link still shows the dash while its section is on screen, but it is not "this location".
+              return item.href ? (
+                <Link href={item.href} key={item.id} {...props}>
+                  {label}
+                </Link>
+              ) : (
+                <a
+                  href={"#" + item.id}
+                  key={item.id}
+                  aria-current={active === item.id ? "location" : undefined}
+                  {...props}
+                >
+                  {label}
+                </a>
+              );
+            })}
           </div>
           <div className="nav-actions">
             <ThemeToggle menuLabel />

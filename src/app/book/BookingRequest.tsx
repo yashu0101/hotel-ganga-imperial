@@ -616,7 +616,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                         ? "Early arrival, a quiet room, an extra bed or accessibility needs"
                         : type === "banquet"
                           ? "The occasion, seating, décor or dietary needs"
-                          : "The occasion, seating or dietary needs"
+                          : "The time you’d like, the occasion, seating or dietary needs"
                     }
                   />
                   <div className="field-meta">

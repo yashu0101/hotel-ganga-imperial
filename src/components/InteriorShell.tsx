@@ -12,7 +12,17 @@ const PAGES = [
   { href: "/contact", label: "Contact" },
 ];
 
-export default function InteriorShell({ children }: { children: React.ReactNode }) {
+/** What the page's reservation buttons open: the header's and, on phones, the floating bar's. */
+export type ReserveAction = { href: string; label: string };
+const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a reservation" };
+
+export default function InteriorShell({
+  children,
+  reserve = ROOM_REQUEST,
+}: {
+  children: React.ReactNode;
+  reserve?: ReserveAction;
+}) {
   return (
     <div className="interior-page">
       <MotionEffects />
@@ -32,14 +42,14 @@ export default function InteriorShell({ children }: { children: React.ReactNode 
         </nav>
         <div className="interior-actions">
           <ThemeToggle />
-          <Link className="btn btn-solid interior-cta" href="/book" data-reserve-cta>
-            Request a reservation
+          <Link className="btn btn-solid interior-cta" href={reserve.href} data-reserve-cta>
+            {reserve.label}
           </Link>
         </div>
       </header>
       <main id="page-content">{children}</main>
       <Footer />
-      <MobileReserve />
+      <MobileReserve href={reserve.href} label={reserve.label} />
     </div>
   );
 }
