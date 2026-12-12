@@ -1045,6 +1045,11 @@ test("hotel contact links are only built from usable numbers", () => {
     "https://wa.me/919876543210?text=Hello%20%26%20welcome",
   );
   assert.equal(contact.whatsappHref("12"), "");
+  assert.equal(contact.whatsappHref("96218 50293"), "https://wa.me/919621850293", "a 10-digit local number gets 91");
+  assert.equal(contact.whatsappHref("+91 96218 50293"), "https://wa.me/919621850293");
+  assert.equal(contact.whatsappHref("919621850293"), "https://wa.me/919621850293");
+  assert.equal(contact.whatsappHref("+9621850293"), "https://wa.me/9621850293", "an explicit + is left alone");
+  assert.equal(contact.telHref("96218 50293"), "tel:9621850293");
 });
 
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {
@@ -1735,6 +1740,27 @@ test("a hall's address comes from its name, is unique, and a blank one on edit k
   assert.equal(renamed.slug, "grand-hall", "renaming keeps the current address");
 });
 
+test("two halls cannot share a name (case and spacing ignored), on adding or editing", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] });
+  const grand = await store.db.addHall(hallInput("Grand Hall", "grand"));
+  await assert.rejects(
+    store.db.addHall(hallInput(" grand  HALL ", "other")),
+    e => e.name === "HallSlugTakenError" && /already called/.test(e.message),
+  );
+  const small = await store.db.addHall(hallInput("Small Hall", "small"));
+  await assert.rejects(store.db.updateHall(small.id, { name: "GRAND hall" }), e => /already called/.test(e.message));
+  assert.equal(
+    (await store.db.updateHall(grand.id, { name: "Grand Hall" })).name,
+    "Grand Hall",
+    "its own name is fine",
+  );
+  await assert.rejects(
+    store.db.addHall(hallInput("Grand Hall", "")),
+    e => e.message === "Another hall is already called “Grand Hall”. Choose a different name.",
+  );
+  assert.equal(store.saved().halls.length, 2);
+});
+
 test("halls are validated, and an address clash reaches staff as 409", async () => {
   const ok = validation.parseInput(validation.HALL_SCHEMA, { name: "Hall", slug: " Fourth Floor! " });
   assert.deepEqual(ok.data, {
@@ -1748,7 +1774,7 @@ test("halls are validated, and an address clash reaches staff as 409", async () 
     seating: [],
     features: [],
     image: "/images/image-48.jpeg",
-    sample: false,
+    sample: true,
     active: true,
     position: 0,
   });

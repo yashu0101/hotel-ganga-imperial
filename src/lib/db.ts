@@ -514,8 +514,19 @@ export class HallSlugTakenError extends ConflictError {
  * Another hall already using it is a conflict.
  */
 async function withFreeSlug<T extends Partial<Hall>>(changes: T, id?: string): Promise<T> {
-  if (changes.slug === undefined) return changes;
   const all = await halls.list();
+  // Two halls with one name would share a radio value in the request form and be matched by the first.
+  const key = (n: string) => n.trim().replace(/\s+/g, " ").toLowerCase();
+  const name = changes.name === undefined ? "" : key(changes.name);
+  const sameName = name ? all.find(h => h.id !== id && key(h.name) === name) : undefined;
+  if (sameName) {
+    throw new HallSlugTakenError(
+      "",
+      "",
+      `Another hall is already called “${changes.name!.trim()}”. Choose a different name.`,
+    );
+  }
+  if (changes.slug === undefined) return changes;
   const slug = changes.slug.trim() || (id ? (all.find(h => h.id === id)?.slug ?? "") : slugify(changes.name ?? ""));
   // Editing a hall that no longer exists changes nothing; otherwise every stored hall keeps a non-empty address.
   if (!slug && id) return { ...changes, slug: undefined };

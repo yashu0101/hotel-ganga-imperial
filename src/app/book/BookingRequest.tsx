@@ -250,6 +250,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
     setGuests(value === "banquet" ? 50 : 2);
     setError("");
     setDateProblem("");
+    setCouponProblem("");
   }
   function changeDates(nextIn: string, nextOut: string) {
     setCheckin(nextIn);

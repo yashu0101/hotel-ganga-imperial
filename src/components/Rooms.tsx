@@ -61,8 +61,8 @@ export default function Rooms({
                     <div className="stay-includes">
                       <small>Included</small>
                       <ul>
-                        {items.slice(0, MAX_LISTED).map(item => (
-                          <li key={item}>{item}</li>
+                        {items.slice(0, MAX_LISTED).map((item, i) => (
+                          <li key={i + "-" + item}>{item}</li>
                         ))}
                       </ul>
                       {items.length > MAX_LISTED && (

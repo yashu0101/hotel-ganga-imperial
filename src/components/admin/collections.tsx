@@ -404,6 +404,7 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         key: "sample",
         label: t("admin.f.sample"),
         kind: "checkbox",
+        defaultValue: true,
         group: t("admin.g.photo"),
         hint: t("admin.h.hallSample"),
       },

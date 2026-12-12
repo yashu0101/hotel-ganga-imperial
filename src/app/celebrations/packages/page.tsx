@@ -10,7 +10,7 @@ export const metadata = {
   ...canonical("/celebrations/packages"),
   title: "Banquet packages | Hotel Ganga Imperial",
   description:
-    "Compare banquet packages at Hotel Ganga Imperial: indicative prices, guest counts and what each includes. Send a request and the hotel confirms the details.",
+    "Compare banquet packages at Hotel Ganga Imperial: indicative prices, guest counts and what each includes. Send a request and the hotel replies with availability and a quote.",
 };
 
 /** "Gold" for "Gold Package", so the button reads "Enquire about the Gold package" whichever way it was named. */
@@ -48,8 +48,8 @@ export default async function PackagesPage() {
                   <>
                     <h3 id={"package-includes-" + p.id}>Included</h3>
                     <ul className="venue-list" aria-labelledby={"package-includes-" + p.id}>
-                      {p.includes.map(item => (
-                        <li key={item}>{item}</li>
+                      {p.includes.map((item, i) => (
+                        <li key={i + "-" + item}>{item}</li>
                       ))}
                     </ul>
                   </>

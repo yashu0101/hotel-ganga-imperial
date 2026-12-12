@@ -174,7 +174,8 @@ export const HALL_SCHEMA: Schema = {
   seating: { type: "list", maxItems: 12, itemMax: 60 },
   features: { type: "list", maxItems: 20, itemMax: 80 },
   image: { type: "imagePath", default: "/images/image-48.jpeg" },
-  sample: { type: "boolean", default: false },
+  // Staff can only pick the representative photos, so a new hall is flagged until they untick it.
+  sample: { type: "boolean", default: true },
   active: { type: "boolean", default: true },
   position: { type: "int", min: 0, max: 99, default: 0 },
 };

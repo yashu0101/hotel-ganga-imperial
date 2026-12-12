@@ -112,8 +112,8 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
               <section key={title} aria-labelledby={"hall-list-" + i}>
                 <h2 id={"hall-list-" + i}>{title}</h2>
                 <ul className="venue-list">
-                  {items.map(item => (
-                    <li key={item}>{item}</li>
+                  {items.map((item, i) => (
+                    <li key={i + "-" + item}>{item}</li>
                   ))}
                 </ul>
               </section>
@@ -128,7 +128,13 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
               {others.map(h => (
                 <li key={h.id}>
                   <Link href={"/celebrations/halls/" + h.slug}>
-                    <Image src={h.image} alt="" width={480} height={340} sizes="(max-width:600px) 100vw, 33vw" />
+                    <Image
+                      src={h.image}
+                      alt={h.sample ? "Representative imagery for " + h.name : h.name}
+                      width={480}
+                      height={340}
+                      sizes="(max-width:600px) 100vw, 33vw"
+                    />
                     <strong>{h.name}</strong>
                     {h.capacity && <small>{h.capacity}</small>}
                   </Link>
