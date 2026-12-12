@@ -22,6 +22,7 @@ const COMPARE_COLUMNS = [
 export default async function RoomsPage() {
   const rooms = (await getRooms()).filter(r => !r.hidden);
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
+  const showServices = rooms.some(r => r.services.length);
   return (
     <InteriorShell>
       <div className="page-intro wrap">
@@ -56,6 +57,7 @@ export default async function RoomsPage() {
                     {label}
                   </th>
                 ))}
+                {showServices && <th scope="col">Services</th>}
                 <th scope="col">Explore</th>
               </tr>
             </thead>
@@ -80,6 +82,7 @@ export default async function RoomsPage() {
                   {columns.map(([key]) => (
                     <td key={key}>{r[key]?.trim() || "On request"}</td>
                   ))}
+                  {showServices && <td>{r.services.length ? r.services.join(", ") : "–"}</td>}
                   <td>
                     <Link href={"/rooms/" + r.slug}>
                       View details <Icon name="arrow-right" position="end" />

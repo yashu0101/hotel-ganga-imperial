@@ -135,7 +135,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
           </aside>
         </div>
 
-        <section className="room-section" aria-labelledby="included-heading">
+        <section className="room-section" id="included" aria-labelledby="included-heading">
           <span className="eyebrow">WHAT COMES WITH THIS ROOM</span>
           <h2 id="included-heading">Included in your stay</h2>
           {inclusions ? (
