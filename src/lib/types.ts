@@ -136,13 +136,17 @@ export interface BanquetPackage {
   createdAt: string;
 }
 
-/** A person (or team) shown in “Meet our team” on the Contact page; edited under Admin → Team. */
+/** A person (or team) shown in “Meet our team” on the home and Contact pages; edited under Admin → Team. */
 export interface TeamMember {
   id: string;
   name: string;
   role: string;
   /** Shown as a call link; "" leaves it out. */
   phone: string;
+  /** One or two sentences under the name; "" leaves it out (at most 300 characters). */
+  bio: string;
+  /** Also show a WhatsApp button for `phone`. */
+  whatsapp: boolean;
   /** A photo in /images/; "" shows the person's initials instead. */
   image: string;
   /** Shown on the website. */

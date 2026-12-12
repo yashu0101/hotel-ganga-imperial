@@ -89,6 +89,11 @@ function readDB(): DB {
   data.config ??= emptyDB().config;
   // Stores from before the team section start with the default team; after that, staff edits are kept as they are.
   data.teamMembers ??= DEFAULT_TEAM.map(m => ({ ...m }));
+  // People stored before bios and the WhatsApp switch existed get the default person's values (or none).
+  data.teamMembers = data.teamMembers.map(m => {
+    const base = DEFAULT_TEAM.find(d => d.id === m.id);
+    return { ...m, bio: m.bio ?? base?.bio ?? "", whatsapp: m.whatsapp ?? base?.whatsapp ?? false };
+  });
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -231,6 +236,8 @@ const TEAM: CollectionDef = {
     f("name"),
     f("role"),
     f("phone"),
+    f("bio", "bio", { decode: v => v ?? "" }),
+    f("whatsapp", "whatsapp", { decode: v => !!v }),
     f("image"),
     f("active", "active", { decode: v => !!v }),
     f("position", "sort_order", { decode: v => Number(v ?? 0) }),
@@ -256,6 +263,13 @@ const TEAM: CollectionDef = {
         ).join(", ")};
       END IF;
     END $$`,
+    // Bios and the WhatsApp switch (added after launch): the default people get their values once.
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
+    `UPDATE team_members SET bio = CASE id ${DEFAULT_TEAM.map(m => `WHEN ${sqlText(m.id)} THEN ${sqlText(m.bio ?? "")}`).join(" ")} ELSE '' END WHERE bio IS NULL`,
+    "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
+    `UPDATE team_members SET whatsapp = CASE id ${DEFAULT_TEAM.map(m => `WHEN ${sqlText(m.id)} THEN ${!!m.whatsapp}`).join(" ")} ELSE false END WHERE whatsapp IS NULL`,
+    "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
   ],
 };
 

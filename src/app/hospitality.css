@@ -629,31 +629,59 @@
   align-self: start;
   margin-bottom: 32px;
 }
-/* Contact page: "Meet our team" (Admin → Team). Square photos, or initials when a person has no photo. */
+/* "Meet our team" (home and Contact; Admin → Team). One row per person, photo side alternating, square photos or
+   an initials panel. Colours come from the theme tokens, so both themes work. */
 .team-section {
-  margin-top: 56px;
+  background: var(--bg);
 }
-.team-section > h2 {
-  margin-bottom: 24px;
+.team-head {
+  max-width: 56ch;
+  margin-bottom: 48px;
 }
-/* Four across (2 on tablets, 1 on phones), so the usual four people fill whole rows. */
-.team-grid {
+.team-head h2 {
+  margin-bottom: 12px;
+}
+.team-head p {
+  margin: 0;
+  color: var(--muted);
+}
+.team-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: clamp(48px, 7vw, 88px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.team-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
+.team-row {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
 }
-.team-card > img,
+.team-row:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+}
+.team-row:nth-child(even) .team-photo {
+  order: 2;
+}
+/* A brass edge offset behind the photo: the one decorative touch. */
+.team-photo {
+  position: relative;
+  isolation: isolate;
+}
+.team-photo::before {
+  content: "";
+  position: absolute;
+  inset: 14px -14px -14px 14px;
+  z-index: -1;
+  border: 1px solid var(--brass);
+}
+.team-row:nth-child(even) .team-photo::before {
+  inset: 14px 14px -14px -14px;
+}
+.team-photo > img,
 .team-initials {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -665,32 +693,72 @@
   background: linear-gradient(145deg, #263249, var(--night));
   color: var(--accent-on-night);
   font-family: var(--display);
-  font-size: clamp(40px, 6vw, 64px);
+  font-size: clamp(56px, 9vw, 96px);
   letter-spacing: 0.06em;
 }
-.team-body {
+.team-text {
   display: grid;
-  gap: 6px;
-  padding: 18px 20px 20px;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.team-body h3 {
-  font-family: var(--display);
-  font-size: 1.25rem;
+.team-role {
+  font: 600 12px/1.5 var(--body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
-.team-body p {
+.team-text h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.15;
+}
+.team-bio {
+  max-width: 52ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  line-height: 1.7;
 }
-.team-body a {
+.team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.team-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--brass);
+  font: 600 0.95rem var(--body);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.team-btn-call {
+  background: var(--brass);
+  color: var(--on-brass);
+}
+.team-btn-call:hover,
+.team-btn-call:focus-visible {
+  background: var(--brass-soft);
+}
+.team-btn-chat {
+  background: transparent;
   color: var(--accent);
-  font-size: 14px;
-  font-weight: 600;
+}
+.team-btn-chat:hover,
+.team-btn-chat:focus-visible {
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+}
+.team-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 /* /book header: back link at the far left, then the wordmark; theme toggle on the right. */
 .booking-header-start {
@@ -781,8 +849,21 @@
   }
 }
 @media (max-width: 900px) {
-  .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Photo above the text; the offset edge stays inside the page width. */
+  .team-row,
+  .team-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .team-photo {
+    max-width: 420px;
+    margin-right: 14px;
+  }
+  .team-row:nth-child(even) .team-photo {
+    order: 0;
+  }
+  .team-row:nth-child(even) .team-photo::before {
+    inset: 14px -14px -14px 14px;
   }
   .interior-header {
     padding: 20px 22px;
@@ -920,8 +1001,9 @@
   }
 }
 @media (max-width: 600px) {
-  .team-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .team-btn {
+    flex: 1 1 100%;
+    justify-content: center;
   }
   /* Phones get the floating MobileReserve bar instead of a header button. */
   .interior-cta.btn {
