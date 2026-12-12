@@ -106,9 +106,7 @@ a {
 }
 /* Night-coloured bars in both themes: the light-theme accent is too dark to see on them. */
 .site-header :focus-visible,
-.site-footer :focus-visible,
-.interior-header :focus-visible,
-.reservation-header :focus-visible {
+.site-footer :focus-visible {
   outline-color: var(--accent-on-night);
 }
 h1,
@@ -282,7 +280,7 @@ footer a:not(.btn):hover {
 .ui-icon-start {
   margin-inline-end: 0.45em;
 }
-:is(.btn, .booking-back, .stay-price a) > .ui-icon {
+:is(.btn, .stay-price a) > .ui-icon {
   margin: 0;
 }
 .btn:has(> .ui-icon) {
@@ -302,6 +300,14 @@ footer a:not(.btn):hover {
   transition:
     background 0.35s ease,
     box-shadow 0.35s ease;
+}
+/* Away from home there is no hero under the bar: it is solid from the start (see .interior-page for the space it
+   takes), and condenses on scroll like on the home page. */
+.site-header.is-solid {
+  background: color-mix(in srgb, var(--night-deep) 96%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brass) 28%, transparent);
 }
 .site-header.is-scrolled {
   --bar-h: 66px;
@@ -1765,17 +1771,9 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
    that summarises the request as it is filled in and carries the single submit action. */
 .reservation-page {
   min-height: 100vh;
+  /* Room for the fixed navbar (80px tall until the page scrolls). */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
   background: var(--bg);
-}
-.reservation-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-  /* Full-bleed bar: back link at the far left edge, theme toggle at the far right. */
-  padding: 22px clamp(20px, 3vw, 40px);
-  background: var(--night);
-  border-bottom: 1px solid var(--line-on-night);
 }
 .reservation-layout {
   max-width: 1200px;
@@ -2113,7 +2111,8 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
 .booking-slip,
 .room-cta {
   position: sticky;
-  top: 24px;
+  /* Below the fixed navbar, condensed once the page scrolls (66px). */
+  top: calc(env(safe-area-inset-top, 0px) + 90px);
   background: var(--night-2);
   color: var(--ink-on-night);
   border: 1px solid var(--line-on-night);
@@ -3186,14 +3185,6 @@ html:not([data-welcome-seen]) .hero-facts::before {
     height: 44px;
     right: 16px;
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .reservation-header {
-    padding: 18px 20px;
-    min-height: 76px;
-  }
-  .reservation-page .reservation-header .wordmark {
-    line-height: 1.25;
   }
   /* /book: one column, the slip follows the form so the summary sits right above the submit button */
   .reservation-layout {

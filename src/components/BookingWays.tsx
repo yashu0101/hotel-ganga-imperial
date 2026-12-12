@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/Icon";
-import type { ReserveAction } from "@/components/InteriorShell";
+import type { ReserveAction } from "@/lib/types";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 

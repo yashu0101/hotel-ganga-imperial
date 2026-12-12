@@ -1,21 +1,13 @@
-import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
+import Header, { ROOM_REQUEST } from "@/components/Header";
 import MotionEffects from "@/components/MotionEffects";
 import MobileReserve from "@/components/MobileReserve";
 import Footer from "@/components/Footer";
+import type { ReserveAction } from "@/lib/types";
 
-const PAGES = [
-  { href: "/rooms", label: "Rooms" },
-  { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Celebrations" },
-  { href: "/guest-information", label: "Guest guide" },
-  { href: "/contact", label: "Contact" },
-];
-
-/** What the page's reservation buttons open: the header's and, on phones, the floating bar's. */
-export type ReserveAction = { href: string; label: string };
-const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a reservation" };
-
+/**
+ * Every guest page but home and /book: the site's one navbar, the page, the footer and the phone reservation bar.
+ * `reserve` is what the navbar's reservation button and the phone bar open.
+ */
 export default function InteriorShell({
   children,
   reserve = ROOM_REQUEST,
@@ -29,24 +21,7 @@ export default function InteriorShell({
       <a className="skip" href="#page-content">
         Skip to content
       </a>
-      <header className="interior-header">
-        <Link className="wordmark" href="/">
-          <small>Hotel</small>Ganga Imperial
-        </Link>
-        <nav aria-label="Hotel pages">
-          {PAGES.map(page => (
-            <Link key={page.href} href={page.href}>
-              {page.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="interior-actions">
-          <ThemeToggle />
-          <Link className="btn btn-solid interior-cta" href={reserve.href} data-reserve-cta>
-            {reserve.label}
-          </Link>
-        </div>
-      </header>
+      <Header reserve={reserve} />
       <main id="page-content">{children}</main>
       <Footer />
       <MobileReserve href={reserve.href} label={reserve.label} />

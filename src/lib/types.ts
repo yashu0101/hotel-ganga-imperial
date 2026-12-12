@@ -276,3 +276,6 @@ export interface DB {
   halls: Hall[];
   config: SiteConfig;
 }
+
+/** What a page's reservation buttons open: the navbar's and, on phones, the floating bar's. */
+export type ReserveAction = { href: string; label: string };

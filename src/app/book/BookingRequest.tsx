@@ -10,7 +10,7 @@ import RequestReceipt, {
   type ReceiptDetails,
   type RequestKind as Kind,
 } from "@/components/RequestReceipt";
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
 import ContactActions from "@/components/ContactActions";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { findRoom } from "@/lib/hotel-content";
@@ -353,18 +353,8 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
 
   return (
     <div className="reservation-page">
-      <header className="reservation-header">
-        <div className="booking-header-start">
-          <Link className="booking-back" href="/">
-            <Icon name="arrow-left" position="start" />
-            Back to hotel
-          </Link>
-          <Link className="wordmark" href="/">
-            <small>Hotel</small>Ganga Imperial
-          </Link>
-        </div>
-        <ThemeToggle />
-      </header>
+      {/* The site's one navbar, without a reservation button: this is where it leads. */}
+      <Header reserve={null} />
       {reference && receipt ? (
         <main className="reservation-done">
           <h1>Thank you. We have your request.</h1>

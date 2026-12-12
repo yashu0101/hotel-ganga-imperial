@@ -2,42 +2,8 @@
 .interior-page {
   background: var(--bg);
   min-height: 100vh;
-}
-.interior-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  /* Full-bleed bar, matching /book: wordmark at the far left, actions at the far right. */
-  padding: 22px clamp(20px, 3vw, 40px);
-  background: var(--night);
-  border-bottom: 1px solid color-mix(in srgb, var(--brass) 20%, transparent);
-}
-.interior-header nav {
-  display: flex;
-  gap: 22px;
-  align-items: center;
-}
-.interior-header nav a {
-  color: var(--ink-on-night);
-  text-decoration: none;
-  font-size: 13px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.interior-header nav a:hover {
-  color: var(--brass-soft);
-}
-.interior-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.interior-cta.btn {
-  min-height: 44px;
-  padding: 0 18px;
-  font-size: 13px;
+  /* Room for the fixed navbar (80px tall until the page scrolls). */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
 }
 .page-intro {
   padding-top: 64px;
@@ -227,7 +193,7 @@
 }
 .room-summary {
   position: sticky;
-  top: 24px;
+  top: calc(env(safe-area-inset-top, 0px) + 90px);
   padding: 32px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -760,28 +726,6 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-/* /book header: back link at the far left, then the wordmark; theme toggle on the right. */
-.booking-header-start {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  min-width: 0;
-}
-.booking-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-right: 22px;
-  border-right: 1px solid var(--line-on-night);
-  color: var(--muted-on-night);
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.booking-back:hover {
-  color: var(--brass-soft);
-}
 .reservation-success h2 {
   font-size: 32px;
   margin: 0 0 20px;
@@ -1166,16 +1110,6 @@
   text-align: center;
 }
 @media (max-width: 1100px) {
-  /* The page links drop to their own row under the wordmark and actions. */
-  .interior-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-  .interior-header nav {
-    order: 3;
-    width: 100%;
-    flex-wrap: wrap;
-  }
   .allocation-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 32px;
@@ -1202,20 +1136,6 @@
   }
   .team-row:nth-child(even) .team-photo::before {
     inset: 14px -14px -14px 14px;
-  }
-  .interior-header {
-    padding: 20px 22px;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .interior-header .wordmark {
-    font-size: 16px;
-  }
-  .interior-header nav {
-    gap: 4px 18px;
-  }
-  .interior-header nav a {
-    font-size: 12px;
   }
   .page-intro {
     padding-top: 40px;
@@ -1314,16 +1234,6 @@
   .location-card {
     padding: 24px;
   }
-  .booking-header-start {
-    gap: 12px;
-  }
-  .booking-back {
-    font-size: 12px;
-    padding-right: 12px;
-  }
-  .reservation-header {
-    gap: 12px;
-  }
   .receipt-details > div {
     grid-template-columns: 100px 1fr;
     gap: 12px;
@@ -1382,10 +1292,6 @@
     flex: 1 1 100%;
     justify-content: center;
   }
-  /* Phones get the floating MobileReserve bar instead of a header button. */
-  .interior-cta.btn {
-    display: none;
-  }
   .allocation-steps,
   .other-rooms {
     grid-template-columns: 1fr;
@@ -1418,26 +1324,8 @@
   }
 }
 @media (max-width: 360px) {
-  .interior-header nav {
-    gap: 0 12px;
-  }
-  .interior-header nav a {
-    font-size: 11px;
-  }
   .spec-grid {
     grid-template-columns: 1fr;
-  }
-  /* Narrow phones: the arrow alone, labelled for screen readers. */
-  .booking-back {
-    font-size: 0;
-    gap: 0;
-  }
-  /* The icon is sized in em: give it its own size back, or it shrinks to nothing with the hidden text. */
-  .booking-back svg {
-    font-size: 18px;
-  }
-  .reservation-header .wordmark {
-    font-size: 12px;
   }
   .receipt-details > div {
     grid-template-columns: 1fr;
@@ -1457,7 +1345,7 @@
     background: white !important;
     color: black !important;
   }
-  .reservation-header,
+  .site-header,
   .reservation-done > h1,
   .receipt-actions,
   .reservation-success > .btn,
@@ -1469,6 +1357,9 @@
     display: block;
     padding: 0;
     max-width: none;
+  }
+  .reservation-page {
+    padding-top: 0;
   }
   .reservation-success {
     border: 0;
