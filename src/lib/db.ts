@@ -490,8 +490,8 @@ export const getTeamMembers = async () =>
 
 /** Thrown when another hall already uses the address: two halls cannot share a page. */
 export class HallSlugTakenError extends ConflictError {
-  constructor(slug: string, name: string) {
-    super(`The address "/celebrations/halls/${slug}" is already used by “${name}”. Choose a different one.`);
+  constructor(slug: string, name: string, message?: string) {
+    super(message ?? `The address "/celebrations/halls/${slug}" is already used by “${name}”. Choose a different one.`);
     this.name = "HallSlugTakenError";
   }
 }
@@ -503,7 +503,9 @@ async function withFreeSlug<T extends Partial<Hall>>(changes: T, id?: string): P
   if (changes.slug === undefined) return changes;
   const all = await halls.list();
   const slug = changes.slug.trim() || (id ? (all.find(h => h.id === id)?.slug ?? "") : slugify(changes.name ?? ""));
-  if (!slug) return { ...changes, slug: undefined };
+  // Editing a hall that no longer exists changes nothing; otherwise every stored hall keeps a non-empty address.
+  if (!slug && id) return { ...changes, slug: undefined };
+  if (!slug) throw new HallSlugTakenError("", "", "Give this hall a web address that contains letters or numbers.");
   const clash = all.find(h => h.id !== id && h.slug === slug);
   if (clash) throw new HallSlugTakenError(slug, clash.name);
   return { ...changes, slug };

@@ -1605,6 +1605,15 @@ test("a hall's address comes from its name, is unique, and a blank one on edit k
   await assert.rejects(store.db.updateHall(small.id, { slug: "grand-hall" }), e => e.name === "HallSlugTakenError");
   assert.equal((await store.db.updateHall(small.id, { slug: "" })).slug, "small", "blank keeps the address");
   assert.equal((await store.db.updateHall(grand.id, { slug: "grand-hall", name: "Grand" })).slug, "grand-hall");
+  // A name with no letters or digits cannot make an address: refused, nothing saved.
+  const before = store.saved().halls.length;
+  await assert.rejects(
+    store.db.addHall(hallInput("!!!", "")),
+    e => e.name === "HallSlugTakenError" && /letters or numbers/.test(e.message),
+  );
+  assert.equal(store.saved().halls.length, before);
+  const renamed = await store.db.updateHall(grand.id, { name: "!!!", slug: "" });
+  assert.equal(renamed.slug, "grand-hall", "renaming keeps the current address");
 });
 
 test("halls are validated, and an address clash reaches staff as 409", async () => {
@@ -1643,6 +1652,18 @@ test("halls are validated, and an address clash reaches staff as 409", async () 
   const res = await halls.POST(jsonRequest("POST", { name: "Copy", slug: "grand-hall" }));
   assert.equal(res.status, 409);
   assert.match((await res.json()).error, /already used/);
+  const blank = adminRoute(
+    "halls",
+    {
+      addHall: async () => {
+        throw new HallSlugTakenError("Give this hall a web address that contains letters or numbers.");
+      },
+    },
+    true,
+  );
+  const refused = await blank.POST(jsonRequest("POST", { name: "!!!", slug: "" }));
+  assert.equal(refused.status, 409);
+  assert.match((await refused.json()).error, /letters or numbers/);
 });
 
 test("Postgres creates the halls table with the default halls only when it does not exist yet", async () => {
