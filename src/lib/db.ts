@@ -10,11 +10,12 @@ import type {
   DiningOption,
   Review,
   TeamMember,
+  Hall,
   DB,
   HotelSettings,
   AuditEntry,
 } from "./types";
-import { DEFAULT_TEAM, SITE_CONFIG } from "./config";
+import { DEFAULT_HALLS, DEFAULT_TEAM, SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
 import { slugify } from "./validation";
 
@@ -58,6 +59,7 @@ const emptyDB = (): DB => ({
   diningOptions: [],
   reviews: [],
   teamMembers: DEFAULT_TEAM.map(m => ({ ...m })),
+  halls: DEFAULT_HALLS.map(h => ({ ...h })),
   notificationJobs: [],
   config: { ...SITE_CONFIG, rooms: SITE_CONFIG.rooms.map(r => ({ ...r })) },
 });
@@ -89,6 +91,13 @@ function readDB(): DB {
   data.config ??= emptyDB().config;
   // Stores from before the team section start with the default team; after that, staff edits are kept as they are.
   data.teamMembers ??= DEFAULT_TEAM.map(m => ({ ...m }));
+  // People stored before bios and the WhatsApp switch existed get the default person's values (or none).
+  data.teamMembers = data.teamMembers.map(m => {
+    const base = DEFAULT_TEAM.find(d => d.id === m.id);
+    return { ...m, bio: m.bio ?? base?.bio ?? "", whatsapp: m.whatsapp ?? base?.whatsapp ?? false };
+  });
+  // Stores from before the halls start with the default halls; an existing list, even an empty one, is kept.
+  data.halls ??= DEFAULT_HALLS.map(h => ({ ...h }));
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -120,7 +129,7 @@ interface Field {
 }
 interface CollectionDef {
   table: string;
-  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers";
+  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers" | "halls";
   newestFirst: boolean;
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
@@ -231,6 +240,8 @@ const TEAM: CollectionDef = {
     f("name"),
     f("role"),
     f("phone"),
+    f("bio", "bio", { decode: v => v ?? "" }),
+    f("whatsapp", "whatsapp", { decode: v => !!v }),
     f("image"),
     f("active", "active", { decode: v => !!v }),
     f("position", "sort_order", { decode: v => Number(v ?? 0) }),
@@ -253,6 +264,67 @@ const TEAM: CollectionDef = {
         INSERT INTO team_members (id, name, role, phone, image, active, sort_order, created_at) VALUES ${DEFAULT_TEAM.map(
           m =>
             `(${[m.id, m.name, m.role, m.phone, m.image].map(sqlText).join(", ")}, ${m.active}, ${m.position}, ${sqlText(m.createdAt)})`,
+        ).join(", ")};
+      END IF;
+    END $$`,
+    // Bios and the WhatsApp switch (added after launch): the default people get their values once.
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
+    `UPDATE team_members SET bio = CASE id ${DEFAULT_TEAM.map(m => `WHEN ${sqlText(m.id)} THEN ${sqlText(m.bio ?? "")}`).join(" ")} ELSE '' END WHERE bio IS NULL`,
+    "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
+    `UPDATE team_members SET whatsapp = CASE id ${DEFAULT_TEAM.map(m => `WHEN ${sqlText(m.id)} THEN ${!!m.whatsapp}`).join(" ")} ELSE false END WHERE whatsapp IS NULL`,
+    "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
+    // The Managing Director first seeded here belongs to the travel site only. (Anyone staff add gets a new id.)
+    "DELETE FROM team_members WHERE id = 'team-md'",
+    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
+    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
+  ],
+};
+
+const HALLS: CollectionDef = {
+  table: "banquet_halls",
+  jsonKey: "halls",
+  newestFirst: false,
+  fields: [
+    f("name"),
+    f("slug"),
+    f("location"),
+    f("capacity"),
+    f("area"),
+    f("description"),
+    f("idealFor", "ideal_for", jsonList),
+    f("seating", "seating", jsonList),
+    f("features", "features", jsonList),
+    f("image"),
+    f("sample", "sample", { decode: v => !!v }),
+    f("active", "active", { decode: v => !!v }),
+    f("position", "sort_order", { decode: v => Number(v ?? 0) }),
+  ],
+  // Created with the default halls in one step, only when the table does not exist yet: halls staff remove later
+  // never come back. (Content from config.ts, so the quoted values are known.)
+  migrations: [
+    `DO $$ BEGIN
+      IF to_regclass('banquet_halls') IS NULL THEN
+        CREATE TABLE banquet_halls (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          slug TEXT DEFAULT '',
+          location TEXT DEFAULT '',
+          capacity TEXT DEFAULT '',
+          area TEXT DEFAULT '',
+          description TEXT DEFAULT '',
+          ideal_for TEXT DEFAULT '[]',
+          seating TEXT DEFAULT '[]',
+          features TEXT DEFAULT '[]',
+          image TEXT DEFAULT '',
+          sample BOOLEAN DEFAULT false,
+          active BOOLEAN DEFAULT true,
+          sort_order INT DEFAULT 0,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        INSERT INTO banquet_halls (id, name, slug, location, capacity, area, description, ideal_for, seating, features, image, sample, active, sort_order, created_at) VALUES ${DEFAULT_HALLS.map(
+          h =>
+            `(${[h.id, h.name, h.slug, h.location, h.capacity, h.area, h.description, JSON.stringify(h.idealFor), JSON.stringify(h.seating), JSON.stringify(h.features), h.image].map(sqlText).join(", ")}, ${h.sample}, ${h.active}, ${h.position}, ${sqlText(h.createdAt)})`,
         ).join(", ")};
       END IF;
     END $$`,
@@ -370,6 +442,7 @@ const banquet = collection<BanquetPackage>(BANQUET);
 const dining = collection<DiningOption>(DINING);
 const reviews = collection<Review>(REVIEWS);
 const team = collection<TeamMember>(TEAM);
+const halls = collection<Hall>(HALLS);
 
 /** Older enquiries; `deleted: true` lists the ones in Deleted instead. */
 export const getEnquiries = async ({ deleted = false } = {}) =>
@@ -432,6 +505,48 @@ export const getTeamMembers = async () =>
   addTeamMember = team.add,
   updateTeamMember = team.update,
   deleteTeamMember = team.remove;
+
+/** Thrown when another hall already uses the address: two halls cannot share a page. */
+export class HallSlugTakenError extends ConflictError {
+  constructor(slug: string, name: string, message?: string) {
+    super(message ?? `The address "/celebrations/halls/${slug}" is already used by “${name}”. Choose a different one.`);
+    this.name = "HallSlugTakenError";
+  }
+}
+/**
+ * A hall's address is made from its name when blank on adding; a blank one when editing keeps the current address.
+ * Another hall already using it is a conflict.
+ */
+async function withFreeSlug<T extends Partial<Hall>>(changes: T, id?: string): Promise<T> {
+  const all = await halls.list();
+  // Two halls with one name would share a radio value in the request form and be matched by the first.
+  const key = (n: string) => n.trim().replace(/\s+/g, " ").toLowerCase();
+  const name = changes.name === undefined ? "" : key(changes.name);
+  const sameName = name ? all.find(h => h.id !== id && key(h.name) === name) : undefined;
+  if (sameName) {
+    throw new HallSlugTakenError(
+      "",
+      "",
+      `Another hall is already called “${changes.name!.trim()}”. Choose a different name.`,
+    );
+  }
+  if (changes.slug === undefined) return changes;
+  const slug = changes.slug.trim() || (id ? (all.find(h => h.id === id)?.slug ?? "") : slugify(changes.name ?? ""));
+  // Editing a hall that no longer exists changes nothing; otherwise every stored hall keeps a non-empty address.
+  if (!slug && id) return { ...changes, slug: undefined };
+  if (!slug) throw new HallSlugTakenError("", "", "Give this hall a web address that contains letters or numbers.");
+  const clash = all.find(h => h.id !== id && h.slug === slug);
+  if (clash) throw new HallSlugTakenError(slug, clash.name);
+  return { ...changes, slug };
+}
+/** The halls in the order staff set (position), then by when each was added. */
+export const getHalls = async () =>
+    (await halls.list()).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt)),
+  addHall = async (hall: Omit<Hall, "id" | "createdAt">) => halls.add(await withFreeSlug(hall)),
+  updateHall = async (id: string, updates: Partial<Hall>) => halls.update(id, await withFreeSlug(updates, id)),
+  deleteHall = halls.remove,
+  /** An active hall by its address, for its public page. */
+  getHallBySlug = async (slug: string) => (await getHalls()).find(h => h.active && h.slug === slug) ?? null;
 
 // ============================================================
 // Rooms: addressed by a stable id, never by list position or name.
@@ -804,7 +919,7 @@ export async function prepareStorage() {
   await prepareRooms();
   await prepareSettings();
   await prepareAudit();
-  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM])
+  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM, HALLS])
     for (const statement of def.migrations ?? []) await getSQL().query(statement);
 }
 

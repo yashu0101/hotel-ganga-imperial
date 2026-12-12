@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useApp } from "@/lib/context";
 import { rateText } from "@/lib/reservation";
-import type { BanquetPackage, Booking, Offer, Room } from "@/lib/types";
+import type { BanquetPackage, Booking, Hall, Offer, Room } from "@/lib/types";
 import { adminRequest, errorText } from "./api";
 import {
   addDays,
@@ -12,6 +12,7 @@ import {
   DINING,
   formatDay,
   HALL,
+  HALL_PREFIX,
   hotelDay,
   localeFor,
   PACKAGE_PREFIX,
@@ -27,7 +28,10 @@ import { Modal, useAdminUI } from "./ui";
 export interface BookingDraft {
   /** YYYY-MM-DD: check-in, or the event date. */
   date?: string;
-  /** A type value: "room:<id or name>", "Banquet hall", "Banquet - <package>" or "Dining enquiry". */
+  /**
+   * A type value: "room:<id or name>", "Banquet hall", "Banquet hall - <hall>", "Banquet - <package>" or
+   * "Dining enquiry".
+   */
   type?: string;
 }
 
@@ -89,6 +93,7 @@ function Stepper({
 export default function BookingForm({
   rooms,
   packages,
+  halls = [],
   offers = [],
   initial = {},
   onSaved,
@@ -96,6 +101,7 @@ export default function BookingForm({
 }: {
   rooms: Room[];
   packages: BanquetPackage[];
+  halls?: Hall[];
   /** Offers with a code that are on the website today can be recorded, as a guest quoting one by phone. */
   offers?: Offer[];
   initial?: BookingDraft;
@@ -108,6 +114,7 @@ export default function BookingForm({
   const today = hotelDay();
   const visibleRooms = rooms.filter(r => !r.hidden),
     activePackages = packages.filter(p => p.active),
+    activeHalls = halls.filter(h => h.active),
     codedOffers = offers.filter(
       o => o.active && o.code && (!o.validFrom || o.validFrom <= today) && (!o.validTo || today <= o.validTo),
     );
@@ -132,7 +139,8 @@ export default function BookingForm({
   const set = (key: keyof typeof start, value: string) => setValues(v => ({ ...v, [key]: value }));
   const room = visibleRooms.find(r => roomValue(r) === values.type);
   const pkg = activePackages.find(p => PACKAGE_PREFIX + p.name === values.type);
-  const event = values.type === HALL || !!pkg;
+  const hall = activeHalls.find(h => HALL_PREFIX + h.name === values.type);
+  const event = values.type === HALL || !!pkg || !!hall;
   const [guestMin, guestMax] = event ? LIMITS.eventGuests : LIMITS.guests;
   const dirty = JSON.stringify(values) !== JSON.stringify(start);
 
@@ -142,7 +150,7 @@ export default function BookingForm({
   // Leaving an event for a room or dining keeps the guest count inside the lower limit.
   const setType = (type: string) =>
     setValues(v => {
-      const isEvent = type === HALL || type.startsWith(PACKAGE_PREFIX);
+      const isEvent = type === HALL || type.startsWith(PACKAGE_PREFIX) || type.startsWith(HALL_PREFIX);
       const max = isEvent ? LIMITS.eventGuests[1] : LIMITS.guests[1];
       return { ...v, type, guests: String(clampCount(v.guests, 1, max)) };
     });
@@ -199,9 +207,11 @@ export default function BookingForm({
     ? room.name
     : pkg
       ? pkg.name
-      : values.type === HALL
-        ? t("admin.opt.hall")
-        : t("admin.opt.dining");
+      : hall
+        ? hall.name
+        : values.type === HALL
+          ? t("admin.opt.hall")
+          : t("admin.opt.dining");
   const roomsCount = clampCount(values.roomsRequested, ...LIMITS.rooms);
 
   const card = (value: string, title: string, sub?: string) => (
@@ -291,6 +301,9 @@ export default function BookingForm({
               <p className="adm-type-label">{t("admin.opt.events")}</p>
               <div className="adm-type-cards">
                 {card(HALL, t("admin.opt.hall"))}
+                {activeHalls.map(h =>
+                  card(HALL_PREFIX + h.name, h.name, [h.capacity, h.location].filter(Boolean).join(" · ") || undefined),
+                )}
                 {activePackages.map(p => card(PACKAGE_PREFIX + p.name, p.name, p.capacity || p.price || undefined))}
                 {card(DINING, t("admin.opt.dining"))}
               </div>

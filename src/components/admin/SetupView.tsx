@@ -32,6 +32,7 @@ const FIX_IN: Partial<Record<LaunchItem["key"], Section>> = {
   roomRate: "rooms",
   offer: "offers",
   package: "banquet",
+  hallPhoto: "halls",
   dining: "dining",
 };
 

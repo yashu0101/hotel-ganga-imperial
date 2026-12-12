@@ -136,18 +136,44 @@ export interface BanquetPackage {
   createdAt: string;
 }
 
-/** A person (or team) shown in “Meet our team” on the Contact page; edited under Admin → Team. */
+/** A person (or team) shown in “Meet our team” on the home and Contact pages; edited under Admin → Team. */
 export interface TeamMember {
   id: string;
   name: string;
   role: string;
   /** Shown as a call link; "" leaves it out. */
   phone: string;
+  /** One or two sentences under the name; "" leaves it out (at most 300 characters). */
+  bio: string;
+  /** Also show a WhatsApp button for `phone`. */
+  whatsapp: boolean;
   /** A photo in /images/; "" shows the person's initials instead. */
   image: string;
   /** Shown on the website. */
   active: boolean;
   /** Lower numbers come first. */
+  position: number;
+  createdAt: string;
+}
+
+/** A banquet hall guests can see and ask about; edited under Admin → Halls. */
+export interface Hall {
+  id: string;
+  name: string;
+  /** Its address: /celebrations/halls/<slug>. Unique. */
+  slug: string;
+  /** "" = not approved yet; guests never see empty facts. */
+  location: string;
+  capacity: string;
+  area: string;
+  description: string;
+  idealFor: string[];
+  seating: string[];
+  features: string[];
+  image: string;
+  /** The photo is representative (shows a disclosure; listed in the launch checklist). */
+  sample: boolean;
+  active: boolean;
   position: number;
   createdAt: string;
 }
@@ -247,5 +273,9 @@ export interface DB {
   diningOptions: DiningOption[];
   reviews: Review[];
   teamMembers: TeamMember[];
+  halls: Hall[];
   config: SiteConfig;
 }
+
+/** What a page's reservation buttons open: the navbar's and, on phones, the floating bar's. */
+export type ReserveAction = { href: string; label: string };

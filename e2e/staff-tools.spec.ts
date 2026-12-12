@@ -91,6 +91,33 @@ test("the team staff manage under Admin → Team is what guests see on the Conta
   await expect(page.getByRole("switch", { name: "On website: Dinesh Ji" })).toHaveAttribute("aria-checked", "true");
 });
 
+test("both default halls are listed under Admin → Halls, and switching one off hides it from guests", async ({
+  page,
+  request,
+}) => {
+  // The separate request context has no staff session, so it sees what guests see.
+  const hallNames = async () =>
+    ((await (await request.get("/api/halls")).json()) as { name: string }[]).map(h => h.name);
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Halls\b/ })
+    .click();
+  await expect(page.getByRole("heading", { name: "Halls", level: 1 })).toBeVisible();
+  const fourth = page.getByRole("switch", { name: "On website: Fourth-floor banquet hall" });
+  await expect(fourth).toBeVisible();
+  await expect(page.getByRole("switch", { name: "On website: Lower-level banquet hall" })).toBeVisible();
+  expect(await hallNames()).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+
+  await fourth.click();
+  await expect(fourth).toHaveAttribute("aria-checked", "false");
+  await expect.poll(hallNames).toEqual(["Lower-level banquet hall"]);
+
+  await fourth.click();
+  await expect(fourth).toHaveAttribute("aria-checked", "true");
+  await expect.poll(hallNames).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+});
+
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
   const name = uniqueGuest("E2E Export Guest");
   expect((await request.get("/api/bookings/export")).status()).toBe(401);
@@ -104,4 +131,34 @@ test("staff can download requests as CSV; signed-out visitors can't", async ({ p
   const csv = await res.text();
   expect(csv).toContain("Reference,Received,Name,Phone,Email");
   expect(csv).toContain(name);
+});
+
+test("staff can book a particular hall from the calendar, and Requests names the hall", async ({ page }) => {
+  const name = uniqueGuest("E2E Hall Booking");
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Calendar\b/ })
+    .click();
+  await page
+    .getByRole("button", { name: /^Add booking on / })
+    .last()
+    .click();
+  const drawer = page.getByRole("dialog", { name: "New booking" });
+  const events = drawer.getByRole("radiogroup", { name: "Events and dining" });
+  await expect(events.getByRole("radio", { name: /Lower-level banquet hall/ })).toBeVisible();
+  await events.locator("label", { hasText: "Fourth-floor banquet hall" }).click();
+  await expect(events.getByRole("radio", { name: /Fourth-floor banquet hall/ })).toBeChecked();
+  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Fourth-floor banquet hall");
+  await drawer.getByLabel("Guest name").fill(name);
+  await drawer.getByLabel("Phone").fill("+91 98765 43210");
+  await drawer.getByRole("button", { name: "Add booking" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Booking added for " + name })).toBeVisible();
+
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Requests\b/ })
+    .click();
+  await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Fourth-floor banquet hall");
 });

@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 import Icon from "@/components/Icon";
+import { DINING_REQUEST } from "@/components/BookingWays";
 
 const photo = PHOTOS.lounge;
 
@@ -43,9 +45,16 @@ export default function Dining({
               ))}
             </dl>
           )}
-          <a className="btn btn-solid" href="/book?type=dining">
-            Ask about dining
-          </a>
+          <div className="booking-start">
+            <Link className="btn btn-solid" href={DINING_REQUEST.href} data-reserve-cta>
+              {DINING_REQUEST.label}
+            </Link>
+            {!preview && (
+              <a className="text-action" href="#book">
+                Prefer to call or WhatsApp?
+              </a>
+            )}
+          </div>
         </div>
         <div className="fan">
           <figure>

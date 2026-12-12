@@ -31,6 +31,7 @@ import type {
   DiningOption,
   Review,
   TeamMember,
+  Hall,
   HotelSettings,
 } from "@/lib/types";
 
@@ -42,6 +43,7 @@ interface Data {
   banquet: BanquetPackage[];
   dining: DiningOption[];
   team: TeamMember[];
+  halls: Hall[];
   reviews: Review[];
 }
 const EMPTY: Data = {
@@ -52,6 +54,7 @@ const EMPTY: Data = {
   banquet: [],
   dining: [],
   team: [],
+  halls: [],
   reviews: [],
 };
 /**
@@ -69,6 +72,7 @@ const ENDPOINTS = (): [keyof Data, string][] => [
   ["banquet", "/api/banquet"],
   ["dining", "/api/dining"],
   ["team", "/api/team"],
+  ["halls", "/api/halls"],
   ["reviews", "/api/reviews"],
 ];
 /** The lists each section needs; a section whose list failed to load says so instead of looking empty. */
@@ -82,6 +86,7 @@ const NEEDS: Partial<Record<Section, (keyof Data)[]>> = {
   banquet: ["banquet"],
   dining: ["dining"],
   team: ["team"],
+  halls: ["halls"],
   reviews: ["reviews"],
   analytics: ["bookings"],
 };
@@ -485,6 +490,7 @@ function Dashboard() {
           offers: data.offers,
           packages: data.banquet,
           dining: data.dining,
+          halls: data.halls,
         })
       : [];
   const checklist = launch.length;
@@ -669,6 +675,13 @@ function Dashboard() {
                   setItems={set("banquet") as never}
                 />
               )}
+              {section === "halls" && (
+                <CollectionEditor
+                  config={collections.halls}
+                  items={data.halls as never[]}
+                  setItems={set("halls") as never}
+                />
+              )}
               {section === "dining" && (
                 <CollectionEditor
                   config={collections.dining}
@@ -722,6 +735,7 @@ function Dashboard() {
           <BookingForm
             rooms={data.rooms}
             packages={data.banquet}
+            halls={data.halls}
             offers={data.offers}
             initial={adding}
             onSaved={bookingAdded}
