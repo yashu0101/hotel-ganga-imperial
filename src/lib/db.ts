@@ -10,11 +10,12 @@ import type {
   DiningOption,
   Review,
   TeamMember,
+  Hall,
   DB,
   HotelSettings,
   AuditEntry,
 } from "./types";
-import { DEFAULT_TEAM, SITE_CONFIG } from "./config";
+import { DEFAULT_HALLS, DEFAULT_TEAM, SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
 import { slugify } from "./validation";
 
@@ -58,6 +59,7 @@ const emptyDB = (): DB => ({
   diningOptions: [],
   reviews: [],
   teamMembers: DEFAULT_TEAM.map(m => ({ ...m })),
+  halls: DEFAULT_HALLS.map(h => ({ ...h })),
   notificationJobs: [],
   config: { ...SITE_CONFIG, rooms: SITE_CONFIG.rooms.map(r => ({ ...r })) },
 });
@@ -89,6 +91,8 @@ function readDB(): DB {
   data.config ??= emptyDB().config;
   // Stores from before the team section start with the default team; after that, staff edits are kept as they are.
   data.teamMembers ??= DEFAULT_TEAM.map(m => ({ ...m }));
+  // Likewise for halls: an existing list, even an empty one, is kept.
+  data.halls ??= DEFAULT_HALLS.map(h => ({ ...h }));
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -120,7 +124,7 @@ interface Field {
 }
 interface CollectionDef {
   table: string;
-  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers";
+  jsonKey: "enquiries" | "offers" | "banquetPackages" | "diningOptions" | "reviews" | "teamMembers" | "halls";
   newestFirst: boolean;
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
@@ -259,6 +263,56 @@ const TEAM: CollectionDef = {
   ],
 };
 
+const HALLS: CollectionDef = {
+  table: "banquet_halls",
+  jsonKey: "halls",
+  newestFirst: false,
+  fields: [
+    f("name"),
+    f("slug"),
+    f("location"),
+    f("capacity"),
+    f("area"),
+    f("description"),
+    f("idealFor", "ideal_for", jsonList),
+    f("seating", "seating", jsonList),
+    f("features", "features", jsonList),
+    f("image"),
+    f("sample", "sample", { decode: v => !!v }),
+    f("active", "active", { decode: v => !!v }),
+    f("position", "sort_order", { decode: v => Number(v ?? 0) }),
+  ],
+  // Created with the default halls in one step, only when the table does not exist yet: halls staff remove later
+  // never come back. (Content from config.ts, so the quoted values are known.)
+  migrations: [
+    `DO $$ BEGIN
+      IF to_regclass('banquet_halls') IS NULL THEN
+        CREATE TABLE banquet_halls (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          slug TEXT DEFAULT '',
+          location TEXT DEFAULT '',
+          capacity TEXT DEFAULT '',
+          area TEXT DEFAULT '',
+          description TEXT DEFAULT '',
+          ideal_for TEXT DEFAULT '[]',
+          seating TEXT DEFAULT '[]',
+          features TEXT DEFAULT '[]',
+          image TEXT DEFAULT '',
+          sample BOOLEAN DEFAULT false,
+          active BOOLEAN DEFAULT true,
+          sort_order INT DEFAULT 0,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        INSERT INTO banquet_halls (id, name, slug, location, capacity, area, description, ideal_for, seating, features, image, sample, active, sort_order, created_at) VALUES ${DEFAULT_HALLS.map(
+          h =>
+            `(${[h.id, h.name, h.slug, h.location, h.capacity, h.area, h.description, JSON.stringify(h.idealFor), JSON.stringify(h.seating), JSON.stringify(h.features), h.image].map(sqlText).join(", ")}, ${h.sample}, ${h.active}, ${h.position}, ${sqlText(h.createdAt)})`,
+        ).join(", ")};
+      END IF;
+    END $$`,
+  ],
+};
+
 type Item = { id: string; createdAt: string };
 /** Only declared fields are stored, in both backends. */
 function pick(def: CollectionDef, input: Record<string, unknown>) {
@@ -370,6 +424,7 @@ const banquet = collection<BanquetPackage>(BANQUET);
 const dining = collection<DiningOption>(DINING);
 const reviews = collection<Review>(REVIEWS);
 const team = collection<TeamMember>(TEAM);
+const halls = collection<Hall>(HALLS);
 
 /** Older enquiries; `deleted: true` lists the ones in Deleted instead. */
 export const getEnquiries = async ({ deleted = false } = {}) =>
@@ -432,6 +487,35 @@ export const getTeamMembers = async () =>
   addTeamMember = team.add,
   updateTeamMember = team.update,
   deleteTeamMember = team.remove;
+
+/** Thrown when another hall already uses the address: two halls cannot share a page. */
+export class HallSlugTakenError extends ConflictError {
+  constructor(slug: string, name: string) {
+    super(`The address "/celebrations/halls/${slug}" is already used by “${name}”. Choose a different one.`);
+    this.name = "HallSlugTakenError";
+  }
+}
+/**
+ * A hall's address is made from its name when blank on adding; a blank one when editing keeps the current address.
+ * Another hall already using it is a conflict.
+ */
+async function withFreeSlug<T extends Partial<Hall>>(changes: T, id?: string): Promise<T> {
+  if (changes.slug === undefined) return changes;
+  const all = await halls.list();
+  const slug = changes.slug.trim() || (id ? (all.find(h => h.id === id)?.slug ?? "") : slugify(changes.name ?? ""));
+  if (!slug) return { ...changes, slug: undefined };
+  const clash = all.find(h => h.id !== id && h.slug === slug);
+  if (clash) throw new HallSlugTakenError(slug, clash.name);
+  return { ...changes, slug };
+}
+/** The halls in the order staff set (position), then by when each was added. */
+export const getHalls = async () =>
+    (await halls.list()).sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt)),
+  addHall = async (hall: Omit<Hall, "id" | "createdAt">) => halls.add(await withFreeSlug(hall)),
+  updateHall = async (id: string, updates: Partial<Hall>) => halls.update(id, await withFreeSlug(updates, id)),
+  deleteHall = halls.remove,
+  /** An active hall by its address, for its public page. */
+  getHallBySlug = async (slug: string) => (await getHalls()).find(h => h.active && h.slug === slug) ?? null;
 
 // ============================================================
 // Rooms: addressed by a stable id, never by list position or name.
@@ -804,7 +888,7 @@ export async function prepareStorage() {
   await prepareRooms();
   await prepareSettings();
   await prepareAudit();
-  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM])
+  for (const def of [ENQUIRIES, OFFERS, BANQUET, DINING, REVIEWS, TEAM, HALLS])
     for (const statement of def.migrations ?? []) await getSQL().query(statement);
 }
 

@@ -159,6 +159,23 @@ export const TEAM_SCHEMA: Schema = {
   active: { type: "boolean", default: true },
   position: { type: "int", min: 0, max: 99, default: 0 },
 };
+/** Banquet halls (Admin → Halls). Empty facts are hidden from guests; the photo is flagged when it is representative. */
+export const HALL_SCHEMA: Schema = {
+  name: { type: "string", max: 80, required: true },
+  /** "" when adding: made from the name. "" when editing: the current address is kept. */
+  slug: { type: "slug", max: 80 },
+  location: { type: "string", max: 80 },
+  capacity: { type: "string", max: 60 },
+  area: { type: "string", max: 60 },
+  description: { type: "string", max: 800 },
+  idealFor: { type: "list", maxItems: 12, itemMax: 60 },
+  seating: { type: "list", maxItems: 12, itemMax: 60 },
+  features: { type: "list", maxItems: 20, itemMax: 80 },
+  image: { type: "imagePath", default: "/images/image-48.jpeg" },
+  sample: { type: "boolean", default: false },
+  active: { type: "boolean", default: true },
+  position: { type: "int", min: 0, max: 99, default: 0 },
+};
 /** Hotel policies and privacy facts (Admin → Settings). Always saved as partial updates. */
 export const SETTINGS_SCHEMA: Schema = {
   checkIn: { type: "string", max: 40 },
