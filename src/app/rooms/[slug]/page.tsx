@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import ContactActions from "@/components/ContactActions";
 import { FACILITIES } from "@/components/Facilities";
 import { RoomCard, RoomRate, roomImageLabel } from "@/components/Rooms";
@@ -63,6 +64,12 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
 
   return (
     <InteriorShell reserve={reserve} whatsappText={`Hello, I'd like to ask about the ${room.name}.`}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Rooms", path: "/rooms" },
+          { name: room.name, path: "/rooms/" + room.slug },
+        ]}
+      />
       <div className="wrap room-detail">
         <nav className="crumbs" aria-label="Breadcrumb">
           <ol>

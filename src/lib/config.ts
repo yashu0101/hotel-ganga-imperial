@@ -16,6 +16,15 @@ export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 /** The hotel's multi-cuisine restaurant, as the hotel named it (December 2026). */
 export const RESTAURANT_NAME = "Re-Treat";
 
+/** The hotel's postal address in parts, for search engines (the hotel's checklist answers, December 2026). */
+export const POSTAL_ADDRESS = {
+  streetAddress: "Ledhupur, Near Power House",
+  addressLocality: "Sarnath, Varanasi",
+  addressRegion: "Uttar Pradesh",
+  postalCode: "221007",
+  addressCountry: "IN",
+};
+
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
   contact: {
@@ -29,7 +38,7 @@ export const SITE_CONFIG: SiteConfig = {
     email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "reservation.hgi1@gmail.com",
     address:
       process.env.NEXT_PUBLIC_HOTEL_ADDRESS ||
-      "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
+      `Hotel Ganga Imperial, ${POSTAL_ADDRESS.streetAddress}, ${POSTAL_ADDRESS.addressLocality}, ${POSTAL_ADDRESS.addressRegion} ${POSTAL_ADDRESS.postalCode}`,
     mapEmbedUrl:
       process.env.NEXT_PUBLIC_HOTEL_MAP_URL ||
       "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Ledhupur+Sarnath+Varanasi",

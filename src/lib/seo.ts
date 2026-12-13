@@ -1,11 +1,11 @@
 // schema.org Hotel structured data for the homepage. Only facts the site actually knows are
 // included: unset contact details and unapproved times are omitted, never guessed.
-import { HOTEL_TAGLINE } from "@/lib/config";
+import { HOTEL_TAGLINE, POSTAL_ADDRESS, RESTAURANT_NAME, SITE_CONFIG } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
 
 const AMENITIES = [
   "Rooftop swimming pool",
-  "Banquet hall",
+  "Banquet halls",
   "Spa",
   "Gym",
   "Club lounge",
@@ -33,17 +33,34 @@ export function isoTime(text: string) {
   return hours > 23 || minutes > 59 ? "" : `${twoDigits(hours)}:${twoDigits(minutes)}`;
 }
 
+/** "6:00 am – 10:30 pm" as schema.org opening hours ("Mo-Su 06:00-22:30"); "" when either end isn't a time. */
+export function openingHours(text: string) {
+  const [from, to, ...rest] = text.split(/\s*(?:–|—|-|\bto\b)\s*/i);
+  const open = isoTime(from ?? ""),
+    close = isoTime(to ?? "");
+  return open && close && !rest.length ? `Mo-Su ${open}-${close}` : "";
+}
+
+/**
+ * The address as search engines want it. The hotel's own address (the built-in one) is given in parts; one set
+ * another way (NEXT_PUBLIC_HOTEL_ADDRESS) is kept as written, since its parts are unknown.
+ */
+function postalAddress(address: string) {
+  if (address !== SITE_CONFIG.contact.address || !address.includes(POSTAL_ADDRESS.postalCode)) return address;
+  return { "@type": "PostalAddress", ...POSTAL_ADDRESS };
+}
+
 export function hotelJsonLd({
   rooms,
   contact,
   siteUrl,
   times = { checkIn: "", checkOut: "" },
 }: {
-  rooms: { name: string; rate: string; doubleRate?: string; hidden?: boolean; sampleRate?: boolean }[];
+  rooms: { name: string; slug?: string; rate: string; doubleRate?: string; hidden?: boolean; sampleRate?: boolean }[];
   contact: { phone: string; email: string; address: string; mapEmbedUrl: string };
   siteUrl: string;
-  /** Approved check-in/check-out times (Admin → Settings); "" leaves them out. */
-  times?: { checkIn: string; checkOut: string };
+  /** Approved check-in/check-out times and restaurant hours (Admin → Settings); "" leaves them out. */
+  times?: { checkIn: string; checkOut: string; restaurant?: string };
 }) {
   // Sample rates the hotel has not approved never reach search engines. Single and double rates both count.
   const rates = rooms
@@ -53,21 +70,55 @@ export function hotelJsonLd({
   const site = siteUrl.replace(/\/$/, "");
   const checkIn = isoTime(times.checkIn),
     checkOut = isoTime(times.checkOut);
+  const restaurantHours = openingHours(times.restaurant ?? "");
+  // Each visible room with its own page; only when the site's address is known, so the links are absolute.
+  const roomPages = site
+    ? rooms
+        .filter(r => !r.hidden && r.slug)
+        .map(r => ({ "@type": "HotelRoom", name: r.name, url: `${site}/rooms/${r.slug}` }))
+    : [];
   return {
     "@context": "https://schema.org",
     "@type": "Hotel",
     name: "Hotel Ganga Imperial",
     slogan: HOTEL_TAGLINE,
-    description: "Premium rooms, a rooftop swimming pool and a banquet hall under one warmly lit roof.",
+    description: `Rooms and suites, a rooftop swimming pool, the ${RESTAURANT_NAME} restaurant and banquet halls for weddings and events in Sarnath, Varanasi.`,
     ...(site ? { url: site, image: site + "/images/image-43.jpeg" } : {}),
     ...(contact.phone ? { telephone: contact.phone } : {}),
     ...(contact.email ? { email: contact.email } : {}),
-    ...(contact.address ? { address: contact.address } : {}),
+    ...(contact.address ? { address: postalAddress(contact.address) } : {}),
     ...(contact.mapEmbedUrl ? { hasMap: contact.mapEmbedUrl } : {}),
     ...(checkIn ? { checkinTime: checkIn } : {}),
     ...(checkOut ? { checkoutTime: checkOut } : {}),
     ...(rates.length ? { priceRange: `${rupees(Math.min(...rates))}–${rupees(Math.max(...rates))} per night` } : {}),
     amenityFeature: AMENITIES.map(name => ({ "@type": "LocationFeatureSpecification", name, value: true })),
+    ...(roomPages.length ? { containsPlace: roomPages } : {}),
+    department: [
+      {
+        "@type": "Restaurant",
+        name: `Hotel Ganga Imperial ${RESTAURANT_NAME}`,
+        ...(restaurantHours ? { openingHours: restaurantHours } : {}),
+      },
+    ],
+  };
+}
+
+/**
+ * schema.org BreadcrumbList for a page below the home page: Home, then `items` (the page itself last). null when
+ * the site's address is unset, since breadcrumb links must be absolute.
+ */
+export function breadcrumbJsonLd(items: { name: string; path: string }[], siteUrl: string) {
+  const site = siteUrl.replace(/\/$/, "");
+  if (!site) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...items].map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: item.path === "/" ? site + "/" : site + item.path,
+    })),
   };
 }
 

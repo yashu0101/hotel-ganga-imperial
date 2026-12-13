@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Icon from "@/components/Icon";
 import { getHallBySlug, getHalls } from "@/lib/db";
 import { SITE_CONFIG } from "@/lib/config";
@@ -53,6 +54,12 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
 
   return (
     <InteriorShell reserve={reserve} whatsappText={`Hello, I'd like to ask about the ${hall.name}.`}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Weddings and events", path: "/celebrations" },
+          { name: hall.name, path: "/celebrations/halls/" + hall.slug },
+        ]}
+      />
       <div className="wrap room-detail">
         <nav className="crumbs" aria-label="Breadcrumb">
           <ol>

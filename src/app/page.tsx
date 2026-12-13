@@ -44,7 +44,11 @@ export default async function Home() {
               rooms,
               contact: SITE_CONFIG.contact,
               siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "",
-              times: { checkIn: settings.checkIn, checkOut: settings.checkOut },
+              times: {
+                checkIn: settings.checkIn,
+                checkOut: settings.checkOut,
+                restaurant: settings.restaurantHours,
+              },
             }),
           ),
         }}

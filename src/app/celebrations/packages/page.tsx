@@ -2,6 +2,7 @@ import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
+import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { CELEBRATION_REQUEST } from "@/components/BookingWays";
 import { getBanquetPackages } from "@/lib/db";
 
@@ -21,6 +22,12 @@ export default async function PackagesPage() {
   const packages = (await getBanquetPackages()).filter(p => p.active);
   return (
     <InteriorShell reserve={CELEBRATION_REQUEST}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Weddings and events", path: "/celebrations" },
+          { name: "Banquet packages", path: "/celebrations/packages" },
+        ]}
+      />
       <PageIntro title="Banquet packages" crumbs={[{ name: "Weddings and events", href: "/celebrations" }]}>
         <p>
           Compare what each package includes and the guest count it suits. Choose one in your request, or send your date

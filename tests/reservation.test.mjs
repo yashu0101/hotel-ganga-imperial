@@ -1273,7 +1273,7 @@ test("the contact details default to the tariff card's, with working call and Wh
 test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag", () => {
   const seo = load("src/lib/seo.ts", {
     "@/lib/reservation": dates,
-    "@/lib/config": { HOTEL_TAGLINE: "Grandeur by the Ganges" },
+    "@/lib/config": { ...SEO_CONFIG, HOTEL_TAGLINE: "Grandeur by the Ganges" },
   });
   const rooms = [
     { name: "Deluxe Room", rate: "₹3,000/night", hidden: false },
@@ -1347,6 +1347,85 @@ test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag",
   ])
     assert.equal(seo.isoTime(text), iso, text);
   assert.doesNotMatch(seo.jsonLdScript({ name: "</script><script>alert(1)</script>" }), /<\/script/i);
+});
+
+const SEO_CONFIG = {
+  HOTEL_TAGLINE: "Grandeur by the Ganges",
+  RESTAURANT_NAME: "Re-Treat",
+  POSTAL_ADDRESS: {
+    streetAddress: "Ledhupur, Near Power House",
+    addressLocality: "Sarnath, Varanasi",
+    addressRegion: "Uttar Pradesh",
+    postalCode: "221007",
+    addressCountry: "IN",
+  },
+  SITE_CONFIG: {
+    contact: {
+      address: "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
+    },
+  },
+};
+
+test("Hotel JSON-LD gives the known address in parts, the rooms with their pages and the restaurant's hours", () => {
+  const seo = load("src/lib/seo.ts", { "@/lib/reservation": dates, "@/lib/config": SEO_CONFIG });
+  const contact = {
+    phone: "",
+    email: "",
+    address: SEO_CONFIG.SITE_CONFIG.contact.address,
+    mapEmbedUrl: "",
+  };
+  const rooms = [
+    { name: "Deluxe Room", slug: "deluxe-room", rate: "₹5,000/night", hidden: false },
+    { name: "Hidden Room", slug: "hidden-room", rate: "₹9,000/night", hidden: true },
+  ];
+  const data = seo.hotelJsonLd({
+    rooms,
+    contact,
+    siteUrl: "https://hotel.in/",
+    times: { checkIn: "12:00 noon", checkOut: "11:00 am", restaurant: "6:00 am – 10:30 pm" },
+  });
+  assert.deepEqual(data.address, { "@type": "PostalAddress", ...SEO_CONFIG.POSTAL_ADDRESS });
+  assert.deepEqual(data.containsPlace, [
+    { "@type": "HotelRoom", name: "Deluxe Room", url: "https://hotel.in/rooms/deluxe-room" },
+  ]);
+  assert.deepEqual(data.department, [
+    { "@type": "Restaurant", name: "Hotel Ganga Imperial Re-Treat", openingHours: "Mo-Su 06:00-22:30" },
+  ]);
+  assert.match(data.description, /banquet halls/);
+  assert.doesNotMatch(JSON.stringify(data), /Premium/);
+  assert.equal(data.aggregateRating, undefined);
+  assert.equal(data.starRating, undefined);
+  assert.doesNotMatch(JSON.stringify(data), /AggregateRating|starRating/);
+
+  // An address staff set some other way is kept as written; hours that aren't times are left out.
+  const other = seo.hotelJsonLd({
+    rooms,
+    contact: { ...contact, address: "Main Road, Patna" },
+    siteUrl: "",
+    times: { checkIn: "", checkOut: "", restaurant: "Ask at reception" },
+  });
+  assert.equal(other.address, "Main Road, Patna");
+  assert.deepEqual(other.department, [{ "@type": "Restaurant", name: "Hotel Ganga Imperial Re-Treat" }]);
+  // Without the site's address there are no page links, so no room list.
+  assert.equal(other.containsPlace, undefined);
+});
+
+test("breadcrumb JSON-LD lists the pages above this one, home first, only when the site has an address", () => {
+  const seo = load("src/lib/seo.ts", { "@/lib/reservation": dates, "@/lib/config": SEO_CONFIG });
+  const items = [
+    { name: "Rooms", path: "/rooms" },
+    { name: "Deluxe Room", path: "/rooms/deluxe-room" },
+  ];
+  assert.deepEqual(seo.breadcrumbJsonLd(items, "https://hotel.in/"), {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://hotel.in/" },
+      { "@type": "ListItem", position: 2, name: "Rooms", item: "https://hotel.in/rooms" },
+      { "@type": "ListItem", position: 3, name: "Deluxe Room", item: "https://hotel.in/rooms/deluxe-room" },
+    ],
+  });
+  assert.equal(seo.breadcrumbJsonLd(items, ""), null);
 });
 
 test("login rejects bad credentials, limits repeated failures and sets a secure session cookie", async () => {
