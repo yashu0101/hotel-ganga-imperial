@@ -10,7 +10,8 @@ import RequestReceipt, {
   type ReceiptDetails,
   type RequestKind as Kind,
 } from "@/components/RequestReceipt";
-import Header from "@/components/Header";
+import HeaderBar from "@/components/HeaderBar";
+import type { HeaderMenu } from "@/lib/navigation";
 import ContactActions from "@/components/ContactActions";
 import { roomImageLabel } from "@/components/Rooms";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
@@ -172,10 +173,13 @@ function Stepper({
 export default function BookingRequest({
   initialSearch,
   responseTime = "",
+  menu = null,
 }: {
   initialSearch: string;
   /** The hotel's published reply window, shown on the receipt once staff set it. */
   responseTime?: string;
+  /** The navbar's dropdowns, loaded by the page on the server. */
+  menu?: HeaderMenu | null;
 }) {
   const [rooms, setRooms] = useState<Room[]>(SITE_CONFIG.rooms);
   const [packages, setPackages] = useState<BanquetPackage[]>([]);
@@ -402,7 +406,7 @@ export default function BookingRequest({
   return (
     <div className="reservation-page">
       {/* The site's one navbar, without a reservation button: this is where it leads. */}
-      <Header reserve={null} />
+      <HeaderBar reserve={null} menu={menu} />
       {reference && receipt ? (
         <main className="reservation-done">
           <RequestReceipt reference={reference} details={receipt} responseTime={responseTime} />
