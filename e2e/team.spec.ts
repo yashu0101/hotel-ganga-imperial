@@ -1,9 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { skipWelcome } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
 
 async function checkTeam(page: import("@playwright/test").Page) {
   const team = page.getByRole("region", { name: "Meet our team" });

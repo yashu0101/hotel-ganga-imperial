@@ -1,27 +1,21 @@
-import { canonical } from "@/lib/seo";
 import Link from "next/link";
+import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
+import PageIntro from "@/components/PageIntro";
+import Team from "@/components/Team";
+import { Distances } from "@/components/Location";
+import Icon, { NewTabNote } from "@/components/Icon";
+import { ROOM_REQUEST } from "@/lib/navigation";
 import { SITE_CONFIG } from "@/lib/config";
 import { getTeamMembers } from "@/lib/db";
-import Team from "@/components/Team";
-import { telHref, whatsappHref } from "@/lib/contact";
-import Icon, { NewTabNote } from "@/components/Icon";
+import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
+
 export const metadata = {
   ...canonical("/contact"),
-  title: "Contact & location | Hotel Ganga Imperial",
+  title: "Contact and directions | Hotel Ganga Imperial, Sarnath, Varanasi",
   description:
-    "Get in touch with Hotel Ganga Imperial to plan a stay, a meal or a celebration, and find directions to the hotel.",
+    "Phone, WhatsApp, email and directions for Hotel Ganga Imperial in Ledhupur, Sarnath, Varanasi, with approximate distances to Sarnath, the ghats, the station and the airport.",
 };
-// Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the
-// straight-line distance × ~1.3, the ratio of the 8.7 km road distance to Varanasi Junction (November 2026).
-const landmarks = [
-  { name: "Sarnath", distance: "~4 km" },
-  { name: "Kashi Vishwanath Temple", distance: "~8 km" },
-  { name: "Varanasi Junction (railway station)", distance: "~9 km" },
-  { name: "Dashashwamedh Ghat", distance: "~9 km" },
-  { name: "Banaras Hindu University", distance: "~13 km" },
-  { name: "Lal Bahadur Shastri Airport", distance: "~26 km" },
-];
 
 // The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.
 export const revalidate = 300;
@@ -30,92 +24,70 @@ export const revalidate = 300;
 export default async function Contact() {
   const team = (await getTeamMembers()).filter(m => m.active);
   const c = SITE_CONFIG.contact;
-  const tel = telHref(c.phone),
-    whatsapp = whatsappHref(c.whatsapp);
-  const details = [
-    ["Phone", [...new Set([c.phone, c.phone2, c.phone3].filter(Boolean))].join(" · ")],
-    ["Email", c.email],
-    ["Address", c.address],
-  ].filter(([, value]) => value);
+  const whatsapp = whatsappHref(c.whatsapp, "Hello, I found you on the Hotel Ganga Imperial website.");
+  const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
   return (
     <InteriorShell>
-      <div className="wrap guide-page">
-        <span className="eyebrow">LET US HELP YOU PLAN</span>
-        <h1>Your next stay starts here.</h1>
-        <p className="page-lead">
-          For room requests, dining or celebrations, share your plans through the reservation form.
-        </p>
-        <div className="contact-grid">
+      <PageIntro title="Contact and directions">
+        <p>Call, message or email the front desk, or send a request with your dates and the hotel will reply.</p>
+      </PageIntro>
+
+      <section className="section contact" aria-label="Contact details and directions">
+        <div className="wrap contact-grid">
           <div className="contact-card">
-            <h2>Get in touch</h2>
-            {details.length > 0 ? (
-              <dl className="policy-list">
-                {details.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
+            <h2>Reach the hotel</h2>
+            {phones.length > 0 && (
+              <ul className="contact-lines">
+                {phones.map(phone => (
+                  <li key={phone}>
+                    <a href={telHref(phone)}>
+                      <Icon name="phone" position="start" />
+                      <span className="num">{phone}</span>
+                    </a>
+                    <span className="contact-line-note">
+                      {whatsapp && sameNumber(phone, c.whatsapp) ? "Calls and WhatsApp" : "Calls"}
+                    </span>
+                  </li>
                 ))}
-              </dl>
-            ) : (
-              <p className="page-lead">
-                Send a reservation request with your dates. The hotel will reply by phone or email to confirm the
-                details.
-              </p>
-            )}
-            {(tel || c.email || whatsapp) && (
-              <div className="guide-actions">
-                {tel && (
-                  <a href={tel}>
-                    <Icon name="phone" position="start" />
-                    Call the hotel
-                  </a>
-                )}
                 {c.email && (
-                  <a href={"mailto:" + c.email}>
-                    <Icon name="mail" position="start" />
-                    Email the hotel
-                  </a>
+                  <li>
+                    <a href={"mailto:" + c.email}>
+                      <Icon name="mail" position="start" />
+                      {c.email}
+                    </a>
+                    <span className="contact-line-note">Email</span>
+                  </li>
                 )}
-                {whatsapp && (
-                  <a href={whatsapp} target="_blank" rel="noreferrer">
-                    <Icon name="chat" position="start" />
-                    WhatsApp
-                    <NewTabNote />
-                  </a>
-                )}
-              </div>
+              </ul>
             )}
-            <Link className="btn btn-solid" href="/book" data-reserve-cta>
-              Request a reservation <Icon name="arrow-right" position="end" />
-            </Link>
+            <div className="actions">
+              <Link className="btn btn-solid" href={ROOM_REQUEST.href} data-reserve-cta>
+                {ROOM_REQUEST.label}
+              </Link>
+              {whatsapp && (
+                <a className="btn btn-line" href={whatsapp} target="_blank" rel="noreferrer">
+                  <Icon name="chat" position="start" />
+                  WhatsApp
+                  <NewTabNote />
+                </a>
+              )}
+            </div>
           </div>
-          <div className="location-card">
-            <Icon name="pin" className="location-mark" />
-            <h2>Find your way here</h2>
-            {c.mapEmbedUrl ? (
-              <a className="btn btn-solid" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                Open hotel directions <Icon name="external" position="end" />
+
+          <div className="contact-card">
+            <h2>Find the hotel</h2>
+            {c.address && <address className="location-address">{c.address}</address>}
+            {c.mapEmbedUrl && (
+              <a className="btn btn-line" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                <Icon name="pin" position="start" />
+                Get directions
                 <NewTabNote />
               </a>
-            ) : (
-              <p>Ask for directions in your request and the hotel will include them in its reply.</p>
             )}
-            <h3>Nearby landmarks</h3>
-            <dl className="policy-list">
-              {landmarks.map(l => (
-                <div key={l.name}>
-                  <dt>{l.name}</dt>
-                  <dd>{l.distance}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="small-note">
-              Need an airport or railway transfer, or parking? Mention it in your request’s special requests.
-            </p>
+            <Distances />
           </div>
         </div>
-      </div>
+      </section>
       <Team members={team} />
     </InteriorShell>
   );

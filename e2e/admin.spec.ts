@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { sendRoomRequest, signIn, skipWelcome, uniqueGuest } from "./helpers";
+import { sendRoomRequest, signIn, uniqueGuest } from "./helpers";
 
 test("staff sign in, find a guest's request, and sign out", async ({ page, request }) => {
   const name = uniqueGuest("E2E Admin Guest");
   const reference = await sendRoomRequest(request, name);
 
-  await skipWelcome(page);
   await signIn(page);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 

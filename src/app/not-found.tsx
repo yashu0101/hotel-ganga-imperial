@@ -1,19 +1,21 @@
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
+import PageIntro from "@/components/PageIntro";
+
 export default function NotFound() {
   return (
     <InteriorShell>
-      <div className="wrap guide-page">
-        <span className="eyebrow">A DIFFERENT DIRECTION</span>
-        <h1>This page has checked out.</h1>
-        <p>Return to the hotel or explore the available room preferences.</p>
-        <div className="guide-actions">
-          <Link className="btn btn-solid" href="/">
-            Back to hotel
+      <PageIntro title="We couldn't find that page." className="message-page">
+        <p>The address may have changed. The rooms, dining and weddings pages are a good place to start.</p>
+        <div className="actions">
+          <Link className="btn btn-line" href="/">
+            Home
           </Link>
-          <Link href="/rooms">Explore rooms</Link>
+          <Link className="text-link" href="/rooms">
+            See the rooms
+          </Link>
         </div>
-      </div>
+      </PageIntro>
     </InteriorShell>
   );
 }

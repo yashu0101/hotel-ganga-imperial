@@ -16,3 +16,10 @@ export function whatsappHref(number: string, text = "") {
   if (n.length === 10 && !number.trim().startsWith("+")) n = "91" + n;
   return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : "");
 }
+
+/** Whether two numbers are the same line however they are written (compares the last 10 digits). */
+export function sameNumber(a: string, b: string) {
+  const x = digits(a).slice(-10),
+    y = digits(b).slice(-10);
+  return x.length >= 6 && x === y;
+}

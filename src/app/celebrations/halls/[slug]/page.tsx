@@ -1,7 +1,7 @@
-import { canonical } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import Icon from "@/components/Icon";
 import { getHallBySlug, getHalls } from "@/lib/db";
@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const hall = await getHallBySlug(slug);
   const facts = hall ? [hall.location, hall.capacity].map(f => f.trim()).filter(Boolean) : [];
   return {
-    title: (hall?.name || "Banquet hall") + " | Hotel Ganga Imperial",
+    title: (hall?.name || "Banquet hall") + " in Sarnath, Varanasi | Hotel Ganga Imperial",
     description: hall
-      ? `${hall.name} at Hotel Ganga Imperial${facts.length ? ": " + facts.join(", ") : ""}. Send your date and guest count for availability and a quote.`
+      ? `${hall.name} at Hotel Ganga Imperial, Sarnath${facts.length ? ": " + facts.join(", ") : ""}. Send your date and guest count for availability and a quote.`
       : undefined,
     ...canonical("/celebrations/halls/" + slug),
   };
@@ -38,7 +38,10 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
   if (!hall) notFound();
   const facts = hallFacts(hall);
   const others = halls.filter(h => h.id !== hall.id);
-  const bookHref = "/book?type=banquet&hall=" + encodeURIComponent(hall.slug);
+  const reserve = {
+    href: "/book?type=banquet&hall=" + encodeURIComponent(hall.slug),
+    label: "Enquire about this hall",
+  };
   const tel = telHref(SITE_CONFIG.contact.phone);
   const lists = (
     [
@@ -49,7 +52,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
   ).filter(([, items]) => items.length);
 
   return (
-    <InteriorShell reserve={{ href: bookHref, label: "Enquire about this hall" }}>
+    <InteriorShell reserve={reserve} whatsappText={`Hello, I'd like to ask about the ${hall.name}.`}>
       <div className="wrap room-detail">
         <nav className="crumbs" aria-label="Breadcrumb">
           <ol>
@@ -57,32 +60,18 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
               <Link href="/">Home</Link>
             </li>
             <li>
-              <Link href="/celebrations">Celebrations</Link>
+              <Link href="/celebrations">Weddings and events</Link>
             </li>
             <li aria-current="page">{hall.name}</li>
           </ol>
         </nav>
 
-        <div className="room-detail-grid">
-          <figure className="detail-photograph">
-            <Image
-              src={hall.image}
-              alt={hall.sample ? "Representative imagery for the " + hall.name : hall.name}
-              width={1000}
-              height={750}
-              sizes="(max-width:900px) 100vw, 55vw"
-              preload
-              loading="eager"
-            />
-            {hall.sample && <span className="chip">Representative photo</span>}
-            {hall.sample && <figcaption>The hall’s layout and décor for your event may differ.</figcaption>}
-          </figure>
-
-          <aside className="room-summary venue-summary" aria-label={hall.name + " summary"}>
+        <div className="hall-detail-grid">
+          <div className="room-summary">
             <h1>{hall.name}</h1>
-            {hall.description && <p>{hall.description}</p>}
+            {hall.description && <p className="room-summary-text">{hall.description}</p>}
             {facts.length > 0 && (
-              <dl className="venue-facts">
+              <dl className="hall-facts">
                 {facts.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
@@ -91,29 +80,43 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
                 ))}
               </dl>
             )}
-            <Link className="btn btn-solid" href={bookHref} data-reserve-cta>
-              Enquire about this hall <Icon name="arrow-right" position="end" />
-            </Link>
-            {tel && (
-              <a className="btn venue-call" href={tel}>
-                <Icon name="phone" position="start" />
-                Call the hotel
-              </a>
-            )}
-            <p className="small-note">
+            <div className="actions">
+              <Link className="btn btn-solid" href={reserve.href} data-reserve-cta>
+                Enquire about this hall
+              </Link>
+              {tel && (
+                <a className="btn btn-line" href={tel}>
+                  <Icon name="phone" position="start" />
+                  Call the hotel
+                </a>
+              )}
+            </div>
+            <p className="note">
               Capacity, layout and availability for your date are confirmed in the hotel&apos;s reply.
             </p>
-          </aside>
+          </div>
+          <figure className="intro-photo photo">
+            <Image
+              src={hall.image}
+              alt={hall.sample ? "Representative imagery for the " + hall.name : hall.name}
+              width={380}
+              height={285}
+              sizes="380px"
+              preload
+              loading="eager"
+            />
+            {hall.sample && <span className="chip">Representative photo</span>}
+          </figure>
         </div>
 
         {lists.length > 0 && (
-          <div className="room-section venue-lists">
+          <div className="room-section hall-lists">
             {lists.map(([title, items], i) => (
               <section key={title} aria-labelledby={"hall-list-" + i}>
                 <h2 id={"hall-list-" + i}>{title}</h2>
-                <ul className="venue-list">
-                  {items.map((item, i) => (
-                    <li key={i + "-" + item}>{item}</li>
+                <ul className="included-list">
+                  {items.map((item, j) => (
+                    <li key={j + "-" + item}>{item}</li>
                   ))}
                 </ul>
               </section>
@@ -124,26 +127,19 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
         <section className="room-section" aria-labelledby="more-heading">
           <h2 id="more-heading">{others.length ? "Other halls" : "Banquet packages"}</h2>
           {others.length > 0 && (
-            <ul className="other-rooms">
+            <ul className="hall-list">
               {others.map(h => (
                 <li key={h.id}>
                   <Link href={"/celebrations/halls/" + h.slug}>
-                    <Image
-                      src={h.image}
-                      alt={h.sample ? "Representative imagery for " + h.name : h.name}
-                      width={480}
-                      height={340}
-                      sizes="(max-width:600px) 100vw, 33vw"
-                    />
-                    <strong>{h.name}</strong>
-                    {h.capacity && <small>{h.capacity}</small>}
+                    <span className="hall-list-name">{h.name}</span>
+                    {h.capacity && <span className="hall-list-facts">{h.capacity}</span>}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          <Link className="text-action" href="/celebrations/packages">
-            Compare banquet packages <Icon name="arrow-right" position="end" />
+          <Link className="text-link" href="/celebrations/packages">
+            Compare banquet packages
           </Link>
         </section>
       </div>

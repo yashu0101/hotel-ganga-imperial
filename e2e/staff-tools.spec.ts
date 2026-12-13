@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addStaffBooking, signIn, skipWelcome, uniqueGuest } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
+import { addStaffBooking, signIn, uniqueGuest } from "./helpers";
 
 test("a deleted request goes to Deleted, can be restored, and both steps appear in Activity", async ({ page }) => {
   const name = uniqueGuest("E2E Deleted Guest");

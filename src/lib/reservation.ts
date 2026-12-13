@@ -80,6 +80,18 @@ export function rateText({ rate, doubleRate = "" }: RoomRates, words = { single:
   return `${withoutPerNight(single)} ${words.single} · ${withoutPerNight(double)} ${words.double}`;
 }
 
+/**
+ * A room's rates as guest pages show them, one per line and without "/night" (the page adds "per night + GST"):
+ * ["₹5,000 single", "₹5,500 double"], or the one rate. [] when the room has none, so callers can say "On request".
+ */
+export function rateParts({ rate, doubleRate = "" }: RoomRates): string[] {
+  const single = withoutPerNight(rate.trim()),
+    double = withoutPerNight(doubleRate.trim());
+  if (!double || double === single) return single ? [single] : [];
+  if (!single) return [`${double} double`];
+  return [`${single} single`, `${double} double`];
+}
+
 export type RateLine = { count: number; rate: number; occupancy?: "single" | "double" };
 /**
  * The indicative nightly price for `rooms` rooms shared by `guests` guests. With a double rate, each room holds one

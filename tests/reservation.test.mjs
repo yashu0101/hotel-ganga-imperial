@@ -928,6 +928,14 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.rateText({ rate: "", doubleRate: "₹7,500 per night" }), "₹7,500 double");
   assert.equal(dates.rateText({ rate: "" }), "", "callers say On request");
 
+  // The guest pages show each rate on its own line, without "/night" (the page says "per night + GST").
+  assert.deepEqual(dates.rateParts(deluxe), ["₹5,000 single", "₹5,500 double"]);
+  assert.deepEqual(dates.rateParts({ rate: "₹5,500/night" }), ["₹5,500"]);
+  assert.deepEqual(dates.rateParts({ rate: "₹5,500 per night", doubleRate: "₹5,500/night" }), ["₹5,500"]);
+  assert.deepEqual(dates.rateParts({ rate: "", doubleRate: "₹7,500 per night" }), ["₹7,500 double"]);
+  assert.deepEqual(dates.rateParts({ rate: "Rate on request" }), ["Rate on request"], "free text stays as entered");
+  assert.deepEqual(dates.rateParts({ rate: " " }), [], "callers say On request");
+
   const lines = (rooms, guests) => dates.stayRates(deluxe, rooms, guests);
   assert.deepEqual(lines(1, 1), { perNight: 5000, lines: [{ count: 1, rate: 5000, occupancy: "single" }] });
   assert.deepEqual(lines(1, 2), { perNight: 5500, lines: [{ count: 1, rate: 5500, occupancy: "double" }] });
@@ -1050,6 +1058,13 @@ test("hotel contact links are only built from usable numbers", () => {
   assert.equal(contact.whatsappHref("919621850293"), "https://wa.me/919621850293");
   assert.equal(contact.whatsappHref("+9621850293"), "https://wa.me/9621850293", "an explicit + is left alone");
   assert.equal(contact.telHref("96218 50293"), "tel:9621850293");
+
+  // A phone is only labelled "calls and WhatsApp" when it is the WhatsApp number, however each is written.
+  assert.equal(contact.sameNumber("+91 96218 50293", "919621850293"), true);
+  assert.equal(contact.sameNumber("96218 50293", "+91 96218-50293"), true);
+  assert.equal(contact.sameNumber("+91 96218 50294", "919621850293"), false);
+  assert.equal(contact.sameNumber("", "919621850293"), false);
+  assert.equal(contact.sameNumber("12", "12"), false, "too short to be a number");
 });
 
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {

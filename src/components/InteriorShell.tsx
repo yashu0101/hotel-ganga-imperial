@@ -1,30 +1,33 @@
-import Header, { ROOM_REQUEST } from "@/components/Header";
+import Header from "@/components/Header";
+import { ROOM_REQUEST } from "@/lib/navigation";
 import MotionEffects from "@/components/MotionEffects";
-import MobileReserve from "@/components/MobileReserve";
+import MobileBar from "@/components/MobileBar";
 import Footer from "@/components/Footer";
 import type { ReserveAction } from "@/lib/types";
 
 /**
- * Every guest page but home and /book: the site's one navbar, the page, the footer and the phone reservation bar.
- * `reserve` is what the navbar's reservation button and the phone bar open.
+ * Every guest page but /book: the navbar, the page, the footer and the phone bar. `reserve` is what the navbar's
+ * button and the phone bar open (a room request unless the page is about something else).
  */
 export default function InteriorShell({
   children,
   reserve = ROOM_REQUEST,
+  whatsappText,
 }: {
   children: React.ReactNode;
   reserve?: ReserveAction;
+  whatsappText?: string;
 }) {
   return (
-    <div className="interior-page">
+    <>
       <MotionEffects />
-      <a className="skip" href="#page-content">
+      <a className="skip" href="#main">
         Skip to content
       </a>
       <Header reserve={reserve} />
-      <main id="page-content">{children}</main>
+      <main id="main">{children}</main>
       <Footer />
-      <MobileReserve href={reserve.href} label={reserve.label} />
-    </div>
+      <MobileBar reserve={reserve} whatsappText={whatsappText} />
+    </>
   );
 }

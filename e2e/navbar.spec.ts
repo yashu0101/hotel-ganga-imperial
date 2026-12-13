@@ -1,33 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { skipWelcome } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
 
 /** The one navbar: the same links, in the same order, on every guest page. */
-const LINKS = ["About", "Stay", "Amenities", "Celebrate", "Dining", "Gallery", "Contact"];
+const LINKS = ["Rooms", "Dining", "Weddings & events", "Contact"];
 
 function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });
 }
 
-async function expectSameNavbar(page: Page, fontSize: string) {
-  const links = menu(page).locator(".menu-destination .desktop-menu-label");
-  await expect(links).toHaveText(LINKS);
-  // Same type on every page.
-  await expect(links.first()).toHaveCSS("font-size", fontSize);
-}
-
-test("every guest page shows the home page's navbar", async ({ page }) => {
-  await page.goto("/");
-  const homeSize = await menu(page)
-    .locator(".menu-destination")
-    .first()
-    .evaluate(el => getComputedStyle(el).fontSize);
-  await expectSameNavbar(page, homeSize);
-
+test("every guest page shows the same navbar", async ({ page }) => {
   for (const path of [
+    "/",
     "/rooms",
     "/rooms/deluxe-room",
     "/dining",
@@ -42,29 +24,70 @@ test("every guest page shows the home page's navbar", async ({ page }) => {
     "/no-such-page",
   ]) {
     await page.goto(path);
-    await expectSameNavbar(page, homeSize);
+    await expect(menu(page).getByRole("link")).toHaveText(LINKS);
   }
 });
 
-test("away from home the links open pages or the home page's sections, and mark the current page", async ({ page }) => {
+test("the links open their pages and mark the current section", async ({ page }) => {
   await page.goto("/celebrations/packages");
   const nav = menu(page);
-  await expect(nav.getByRole("link", { name: /About/ })).toHaveAttribute("href", "/#about");
-  await expect(nav.getByRole("link", { name: /Stay/ })).toHaveAttribute("href", "/rooms");
-  await expect(nav.getByRole("link", { name: /Gallery/ })).toHaveAttribute("href", "/#gallery");
-  await expect(nav.getByRole("link", { name: /Contact/ })).toHaveAttribute("href", "/contact");
-  await expect(nav.getByRole("link", { name: /Celebrate/ })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: /Dining/ })).not.toHaveAttribute("aria-current", /.*/);
+  await expect(nav.getByRole("link", { name: "Rooms" })).toHaveAttribute("href", "/rooms");
+  await expect(nav.getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
+  await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+  await expect(nav.getByRole("link", { name: "Weddings & events" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
+  // The hotel's main number is one tap away in the bar.
+  await expect(page.getByRole("banner").getByRole("link", { name: /\+91 96218 50293/ })).toHaveAttribute(
+    "href",
+    "tel:+919621850293",
+  );
+});
 
-  await nav.getByRole("link", { name: /About/ }).click();
-  await expect(page).toHaveURL(/\/#about$/);
-  await expect(page.locator("#about")).toBeInViewport();
+test("the reservation button follows the page: a stay, a celebration, a meal, or this room", async ({ page }) => {
+  const button = (name: string) => page.getByRole("banner").getByRole("link", { name, exact: true });
+  await page.goto("/");
+  await expect(button("Request a stay")).toHaveAttribute("href", "/book");
+  await page.goto("/celebrations");
+  await expect(button("Plan your celebration")).toHaveAttribute("href", "/book?type=banquet");
+  await page.goto("/dining");
+  await expect(button("Plan a meal with us")).toHaveAttribute("href", "/book?type=dining");
+  await page.goto("/rooms/deluxe-room");
+  await expect(button("Request this room")).toHaveAttribute("href", "/book?room=deluxe-room");
 });
 
 test("on /book the navbar has no reservation button, and the page starts below the navbar", async ({ page }) => {
   await page.goto("/book");
-  await expect(menu(page).getByRole("link", { name: "Request a reservation" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Request a stay" })).toHaveCount(0);
   const bar = await page.getByRole("banner").boundingBox();
   const title = await page.getByRole("heading", { level: 1 }).boundingBox();
   expect(title!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the menu opens full screen, keeps focus inside and closes with Escape", async ({ page }) => {
+    await page.goto("/rooms");
+    const open = page.getByRole("button", { name: "Menu" });
+    await open.click();
+    const panel = page.getByRole("navigation", { name: "Main menu" });
+    await expect(panel.getByRole("link")).toHaveText([...LINKS, "Policies & FAQs"]);
+    await expect(panel.getByRole("link", { name: "Rooms" })).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
+  test("the phone bar offers Call, WhatsApp and the page's reservation button, but not on /book", async ({ page }) => {
+    await page.goto("/dining");
+    const bar = page.getByRole("navigation", { name: "Contact the hotel" });
+    await expect(bar.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850293");
+    await expect(bar.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+      "href",
+      /^https:\/\/wa\.me\/919621850293/,
+    );
+    await expect(bar.getByRole("link", { name: "Plan a meal with us" })).toHaveAttribute("href", "/book?type=dining");
+    await page.goto("/book");
+    await expect(page.getByRole("navigation", { name: "Contact the hotel" })).toHaveCount(0);
+  });
 });

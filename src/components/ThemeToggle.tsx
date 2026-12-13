@@ -24,22 +24,22 @@ function ThemeIcon({ dark }: { dark: boolean }) {
   );
 }
 
-/** The one theme switch used in every header: a round icon button. `menuLabel` adds the text shown in the mobile menu. */
-export default function ThemeToggle({ menuLabel = false }: { menuLabel?: boolean }) {
+/** The theme switch: a round icon button in the header; `withLabel` adds visible text (the phone menu). */
+export default function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
   const { theme, setTheme } = useApp();
   const dark = theme === "dark";
-  const label = dark ? "Light view" : "Dark view";
+  const label = dark ? "Use light theme" : "Use dark theme";
   return (
     <button
       type="button"
-      className="theme-btn"
-      // Matches the visible mobile label (WCAG 2.5.3); elsewhere only the icon shows.
+      className={withLabel ? "btn btn-line theme-btn-labelled" : "icon-btn"}
+      // The accessible name matches the visible label (WCAG 2.5.3); in the header only the icon shows.
       aria-label={label}
       title={label}
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
       <ThemeIcon dark={dark} />
-      {menuLabel && <span className="mobile-menu-label">{label}</span>}
+      {withLabel && <span>{label}</span>}
     </button>
   );
 }

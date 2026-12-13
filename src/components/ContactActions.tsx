@@ -3,10 +3,10 @@ import { SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 import Icon, { NewTabNote } from "@/components/Icon";
 
-// Call / WhatsApp the hotel directly. Falls back to the contact page when no number is configured.
+/** Call and WhatsApp the hotel as two outline buttons; the contact page when no number is configured. */
 export default function ContactActions({
   message = "",
-  className = "contact-actions",
+  className = "actions contact-actions",
 }: {
   message?: string;
   className?: string;
@@ -16,19 +16,21 @@ export default function ContactActions({
   if (!tel && !whatsapp)
     return (
       <div className={className}>
-        <Link href="/contact">Hotel contact details</Link>
+        <Link className="text-link" href="/contact">
+          Hotel contact details
+        </Link>
       </div>
     );
   return (
     <div className={className}>
       {tel && (
-        <a href={tel}>
+        <a className="btn btn-line" href={tel}>
           <Icon name="phone" position="start" />
           Call the hotel
         </a>
       )}
       {whatsapp && (
-        <a href={whatsapp} target="_blank" rel="noreferrer">
+        <a className="btn btn-line" href={whatsapp} target="_blank" rel="noreferrer">
           <Icon name="chat" position="start" />
           WhatsApp
           <NewTabNote />

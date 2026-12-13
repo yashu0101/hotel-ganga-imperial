@@ -619,6 +619,8 @@ const parseList = (value: unknown): string[] => {
 const LEGACY_SAMPLE_PHOTOS: Record<string, string> = {
   "Family Room": "/images/image-40.jpeg",
   Suite: "/images/image-17.jpeg",
+  "Superior Room": "/images/image-52.jpeg",
+  "Premium Room": "/images/image-52.jpeg",
 };
 /**
  * The sample rooms and rates the site was first seeded with. Rows stored before sample_rate existed still showing one

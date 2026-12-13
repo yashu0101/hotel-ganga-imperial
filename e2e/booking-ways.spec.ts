@@ -1,26 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
-import { skipWelcome } from "./helpers";
 
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
-
-test("the home menu opens the Celebrations and Dining pages instead of scrolling", async ({ page }) => {
+test("the menu opens the Weddings and Dining pages", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main" });
 
-  await menu.getByRole("link", { name: /Celebrate/ }).click();
+  await menu.getByRole("link", { name: "Weddings & events" }).click();
   await expect(page).toHaveURL(/\/celebrations$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Celebrations & banquet halls" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Weddings and banquets in Sarnath, Varanasi" }),
+  ).toBeVisible();
 
-  await page.goto("/");
-  await menu.getByRole("link", { name: /Dining/ }).click();
+  await menu.getByRole("link", { name: "Dining" }).click();
   await expect(page).toHaveURL(/\/dining$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Dining & menu" })).toBeVisible();
-
-  // The sections without their own page still scroll.
-  await page.goto("/");
-  await expect(menu.getByRole("link", { name: /About/ })).toHaveAttribute("href", "#about");
+  await expect(page.getByRole("heading", { level: 1, name: "Re-Treat restaurant and bar" })).toBeVisible();
 });
 
 /** The booking section: the request form, the front desk's phone and WhatsApp, and email. */

@@ -1,36 +1,70 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PHOTOS } from "@/lib/config";
-import Icon from "@/components/Icon";
+import Icon, { NewTabNote } from "@/components/Icon";
+import { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import { PHOTOS, SITE_CONFIG } from "@/lib/config";
+import { whatsappHref } from "@/lib/contact";
+import { hallFacts } from "@/lib/hotel-content";
+import type { Hall } from "@/lib/types";
 
 const photo = PHOTOS.banquet;
 
-// The home page's introduction to the halls. The halls and packages have their own pages under /celebrations.
-export default function Events() {
+/**
+ * Home page: the banquet halls as staff list them (Admin → Halls), and the way to ask about an event. Halls are a
+ * text list: they share one small sample photo, shown once beside it rather than repeated and enlarged.
+ */
+export default function Events({ halls }: { halls: Hall[] }) {
+  const whatsapp = whatsappHref(
+    SITE_CONFIG.contact.whatsapp,
+    "Hello, I'd like to ask about a wedding or event at Hotel Ganga Imperial.",
+  );
   return (
-    <section id="events">
-      <div className="wrap events">
+    <section className="section events night" id="events" aria-labelledby="events-heading">
+      <div className="wrap events-grid">
         <div>
-          <h2>Banquet halls</h2>
-          <p style={{ marginTop: 24 }}>
-            Two halls for weddings, receptions, corporate events and family functions: one on the fourth floor for up to
-            300 guests, and one on the lower level for up to 150. Both come with in-house catering, AV equipment and
-            dedicated event coordination.
-          </p>
-          <p>Share your date and guest count and the team will come back with availability.</p>
-          <Link className="btn btn-solid" href="/book?type=banquet" data-reserve-cta>
-            Enquire about events
-          </Link>
+          <div className="section-head">
+            <h2 id="events-heading">Weddings, receptions and family functions</h2>
+            <p>
+              {halls.length > 1 ? "Banquet halls" : "A banquet hall"} with in-house catering, and guest rooms for your
+              family in the same building. Share your date and guest count, and the hotel replies with what&apos;s
+              possible and a quote.
+            </p>
+          </div>
+          {halls.length > 0 && (
+            <ul className="hall-list">
+              {halls.map(hall => {
+                const facts = hallFacts(hall).map(([, value]) => value);
+                return (
+                  <li key={hall.id}>
+                    <Link href={"/celebrations/halls/" + hall.slug}>
+                      <span className="hall-list-name">{hall.name}</span>
+                      {facts.length > 0 && <span className="hall-list-facts">{facts.join(", ")}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="actions">
+            <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href}>
+              {CELEBRATION_REQUEST.label}
+            </Link>
+            {whatsapp && (
+              <a className="btn btn-line" href={whatsapp} target="_blank" rel="noreferrer">
+                <Icon name="chat" position="start" />
+                Ask on WhatsApp
+                <NewTabNote />
+              </a>
+            )}
+            <Link className="text-link" href="/celebrations">
+              Halls and packages
+            </Link>
+          </div>
         </div>
-        <div className="media">
-          <Image src={photo.src} alt={photo.caption} width={600} height={450} loading="lazy" />
+        <figure className="events-photo photo">
+          <Image src={photo.src} alt={photo.caption} width={380} height={285} sizes="(max-width:600px) 100vw, 380px" />
           {photo.sample && <span className="chip">Representative photo</span>}
-        </div>
-      </div>
-      <div className="wrap section-action">
-        <Link className="text-action" href="/celebrations">
-          Explore our halls and packages <Icon name="arrow-right" position="end" />
-        </Link>
+        </figure>
       </div>
     </section>
   );

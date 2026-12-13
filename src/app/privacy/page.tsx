@@ -1,13 +1,13 @@
 import { canonical } from "@/lib/seo";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
+import PageIntro from "@/components/PageIntro";
 import { SITE_CONFIG } from "@/lib/config";
 import { getSettings } from "@/lib/db";
-import Icon from "@/components/Icon";
 
 export const metadata = {
   ...canonical("/privacy"),
-  title: "Privacy | Hotel Ganga Imperial",
+  title: "Privacy notice | Hotel Ganga Imperial",
   description:
     "How Hotel Ganga Imperial collects, uses, shares and keeps the details you share in a reservation request.",
 };
@@ -25,13 +25,8 @@ export default async function Privacy() {
   const business = legalEntity || SITE_CONFIG.hotelName;
   return (
     <InteriorShell>
-      <div className="wrap privacy-page">
-        <Link className="back-inline" href="/">
-          <Icon name="arrow-left" position="start" />
-          The hotel
-        </Link>
-        <h1>Privacy notice</h1>
-        {lastUpdated && <p className="privacy-updated">Last updated {lastUpdated}.</p>}
+      <PageIntro title="Privacy notice">{lastUpdated && <p>Last updated {lastUpdated}.</p>}</PageIntro>
+      <div className="wrap prose section-tight">
         <p>
           This notice explains how {business} handles the personal details you share through this website. It applies to
           reservation, celebration and dining requests and to request tracking.
@@ -84,8 +79,8 @@ export default async function Privacy() {
 
         <h2>Information stored in your browser</h2>
         <p>
-          The website remembers your light or dark theme choice and whether you have seen the welcome animation. These
-          settings stay in your browser. We do not use advertising or tracking cookies.
+          If you choose a light or dark theme, the website remembers that choice in your browser. Nothing else about
+          your visit is stored there, and we do not use advertising or tracking cookies.
         </p>
 
         <h2>Contact</h2>

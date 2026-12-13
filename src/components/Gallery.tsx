@@ -1,9 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { GALLERY_IMAGES } from "@/lib/config";
+import type { Photo } from "@/lib/config";
 import Icon from "@/components/Icon";
-export default function Gallery() {
+/**
+ * Photos with a viewer (native <dialog>; arrow keys move, Esc closes). The home page shows it only once it holds
+ * enough of the hotel's real photos (GALLERY_MINIMUM); every sample photo carries its disclosure.
+ */
+export default function Gallery({ photos }: { photos: Photo[] }) {
   const [current, setCurrent] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -25,21 +29,16 @@ export default function Gallery() {
     setCurrent(null);
   }
   function move(delta: number) {
-    setCurrent(value => (value === null ? null : (value + delta + GALLERY_IMAGES.length) % GALLERY_IMAGES.length));
+    setCurrent(value => (value === null ? null : (value + delta + photos.length) % photos.length));
   }
   return (
-    <section className="gallery" id="gallery">
+    <section className="section gallery" id="gallery" aria-labelledby="gallery-heading">
       <div className="wrap">
-        <span className="eyebrow">A CLOSER LOOK</span>
-        <div className="head">
-          <h2>Picture your time here</h2>
-          <p>
-            A selection of interiors and shared spaces. Photos marked “Representative” show our style rather than the
-            hotel itself; ask us about your chosen room.
-          </p>
+        <div className="section-head">
+          <h2 id="gallery-heading">Around the hotel</h2>
         </div>
         <div className="g-grid">
-          {GALLERY_IMAGES.map((p, i) => (
+          {photos.map((p, i) => (
             <button
               key={p.src}
               type="button"
@@ -58,14 +57,14 @@ export default function Gallery() {
                 sizes={i === 0 ? "(max-width:900px) 100vw, 50vw" : "(max-width:900px) 50vw, 25vw"}
               />
               {/* Real photos (the exterior, the front desk team) carry no label; representative ones say so. */}
-              {p.sample && <span className="chip">Representative</span>}
+              {p.sample && <span className="chip">Representative photo</span>}
             </button>
           ))}
         </div>
       </div>
       {current !== null && (
         <dialog
-          className="photo-dialog"
+          className="photo-dialog night"
           ref={dialog}
           aria-label="Hotel photo viewer"
           onCancel={close}
@@ -80,20 +79,14 @@ export default function Gallery() {
           <button className="photo-close" type="button" onClick={close} aria-label="Close photo viewer">
             <Icon name="close" />
           </button>
-          <Image
-            src={GALLERY_IMAGES[current].src}
-            alt={GALLERY_IMAGES[current].caption}
-            width={1200}
-            height={850}
-            sizes="90vw"
-          />
+          <Image src={photos[current].src} alt={photos[current].caption} width={1200} height={850} sizes="90vw" />
           <div className="photo-controls">
             <button type="button" onClick={() => move(-1)} aria-label="Previous photo">
               <Icon name="chevron-left" />
             </button>
             <p aria-live="polite">
-              {GALLERY_IMAGES[current].caption}
-              {GALLERY_IMAGES[current].sample && " (representative photo)"} · {current + 1} / {GALLERY_IMAGES.length}
+              {photos[current].caption}
+              {photos[current].sample && " (representative photo)"}. Photo {current + 1} of {photos.length}
             </p>
             <button type="button" onClick={() => move(1)} aria-label="Next photo">
               <Icon name="chevron-right" />

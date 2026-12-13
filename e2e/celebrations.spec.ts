@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { hotelDate, signIn, skipWelcome, uniqueGuest } from "./helpers";
+import { hotelDate, signIn, uniqueGuest } from "./helpers";
 
 const HALLS = [
   { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests" },
@@ -9,13 +9,11 @@ const HALLS = [
 test("celebrations lists both halls with their capacity and links to their pages and the packages", async ({
   page,
 }) => {
-  await skipWelcome(page);
   await page.goto("/celebrations");
   const halls = page.getByRole("region", { name: "Our banquet halls" });
   for (const hall of HALLS) {
     const card = halls.getByRole("article", { name: hall.name });
     await expect(card).toContainText(hall.capacity);
-    await expect(card.getByText("Representative photo")).toBeVisible();
     await expect(card.getByRole("link", { name: "Hall details for " + hall.name })).toHaveAttribute(
       "href",
       "/celebrations/halls/" + hall.slug,
@@ -30,13 +28,14 @@ test("celebrations lists both halls with their capacity and links to their pages
     "/celebrations/packages",
   );
   await expect(page.getByRole("heading", { name: "How a celebration request works" })).toBeVisible();
+  // The halls share one sample photo: it is shown once, labelled, rather than repeated on every card.
+  await expect(page.getByText("Representative photo", { exact: true })).toHaveCount(1);
 });
 
 test("a hall page shows the hall's details and leaves out facts the hotel hasn't given", async ({ page }) => {
-  await skipWelcome(page);
   await page.goto("/celebrations/halls/fourth-floor-hall");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fourth-floor banquet hall");
-  await expect(page).toHaveTitle("Fourth-floor banquet hall | Hotel Ganga Imperial");
+  await expect(page).toHaveTitle("Fourth-floor banquet hall in Sarnath, Varanasi | Hotel Ganga Imperial");
   const facts = page.getByRole("definition");
   await expect(page.getByRole("term").filter({ hasText: "Location" })).toBeVisible();
   await expect(facts.filter({ hasText: "Fourth floor" })).toBeVisible();
@@ -68,7 +67,6 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
 test("enquiring about a hall opens the request form with that hall chosen, and the receipt names it", async ({
   page,
 }) => {
-  await skipWelcome(page);
   await page.goto("/celebrations/halls/fourth-floor-hall");
   await page.getByRole("main").getByRole("link", { name: "Enquire about this hall" }).click();
   await expect(page).toHaveURL(/\/book\?type=banquet&hall=fourth-floor-hall$/);
@@ -91,7 +89,6 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
 });
 
 test("a link to a hall that is no longer offered falls back to 'Not sure yet'", async ({ page }) => {
-  await skipWelcome(page);
   await page.goto("/book?type=banquet&hall=no-such-hall");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
@@ -99,7 +96,6 @@ test("a link to a hall that is no longer offered falls back to 'Not sure yet'", 
 });
 
 test("the packages page shows every active package with its own enquiry button", async ({ page }) => {
-  await skipWelcome(page);
   await page.goto("/celebrations/packages");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const packages = [
@@ -123,15 +119,14 @@ test("the packages page shows every active package with its own enquiry button",
       "/book?type=banquet&package=" + encodeURIComponent("Banquet - " + pkg.name),
     );
   }
-  await expect(
-    page.getByText("Prices and inclusions are indicative and subject to hotel confirmation. Taxes are extra."),
-  ).toBeVisible();
+  await expect(page.getByText("Prices and inclusions are confirmed by the hotel when it replies.")).toBeVisible();
+  // Sample prices say so.
+  await expect(page.getByRole("article", { name: "Gold Package" }).getByText("Sample price")).toBeVisible();
   const unsure = page.getByRole("region", { name: "Not sure which package?" });
   await expect(unsure.getByRole("link")).toHaveAttribute("href", "/book?type=banquet");
 });
 
 test("an unknown hall address is a 404", async ({ page }) => {
-  await skipWelcome(page);
   const response = await page.goto("/celebrations/halls/no-such-hall");
   expect(response?.status()).toBe(404);
 });

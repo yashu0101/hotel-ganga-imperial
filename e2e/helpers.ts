@@ -2,11 +2,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { E2E_ADMIN } from "./env";
 
-/** The welcome gates play once per browser session; mark this session as having seen them (see layout.tsx). */
-export async function skipWelcome(page: Page) {
-  await page.addInitScript(() => sessionStorage.setItem("welcome-seen", "1"));
-}
-
 /** A YYYY-MM-DD date `days` from today in hotel time (Asia/Kolkata), as the booking form expects. */
 export function hotelDate(days: number) {
   return new Date(Date.now() + days * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

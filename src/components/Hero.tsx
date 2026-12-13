@@ -1,65 +1,91 @@
 import Image from "next/image";
 import Link from "next/link";
-import { HOTEL_TAGLINE, PHOTOS } from "@/lib/config";
+import StayBar from "@/components/StayBar";
+import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 
-/** Lowest parseable nightly (single occupancy) rate among visible rooms, formatted for India, or "" when none is known. */
-function lowestRate(rooms: Room[]): string {
-  const rates = rooms.map(room => nightlyRate(room.rate)).filter((rate): rate is number => rate !== null);
+const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+/** Lowest approved nightly rate among the rooms ("" when none): sample rates are never quoted as a "from" price. */
+export function lowestRate(rooms: Room[]): string {
+  const rates = rooms
+    .filter(room => !room.sampleRate)
+    .map(room => nightlyRate(room.rate))
+    .filter((rate): rate is number => rate !== null);
   return rates.length ? `₹${Math.min(...rates).toLocaleString("en-IN")}` : "";
 }
 
-export default function Hero({ rooms }: { rooms: Room[] }) {
+/** "A, B and C". */
+const listed = (items: string[]) =>
+  items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+
+/**
+ * The first screen: where the hotel is, what it offers and from what price, all from approved data, over the real
+ * night photograph of the facade. The dates bar sits across the hero's lower edge.
+ */
+export default function Hero({
+  rooms,
+  hallCount,
+  times,
+}: {
+  rooms: Room[];
+  hallCount: number;
+  times: { checkIn: string; checkOut: string; restaurant: string };
+}) {
   const from = lowestRate(rooms);
+  const count = COUNTS[rooms.length] ?? String(rooms.length);
+  const offer = [
+    rooms.length
+      ? `${count} room type${rooms.length === 1 ? "" : "s"}${from ? ` from ${from} a night + GST` : ""}`
+      : "Comfortable rooms",
+    "a rooftop swimming pool",
+    `the ${RESTAURANT_NAME} restaurant`,
+    ...(hallCount > 1 ? ["banquet halls for weddings and events"] : hallCount === 1 ? ["a banquet hall"] : []),
+  ];
+  const facts = (
+    [
+      ["Check-in", times.checkIn],
+      ["Check-out", times.checkOut],
+      [RESTAURANT_NAME, times.restaurant],
+    ] as const
+  ).filter(([, value]) => value.trim());
   return (
-    <section className="hero" id="home" aria-label="Welcome">
-      <div className="hero-media">
-        <Image
-          src={PHOTOS.exterior.src}
-          alt="Hotel Ganga Imperial at night, its name lit in brass letters above the entrance"
-          fill
-          sizes="(max-width:900px) 100vw, 60vw"
-          preload
-          loading="eager"
-        />
-      </div>
-      <div className="hero-inner">
-        <span className="eyebrow">{HOTEL_TAGLINE.toUpperCase()}</span>
-        <h1>
-          A little grandeur,
-          <br /> a warmer welcome.
-        </h1>
-        <p>Premium rooms, a rooftop swimming pool and a banquet hall under one warmly lit roof.</p>
-        <div className="btns">
-          <Link className="btn btn-solid" href="/book" data-reserve-cta>
-            Request a reservation
-          </Link>
-          <a className="btn btn-ghost" href="#rooms">
-            See the rooms
-          </a>
+    <section className="hero night" aria-labelledby="hero-title">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="hero-place">Sarnath, Varanasi</p>
+          <h1 id="hero-title">A warmer welcome in Sarnath.</h1>
+          <p className="hero-lede">{listed(offer)}.</p>
+          {facts.length > 0 && (
+            <dl className="hero-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd className="num">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="hero-tagline">{HOTEL_TAGLINE}</p>
         </div>
+        <figure className="hero-photo photo">
+          <Image
+            src={PHOTOS.exterior.src}
+            alt="Hotel Ganga Imperial at night, its name lit in brass letters above the entrance"
+            fill
+            sizes="(max-width:900px) 100vw, 58vw"
+            preload
+            loading="eager"
+          />
+        </figure>
       </div>
-      <ul className="hero-facts" aria-label="At a glance">
-        <li>
-          <a href="#rooms">
-            <strong>{from ? `Rooms from ${from} a night` : "Rooms and suites"}</strong>
-            <span>{from ? "Indicative rate, before taxes" : "Rates on request"}</span>
-          </a>
-        </li>
-        <li>
-          <a href="#amenities">
-            <strong>Rooftop swimming pool</strong>
-            <span>Plus a spa, gym and club lounge</span>
-          </a>
-        </li>
-        <li>
-          <a href="#events">
-            <strong>Banquet halls for up to 300</strong>
-            <span>Weddings, receptions and functions</span>
-          </a>
-        </li>
-      </ul>
+      <div className="wrap hero-bar">
+        <StayBar />
+        <Link className="text-link hero-rooms-link" href="/rooms">
+          See the rooms
+        </Link>
+      </div>
     </section>
   );
 }

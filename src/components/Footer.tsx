@@ -1,115 +1,146 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { SITE_CONFIG } from "@/lib/config";
-import { telHref, whatsappHref } from "@/lib/contact";
+import { SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
+import { getSettings } from "@/lib/db";
+import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/Icon";
 
 const NAME = "Ganga Imperial";
 
-const EXPLORE = [
-  { href: "/rooms", label: "Rooms & suites" },
-  { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Celebrations" },
-  { href: "/guest-information", label: "Guest information" },
+const STAY = [
+  { href: "/rooms", label: "Rooms and suites" },
+  { href: "/dining", label: "Re-Treat restaurant and bar" },
+  { href: "/celebrations", label: "Weddings and events" },
+  { href: "/celebrations/packages", label: "Banquet packages" },
+];
+const HELP = [
+  { href: "/guest-information", label: "Policies and FAQs" },
+  { href: "/track", label: "Track a request" },
+  { href: "/contact", label: "Contact and directions" },
+  { href: "/privacy", label: "Privacy notice" },
 ];
 
-// The hotel's name rendered letter by letter so it can rise into place and ripple on hover.
+// The hotel's name rendered letter by letter so it can ripple like the river on hover.
 function Letters() {
   return NAME.split("").map((ch, i) => (
     <span key={i} style={{ "--i": i } as CSSProperties}>
-      {ch === " " ? " " : ch}
+      {/* A plain space collapses inside an inline-block, so the gap between the words is a no-break space. */}
+      {ch === " " ? "\u00a0" : ch}
     </span>
   ));
 }
 
-// Shared by the home page and every interior page.
-// Only configured contact details are shown. Missing ones are listed in the admin launch checklist.
-export default function Footer() {
+/**
+ * Shared by every guest page but /book. Only configured contact details and approved times are shown; missing
+ * ones are listed in the admin launch checklist instead.
+ */
+export default async function Footer() {
+  const settings = await getSettings();
   const c = SITE_CONFIG.contact;
-  const tel = telHref(c.phone),
-    whatsapp = whatsappHref(c.whatsapp);
-  // The main number, then any other reservations numbers (each once).
+  const whatsapp = whatsappHref(c.whatsapp);
+  // The main number first (calls and WhatsApp), then the other reservations numbers, each once.
   const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
-  const anyContact = c.address || tel || c.email || whatsapp;
+  const hours = (
+    [
+      ["Check-in", settings.checkIn],
+      ["Check-out", settings.checkOut],
+      [RESTAURANT_NAME + " restaurant", settings.restaurantHours],
+      ["Bar", settings.barHours],
+    ] as const
+  ).filter(([, value]) => value.trim());
   return (
-    <footer className="site-footer" id="enquire">
-      <div className="wrap footer-top">
-        <div className="footer-invite">
-          <h2>A stay to look forward to.</h2>
-          <p>
-            Share your dates or celebration plans. The hotel will reply to confirm availability and the details of your
-            request.
-          </p>
-          <Link className="btn btn-solid" href="/book" data-reserve-cta>
-            Request a reservation
-          </Link>
-        </div>
+    <footer className="site-footer night">
+      <div className="wrap footer-invite">
+        <h2>A stay to look forward to.</h2>
+        <p>
+          Share your dates or celebration plans and the hotel replies to confirm the details. {REQUEST_COPY.noPayment}
+        </p>
+        <Link className="btn btn-solid" href="/book">
+          Request a stay
+        </Link>
+      </div>
 
-        <nav className="footer-col" aria-label="Explore the hotel">
-          <h3>Explore</h3>
+      <div className="wrap footer-columns">
+        <nav aria-label="Stay with us">
+          <h3>Stay</h3>
           <ul>
-            {EXPLORE.map(link => (
+            {STAY.map(link => (
               <li key={link.href}>
-                <Link className="footer-link" href={link.href}>
-                  {link.label}
-                </Link>
+                <Link href={link.href}>{link.label}</Link>
               </li>
             ))}
           </ul>
         </nav>
-
-        <div className="footer-col">
-          <h3>Reach the hotel</h3>
+        <nav aria-label="Help">
+          <h3>Help</h3>
+          <ul>
+            {HELP.map(link => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h3>Reach us</h3>
           {c.address && <address>{c.address}</address>}
           <ul>
             {phones.map(phone => (
               <li key={phone}>
-                <a className="footer-link" href={telHref(phone)}>
-                  {phone}
+                <a href={telHref(phone)}>
+                  <Icon name="phone" position="start" />
+                  <span className="num">{phone}</span>
+                  {whatsapp && sameNumber(phone, c.whatsapp) && (
+                    <span className="footer-aside"> calls and WhatsApp</span>
+                  )}
                 </a>
               </li>
             ))}
-            {c.email && (
+            {whatsapp && (
               <li>
-                <a className="footer-link" href={"mailto:" + c.email}>
-                  {c.email}
+                <a href={whatsapp} target="_blank" rel="noreferrer">
+                  <Icon name="chat" position="start" />
+                  Chat on WhatsApp
+                  <NewTabNote />
                 </a>
               </li>
             )}
-            {whatsapp && (
+            {c.email && (
               <li>
-                <a className="footer-link" href={whatsapp} target="_blank" rel="noreferrer">
-                  Chat on WhatsApp <Icon name="external" position="end" />
-                  <NewTabNote />
+                <a href={"mailto:" + c.email}>
+                  <Icon name="mail" position="start" />
+                  {c.email}
                 </a>
               </li>
             )}
             {c.mapEmbedUrl && (
               <li>
-                <a className="footer-link" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                  Get directions <Icon name="external" position="end" />
+                <a href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                  <Icon name="pin" position="start" />
+                  Get directions
                   <NewTabNote />
                 </a>
               </li>
             )}
-            <li>
-              <Link className="footer-link" href="/contact">
-                Contact page
-              </Link>
-            </li>
           </ul>
-          {!anyContact && <p>Send a reservation request and the hotel will reply by phone or email.</p>}
-          <p className="small-note">
-            GM: Dinesh Ji · Powered by{" "}
-            <a href="https://atlas-tours-yashu0101s-projects.vercel.app" target="_blank" rel="noopener">
-              Atlas Tour &amp; Travels
-            </a>{" "}
-            (Est. 1983)
-          </p>
         </div>
+        {hours.length > 0 && (
+          <div>
+            <h3>Hours</h3>
+            <dl className="footer-hours">
+              {hours.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd className="num">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
       </div>
 
-      {/* The name rises out of the river and leaves a reflection on the water below. */}
+      {/* The name and its reflection on the river: the site's one decorative flourish. */}
       <div className="footer-river" aria-hidden="true">
         <div className="wrap">
           <p className="footer-mark">
@@ -122,22 +153,13 @@ export default function Footer() {
       </div>
 
       <div className="wrap footer-base">
-        <span>© {new Date().getFullYear()} Hotel Ganga Imperial</span>
-        <p className="small-note">
-          Check-in and check-out times are on the <Link href="/guest-information">guest information</Link> page;
-          cancellation terms and payment conditions come with your reservation quote.
+        <p>
+          © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
         </p>
-        <nav aria-label="Guest information">
-          <Link className="footer-link" href="/track">
-            Track a request
-          </Link>
-          <Link className="footer-link" href="/guest-information">
-            Policies & FAQs
-          </Link>
-          <Link className="footer-link" href="/privacy">
-            Privacy
-          </Link>
-        </nav>
+        <p>
+          Rates are indicative and before GST. Cancellation and payment terms come with the hotel&apos;s reply to your
+          request.
+        </p>
       </div>
     </footer>
   );

@@ -214,14 +214,6 @@ export interface SiteConfig {
     mapEmbedUrl: string;
   };
   rooms: Room[];
-  venue: {
-    enabled: boolean;
-    name: string;
-    tagline: string;
-    description: string;
-    logo: string;
-    image: string;
-  };
 }
 
 /**

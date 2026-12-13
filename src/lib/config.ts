@@ -57,7 +57,8 @@ export const SITE_CONFIG: SiteConfig = {
       previousSlugs: ["premium-room"],
       name: "Superior Room",
       text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
-      image: "/images/image-49.jpeg",
+      // Its own photo: the Deluxe Room's must never be shown for a second room type.
+      image: "/images/image-52.jpeg",
       rate: "\u20B96,000/night",
       doubleRate: "\u20B96,500/night",
       sample: true,
@@ -90,25 +91,7 @@ export const SITE_CONFIG: SiteConfig = {
       services: ["Kids\u2019 welcome kit", "Family breakfast"],
     },
   ],
-  venue: {
-    enabled: false,
-    name: "",
-    tagline: "",
-    description: "",
-    logo: "",
-    image: "",
-  },
 };
-
-export const NAV_ITEMS = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#rooms", label: "Rooms" },
-  { href: "#amenities", label: "Amenities" },
-  { href: "#events", label: "Banquet" },
-  { href: "#dining", label: "Dining" },
-  { href: "#gallery", label: "Gallery" },
-];
 
 export type Photo = { src: string; caption: string; sample: boolean };
 
@@ -123,8 +106,6 @@ export const PHOTOS = {
   // to 4:3 from the top so the tour and gallery frames keep everyone's head in view.
   frontDesk: { src: "/images/front-desk.jpeg", caption: "Our front desk team", sample: false },
   lobby: { src: "/images/image-14.jpeg", caption: "Lobby lounge with marble details", sample: true },
-  guestRoom: { src: "/images/image-49.jpeg", caption: "Guest room with seating area", sample: true },
-  roomDetail: { src: "/images/image-52.jpeg", caption: "Guest room interior detail", sample: true },
   pool: { src: "/images/image-23.jpeg", caption: "Rooftop swimming pool", sample: true },
   banquet: { src: "/images/image-48.jpeg", caption: "Banquet hall", sample: true },
   lounge: { src: "/images/image-51.jpeg", caption: "Dining and lounge area", sample: true },
@@ -229,39 +210,26 @@ export const DEFAULT_TEAM: TeamMember[] = [
   },
 ];
 
-export const GALLERY_IMAGES: Photo[] = [
-  PHOTOS.exterior,
-  PHOTOS.frontDesk,
-  PHOTOS.guestRoom,
-  PHOTOS.roomDetail,
-  PHOTOS.pool,
-  PHOTOS.banquet,
-  PHOTOS.lounge,
-  PHOTOS.spa,
-  // Not PHOTOS.gym: its only source is 522×108 and looks blurry at gallery size.
-  PHOTOS.tableTennis,
-];
+/**
+ * The home page gallery. It stays hidden until it holds at least GALLERY_MINIMUM real photos (the research found a
+ * gallery of samples repeating the facilities hurts more than it helps); add the hotel's photos here as they arrive.
+ */
+export const GALLERY_IMAGES: Photo[] = [PHOTOS.exterior, PHOTOS.frontDesk];
+export const GALLERY_MINIMUM = 8;
 
-export const EXPERIENCE_STEPS = [
-  {
-    title: "A welcome that glows",
-    description:
-      "Our front desk team welcomes you into warm interiors, marble details and spaces made for slowing down.",
-    photo: PHOTOS.frontDesk,
-  },
-  {
-    title: "Your own quiet retreat",
-    description: "Discover welcoming guest rooms, soft lighting and a little space to make yourself at home.",
-    photo: PHOTOS.guestRoom,
-  },
-  {
-    title: "Above the everyday",
-    description: "Take a moment by the rooftop swimming pool, with the city stretching out beyond.",
-    photo: PHOTOS.pool,
-  },
-  {
-    title: "Room for celebration",
-    description: "Bring your people together in a chandelier-lit banquet hall for life's special occasions.",
-    photo: PHOTOS.banquet,
-  },
-];
+/**
+ * Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the
+ * straight-line distance × ~1.3, the ratio of the 8.7 km road distance to Varanasi Junction (November 2026). These are
+ * the developer's estimates, not the hotel's checked figures, so pages present them as approximate.
+ */
+export const LANDMARKS = [
+  { name: "Dhamek Stupa, Sarnath", distance: "4 km" },
+  { name: "Kashi Vishwanath Temple", distance: "8 km" },
+  { name: "Varanasi Junction railway station", distance: "9 km" },
+  { name: "Dashashwamedh Ghat", distance: "9 km" },
+  { name: "Banaras Hindu University", distance: "13 km" },
+  { name: "Lal Bahadur Shastri Airport", distance: "26 km" },
+] as const;
+
+/** The UNESCO decision inscribing the "Ancient Buddhist Site, Sarnath, Varanasi" (25 July 2026). */
+export const UNESCO_SARNATH_URL = "https://whc.unesco.org/en/decisions/9171";

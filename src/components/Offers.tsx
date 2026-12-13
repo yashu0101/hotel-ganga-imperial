@@ -4,7 +4,7 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kol
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-/** The offer's conditions in words, e.g. "Arrive at least 30 days after booking · Stay at least 2 nights". */
+/** The offer's conditions in words, e.g. ["Arrive at least 30 days after booking", "Stay at least 2 nights"]. */
 export function offerConditions(o: Pick<Offer, "minAdvanceDays" | "minNights">) {
   return [
     o.minAdvanceDays ? `Arrive at least ${o.minAdvanceDays} days after booking` : "",
@@ -18,48 +18,59 @@ export function currentOffers(offers: Offer[]) {
   return offers.filter(o => o.active && (!o.validFrom || o.validFrom <= now) && (!o.validTo || o.validTo >= now));
 }
 
+function validity(o: Offer) {
+  if (o.validFrom && o.validTo) return `Valid ${formatDate(o.validFrom)} to ${formatDate(o.validTo)}`;
+  if (o.validFrom) return `From ${formatDate(o.validFrom)}`;
+  if (o.validTo) return `Until ${formatDate(o.validTo)}`;
+  return "";
+}
+
+/**
+ * Home page, second section, only while an offer is current. Each card states its validity and conditions; the
+ * hotel checks them and applies the offer when it confirms the rate, so nothing here promises the discount.
+ */
 export default function Offers({ offers }: { offers: Offer[] }) {
   const visible = currentOffers(offers);
   if (visible.length === 0) return null;
   return (
-    <section className="offers-sec" id="offers">
+    <section className="section offers" id="offers" aria-labelledby="offers-heading">
       <div className="wrap">
-        <div className="head">
-          <h2>Special Offers</h2>
-          <p>Take advantage of our current deals and packages.</p>
+        <div className="section-head">
+          <h2 id="offers-heading">Current offers</h2>
+          <p>The hotel checks each offer&apos;s dates and conditions and applies it when it confirms your rate.</p>
         </div>
-        <div className="offers-grid">
-          {visible.map(o => (
-            <div key={o.id} className="offer-card card-lift">
-              <div className="offer-badge float-badge">{o.discount}</div>
-              <h3>{o.title}</h3>
-              <p>{o.description}</p>
-              {(o.validFrom || o.validTo) && (
-                <div className="offer-valid">
-                  {o.validFrom && o.validTo
-                    ? `Valid ${formatDate(o.validFrom)} to ${formatDate(o.validTo)}`
-                    : o.validFrom
-                      ? `From ${formatDate(o.validFrom)}`
-                      : `Until ${formatDate(o.validTo)}`}
-                </div>
-              )}
-              {offerConditions(o).length > 0 && <p className="offer-valid">{offerConditions(o).join(" · ")}</p>}
-              {o.code && (
-                <p className="offer-code">
-                  Use code <strong>{o.code}</strong> when you send your request
-                </p>
-              )}
-              <a
-                className="btn btn-solid"
-                href={
-                  "/book?offer=" + encodeURIComponent(o.title) + (o.code ? "&code=" + encodeURIComponent(o.code) : "")
-                }
-              >
-                Request this offer
-              </a>
-            </div>
-          ))}
-        </div>
+        <ul className="offer-list">
+          {visible.map(o => {
+            const conditions = [validity(o), ...offerConditions(o)].filter(Boolean);
+            return (
+              <li key={o.id} className="offer-card">
+                <p className="offer-discount">{o.discount}</p>
+                <h3>{o.title}</h3>
+                <p>{o.description}</p>
+                {conditions.length > 0 && (
+                  <ul className="offer-conditions">
+                    {conditions.map(c => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                )}
+                {o.code && (
+                  <p className="offer-code">
+                    Code <strong className="num">{o.code}</strong>
+                  </p>
+                )}
+                <a
+                  className="btn btn-line"
+                  href={
+                    "/book?offer=" + encodeURIComponent(o.title) + (o.code ? "&code=" + encodeURIComponent(o.code) : "")
+                  }
+                >
+                  Request this offer<span className="sr-only">: {o.title}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

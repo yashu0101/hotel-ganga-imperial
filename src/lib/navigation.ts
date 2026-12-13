@@ -1,0 +1,16 @@
+import type { ReserveAction } from "./types";
+
+/**
+ * The site's one menu, the same on every guest page. Each item is marked current on its page and the pages under it.
+ * Kept out of Header.tsx (a client component) so server pages can read these values: an import from a "use client"
+ * file is only a reference on the server.
+ */
+export const NAV_LINKS = [
+  { href: "/rooms", label: "Rooms" },
+  { href: "/dining", label: "Dining" },
+  { href: "/celebrations", label: "Weddings & events" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
+/** What the navbar's button and the phone bar open on pages that aren't about dining or a celebration. */
+export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a stay" };

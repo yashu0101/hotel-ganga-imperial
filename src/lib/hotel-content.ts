@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: HotelSettings = {
   privacyContactEmail: "reservation.hgi1@gmail.com",
   retentionMonths: 12,
   providers: ["Vercel (website hosting)", "Neon (database that stores reservation requests)"],
-  privacyLastUpdated: "10 December 2026",
+  privacyLastUpdated: "13 December 2026",
 };
 
 // Room facts and inclusions are stored with each room and edited in the admin (Room Types).

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hotelDate, skipWelcome, uniqueGuest } from "./helpers";
+import { hotelDate, uniqueGuest } from "./helpers";
 
 /** Counts reservation requests the page sends, so a test can show that nothing was sent. */
 function countBookRequests(page: Page) {
@@ -11,7 +11,6 @@ function countBookRequests(page: Page) {
 }
 
 async function openForm(page: Page) {
-  await skipWelcome(page);
   await page.goto("/book");
   await expect(page.getByRole("heading", { level: 1, name: "Plan your stay" })).toBeVisible();
   // The submit button is enabled once the latest rooms and packages have loaded.
@@ -52,7 +51,6 @@ test("a guest sends a room request and gets a pending receipt with a reference",
 });
 
 test("the estimate charges the single or double rate by how many guests share each room", async ({ page }) => {
-  await skipWelcome(page);
   // An old link: the Premium Room is now the Superior Room.
   await page.goto("/book?room=premium-room");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
@@ -160,7 +158,6 @@ test("check-out cannot be the arrival day", async ({ page }) => {
   await page.locator("#arrival").fill(hotelDate(60));
   await expect(page.locator("#departure")).toHaveAttribute("min", hotelDate(61));
 
-  await skipWelcome(page);
   await page.goto("/book?type=banquet");
   await expect(page.getByRole("heading", { level: 1, name: "Plan your celebration" })).toBeVisible();
   await page.locator("#arrival").fill(hotelDate(60));
@@ -195,7 +192,6 @@ test("banquet link opens the celebration form before scripts run", async ({ brow
 });
 
 test("dining request is sent", async ({ page }) => {
-  await skipWelcome(page);
   await page.goto("/book?type=dining");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   await expect(page.getByText("A table or a group meal (up to 20 guests)")).toBeVisible();
@@ -208,7 +204,6 @@ test("dining request is sent", async ({ page }) => {
 });
 
 test("package link pre-selects the package and sends", async ({ page }) => {
-  await skipWelcome(page);
   await page.goto("/book?type=banquet&package=Banquet%20-%20Gold%20Package");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   await expect(page.locator('input[name="packageChoice"][value="Banquet - Gold Package"]')).toBeChecked();
