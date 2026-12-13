@@ -6,7 +6,11 @@ import InteriorShell from "@/components/InteriorShell";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import ContactActions from "@/components/ContactActions";
 import { FACILITIES } from "@/components/Facilities";
+import { IntroFrame, PageCrumbs, pageTitleClass } from "@/components/PageIntro";
 import { RoomCard, RoomRate, roomImageLabel } from "@/components/Rooms";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/section";
 import { getRooms, getSettings } from "@/lib/db";
 import { roomFacts } from "@/lib/hotel-content";
 import { REQUEST_COPY, replyPromise } from "@/lib/request-copy";
@@ -37,6 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** "A, B and C". */
 const listed = (items: readonly string[]) =>
   items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+
+// Section headings, ruled bullet lists and label/value rows. The hall pages (celebrations/halls/[slug]) use the
+// same heading and bullet classes: keep them in step.
+const sectionHeading = "mb-4 text-2xl";
+/** An item of a ruled bullet list: a line under each, the text hanging beside a small diamond. */
+const bulletItem =
+  "grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 border-b py-2 break-inside-avoid before:size-1.25 before:-translate-y-[0.2em] before:rotate-45 before:bg-brand before:content-['']";
+const factRow =
+  "grid grid-cols-[minmax(7rem,11rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1";
 
 export default async function RoomDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -70,23 +83,14 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
           { name: room.name, path: "/rooms/" + room.slug },
         ]}
       />
-      <div className="wrap room-detail">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li>
-              <Link href="/">Home</Link>
-            </li>
-            <li>
-              <Link href="/rooms">Rooms</Link>
-            </li>
-            <li aria-current="page">{room.name}</li>
-          </ol>
-        </nav>
+      <IntroFrame>
+        <PageCrumbs title={room.name} crumbs={[{ name: "Rooms", href: "/rooms" }]} />
 
-        <div className="room-detail-grid">
-          <figure className="room-detail-photo">
-            {/* The chip sits on the photo itself, so it never covers the caption when that moves below on phones. */}
-            <div className="photo">
+        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
+          {/* `room-detail-photo` is a test hook. */}
+          <figure className="room-detail-photo relative m-0">
+            {/* The label sits on the photo itself, so it never covers the caption when that moves below on phones. */}
+            <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-band">
               <Image
                 src={room.image}
                 alt={room.sample ? "Representative imagery for " + room.name : room.name}
@@ -95,55 +99,86 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                 sizes="(max-width:900px) 100vw, 58vw"
                 preload
                 loading="eager"
+                className="size-full object-cover"
               />
-              {label && <span className="chip">{label}</span>}
+              {label && (
+                <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+                  {label}
+                </Badge>
+              )}
             </div>
-            {room.sample && <figcaption>Your room&apos;s layout and furnishings may differ.</figcaption>}
+            {room.sample && (
+              // The same overlay label as the one on the left, wrapping when the photo is narrow; on phones a plain
+              // caption under the photo.
+              <Badge
+                asChild
+                variant="overlay"
+                className="absolute right-3 bottom-3 z-1 max-w-1/2 justify-end text-right whitespace-normal max-sm:static max-sm:mt-2 max-sm:max-w-none max-sm:justify-start max-sm:bg-transparent max-sm:p-0 max-sm:text-left max-sm:font-normal max-sm:text-muted-foreground"
+              >
+                <figcaption>Your room&apos;s layout and furnishings may differ.</figcaption>
+              </Badge>
+            )}
           </figure>
 
-          <div className="room-summary">
-            <h1>{room.name}</h1>
-            <p className="room-summary-text">{room.text}</p>
+          <div className="grid content-start gap-4">
+            <h1 className={pageTitleClass}>{room.name}</h1>
+            <p className="m-0 text-base text-muted-foreground">{room.text}</p>
             {chips.length > 0 && (
-              <ul className="fact-chips" aria-label="Room facts">
+              <ul className="flex list-none flex-wrap gap-2" aria-label="Room facts">
                 {chips.map(chip => (
-                  <li key={chip}>{chip}</li>
+                  <Badge asChild variant="fact" key={chip}>
+                    <li>{chip}</li>
+                  </Badge>
                 ))}
               </ul>
             )}
-            <RoomRate room={room} className="room-rate room-summary-rate" />
-            <div className="actions">
-              <Link className="btn btn-solid" href={reserve.href} data-reserve-cta>
-                Request this room
-              </Link>
+            <RoomRate room={room} className="border-t pt-4 text-xl" />
+            {/* One group: the request button on its own line, then Call and WhatsApp; all full width on phones. */}
+            <div className="flex flex-col items-start gap-3 max-sm:items-stretch">
+              <Button asChild>
+                <Link href={reserve.href} data-reserve-cta>
+                  Request this room
+                </Link>
+              </Button>
+              <ContactActions message={`Hello, I'd like to ask about the ${room.name}.`} />
             </div>
-            <ContactActions message={`Hello, I'd like to ask about the ${room.name}.`} />
-            <p className="note">
+            <p className="m-0 text-sm text-muted-foreground">
               {REQUEST_COPY.notHeld}
               {reply && " " + reply + "."}
             </p>
           </div>
         </div>
+      </IntroFrame>
 
+      <Container className="flex flex-col gap-16 pt-12 pb-section max-md:gap-12">
         {included.length > 0 && (
-          <section className="room-section" id="included" aria-labelledby="included-heading">
-            <h2 id="included-heading">In the room</h2>
-            <ul className="included-list">
+          // Reading-width sections stop at 896px (they were 880px); "Other rooms" uses the full page width.
+          <section className="max-w-4xl" id="included" aria-labelledby="included-heading">
+            <h2 id="included-heading" className={sectionHeading}>
+              In the room
+            </h2>
+            <ul className="list-none gap-x-6 sm:columns-2">
               {included.map((item, i) => (
-                <li key={i + "-" + item}>{item}</li>
+                <li key={i + "-" + item} className={bulletItem}>
+                  {item}
+                </li>
               ))}
             </ul>
-            <p className="note">Your quote confirms what&apos;s included for your dates and rate.</p>
+            <p className="mt-4 mb-0 text-sm text-muted-foreground">
+              Your quote confirms what&apos;s included for your dates and rate.
+            </p>
           </section>
         )}
 
         {facts.length > 0 && (
-          <section className="room-section" aria-labelledby="facts-heading">
-            <h2 id="facts-heading">Room facts</h2>
-            <dl className="fact-grid">
+          <section className="max-w-4xl" aria-labelledby="facts-heading">
+            <h2 id="facts-heading" className={sectionHeading}>
+              Room facts
+            </h2>
+            <dl className="border-t">
               {facts.map(([factLabel, value]) => (
-                <div key={factLabel}>
-                  <dt>{factLabel}</dt>
+                <div key={factLabel} className={factRow}>
+                  <dt className="font-bold text-muted-foreground">{factLabel}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}
@@ -151,42 +186,49 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
           </section>
         )}
 
-        <section className="room-section" aria-labelledby="hotel-heading">
-          <h2 id="hotel-heading">Around the hotel</h2>
-          <p>
+        <section className="max-w-4xl" aria-labelledby="hotel-heading">
+          <h2 id="hotel-heading" className={sectionHeading}>
+            Around the hotel
+          </h2>
+          <p className="mb-0">
             The hotel has a {listed(FACILITIES.map(f => f.label[0].toLowerCase() + f.label.slice(1)))}.{" "}
             <Link href="/#facilities">See the facilities</Link>
           </p>
         </section>
 
         {policies.length > 0 && (
-          <section className="room-section" aria-labelledby="policies-heading">
-            <h2 id="policies-heading">Good to know</h2>
-            <dl className="policy-list">
+          <section className="max-w-4xl" aria-labelledby="policies-heading">
+            <h2 id="policies-heading" className={sectionHeading}>
+              Good to know
+            </h2>
+            <dl className="border-t">
               {policies.map(([policy, value]) => (
-                <div key={policy}>
-                  <dt>{policy}</dt>
+                <div key={policy} className={factRow}>
+                  <dt className="font-bold text-muted-foreground">{policy}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}
             </dl>
-            <Link className="text-link" href="/guest-information">
-              All policies and FAQs
-            </Link>
+            <Button asChild variant="link" className="mt-4">
+              <Link href="/guest-information">All policies and FAQs</Link>
+            </Button>
           </section>
         )}
 
         {others.length > 0 && (
-          <section className="room-section" aria-labelledby="others-heading">
-            <h2 id="others-heading">Other rooms</h2>
-            <div className="other-rooms">
+          <section aria-labelledby="others-heading">
+            <h2 id="others-heading" className={sectionHeading}>
+              Other rooms
+            </h2>
+            {/* Three across from 601px, so no card is left alone on a row. */}
+            <div className="grid gap-6 sm:grid-cols-3">
               {others.map(r => (
                 <RoomCard key={r.slug} room={r} compact />
               ))}
             </div>
           </section>
         )}
-      </div>
+      </Container>
     </InteriorShell>
   );
 }

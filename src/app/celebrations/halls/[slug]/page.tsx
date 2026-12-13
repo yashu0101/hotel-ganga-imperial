@@ -5,6 +5,10 @@ import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import Icon from "@/components/Icon";
+import { IntroFrame, PageCrumbs, pageTitleClass } from "@/components/PageIntro";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/section";
 import { getHallBySlug, getHalls } from "@/lib/db";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref } from "@/lib/contact";
@@ -30,6 +34,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ...canonical("/celebrations/halls/" + slug),
   };
 }
+
+// The same section headings and ruled bullet lists as the room pages (src/app/rooms/[slug]/page.tsx).
+const sectionHeading = "mb-4 text-2xl";
+/** An item of a ruled bullet list: a line under each, the text hanging beside a small diamond. */
+const bulletItem =
+  "grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 border-b py-2 break-inside-avoid before:size-1.25 before:-translate-y-[0.2em] before:rotate-45 before:bg-brand before:content-['']";
 
 export default async function HallDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -60,70 +70,77 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
           { name: hall.name, path: "/celebrations/halls/" + hall.slug },
         ]}
       />
-      <div className="wrap room-detail">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li>
-              <Link href="/">Home</Link>
-            </li>
-            <li>
-              <Link href="/celebrations">Weddings and events</Link>
-            </li>
-            <li aria-current="page">{hall.name}</li>
-          </ol>
-        </nav>
+      <IntroFrame>
+        <PageCrumbs title={hall.name} crumbs={[{ name: "Weddings and events", href: "/celebrations" }]} />
 
-        <div className="hall-detail-grid">
-          <div className="room-summary">
-            <h1>{hall.name}</h1>
-            {hall.description && <p className="room-summary-text">{hall.description}</p>}
+        <div className="grid items-start gap-8 sm:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
+          <div className="grid max-w-measure content-start gap-4">
+            <h1 className={pageTitleClass}>{hall.name}</h1>
+            {hall.description && <p className="m-0 text-base text-muted-foreground">{hall.description}</p>}
             {facts.length > 0 && (
-              <dl className="hall-facts">
+              <dl className="flex flex-wrap gap-x-8 gap-y-3">
                 {facts.map(([label, value]) => (
                   <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd className="font-bold">{value}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            <div className="actions">
-              <Link className="btn btn-solid" href={reserve.href} data-reserve-cta>
-                Enquire about this hall
-              </Link>
+            {/* Side by side; stacked at full width on phones. */}
+            <div className="flex flex-wrap gap-x-6 gap-y-3 max-sm:flex-col">
+              <Button asChild>
+                <Link href={reserve.href} data-reserve-cta>
+                  Enquire about this hall
+                </Link>
+              </Button>
               {tel && (
-                <a className="btn btn-line" href={tel}>
-                  <Icon name="phone" position="start" />
-                  Call the hotel
-                </a>
+                <Button asChild variant="outline">
+                  <a href={tel}>
+                    <Icon name="phone" />
+                    Call the hotel
+                  </a>
+                </Button>
               )}
             </div>
-            <p className="note">
+            <p className="m-0 text-sm text-muted-foreground">
               Capacity, layout and availability for your date are confirmed in the hotel&apos;s reply.
             </p>
           </div>
-          <figure className="intro-photo photo">
+          {/* The photo's own size (380px) at most: beside the summary from 601px (240px on tablets), above it on phones. */}
+          <figure className="relative m-0 w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95">
             <Image
               src={hall.image}
               alt={hall.sample ? "Representative imagery for the " + hall.name : hall.name}
               width={380}
               height={285}
-              sizes="380px"
+              sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"
               preload
               loading="eager"
+              className="h-auto w-full"
             />
-            {hall.sample && <span className="chip">Representative photo</span>}
+            {hall.sample && (
+              <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+                Representative photo
+              </Badge>
+            )}
           </figure>
         </div>
+      </IntroFrame>
 
+      <Container className="flex flex-col gap-16 pt-12 pb-section max-md:gap-12">
         {lists.length > 0 && (
-          <div className="room-section hall-lists">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-8">
             {lists.map(([title, items], i) => (
               <section key={title} aria-labelledby={"hall-list-" + i}>
-                <h2 id={"hall-list-" + i}>{title}</h2>
-                <ul className="included-list">
+                <h2 id={"hall-list-" + i} className="mb-4 text-lg">
+                  {title}
+                </h2>
+                <ul className="list-none">
                   {items.map((item, j) => (
-                    <li key={j + "-" + item}>{item}</li>
+                    <li key={j + "-" + item} className={bulletItem}>
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -131,25 +148,33 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
           </div>
         )}
 
-        <section className="room-section" aria-labelledby="more-heading">
-          <h2 id="more-heading">{others.length ? "Other halls" : "Banquet packages"}</h2>
+        <section aria-labelledby="more-heading">
+          <h2 id="more-heading" className={sectionHeading}>
+            {others.length ? "Other halls" : "Banquet packages"}
+          </h2>
           {others.length > 0 && (
-            <ul className="hall-list">
+            // The full page width, like the lists above it.
+            <ul className="mb-6 list-none border-t">
               {others.map(h => (
                 <li key={h.id}>
-                  <Link href={"/celebrations/halls/" + h.slug}>
-                    <span className="hall-list-name">{h.name}</span>
-                    {h.capacity && <span className="hall-list-facts">{h.capacity}</span>}
+                  <Link
+                    href={"/celebrations/halls/" + h.slug}
+                    className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
+                  >
+                    <span className="font-heading text-xl leading-[1.2] decoration-1 underline-offset-[0.15em] group-hover:underline">
+                      {h.name}
+                    </span>
+                    {h.capacity && <span className="text-sm text-muted-foreground">{h.capacity}</span>}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          <Link className="text-link" href="/celebrations/packages">
-            Compare banquet packages
-          </Link>
+          <Button asChild variant="link">
+            <Link href="/celebrations/packages">Compare banquet packages</Link>
+          </Button>
         </section>
-      </div>
+      </Container>
     </InteriorShell>
   );
 }

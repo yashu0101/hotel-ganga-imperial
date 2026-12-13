@@ -1,12 +1,17 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import Rooms, { roomImageLabel } from "@/components/Rooms";
+import { Badge } from "@/components/ui/badge";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getRooms } from "@/lib/db";
 import { rateParts } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
+import type { Room } from "@/lib/types";
 
 export const revalidate = 300;
 export const metadata = {
@@ -23,6 +28,19 @@ const COMPARE_COLUMNS = [
   ["occupancy", "Occupancy"],
 ] as const;
 
+const RATE_HEADING = "Per night + GST";
+
+/** A room's rates, one per line, and its "Sample rate" label until the hotel approves the rate. */
+function CompareRate({ room }: { room: Room }) {
+  const rates = rateParts(room);
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {rates.length ? rates.map(part => <span key={part}>{part}</span>) : "On request"}
+      {room.sampleRate && <Badge variant="sample">Sample rate</Badge>}
+    </div>
+  );
+}
+
 export default async function RoomsPage() {
   const rooms = (await getRooms()).filter(r => !r.hidden);
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
@@ -37,55 +55,103 @@ export default async function RoomsPage() {
       <Rooms rooms={rooms} />
       {/* A comparison only helps once there is something to compare beyond the rate. */}
       {columns.length > 0 && (
-        <section className="section section-band compare" aria-labelledby="compare-heading">
-          <div className="wrap">
-            <div className="section-head">
+        <Section band aria-labelledby="compare-heading">
+          <Container>
+            <SectionHeader>
               <h2 id="compare-heading">Compare the rooms</h2>
-            </div>
-            <div className="table-scroll" tabIndex={0} role="region" aria-label="Room comparison table">
-              <table className="compare-table">
-                <caption className="sr-only">Rooms compared by approved facts and indicative nightly rate</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Room</th>
+            </SectionHeader>
+
+            {/* From 601px: a table. Cells wrap rather than scroll; the thumbnails join it from 901px. */}
+            <div className="rounded-sm border bg-card max-sm:hidden">
+              <Table className="border-collapse">
+                <TableCaption className="sr-only">
+                  Rooms compared by approved facts and indicative nightly rate
+                </TableCaption>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead scope="col" className="h-auto px-4 py-3 text-xs font-bold text-muted-foreground">
+                      Room
+                    </TableHead>
                     {columns.map(([key, label]) => (
-                      <th key={key} scope="col">
+                      <TableHead
+                        key={key}
+                        scope="col"
+                        className="h-auto px-4 py-3 text-xs font-bold whitespace-normal text-muted-foreground"
+                      >
                         {label}
-                      </th>
+                      </TableHead>
                     ))}
-                    <th scope="col">Per night + GST</th>
-                  </tr>
-                </thead>
-                <tbody>
+                    <TableHead scope="col" className="h-auto px-4 py-3 text-xs font-bold text-muted-foreground">
+                      {RATE_HEADING}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {rooms.map(r => {
                     const label = roomImageLabel(r);
-                    const rates = rateParts(r);
                     return (
-                      <tr key={r.slug}>
-                        <th scope="row">
-                          <Link href={"/rooms/" + r.slug} className="compare-room">
-                            <Image src={r.image} alt="" width={96} height={64} />
-                            <span>
-                              {r.name}
-                              {label && <span className="sample-label">{label}</span>}
-                            </span>
-                          </Link>
-                        </th>
+                      <TableRow key={r.slug}>
+                        <TableHead scope="row" className="h-auto px-4 py-3 whitespace-normal">
+                          <div className="flex items-center gap-3">
+                            <Image
+                              src={r.image}
+                              alt=""
+                              width={96}
+                              height={64}
+                              className="h-16 w-24 shrink-0 object-cover max-md:hidden"
+                            />
+                            <div className="grid justify-items-start gap-1">
+                              <Link href={"/rooms/" + r.slug} className="font-bold">
+                                {r.name}
+                              </Link>
+                              {/* The thumbnail's disclosure, shown with it. */}
+                              {label && (
+                                <Badge variant="sample" className="max-md:hidden">
+                                  {label}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </TableHead>
                         {columns.map(([key]) => (
-                          <td key={key}>{r[key]?.trim() || "Ask the hotel"}</td>
+                          <TableCell key={key} className="px-4 py-3 whitespace-normal">
+                            {r[key]?.trim() || "Ask the hotel"}
+                          </TableCell>
                         ))}
-                        <td className="num">
-                          {rates.length ? rates.map(part => <span key={part}>{part}</span>) : "On request"}
-                          {r.sampleRate && <span className="sample-label">Sample rate</span>}
-                        </td>
-                      </tr>
+                        <TableCell className="num px-4 py-3">
+                          <CompareRate room={r} />
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
-          </div>
-        </section>
+
+            {/* Up to 600px: one card per room, its facts as label and value rows. */}
+            <ul className="grid list-none gap-4 sm:hidden" aria-label="Room comparison">
+              {rooms.map(r => (
+                <li key={r.slug} className="rounded-sm border bg-card p-4">
+                  <h3 className="text-lg">
+                    <Link href={"/rooms/" + r.slug}>{r.name}</Link>
+                  </h3>
+                  <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+                    {columns.map(([key, label]) => (
+                      <Fragment key={key}>
+                        <dt className="font-bold text-muted-foreground">{label}</dt>
+                        <dd>{r[key]?.trim() || "Ask the hotel"}</dd>
+                      </Fragment>
+                    ))}
+                    <dt className="font-bold text-muted-foreground">{RATE_HEADING}</dt>
+                    <dd className="num">
+                      <CompareRate room={r} />
+                    </dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
       )}
     </InteriorShell>
   );
