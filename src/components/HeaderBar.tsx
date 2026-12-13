@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,7 @@ import Icon, { NewTabNote } from "@/components/Icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  clickOnlyHandlers,
   NavigationMenu,
   NavigationMenuContent,
   NavigationMenuItem,
@@ -20,12 +21,12 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
+import { REQUEST_COPY } from "@/lib/request-copy";
 import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu, type MenuHall, type MenuRoom } from "@/lib/navigation";
 import type { ReserveAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const WHATSAPP_TEXT = "Hello, I'd like to ask about a stay at Hotel Ganga Imperial.";
-const RATE_NOTE = "Indicative, per night, plus GST. The hotel confirms every request.";
 
 /** A top-level link styled like the dropdown triggers (Radix's link styles reset to the bar's). */
 const TOP_LINK = cn(
@@ -53,6 +54,7 @@ export default function HeaderBar({
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone);
   const whatsapp = whatsappHref(c.whatsapp, WHATSAPP_TEXT);
@@ -65,11 +67,12 @@ export default function HeaderBar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // The Sheet only exists up to 1100px: widening past that (a rotated tablet) closes it and gives the page back.
+  // The Sheet belongs to the folded bar: once its Menu button is hidden again (a wider window, a rotated tablet, a
+  // smaller font) it closes and gives the page back.
   useEffect(() => {
     if (!open) return;
     const onResize = () => {
-      if (window.innerWidth > 1100) setOpen(false);
+      if (!menuButton.current?.offsetParent) setOpen(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -100,7 +103,9 @@ export default function HeaderBar({
           </Link>
         </div>
 
-        <NavigationMenu aria-label="Main" className="h-full flex-none max-lg:hidden">
+        {/* The bar folds on its own width in rem (68.8125rem = 1101px at the default font), so a larger browser font
+            folds it sooner instead of pushing the request button off screen. */}
+        <NavigationMenu aria-label="Main" clickOnly className="h-full flex-none @max-[68.8125rem]:hidden">
           <NavigationMenuList className="gap-0">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
@@ -114,10 +119,12 @@ export default function HeaderBar({
                 <NavigationMenuItem key={link.href}>
                   {panel ? (
                     <>
-                      <NavigationMenuTrigger aria-current={isCurrent ? "page" : undefined}>
+                      <NavigationMenuTrigger {...clickOnlyHandlers} aria-current={isCurrent ? "page" : undefined}>
                         {link.label}
                       </NavigationMenuTrigger>
-                      <NavigationMenuContent className="p-0">{panel}</NavigationMenuContent>
+                      <NavigationMenuContent {...clickOnlyHandlers} className="p-0">
+                        {panel}
+                      </NavigationMenuContent>
                     </>
                   ) : (
                     <NavigationMenuLink asChild active={isCurrent} className={TOP_LINK}>
@@ -166,11 +173,11 @@ export default function HeaderBar({
             </>
           )}
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
+            <SheetTrigger asChild ref={menuButton}>
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink lg:hidden"
+                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink @min-[68.8125rem]:hidden"
               >
                 <span aria-hidden="true" className="h-2.5 w-[18px] border-y-2 border-current" />
                 Menu
@@ -212,6 +219,7 @@ function PhoneMenu({
   phone: string;
   whatsapp: string;
 }) {
+  const firstLink = useRef<HTMLAnchorElement>(null);
   const bigLink =
     "flex min-h-14 items-center font-heading text-2xl text-night-ink no-underline aria-[current=page]:text-marigold";
   return (
@@ -219,6 +227,11 @@ function PhoneMenu({
     <SheetContent
       side="right"
       aria-describedby={undefined}
+      // Radix would focus the first button (it skips links): start at the top of the menu instead.
+      onOpenAutoFocus={event => {
+        event.preventDefault();
+        firstLink.current?.focus();
+      }}
       className="night w-full gap-0 overflow-y-auto border-l border-night-line sm:max-w-[420px]"
     >
       <div className="flex h-header shrink-0 items-center gap-3 px-gutter">
@@ -230,6 +243,7 @@ function PhoneMenu({
           {NAV_LINKS.map(link => (
             <li key={link.href} className="border-b border-night-line">
               <Link
+                ref={link.href === NAV_LINKS[0].href ? firstLink : undefined}
                 href={link.href}
                 aria-current={current(link.href) ? "page" : undefined}
                 onClick={close}
@@ -337,7 +351,9 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
             </li>
           ))}
         </ul>
-        <p className="mt-auto border-t border-border px-3 pt-3 pb-1 text-xs text-muted-foreground">{RATE_NOTE}</p>
+        <p className="mt-auto border-t border-border px-3 pt-3 pb-1 text-xs text-muted-foreground">
+          {REQUEST_COPY.ratesNote}
+        </p>
       </div>
     </div>
   );

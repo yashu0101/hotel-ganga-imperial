@@ -4,13 +4,24 @@ import { cn } from "@/lib/utils";
 import { ChevronDownIcon } from "lucide-react";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 
+/** Cancels Radix's hover handling (it skips a handler whose event is default-prevented). */
+const preventHover = (event: React.PointerEvent) => event.preventDefault();
+/** Spread on each trigger and content of a `clickOnly` menu: pointing at them neither opens nor closes them. */
+const clickOnlyHandlers = { onPointerMove: preventHover, onPointerLeave: preventHover };
+
 function NavigationMenu({
   className,
   children,
   viewport = true,
+  clickOnly = false,
   ...props
 }: React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
   viewport?: boolean;
+  /**
+   * Open and close panels by click, Enter, Esc or a click outside only, never by pointing. Radix otherwise opens a
+   * panel on hover and then closes it on the click that follows.
+   */
+  clickOnly?: boolean;
 }) {
   return (
     <NavigationMenuPrimitive.Root
@@ -20,7 +31,7 @@ function NavigationMenu({
       {...props}
     >
       {children}
-      {viewport && <NavigationMenuViewport />}
+      {viewport && <NavigationMenuViewport {...(clickOnly ? clickOnlyHandlers : {})} />}
     </NavigationMenuPrimitive.Root>
   );
 }
@@ -131,6 +142,7 @@ function NavigationMenuIndicator({
 }
 
 export {
+  clickOnlyHandlers,
   NavigationMenu,
   NavigationMenuList,
   NavigationMenuItem,

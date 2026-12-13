@@ -40,6 +40,7 @@ test("the bar runs edge to edge: brand far left, request button far right, links
     [1440, "/", "Request a stay"],
     [1280, "/celebrations", "Plan your celebration"],
     [1101, "/celebrations", "Plan your celebration"],
+    [1101, "/celebrations/halls/fourth-floor-hall", "Enquire about this hall"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -66,7 +67,9 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
   const deluxe = menu(page).getByRole("link", { name: /Deluxe Room/ });
   await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
   await expect(deluxe).toContainText("from ₹5,000");
-  await expect(menu(page)).toContainText("Indicative, per night, plus GST. The hotel confirms every request.");
+  await expect(menu(page)).toContainText(
+    "Indicative rates per night, before GST. The hotel confirms your rate and room when it replies.",
+  );
 });
 
 test("the Weddings & events dropdown lists the halls, packages and the overview", async ({ page }) => {
@@ -88,6 +91,29 @@ test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveCount(0);
   await expect(trigger).toBeFocused();
+});
+
+test("a dropdown stays open when the mouse rests on it and then clicks", async ({ page }) => {
+  await page.goto("/");
+  const trigger = menu(page).getByRole("button", { name: "Rooms" });
+  await trigger.hover();
+  await page.waitForTimeout(500);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toBeVisible();
+});
+
+test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
+  for (const width of [1101, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/celebrations");
+    // The browser's "Large" font setting: everything sized in rem grows by a quarter.
+    await page.evaluate(() => (document.documentElement.style.fontSize = "20px"));
+    const cta = page.getByRole("banner").getByRole("link", { name: "Plan your celebration", exact: true });
+    const box = (await cta.boundingBox())!;
+    expect(box.x + box.width, `${width}px: button inside the screen`).toBeLessThanOrEqual(width - 20);
+    await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+  }
 });
 
 test("the links mark the current section, and the number is one tap away", async ({ page }) => {
@@ -167,6 +193,8 @@ test.describe("on a phone", () => {
     const dialog = page.getByRole("dialog", { name: "Menu" });
     const panel = dialog.getByRole("navigation", { name: "Main menu" });
     await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies & FAQs"]);
+    // Focus starts at the top of the menu, not on its last button.
+    await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toBeFocused();
     await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(panel.getByRole("link", { name: "Deluxe Room" })).toHaveAttribute("href", "/rooms/deluxe-room");
     await expect(dialog.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850293");
