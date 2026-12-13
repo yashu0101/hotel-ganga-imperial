@@ -18,7 +18,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "text-brand hover:bg-accent in-[.night]:hover:bg-periwinkle/12",
         destructive: "bg-destructive text-surface hover:bg-destructive/90",
-        link: "min-h-11 px-0 text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2",
+        link: "min-h-11 border-0 px-0 text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2",
       },
       size: {
         default: "min-h-12 px-6 py-3",
@@ -28,7 +28,7 @@ const buttonVariants = cva(
         "icon-sm": "size-10",
       },
     },
-    compoundVariants: [{ variant: "link", className: "px-0 py-0" }],
+    compoundVariants: [{ variant: "link", className: "min-h-11 px-0 py-0" }],
     defaultVariants: {
       variant: "default",
       size: "default",

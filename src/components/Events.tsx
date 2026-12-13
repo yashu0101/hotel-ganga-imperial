@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/Icon";
 import { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { whatsappHref } from "@/lib/contact";
 import { hallFacts } from "@/lib/hotel-content";
@@ -19,53 +22,79 @@ export default function Events({ halls }: { halls: Hall[] }) {
     "Hello, I'd like to ask about a wedding or event at Hotel Ganga Imperial.",
   );
   return (
-    <section className="section events night" id="events" aria-labelledby="events-heading">
-      <div className="wrap events-grid">
+    <Section
+      night
+      id="events"
+      aria-labelledby="events-heading"
+      // In the dark theme the page is the night colour too: a rule keeps this panel apart from Facilities.
+      className="theme-dark:border-t theme-dark:border-night-line"
+    >
+      <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
-          <div className="section-head">
+          <SectionHeader className="mb-8">
             <h2 id="events-heading">Weddings, receptions and family functions</h2>
             <p>
               {halls.length > 1 ? "Banquet halls" : "A banquet hall"} with in-house catering, and guest rooms for your
               family in the same building. Share your date and guest count, and the hotel replies with what&apos;s
               possible and a quote.
             </p>
-          </div>
+          </SectionHeader>
           {halls.length > 0 && (
-            <ul className="hall-list">
+            <ul className="mb-8 list-none border-t">
               {halls.map(hall => {
                 const facts = hallFacts(hall).map(([, value]) => value);
                 return (
                   <li key={hall.id}>
-                    <Link href={"/celebrations/halls/" + hall.slug}>
-                      <span className="hall-list-name">{hall.name}</span>
-                      {facts.length > 0 && <span className="hall-list-facts">{facts.join(", ")}</span>}
+                    <Link
+                      href={"/celebrations/halls/" + hall.slug}
+                      className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
+                    >
+                      <span className="font-heading text-xl leading-[1.2] decoration-1 underline-offset-[0.15em] group-hover:underline">
+                        {hall.name}
+                      </span>
+                      {facts.length > 0 && <span className="text-sm text-muted-foreground">{facts.join(", ")}</span>}
                     </Link>
                   </li>
                 );
               })}
             </ul>
           )}
-          <div className="actions">
-            <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href} data-reserve-cta>
-              {CELEBRATION_REQUEST.label}
-            </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild>
+              <Link href={CELEBRATION_REQUEST.href} data-reserve-cta>
+                {CELEBRATION_REQUEST.label}
+              </Link>
+            </Button>
             {whatsapp && (
-              <a className="btn btn-line" href={whatsapp} target="_blank" rel="noreferrer">
-                <Icon name="chat" position="start" />
-                Ask on WhatsApp
-                <NewTabNote />
-              </a>
+              <Button asChild variant="outline">
+                <a href={whatsapp} target="_blank" rel="noreferrer">
+                  <Icon name="chat" />
+                  Ask on WhatsApp
+                  <NewTabNote />
+                </a>
+              </Button>
             )}
-            <Link className="text-link" href="/celebrations">
-              Halls and packages
-            </Link>
+            <Button asChild variant="link">
+              <Link href="/celebrations">Halls and packages</Link>
+            </Button>
           </div>
         </div>
-        <figure className="events-photo photo">
-          <Image src={photo.src} alt={photo.caption} width={380} height={285} sizes="(max-width:600px) 100vw, 380px" />
-          {photo.sample && <span className="chip">Representative photo</span>}
+        <figure className="relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end">
+          <Image
+            src={photo.src}
+            alt={photo.caption}
+            width={380}
+            height={285}
+            sizes="(max-width:600px) 100vw, 380px"
+            className="h-auto w-full"
+          />
+          {photo.sample && (
+            <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+              Representative photo
+            </Badge>
+          )}
         </figure>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

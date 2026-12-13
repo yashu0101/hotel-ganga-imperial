@@ -1,9 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { ILLUSTRATION_IMAGES } from "@/lib/config";
 import { rateParts } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const MAX_LISTED = 6;
 const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -19,25 +24,38 @@ function factChips(room: Room) {
   return [room.size, room.bed, room.occupancy].map(fact => fact?.trim()).filter(Boolean) as string[];
 }
 
-/** A room's rate block: each rate on its own line, then "per night + GST" (or "Sample rate" until approved). */
-export function RoomRate({ room, className = "room-rate" }: { room: Room; className?: string }) {
+/**
+ * A room's rate block: each rate on its own line, then "per night + GST" (or "Sample rate" until approved).
+ * `className` styles the block; the price takes its font size (default text-lg, e.g. "text-xl" for a room page).
+ * `level` (room cards) keeps two lines for the price from 601px up, so cards side by side have their rate and the
+ * line above it at the same height whether a room has one rate or two. `room-rate` stays as a test hook.
+ */
+export function RoomRate({ room, className, level = false }: { room: Room; className?: string; level?: boolean }) {
   const parts = rateParts(room);
+  const price = cn("m-0 grid text-[length:inherit] leading-[1.35]", level && "sm:min-h-[2lh] sm:content-end");
   return (
-    <div className={className}>
+    <div className={cn("room-rate text-lg", level && "@container", className)}>
       {parts.length ? (
         <>
-          <p className="num">
+          <p className={cn("num", price)}>
             {parts.map(part => (
               <span key={part}>{part}</span>
             ))}
           </p>
-          <small>
+          {/* min-h-6: the "Sample rate" badge doesn't make this line taller than in the next card. In a card
+              narrower than "per night + GST  Sample rate" (~195px) the badge wraps, so every card keeps two lines. */}
+          <small
+            className={cn(
+              "flex min-h-6 flex-wrap content-start items-center gap-x-2 gap-y-1 text-xs text-muted-foreground",
+              level && "sm:@max-[13rem]:min-h-12",
+            )}
+          >
             {REQUEST_COPY.perNight}
-            {room.sampleRate && <span className="sample-label">Sample rate</span>}
+            {room.sampleRate && <Badge variant="sample">Sample rate</Badge>}
           </small>
         </>
       ) : (
-        <p>Rate on request</p>
+        <p className={price}>Rate on request</p>
       )}
     </div>
   );
@@ -51,62 +69,97 @@ export function RoomCard({
 }: {
   room: Room;
   eager?: boolean;
-  /** "Other rooms" on a room page: photo, name, rate and the details link only. */
+  /** "Other rooms" on a room page: photo, name, rate and the details link only. A row (photo beside it) on phones. */
   compact?: boolean;
 }) {
   const label = roomImageLabel(room);
   const included = [...room.services, ...room.inRoom];
   const chips = factChips(room);
   return (
-    <article className={"room-card" + (compact ? " is-compact" : "")} aria-labelledby={"room-" + room.slug}>
-      <figure className="room-card-photo photo">
-        <Image
-          src={room.image}
-          alt={room.sample ? "Representative imagery for " + room.name : room.name}
-          width={720}
-          height={480}
-          sizes={compact ? "(max-width:600px) 100vw, 33vw" : "(max-width:600px) 100vw, 50vw"}
-          loading={eager ? "eager" : "lazy"}
-        />
-        {label && <span className="chip">{label}</span>}
-      </figure>
-      <div className="room-card-body">
-        <h3 id={"room-" + room.slug}>{room.name}</h3>
-        {!compact && <p className="room-card-text">{room.text}</p>}
-        {!compact && chips.length > 0 && (
-          <ul className="fact-chips" aria-label="Room facts">
-            {chips.map(chip => (
-              <li key={chip}>{chip}</li>
-            ))}
-          </ul>
+    <article className="flex" aria-labelledby={"room-" + room.slug}>
+      <Card
+        className={cn(
+          "flex-1 gap-0 overflow-hidden py-0",
+          compact && "max-sm:grid max-sm:grid-cols-[112px_minmax(0,1fr)] max-sm:items-start max-sm:gap-4 max-sm:p-4",
         )}
-        {!compact && included.length > 0 && (
-          <div className="room-includes">
-            <h4>Included</h4>
-            <ul>
-              {included.slice(0, MAX_LISTED).map((item, i) => (
-                <li key={i + "-" + item}>{item}</li>
+      >
+        <figure className="relative m-0">
+          <Image
+            src={room.image}
+            alt={room.sample ? "Representative imagery for " + room.name : room.name}
+            width={720}
+            height={480}
+            sizes={compact ? "(max-width:600px) 112px, 33vw" : "(max-width:600px) 100vw, 50vw"}
+            loading={eager ? "eager" : "lazy"}
+            className={cn("aspect-3/2 h-auto w-full bg-band object-cover", compact && "max-sm:aspect-4/3")}
+          />
+          {label && (
+            <Badge
+              variant="overlay"
+              className={cn(
+                "absolute bottom-3 left-3 z-1",
+                // A 112px photo has no room for the label: it sits under the photo as a caption instead.
+                compact &&
+                  "max-sm:static max-sm:mt-2 max-sm:bg-transparent max-sm:p-0 max-sm:whitespace-normal max-sm:text-muted-foreground",
+              )}
+            >
+              {label}
+            </Badge>
+          )}
+        </figure>
+        <CardContent className={cn("flex flex-1 flex-col gap-4 p-6 max-sm:p-4", compact && "p-4 max-sm:p-0")}>
+          <h3 id={"room-" + room.slug} className={compact ? "text-lg" : "text-xl"}>
+            {room.name}
+          </h3>
+          {!compact && <p className="m-0 text-sm text-muted-foreground">{room.text}</p>}
+          {!compact && chips.length > 0 && (
+            <ul className="flex list-none flex-wrap gap-2" aria-label="Room facts">
+              {chips.map(chip => (
+                <Badge asChild variant="fact" key={chip}>
+                  <li>{chip}</li>
+                </Badge>
               ))}
             </ul>
-            {included.length > MAX_LISTED && (
-              <Link href={"/rooms/" + room.slug + "#included"}>
-                +{included.length - MAX_LISTED} more<span className="sr-only"> in the {room.name}</span>
-              </Link>
-            )}
-          </div>
-        )}
-        <RoomRate room={room} />
-        <div className="room-card-actions">
-          {!compact && (
-            <Link className="btn btn-line" href={"/book?room=" + encodeURIComponent(room.slug)}>
-              Request this room<span className="sr-only">: {room.name}</span>
-            </Link>
           )}
-          <Link className="text-link" href={"/rooms/" + room.slug}>
-            Room details<span className="sr-only"> for the {room.name}</span>
-          </Link>
-        </div>
-      </div>
+          {!compact && included.length > 0 && (
+            <div>
+              <h4 className="mb-2 font-sans text-xs leading-[1.3] font-bold text-muted-foreground">Included</h4>
+              <ul className="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm">
+                {included.slice(0, MAX_LISTED).map((item, i) => (
+                  <li
+                    key={i + "-" + item}
+                    className="before:mr-2 before:inline-block before:size-1.25 before:rotate-45 before:bg-brand before:align-[0.2em]"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              {included.length > MAX_LISTED && (
+                <Link className="mt-1 inline-block text-sm leading-6" href={"/rooms/" + room.slug + "#included"}>
+                  +{included.length - MAX_LISTED} more<span className="sr-only"> in the {room.name}</span>
+                </Link>
+              )}
+            </div>
+          )}
+          <div className="mt-auto flex flex-col gap-4">
+            <RoomRate room={room} level className={cn("border-t pt-4", compact && "text-base")} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6">
+              {!compact && (
+                <Button asChild variant="outline" className="max-xs:px-4">
+                  <Link href={"/book?room=" + encodeURIComponent(room.slug)}>
+                    Request this room<span className="sr-only">: {room.name}</span>
+                  </Link>
+                </Button>
+              )}
+              <Button asChild variant="link">
+                <Link href={"/rooms/" + room.slug}>
+                  Room details<span className="sr-only"> for the {room.name}</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </article>
   );
 }
@@ -115,24 +168,24 @@ export function RoomCard({
 export default function Rooms({ rooms, home = false }: { rooms: Room[]; home?: boolean }) {
   const count = COUNTS[rooms.length] ?? String(rooms.length);
   return (
-    <section className={"section rooms" + (home ? " section-band" : "")} id="rooms" aria-labelledby="rooms-heading">
-      <div className="wrap">
+    <Section band={home} id="rooms" aria-labelledby="rooms-heading">
+      <Container>
         {home ? (
-          <div className="section-head">
+          <SectionHeader>
             <h2 id="rooms-heading">{rooms.length > 1 ? `${count} ways to stay` : "Our rooms"}</h2>
             <p>{REQUEST_COPY.ratesNote}</p>
-          </div>
+          </SectionHeader>
         ) : (
           <h2 id="rooms-heading" className="sr-only">
             Our rooms
           </h2>
         )}
-        <div className="room-grid">
+        <div className="grid gap-6 sm:grid-cols-2 md:gap-8">
           {rooms.map((room, i) => (
             <RoomCard key={room.slug} room={room} eager={!home && i < 2} />
           ))}
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

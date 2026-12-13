@@ -1,3 +1,4 @@
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { REQUEST_COPY, replyPromise } from "@/lib/request-copy";
 
 /**
@@ -7,24 +8,28 @@ import { REQUEST_COPY, replyPromise } from "@/lib/request-copy";
 export default function RequestSteps({ responseTime }: { responseTime: string }) {
   const reply = replyPromise(responseTime);
   return (
-    <section className="section steps section-band" id="how-it-works" aria-labelledby="steps-heading">
-      <div className="wrap">
-        <div className="section-head">
+    <Section band id="how-it-works" aria-labelledby="steps-heading">
+      <Container>
+        <SectionHeader>
           <h2 id="steps-heading">How a request works</h2>
           <p>
             {REQUEST_COPY.notHeld}
             {reply && " " + reply + "."}
           </p>
-        </div>
-        <ol className="step-list">
+        </SectionHeader>
+        {/* The step number is a CSS counter, as before: screen readers read it with the step. */}
+        <ol className="grid list-none gap-6 [counter-reset:step] md:grid-cols-3">
           {REQUEST_COPY.steps.map(step => (
-            <li key={step.title}>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+            <li
+              key={step.title}
+              className="border-t-2 border-brand pt-4 [counter-increment:step] before:mb-3 before:block before:font-heading before:text-3xl before:leading-none before:text-brand before:content-[counter(step)]"
+            >
+              <h3 className="mb-2">{step.title}</h3>
+              <p className="m-0 text-sm text-muted-foreground">{step.text}</p>
             </li>
           ))}
         </ol>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }
