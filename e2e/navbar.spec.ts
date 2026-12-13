@@ -1,10 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** The one navbar: the same links, in the same order, on every guest page. */
+/** The one navbar: the same items, in the same order, on every guest page. */
 const LINKS = ["Rooms", "Dining", "Weddings & events", "Contact"];
 
 function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });
+}
+
+/** The bar's top-level items (links and dropdown buttons); dropdown panels aren't in the page while closed. */
+function items(page: Page) {
+  return menu(page)
+    .locator("li")
+    .filter({ has: page.locator(":scope > a, :scope > button") });
 }
 
 test("every guest page shows the same navbar", async ({ page }) => {
@@ -24,23 +31,77 @@ test("every guest page shows the same navbar", async ({ page }) => {
     "/no-such-page",
   ]) {
     await page.goto(path);
-    await expect(menu(page).getByRole("link")).toHaveText(LINKS);
+    await expect(items(page)).toHaveText(LINKS);
   }
 });
 
-test("the links open their pages and mark the current section", async ({ page }) => {
+test("the bar runs edge to edge: brand far left, request button far right, links centred", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const brand = (await page.getByRole("link", { name: "Hotel Ganga Imperial, home" }).boundingBox())!;
+  const cta = (await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Request a stay", exact: true })
+    .boundingBox())!;
+  const nav = (await menu(page).getByRole("list").first().boundingBox())!;
+  expect(brand.x).toBeLessThanOrEqual(40);
+  expect(cta.x + cta.width).toBeGreaterThanOrEqual(1440 - 40 - 1);
+  expect(Math.abs(nav.x + nav.width / 2 - 720)).toBeLessThanOrEqual(4);
+});
+
+test("the Rooms dropdown lists each room with its rate, and all rooms", async ({ page }) => {
+  await page.goto("/");
+  await menu(page).getByRole("button", { name: "Rooms" }).click();
+  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveAttribute("href", "/rooms");
+  const deluxe = menu(page).getByRole("link", { name: /Deluxe Room/ });
+  await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
+  await expect(deluxe).toContainText("from ₹5,000");
+  await expect(menu(page)).toContainText("Indicative, per night, plus GST. The hotel confirms every request.");
+});
+
+test("the Weddings & events dropdown lists the halls, packages and the overview", async ({ page }) => {
+  await page.goto("/");
+  await menu(page).getByRole("button", { name: "Weddings & events" }).click();
+  const hall = menu(page).getByRole("link", { name: /Fourth-floor banquet hall/ });
+  await expect(hall).toHaveAttribute("href", "/celebrations/halls/fourth-floor-hall");
+  await expect(hall).toContainText("Up to 300 guests");
+  await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/celebrations/packages");
+  await expect(menu(page).getByRole("link", { name: /^Weddings & events/ })).toHaveAttribute("href", "/celebrations");
+});
+
+test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
+  await page.goto("/");
+  const trigger = menu(page).getByRole("button", { name: "Rooms" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("the links mark the current section, and the number is one tap away", async ({ page }) => {
   await page.goto("/celebrations/packages");
-  const nav = menu(page);
-  await expect(nav.getByRole("link", { name: "Rooms" })).toHaveAttribute("href", "/rooms");
-  await expect(nav.getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
-  await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
-  await expect(nav.getByRole("link", { name: "Weddings & events" })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
+  await expect(menu(page).getByRole("button", { name: "Weddings & events" })).toHaveAttribute("aria-current", "page");
+  await expect(menu(page).getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
+  await expect(menu(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+  await expect(menu(page).getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
   // The hotel's main number is one tap away in the bar.
   await expect(page.getByRole("banner").getByRole("link", { name: /\+91 96218 50293/ })).toHaveAttribute(
     "href",
     "tel:+919621850293",
   );
+});
+
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  test("the links stay in the bar, with no Menu button", async ({ page }) => {
+    await page.goto("/rooms");
+    await expect(items(page)).toHaveText(LINKS);
+    await expect(items(page).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+  });
 });
 
 test("the reservation button follows the page: a stay, a celebration, a meal, or this room", async ({ page }) => {

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Header from "@/components/Header";
+import HeaderBar from "@/components/HeaderBar";
 import MobileBar from "@/components/MobileBar";
 import { ROOM_REQUEST } from "@/lib/navigation";
 import { SITE_CONFIG } from "@/lib/config";
@@ -11,7 +11,8 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   const tel = telHref(SITE_CONFIG.contact.phone);
   return (
     <>
-      <Header />
+      {/* No storage read here: Rooms and Weddings & events are plain links on this page. */}
+      <HeaderBar />
       <main id="main" className="wrap page-intro message-page">
         <h1>This page didn&apos;t load.</h1>
         <p className="lede">

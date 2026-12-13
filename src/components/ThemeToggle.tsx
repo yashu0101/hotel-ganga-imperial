@@ -1,5 +1,7 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { useApp } from "@/lib/context";
+import { cn } from "@/lib/utils";
 
 function ThemeIcon({ dark }: { dark: boolean }) {
   return (
@@ -24,15 +26,20 @@ function ThemeIcon({ dark }: { dark: boolean }) {
   );
 }
 
-/** The theme switch: a round icon button in the header; `withLabel` adds visible text (the phone menu). */
-export default function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
+/**
+ * The theme switch: a round ghost icon button in the header; `withLabel` adds visible text (the phone menu).
+ * `className` lets the header place it (it is hidden on phones, where the menu carries the labelled one).
+ */
+export default function ThemeToggle({ withLabel = false, className }: { withLabel?: boolean; className?: string }) {
   const { theme, setTheme } = useApp();
   const dark = theme === "dark";
   const label = dark ? "Use light theme" : "Use dark theme";
   return (
-    <button
+    <Button
       type="button"
-      className={withLabel ? "btn btn-line theme-btn-labelled" : "icon-btn"}
+      variant={withLabel ? "outline" : "ghost"}
+      size={withLabel ? "default" : "icon"}
+      className={cn(withLabel ? "w-full" : "size-11 rounded-full text-foreground", className)}
       // The accessible name matches the visible label (WCAG 2.5.3); in the header only the icon shows.
       aria-label={label}
       title={label}
@@ -40,6 +47,6 @@ export default function ThemeToggle({ withLabel = false }: { withLabel?: boolean
     >
       <ThemeIcon dark={dark} />
       {withLabel && <span>{label}</span>}
-    </button>
+    </Button>
   );
 }

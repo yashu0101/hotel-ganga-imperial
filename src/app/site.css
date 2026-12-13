@@ -4,171 +4,7 @@
 */
 
 /* ========== 1. Header ========== */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-header);
-  background: var(--night);
-  /* The rule is drawn inside the bar, so the header stays exactly --header-h tall. */
-  box-shadow: inset 0 -1px 0 transparent;
-  transition: box-shadow var(--fast) var(--ease);
-}
-.site-header.is-scrolled,
-.site-header.is-open {
-  box-shadow: inset 0 -1px 0 var(--night-line);
-}
-.header-bar {
-  min-height: var(--header-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-}
-.wordmark {
-  display: grid;
-  flex: none;
-  color: var(--night-ink);
-  text-decoration: none;
-  line-height: 1;
-}
-.wordmark small {
-  color: var(--brass);
-  font: 700 var(--fs-13) / 1.2 var(--body);
-  letter-spacing: 0.12em;
-}
-.wordmark span {
-  font-family: var(--display);
-  font-size: var(--fs-21);
-  letter-spacing: -0.01em;
-}
-.header-nav {
-  flex: 1;
-}
-.header-nav ul {
-  display: flex;
-  gap: var(--space-5);
-  list-style: none;
-}
-.header-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--night-ink);
-  font-size: var(--fs-15);
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-.header-nav a:hover {
-  border-bottom-color: var(--night-line);
-}
-.header-nav a[aria-current="page"] {
-  border-bottom-color: var(--brass);
-}
-.header-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-.header-phone {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-2);
-  color: var(--night-ink);
-  font-size: var(--fs-15);
-  text-decoration: none;
-}
-.header-phone:hover .num {
-  text-decoration: underline;
-}
-.icon-btn {
-  width: 44px;
-  height: 44px;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  padding: 0;
-  background: transparent;
-  color: var(--night-ink);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.icon-btn:hover {
-  border-color: var(--night-line);
-}
-.icon-btn .ui-icon,
-.icon-btn svg {
-  width: 20px;
-  height: 20px;
-}
-.header-cta {
-  min-height: 44px;
-  margin-left: var(--space-2);
-}
-.menu-btn {
-  display: none;
-  min-height: 44px;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-3);
-  background: transparent;
-  color: var(--night-ink);
-  border: 1px solid var(--night-line);
-  border-radius: var(--radius);
-  font-size: var(--fs-15);
-  font-weight: 700;
-  cursor: pointer;
-}
-.menu-btn-lines {
-  width: 18px;
-  height: 10px;
-  border-block: 2px solid currentColor;
-}
-.is-open .menu-btn-lines {
-  height: 2px;
-  border-bottom: 0;
-}
-.site-menu[hidden] {
-  display: none;
-}
-.site-menu {
-  position: fixed;
-  inset: var(--header-h) 0 0;
-  z-index: var(--z-overlay);
-  overflow-y: auto;
-  display: grid;
-  align-content: start;
-  gap: var(--space-6);
-  padding: var(--space-6) var(--gutter) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
-  background: var(--night);
-}
-.site-menu ul {
-  list-style: none;
-  display: grid;
-}
-.site-menu nav a {
-  display: block;
-  padding-block: var(--space-3);
-  color: var(--night-ink);
-  font-family: var(--display);
-  font-size: var(--fs-33);
-  text-decoration: none;
-  border-bottom: 1px solid var(--night-line);
-}
-.site-menu nav a[aria-current="page"] {
-  color: var(--marigold);
-}
-.site-menu-reach {
-  display: grid;
-  gap: var(--space-3);
-  max-width: 420px;
-}
-.theme-btn-labelled svg {
-  width: 18px;
-  height: 18px;
-}
+/* The navbar is styled with Tailwind in src/components/HeaderBar.tsx (shadcn Navigation Menu and Sheet). */
 
 /* ========== 2. Phone bar ========== */
 .mobile-bar {
@@ -935,16 +771,8 @@
   cursor: pointer;
 }
 
-/* ========== 7. ≤1100: the menu folds into a full-screen panel ========== */
+/* ========== 7. ≤1100 ========== */
 @media (max-width: 1100px) {
-  .header-nav,
-  .header-phone,
-  .header-tools > .icon-btn:not(a) {
-    display: none;
-  }
-  .menu-btn {
-    display: inline-flex;
-  }
   .hero-copy {
     width: min(52%, 560px);
   }
@@ -960,17 +788,13 @@
   }
 }
 
-/* ========== 8. ≤900: one column; the phone bar takes over the header's actions ========== */
+/* ========== 8. ≤900: one column; the phone bar takes over the header's actions (see HeaderBar) ========== */
 @media (max-width: 900px) {
   :root {
     --header-h: 64px;
   }
   html:has(.mobile-bar) {
     --bar-h: calc(64px + env(safe-area-inset-bottom, 0px));
-  }
-  .header-cta,
-  .header-tools > a.icon-btn {
-    display: none;
   }
   .mobile-bar {
     position: fixed;
@@ -1098,9 +922,6 @@
 
 /* ========== 10. ≤360: narrow phones ========== */
 @media (max-width: 360px) {
-  .wordmark span {
-    font-size: var(--fs-17);
-  }
   .stay-bar {
     grid-template-columns: minmax(0, 1fr);
   }
