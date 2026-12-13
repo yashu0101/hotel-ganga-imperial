@@ -83,21 +83,24 @@ export default function HeaderBar({
         scrolled && "is-scrolled shadow-lg",
       )}
     >
-      <div className="grid h-header grid-cols-[1fr_auto_1fr] items-center gap-6 px-gutter max-md:grid-cols-[1fr_auto]">
-        <Link
-          href="/"
-          className="flex min-h-11 items-center gap-3 justify-self-start text-night-ink no-underline"
-          aria-label="Hotel Ganga Imperial, home"
-        >
-          <BrandMark className="max-md:size-9" />
-          {/* The space keeps the accessible name matching the words on screen (WCAG 2.5.3). */}
-          <span className="grid leading-none whitespace-nowrap">
-            <small className="text-xs font-bold tracking-[0.12em] text-brass">Hotel</small>{" "}
-            <span className="font-heading text-lg tracking-[-0.01em]">Ganga Imperial</span>
-          </span>
-        </Link>
+      {/* The brand and the tools take equal shares of the spare width, so the menu sits midway between them. */}
+      <div className="flex h-header items-center gap-6 px-gutter @max-7xl:gap-4">
+        <div className="flex flex-[1_0_auto] justify-start">
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-3 text-night-ink no-underline"
+            aria-label="Hotel Ganga Imperial, home"
+          >
+            <BrandMark className="max-md:size-9" />
+            {/* The space keeps the accessible name matching the words on screen (WCAG 2.5.3). */}
+            <span className="grid leading-none whitespace-nowrap">
+              <small className="text-xs font-bold tracking-[0.12em] text-brass">Hotel</small>{" "}
+              <span className="font-heading text-lg tracking-[-0.01em]">Ganga Imperial</span>
+            </span>
+          </Link>
+        </div>
 
-        <NavigationMenu aria-label="Main" className="h-full max-md:hidden">
+        <NavigationMenu aria-label="Main" className="h-full flex-none max-md:hidden">
           <NavigationMenuList className="gap-0">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
@@ -129,10 +132,10 @@ export default function HeaderBar({
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="flex items-center gap-1 justify-self-end">
+        <div className="flex flex-[1_0_auto] items-center justify-end gap-1 whitespace-nowrap">
           {tel && (
             <a
-              className="group flex min-h-11 items-center gap-2.5 px-2 text-night-ink no-underline max-md:hidden"
+              className="group flex min-h-11 items-center gap-2.5 px-1 text-night-ink no-underline max-md:hidden"
               href={tel}
             >
               <span className="grid size-9 place-items-center rounded-full border border-night-line text-brass">
@@ -156,7 +159,7 @@ export default function HeaderBar({
           <ThemeToggle className="max-md:hidden" />
           {reserve && (
             <>
-              <span aria-hidden="true" className="mx-2 h-6 w-px bg-night-line max-md:hidden" />
+              <span aria-hidden="true" className="mx-1 h-6 w-px bg-night-line max-md:hidden" />
               <Button asChild variant="cta" className="min-h-11 px-5 max-md:hidden">
                 <Link href={reserve.href}>{reserve.label}</Link>
               </Button>

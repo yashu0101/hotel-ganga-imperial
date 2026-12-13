@@ -43,7 +43,7 @@ The user likes the redesign, but the top navbar looks plain. The links sit right
 
 - **Full width** (user, 2026-12-13): the bar is not held to the 1200 px page column. The logo and hotel name sit at the far left of the screen, and the contact details and actions at the far right, with only the page gutter (`--gutter`, 20–40 px) at each edge.
 - **Logo:** the repo has no logo file. A stand-in brass monogram "GI" goes in a ring next to the "Hotel / Ganga Imperial" wordmark, in its own `BrandMark` component so the hotel's real logo can replace it. The hotel needs to be asked for its logo (SVG or a large PNG). The monogram is decorative (`aria-hidden`), and the link keeps the accessible name "Hotel Ganga Imperial, home".
-- Three-column grid (`1fr auto 1fr`): the brand is left, the menu is truly centred, and the tools are right-aligned.
+- Brand left, tools right, and the menu midway between them: the brand and the tools take equal shares of the spare width. The build changed this from a grid that centred the menu on the screen, because the brand and the tools are never the same width (about 200 px and 450–500 px), so at 1280 px a centred menu crowded the tools.
 - Links: Mulish 15 px / 600. A brass underline grows from the centre on hover. The current section keeps a solid brass underline (`aria-current="page"`, also on a dropdown trigger).
 - Phone: a small "Reservations" label above the number, so the number explains itself. WhatsApp and the theme switch are ghost icon buttons (44 px targets), separated from the button by a thin rule.
 - **Request a stay**: a shadcn `Button` in marigold on night. Its label and link still follow the page (`reserve` prop). There is no button on `/book`.

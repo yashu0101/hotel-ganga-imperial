@@ -35,18 +35,28 @@ test("every guest page shows the same navbar", async ({ page }) => {
   }
 });
 
-test("the bar runs edge to edge: brand far left, request button far right, links centred", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const brand = (await page.getByRole("link", { name: "Hotel Ganga Imperial, home" }).boundingBox())!;
-  const cta = (await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Request a stay", exact: true })
-    .boundingBox())!;
-  const nav = (await menu(page).getByRole("list").first().boundingBox())!;
-  expect(brand.x).toBeLessThanOrEqual(40);
-  expect(cta.x + cta.width).toBeGreaterThanOrEqual(1440 - 40 - 1);
-  expect(Math.abs(nav.x + nav.width / 2 - 720)).toBeLessThanOrEqual(4);
+test("the bar runs edge to edge: brand far left, request button far right, links midway between", async ({ page }) => {
+  for (const [width, path, label] of [
+    [1440, "/", "Request a stay"],
+    [1280, "/celebrations", "Plan your celebration"],
+    [1101, "/celebrations", "Plan your celebration"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path);
+    const brand = (await page.getByRole("link", { name: "Hotel Ganga Imperial, home" }).boundingBox())!;
+    const phone = (await page
+      .getByRole("banner")
+      .getByRole("link", { name: /\+91 96218 50293/ })
+      .boundingBox())!;
+    const cta = (await page.getByRole("banner").getByRole("link", { name: label, exact: true }).boundingBox())!;
+    const nav = (await menu(page).getByRole("list").first().boundingBox())!;
+    expect(brand.x, `${width}px: brand at the left edge`).toBeLessThanOrEqual(40);
+    expect(cta.x + cta.width, `${width}px: button at the right edge`).toBeGreaterThanOrEqual(width - 40 - 1);
+    expect(cta.x + cta.width, `${width}px: button inside the screen`).toBeLessThanOrEqual(width - 20);
+    const before = nav.x - (brand.x + brand.width);
+    const after = phone.x - (nav.x + nav.width);
+    expect(Math.abs(before - after), `${width}px: links midway (${before} vs ${after})`).toBeLessThanOrEqual(4);
+  }
 });
 
 test("the Rooms dropdown lists each room with its rate, and all rooms", async ({ page }) => {
