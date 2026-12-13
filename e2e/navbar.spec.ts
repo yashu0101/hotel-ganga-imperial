@@ -86,7 +86,12 @@ test.describe("on a phone", () => {
       "href",
       /^https:\/\/wa\.me\/919621850293/,
     );
-    await expect(bar.getByRole("link", { name: "Plan a meal with us" })).toHaveAttribute("href", "/book?type=dining");
+    // One filled button in view: while the page's own request button is on screen, the bar's steps aside.
+    const barRequest = bar.getByRole("link", { name: "Plan a meal with us" });
+    await expect(page.getByRole("main").getByRole("link", { name: "Plan a meal with us" }).first()).toBeInViewport();
+    await expect(barRequest).toHaveCount(0);
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.5));
+    await expect(barRequest).toHaveAttribute("href", "/book?type=dining");
     await page.goto("/book");
     await expect(page.getByRole("navigation", { name: "Contact the hotel" })).toHaveCount(0);
   });

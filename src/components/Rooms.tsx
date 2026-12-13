@@ -65,7 +65,7 @@ export function RoomCard({
           alt={room.sample ? "Representative imagery for " + room.name : room.name}
           width={720}
           height={480}
-          sizes={compact ? "(max-width:600px) 100vw, 33vw" : "(max-width:900px) 100vw, 50vw"}
+          sizes={compact ? "(max-width:600px) 100vw, 33vw" : "(max-width:600px) 100vw, 50vw"}
           loading={eager ? "eager" : "lazy"}
         />
         {label && <span className="chip">{label}</span>}

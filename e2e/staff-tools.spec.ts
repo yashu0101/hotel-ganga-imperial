@@ -50,7 +50,9 @@ test("hotel policies saved in Settings appear on the guest information page", as
   await expect(page.getByRole("status").filter({ hasText: "Settings saved" })).toBeVisible();
 
   await page.goto("/guest-information");
-  await expect(page.getByText(checkIn)).toBeVisible();
+  await expect(page.getByRole("main").getByText(checkIn)).toBeVisible();
+  // The footer on every page shows the same time.
+  await expect(page.getByRole("contentinfo").getByText(checkIn)).toBeVisible();
 });
 
 test("the team staff manage under Admin → Team is what guests see on the Contact page", async ({ page }) => {

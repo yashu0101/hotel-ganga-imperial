@@ -84,17 +84,20 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
         </nav>
 
         <div className="room-detail-grid">
-          <figure className="room-detail-photo photo">
-            <Image
-              src={room.image}
-              alt={room.sample ? "Representative imagery for " + room.name : room.name}
-              width={1000}
-              height={750}
-              sizes="(max-width:900px) 100vw, 58vw"
-              preload
-              loading="eager"
-            />
-            {label && <span className="chip">{label}</span>}
+          <figure className="room-detail-photo">
+            {/* The chip sits on the photo itself, so it never covers the caption when that moves below on phones. */}
+            <div className="photo">
+              <Image
+                src={room.image}
+                alt={room.sample ? "Representative imagery for " + room.name : room.name}
+                width={1000}
+                height={750}
+                sizes="(max-width:900px) 100vw, 58vw"
+                preload
+                loading="eager"
+              />
+              {label && <span className="chip">{label}</span>}
+            </div>
             {room.sample && <figcaption>Your room&apos;s layout and furnishings may differ.</figcaption>}
           </figure>
 

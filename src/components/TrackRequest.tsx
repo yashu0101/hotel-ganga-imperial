@@ -117,7 +117,8 @@ export default function TrackRequest() {
           </div>
         )}
         <div className="actions">
-          <button className="btn btn-solid" type="submit" disabled={busy}>
+          {/* data-reserve-cta: the phone bar's request button steps aside while this one is on screen. */}
+          <button className="btn btn-solid" type="submit" disabled={busy} data-reserve-cta>
             {busy ? "Checking…" : "Check status"}
           </button>
         </div>

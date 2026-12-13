@@ -56,7 +56,7 @@ export default async function Footer() {
         <p>
           Share your dates or celebration plans and the hotel replies to confirm the details. {REQUEST_COPY.noPayment}
         </p>
-        <Link className="btn btn-solid" href="/book">
+        <Link className="btn btn-solid" href="/book" data-reserve-cta>
           Request a stay
         </Link>
       </div>

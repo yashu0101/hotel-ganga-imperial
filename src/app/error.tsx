@@ -18,7 +18,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
           The connection or the hotel&apos;s website may be briefly unavailable. Try again, or reach the hotel directly.
         </p>
         <div className="actions">
-          <button className="btn btn-solid" type="button" onClick={reset}>
+          <button className="btn btn-solid" type="button" onClick={reset} data-reserve-cta>
             Try again
           </button>
           {tel && (

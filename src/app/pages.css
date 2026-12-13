@@ -135,6 +135,10 @@
   align-items: start;
 }
 .room-detail-photo {
+  position: relative;
+  margin: 0;
+}
+.room-detail-photo .photo {
   aspect-ratio: 4 / 3;
 }
 .room-detail-photo figcaption {
@@ -637,6 +641,10 @@
 
 /* ========== 8. ≤600 ========== */
 @media (max-width: 600px) {
+  /* A long lede at 21px fills a phone screen before the first action. */
+  .page-lede {
+    font-size: var(--fs-17);
+  }
   .other-rooms {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -652,12 +660,6 @@
     color: var(--muted);
     text-align: left;
     padding: var(--space-2) 0 0;
-  }
-  .room-detail-photo {
-    aspect-ratio: auto;
-  }
-  .room-detail-photo img {
-    aspect-ratio: 4 / 3;
   }
   .contact-card,
   .hall-card,

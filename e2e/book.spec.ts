@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hotelDate, uniqueGuest } from "./helpers";
 
+// The limiter allows one address 8 guest requests in ten minutes, keyed on the address the hosting proxy reports
+// (X-Forwarded-For). This file sends six; giving it its own documentation-range address leaves the default
+// address's allowance to the other specs.
+test.use({ extraHTTPHeaders: { "x-forwarded-for": "203.0.113.10" } });
+
 /** Counts reservation requests the page sends, so a test can show that nothing was sent. */
 function countBookRequests(page: Page) {
   const sent: string[] = [];
