@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { Booking, Room } from "@/lib/types";
 import { BOOKING_STATUSES } from "@/lib/validation";
 import { addDays, counted, daysBetween, fill, formatDay, hotelDay, localeFor, roomsRequested } from "./format";
@@ -52,7 +52,7 @@ function Bars({
 }
 
 export default function Analytics({ bookings, rooms }: { bookings: Booking[]; rooms: Room[] }) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const [range, setRange] = useState<Range>(30);
   const today = hotelDay();

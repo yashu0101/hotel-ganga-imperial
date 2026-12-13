@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import { adminRequest, errorText } from "./api";
 import Icon from "./icons";
 import { fill } from "./format";
@@ -172,7 +172,7 @@ function ItemDrawer({
   onSubmit: (payload: Record<string, unknown>) => Promise<boolean>;
   onClose: () => void;
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const { confirm } = useAdminUI();
   const [initial] = useState(() => initialValues(fields, item));
   const [values, setValues] = useState<Record<string, unknown>>(initial);
@@ -247,7 +247,7 @@ export default function CollectionEditor<T extends Item>({
   items: T[];
   setItems: (items: T[]) => void;
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const { notify, confirm } = useAdminUI();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);

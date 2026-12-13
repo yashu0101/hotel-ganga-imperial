@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/Icon";
 import { SITE_CONFIG } from "@/lib/config";
@@ -22,6 +22,7 @@ export default function MobileBar({
 }) {
   const [typing, setTyping] = useState(false);
   const [pageButtonInView, setPageButtonInView] = useState(false);
+  const barRef = useRef<HTMLElement>(null);
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone);
   const whatsapp = whatsappHref(c.whatsapp, whatsappText);
@@ -38,7 +39,9 @@ export default function MobileBar({
     const buttons = document.querySelectorAll("[data-reserve-cta]");
     if (!buttons.length || !("IntersectionObserver" in window)) return;
     const visible = new Set<Element>();
-    // The bottom 80px is under the bar itself: a button hidden there does not count as on screen.
+    // The bottom of the screen is under the bar itself (taller on phones with a home indicator): a button hidden
+    // there does not count as on screen.
+    const barHeight = Math.ceil(barRef.current?.offsetHeight || 80);
     const observer = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
@@ -47,14 +50,14 @@ export default function MobileBar({
         }
         setPageButtonInView(visible.size > 0);
       },
-      { rootMargin: "0px 0px -80px 0px" },
+      { rootMargin: `0px 0px -${barHeight}px 0px` },
     );
     buttons.forEach(button => observer.observe(button));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <nav className={"mobile-bar night" + (typing ? " is-hidden" : "")} aria-label="Contact the hotel">
+    <nav ref={barRef} className={"mobile-bar night" + (typing ? " is-hidden" : "")} aria-label="Contact the hotel">
       {tel && (
         <a href={tel}>
           <Icon name="phone" />

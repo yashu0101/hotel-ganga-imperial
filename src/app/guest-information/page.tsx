@@ -11,7 +11,7 @@ export const metadata = {
   ...canonical("/guest-information"),
   title: "Policies and FAQs | Hotel Ganga Imperial, Sarnath, Varanasi",
   description:
-    "Check-in and check-out times, cancellation, payment, children, identification and accessibility at Hotel Ganga Imperial, Sarnath, plus how reservation requests work.",
+    "Check-in and check-out times, cancellation, payment, children, ID and accessibility at Hotel Ganga Imperial, Sarnath, plus how reservation requests work.",
 };
 // Policies are edited under Admin → Settings: static, refreshed every 5 minutes and right after a change.
 export const revalidate = 300;

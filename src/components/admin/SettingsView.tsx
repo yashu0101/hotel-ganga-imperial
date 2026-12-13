@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { HotelSettings } from "@/lib/types";
 import { adminRequest, errorText } from "./api";
 import { useAdminUI } from "./ui";
@@ -58,7 +58,7 @@ export default function SettingsView({
   settings: HotelSettings;
   onSaved: (settings: HotelSettings) => void;
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const { notify } = useAdminUI();
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings));
   const [saving, setSaving] = useState(false);

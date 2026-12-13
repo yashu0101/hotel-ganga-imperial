@@ -31,7 +31,7 @@ const BEFORE_PAINT_SCRIPT = `(function () {
 })();`;
 
 const DESCRIPTION =
-  "Hotel Ganga Imperial in Sarnath, Varanasi: four room types with indicative rates, a rooftop swimming pool, the Re-Treat restaurant and banquet halls for weddings and events.";
+  "Hotel Ganga Imperial in Sarnath, Varanasi: four room types with indicative rates, a rooftop pool, the Re-Treat restaurant and banquet halls for weddings.";
 
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     description: HOTEL_TAGLINE + ". Rooms, a rooftop pool, dining and banquet halls in Sarnath.",
     ...(process.env.NEXT_PUBLIC_SITE_URL ? { images: ["/images/og-image.jpg"] } : {}),
   },
-  title: "Hotel Ganga Imperial, Sarnath, Varanasi | Rooms, rooftop pool & banquet halls",
+  title: "Hotel Ganga Imperial | Rooms & banquets in Sarnath, Varanasi",
   description: DESCRIPTION,
 };
 

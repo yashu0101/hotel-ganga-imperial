@@ -12,6 +12,7 @@ import RequestReceipt, {
 } from "@/components/RequestReceipt";
 import Header from "@/components/Header";
 import ContactActions from "@/components/ContactActions";
+import { roomImageLabel } from "@/components/Rooms";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { findRoom } from "@/lib/hotel-content";
 import {
@@ -246,11 +247,16 @@ export default function BookingRequest({
   // Single or double occupancy follows the party size: guests beyond one per room fill rooms as doubles.
   const estimate = room ? stayRates(room, roomsRequested, guests) : null;
   const nights = nightsBetween(checkin, checkout);
+  // The slip's disclosure names what the picture is: a drawing is a "Room illustration", not a photo.
   const photo = room
-    ? { src: room.image, alt: room.name, sample: room.sample }
+    ? { src: room.image, alt: room.name, label: roomImageLabel(room) }
     : hall
-      ? { src: hall.image, alt: hall.name, sample: hall.sample }
-      : { src: KIND_PHOTO[type].src, alt: KIND_PHOTO[type].caption, sample: KIND_PHOTO[type].sample };
+      ? { src: hall.image, alt: hall.name, label: hall.sample ? "Representative photo" : "" }
+      : {
+          src: KIND_PHOTO[type].src,
+          alt: KIND_PHOTO[type].caption,
+          label: KIND_PHOTO[type].sample ? "Representative photo" : "",
+        };
   const choiceLabel = room
     ? room.name
     : hall
@@ -518,6 +524,8 @@ export default function BookingRequest({
                         </label>
                       ))}
                     </div>
+                    {/* The thumbnails are too small to carry a label each; the slip names the chosen one. */}
+                    {rooms.some(r => r.sample) && <p className="field-help">Room pictures are representative.</p>}
                   </div>
                 )}
                 {type === "banquet" && (
@@ -736,7 +744,7 @@ export default function BookingRequest({
                   sizes="(max-width:900px) 100vw, 420px"
                   loading="eager"
                 />
-                {photo.sample && <span className="chip">Representative photo</span>}
+                {photo.label && <span className="chip">{photo.label}</span>}
               </figure>
             )}
             <div className="slip-body">

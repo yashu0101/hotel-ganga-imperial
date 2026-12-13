@@ -46,7 +46,7 @@ export default function Events({ halls }: { halls: Hall[] }) {
             </ul>
           )}
           <div className="actions">
-            <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href}>
+            <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href} data-reserve-cta>
               {CELEBRATION_REQUEST.label}
             </Link>
             {whatsapp && (

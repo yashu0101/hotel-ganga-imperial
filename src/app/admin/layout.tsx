@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./admin.css";
+import { AdminLanguageProvider } from "@/lib/admin-language";
 
 export const metadata: Metadata = {
   title: "Admin - Hotel Ganga Imperial",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <AdminLanguageProvider>{children}</AdminLanguageProvider>;
 }

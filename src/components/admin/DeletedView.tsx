@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import Icon from "./icons";
 import type { RequestRow } from "./RequestTable";
 import { fill, formatMoment, localeFor, reference, requestType } from "./format";
@@ -22,7 +22,7 @@ export default function DeletedView({
   onRestore: (row: DeletedRow) => Promise<void>;
   onErase: (row: DeletedRow) => Promise<void>;
 }) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const { confirm } = useAdminUI();
   const locale = localeFor(lang);
   const [busy, setBusy] = useState<string | null>(null);

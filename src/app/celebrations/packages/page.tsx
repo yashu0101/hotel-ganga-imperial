@@ -12,7 +12,7 @@ export const metadata = {
   ...canonical("/celebrations/packages"),
   title: "Banquet packages in Sarnath, Varanasi | Hotel Ganga Imperial",
   description:
-    "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and what each includes. Send a request and the hotel replies with availability and a quote.",
+    "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and inclusions. The hotel replies with availability and a quote.",
 };
 
 /** "Gold" for "Gold Package", so the button reads "Enquire about the Gold package" whichever way it was named. */

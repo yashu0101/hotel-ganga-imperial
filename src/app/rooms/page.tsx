@@ -13,7 +13,7 @@ export const metadata = {
   ...canonical("/rooms"),
   title: "Rooms and suites in Sarnath, Varanasi | Hotel Ganga Imperial",
   description:
-    "Compare Hotel Ganga Imperial's rooms and suites in Sarnath, Varanasi: what each includes and indicative nightly rates. Send a request; the hotel confirms your room and rate.",
+    "Compare the rooms and suites at Hotel Ganga Imperial, Sarnath, Varanasi: what each includes and indicative nightly rates. The hotel confirms room and rate.",
 };
 
 // Comparison columns appear only once at least one room has an approved value for them.

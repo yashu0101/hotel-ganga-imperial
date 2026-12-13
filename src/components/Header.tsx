@@ -76,8 +76,8 @@ export default function Header({ reserve = ROOM_REQUEST }: { reserve?: ReserveAc
     <header className={"site-header night" + (scrolled ? " is-scrolled" : "") + (open ? " is-open" : "")}>
       <div className="wrap header-bar">
         <Link href="/" className="wordmark" aria-label="Hotel Ganga Imperial, home" onClick={close}>
-          <small>Hotel</small>
-          <span>Ganga Imperial</span>
+          {/* The space keeps the accessible name matching the words on screen (WCAG 2.5.3). */}
+          <small>Hotel</small> <span>Ganga Imperial</span>
         </Link>
 
         <nav className="header-nav" aria-label="Main">

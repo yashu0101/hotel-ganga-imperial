@@ -9,12 +9,13 @@
   top: 0;
   z-index: var(--z-header);
   background: var(--night);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--fast) var(--ease);
+  /* The rule is drawn inside the bar, so the header stays exactly --header-h tall. */
+  box-shadow: inset 0 -1px 0 transparent;
+  transition: box-shadow var(--fast) var(--ease);
 }
 .site-header.is-scrolled,
 .site-header.is-open {
-  border-bottom-color: var(--night-line);
+  box-shadow: inset 0 -1px 0 var(--night-line);
 }
 .header-bar {
   min-height: var(--header-h);

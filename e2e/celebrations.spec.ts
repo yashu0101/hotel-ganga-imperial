@@ -35,7 +35,7 @@ test("celebrations lists both halls with their capacity and links to their pages
 test("a hall page shows the hall's details and leaves out facts the hotel hasn't given", async ({ page }) => {
   await page.goto("/celebrations/halls/fourth-floor-hall");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fourth-floor banquet hall");
-  await expect(page).toHaveTitle("Fourth-floor banquet hall in Sarnath, Varanasi | Hotel Ganga Imperial");
+  await expect(page).toHaveTitle("Fourth-floor banquet hall, Sarnath | Hotel Ganga Imperial");
   const facts = page.getByRole("definition");
   await expect(page.getByRole("term").filter({ hasText: "Location" })).toBeVisible();
   await expect(facts.filter({ hasText: "Fourth floor" })).toBeVisible();

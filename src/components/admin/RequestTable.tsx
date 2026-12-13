@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { telHref, whatsappHref } from "@/lib/contact";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import Icon from "./icons";
 import { StatusBadge } from "./status";
 import { useAdminUI, useNow } from "./ui";
@@ -75,7 +75,7 @@ export function whatsappMessage(row: RequestRow) {
 
 /** Call, WhatsApp and email links for a guest; each appears only when the detail exists. */
 export function ContactLinks({ row, compact = false }: { row: RequestRow; compact?: boolean }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const tel = telHref(row.phone),
     wa = whatsappHref(row.phone, whatsappMessage(row));
   const label = (text: string) => (compact ? <span className="sr-only">{text}</span> : text);
@@ -118,7 +118,7 @@ export default function RequestTable({
   onLoadOlder,
   hasOlder = false,
 }: Props) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const enquiries = kind === "enquiry";
   const [query, setQuery] = useState("");
@@ -387,7 +387,7 @@ export function RequestDetail({
   onDelete: Props["onDelete"];
   asDrawer?: boolean;
 }) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const { confirm } = useAdminUI();
   const locale = localeFor(lang);
   const [busy, setBusy] = useState(false);

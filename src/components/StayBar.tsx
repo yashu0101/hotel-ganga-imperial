@@ -56,7 +56,7 @@ export default function StayBar() {
           ))}
         </select>
       </div>
-      <button className="btn btn-solid" type="submit">
+      <button className="btn btn-solid" type="submit" data-reserve-cta>
         See rates
       </button>
     </form>

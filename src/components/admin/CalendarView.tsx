@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { Booking, Room } from "@/lib/types";
 import { BOOKING_STATUSES } from "@/lib/validation";
 import type { BookingDraft } from "./BookingForm";
@@ -32,7 +32,7 @@ interface Props {
 }
 
 export default function CalendarView({ bookings, rooms, bookingRow, onAdd, onStatus, onDelete, onMonth }: Props) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const today = hotelDay();
   const [month, setMonth] = useState(today.slice(0, 7));

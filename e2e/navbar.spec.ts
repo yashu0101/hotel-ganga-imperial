@@ -66,6 +66,22 @@ test("on /book the navbar has no reservation button, and the page starts below t
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test("the condensed header is no taller than 64px, and the wordmark's name includes the words it shows", async ({
+    page,
+  }) => {
+    await page.goto("/rooms");
+    const header = page.locator(".site-header");
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(64);
+    // Scrolled, the header shows its bottom rule: still 64px.
+    await page.evaluate(() => window.scrollBy(0, 600));
+    await expect(header).toHaveClass(/is-scrolled/);
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(64);
+    // WCAG 2.5.3: a voice user says what they see.
+    const wordmark = page.getByRole("link", { name: "Hotel Ganga Imperial, home" });
+    const shown = (await wordmark.textContent())!.replace(/\s+/g, " ").trim();
+    expect("Hotel Ganga Imperial, home").toContain(shown);
+  });
+
   test("the menu opens full screen, keeps focus inside and closes with Escape", async ({ page }) => {
     await page.goto("/rooms");
     const open = page.getByRole("button", { name: "Menu" });
@@ -76,6 +92,24 @@ test.describe("on a phone", () => {
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(open).toBeFocused();
+  });
+
+  test("on the home page, the dates bar's and the events' own buttons stand in for the bar's request button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const barRequest = page.getByRole("navigation", { name: "Contact the hotel" }).getByRole("link", {
+      name: "Request a stay",
+    });
+    await expect(barRequest).toBeVisible();
+    const seeRates = page.getByRole("button", { name: "See rates" });
+    await seeRates.scrollIntoViewIfNeeded();
+    await expect(seeRates).toBeInViewport();
+    await expect(barRequest).toHaveCount(0);
+    const plan = page.getByRole("main").getByRole("link", { name: "Plan your celebration" });
+    await plan.scrollIntoViewIfNeeded();
+    await expect(plan).toBeInViewport();
+    await expect(barRequest).toHaveCount(0);
   });
 
   test("the phone bar offers Call, WhatsApp and the page's reservation button, but not on /book", async ({ page }) => {

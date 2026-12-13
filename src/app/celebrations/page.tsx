@@ -11,18 +11,13 @@ import { hallFacts } from "@/lib/hotel-content";
 // Halls (Admin → Halls) and packages (Admin → Banquet Packages): static, refreshed every 5 minutes and after edits.
 export const revalidate = 300;
 
-export async function generateMetadata() {
-  const halls = (await getHalls()).filter(h => h.active);
-  const named = halls.map(h => (h.capacity ? `${h.name}: ${h.capacity}.` : h.name + ".")).join(" ");
-  return {
-    ...canonical("/celebrations"),
-    title: "Weddings and banquet halls in Sarnath, Varanasi | Hotel Ganga Imperial",
-    description:
-      `Banquet and marriage halls in Sarnath, Varanasi for weddings, receptions, corporate events and family functions. ${named} Compare packages and send a request.`
-        .replace(/\s+/g, " ")
-        .trim(),
-  };
-}
+// Title and description fit a search result (about 60 and 160 characters); each hall's capacity is on its own page.
+export const metadata = {
+  ...canonical("/celebrations"),
+  title: "Wedding and banquet halls in Sarnath | Hotel Ganga Imperial",
+  description:
+    "Banquet and marriage halls in Sarnath, Varanasi for weddings, receptions, corporate events and family functions. Compare halls and packages.",
+};
 
 // Reservations are requests: nothing is held until the guest and the hotel agree the details.
 const STEPS = [

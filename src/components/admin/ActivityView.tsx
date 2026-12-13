@@ -1,5 +1,5 @@
 "use client";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { AuditEntry } from "@/lib/types";
 import Icon from "./icons";
 import { describeChange, formatMoment, localeFor } from "./format";
@@ -16,7 +16,7 @@ export default function ActivityView({
   failed: boolean;
   onRefresh: () => void;
 }) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const known = (prefix: string, value: string) => {
     const text = t(prefix + value);

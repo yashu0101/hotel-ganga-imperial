@@ -54,7 +54,8 @@ export default async function Footer() {
       <div className="wrap footer-invite">
         <h2>A stay to look forward to.</h2>
         <p>
-          Share your dates or celebration plans and the hotel replies to confirm the details. {REQUEST_COPY.noPayment}
+          Share your dates or celebration plans and the hotel replies with availability and a price.{" "}
+          {REQUEST_COPY.noPayment}
         </p>
         <Link className="btn btn-solid" href="/book" data-reserve-cta>
           Request a stay

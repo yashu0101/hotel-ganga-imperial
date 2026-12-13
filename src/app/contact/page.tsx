@@ -12,9 +12,9 @@ import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 
 export const metadata = {
   ...canonical("/contact"),
-  title: "Contact and directions | Hotel Ganga Imperial, Sarnath, Varanasi",
+  title: "Contact and directions | Hotel Ganga Imperial, Sarnath",
   description:
-    "Phone, WhatsApp, email and directions for Hotel Ganga Imperial in Ledhupur, Sarnath, Varanasi, with approximate distances to Sarnath, the ghats, the station and the airport.",
+    "Phone, WhatsApp, email and directions for Hotel Ganga Imperial, Ledhupur, Sarnath, Varanasi, with approximate road distances to the ghats, station and airport.",
 };
 
 // The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.

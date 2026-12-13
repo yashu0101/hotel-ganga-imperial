@@ -60,7 +60,7 @@ export default function Facilities() {
         <div>
           <div className="section-head">
             <h2 id="facilities-heading">A rooftop pool, a spa and a quiet lounge</h2>
-            <p>Everything here is for hotel guests. Ask the hotel about opening times when you plan your stay.</p>
+            <p>Ask the hotel about opening times when you plan your stay.</p>
           </div>
           <FacilityList />
         </div>

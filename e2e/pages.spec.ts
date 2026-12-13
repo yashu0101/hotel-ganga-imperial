@@ -16,6 +16,69 @@ for (const [path, title] of [
   });
 }
 
+const decode = (text: string) =>
+  text
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+
+test("every page's title and description fit in a search result", async ({ request }) => {
+  for (const path of [
+    "/",
+    "/rooms",
+    "/rooms/deluxe-room",
+    "/rooms/family-room",
+    "/dining",
+    "/celebrations",
+    "/celebrations/halls/fourth-floor-hall",
+    "/celebrations/halls/lower-level-hall",
+    "/celebrations/packages",
+    "/contact",
+    "/guest-information",
+    "/privacy",
+    "/track",
+    "/book",
+  ]) {
+    const html = await (await request.get(path)).text();
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)![1]);
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)![1]);
+    expect(title.length, `${path} title: ${title}`).toBeLessThanOrEqual(60);
+    expect(description.length, `${path} description: ${description}`).toBeGreaterThanOrEqual(70);
+    expect(description.length, `${path} description: ${description}`).toBeLessThanOrEqual(160);
+  }
+});
+
+test("a guest's visit stores nothing in the browser until they choose a theme", async ({ page }) => {
+  // The privacy notice says the theme choice is the only thing kept in the browser.
+  for (const path of ["/", "/rooms", "/book"]) await page.goto(path, { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  await page
+    .getByRole("button", { name: /Use (dark|light) theme/ })
+    .first()
+    .click();
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["theme"]);
+});
+
+test("the footer promises a reply, not a confirmation", async ({ page }) => {
+  await page.goto("/rooms");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText("the hotel replies with availability and a price");
+  await expect(footer).not.toContainText("confirm the details");
+});
+
+test("guest pages don't download the staff dashboard's translations", async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on("response", response => {
+    if (response.request().resourceType() === "script") scripts.push(response.text().catch(() => ""));
+  });
+  for (const path of ["/", "/book"]) await page.goto(path, { waitUntil: "networkidle" });
+  const loaded = await Promise.all(scripts);
+  expect(loaded.length).toBeGreaterThan(0);
+  expect(loaded.filter(text => text.includes("Add booking on this day"))).toHaveLength(0);
+});
+
 test("the home page leads with where the hotel is, its rooms and prices, from approved data", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
@@ -27,6 +90,9 @@ test("the home page leads with where the hotel is, its rooms and prices, from ap
     "https://whc.unesco.org/en/decisions/9171",
   );
   await expect(page.getByText("Approximate distances by road")).toBeVisible();
+  // No invented policy about who may use the facilities (banquet guests aren't hotel guests).
+  await expect(page.getByText("Ask the hotel about opening times when you plan your stay.")).toBeVisible();
+  await expect(page.getByText("Everything here is for hotel guests")).toHaveCount(0);
   // Sections with nothing approved to show are left out rather than shown empty: no offer is switched on in the
   // seeded data, and there are too few real photos for a gallery.
   await expect(page.getByRole("heading", { name: "Current offers" })).toHaveCount(0);

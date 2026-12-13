@@ -1,26 +1,20 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useSyncExternalStore, ReactNode } from "react";
-import { Lang, t as translate } from "./i18n";
+import { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from "react";
 
 type Theme = "dark" | "light";
 
+/** The site's theme. The staff dashboard's language lives in admin-language.tsx, under /admin only. */
 interface AppContextType {
-  lang: Lang;
-  setLang: (l: Lang) => void;
   /** The theme on screen: the guest's saved choice, else the device setting. */
   theme: Theme;
   /** Switches the theme and remembers the choice in this browser. */
   setTheme: (t: Theme) => void;
-  t: (key: string) => string;
 }
 
 const AppContext = createContext<AppContextType>({
-  lang: "en",
-  setLang: () => {},
   theme: "light",
   setTheme: () => {},
-  t: key => key,
 });
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -54,8 +48,6 @@ function applyTheme(theme: Theme) {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
-  const [ready, setReady] = useState(false);
   // The server renders the light theme's controls; the browser corrects them right after hydration.
   const theme = useSyncExternalStore(subscribeToTheme, currentTheme, () => "light" as Theme);
 
@@ -79,36 +71,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener("change", follow);
   }, []);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      let savedLang: Lang | null = null;
-      try {
-        savedLang = localStorage.getItem("lang") as Lang;
-      } catch {
-        /* Preferences remain usable when storage is unavailable. */
-      }
-      if (savedLang === "en" || savedLang === "hi") setLang(savedLang);
-      setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // The public site is English-only. The language switch is used by the admin dashboard,
-  // which sets <html lang> itself while it is open.
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem("lang", lang);
-    } catch {
-      /* Storage is optional. */
-    }
-  }, [lang, ready]);
-
-  const t = (key: string) => translate(lang, key);
-
-  return (
-    <AppContext.Provider value={{ lang, setLang, theme, setTheme: applyTheme, t }}>{children}</AppContext.Provider>
-  );
+  return <AppContext.Provider value={{ theme, setTheme: applyTheme }}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

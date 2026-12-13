@@ -240,6 +240,20 @@ test("the estimate says it assumes two guests per room when the party is larger"
   );
 });
 
+test("room pictures are disclosed: the slip names an illustration as one, and the thumbnails are marked", async ({
+  page,
+}) => {
+  await page.goto("/book?room=family-room");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  const slip = page.getByRole("complementary", { name: "Your request" });
+  await expect(slip.locator(".slip-photo")).toContainText("Room illustration");
+  await page.getByRole("radio", { name: /Deluxe Room/ }).check();
+  await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
+  await expect(page.getByRole("radiogroup", { name: "Room preference" })).toContainText(
+    "Room pictures are representative.",
+  );
+});
+
 test("the home dates bar's link fills in the dates and party, and the hotel suggests the room", async ({ page }) => {
   await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}&guests=3`);
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
@@ -291,6 +305,35 @@ test("a request with an email offers to track it, using the 8-character referenc
   await expect(result).toContainText("Received, not yet confirmed.");
   await expect(result).toContainText(/\w{3}, \d{1,2} \w{3} \d{4} to \w{3}, \d{1,2} \w{3} \d{4}/);
   await expect(result).not.toContainText("e2e-track@example.com");
+});
+
+test("on a phone, a field that takes keyboard focus behind the summary bar scrolls clear of it", async ({
+  browser,
+}) => {
+  // WCAG 2.2 2.4.11: the sticky bar must not hide the field that has keyboard focus. (Reduced motion: the page jumps
+  // instead of scrolling smoothly, so the position can be read at once.)
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}`);
+  const bar = page.locator(".book-summary-bar");
+  await expect(bar.getByRole("button", { name: "Send request" })).toBeEnabled();
+  for (const [from, to] of [
+    ["#name", "#mobile"],
+    ["#mobile", "#email"],
+  ]) {
+    await page.locator(from).focus();
+    // The guest has scrolled so the next field rests just above the screen's bottom edge, behind the bar.
+    await page.evaluate(id => {
+      const field = document.querySelector(id)!.getBoundingClientRect();
+      window.scrollBy(0, field.bottom - (window.innerHeight - 20));
+    }, to);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(to)).toBeFocused();
+    const field = (await page.locator(to).boundingBox())!;
+    const barTop = (await bar.boundingBox())!.y;
+    expect(field.y + field.height, `${to} ends above the bar`).toBeLessThanOrEqual(barTop + 1);
+  }
+  await context.close();
 });
 
 test("on a phone, a summary bar keeps the stay and the send button in reach", async ({ browser }) => {

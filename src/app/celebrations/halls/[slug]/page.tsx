@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const hall = await getHallBySlug(slug);
   const facts = hall ? [hall.location, hall.capacity].map(f => f.trim()).filter(Boolean) : [];
   return {
-    title: (hall?.name || "Banquet hall") + " in Sarnath, Varanasi | Hotel Ganga Imperial",
+    title: (hall?.name || "Banquet hall") + ", Sarnath | Hotel Ganga Imperial",
     description: hall
       ? `${hall.name} at Hotel Ganga Imperial, Sarnath${facts.length ? ": " + facts.join(", ") : ""}. Send your date and guest count for availability and a quote.`
       : undefined,

@@ -547,6 +547,10 @@
 
 /* ========== 7. ≤900: one column; the summary bar keeps the send button in reach ========== */
 @media (max-width: 900px) {
+  /* Keyboard focus scrolls fields clear of the sticky summary bar (WCAG 2.2 2.4.11). */
+  html:has(.book-summary-bar) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  }
   .reservation-layout {
     grid-template-columns: minmax(0, 1fr);
     padding-block: var(--space-6) var(--space-7);

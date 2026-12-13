@@ -13,8 +13,8 @@ import type { DiningOption } from "@/lib/types";
 export const revalidate = 300;
 export const metadata = {
   ...canonical("/dining"),
-  title: `${RESTAURANT_NAME} restaurant and bar in Sarnath, Varanasi | Hotel Ganga Imperial`,
-  description: `${RESTAURANT_NAME}, Hotel Ganga Imperial's multi-cuisine restaurant in Sarnath: breakfast to dinner prepared by in-house chefs, a bar, and catering for events. See the menu and book a table.`,
+  title: `${RESTAURANT_NAME} restaurant and bar, Sarnath | Hotel Ganga Imperial`,
+  description: `${RESTAURANT_NAME}, Hotel Ganga Imperial's multi-cuisine restaurant in Sarnath, Varanasi: breakfast to dinner from in-house chefs, a bar and event catering.`,
 };
 
 const CATEGORY_NAMES: Record<DiningOption["category"], string> = {
