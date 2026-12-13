@@ -100,11 +100,10 @@ test("the packages page shows every active package with its own enquiry button",
   await page.goto("/celebrations/packages");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const packages = [
-    { name: "Silver Package", short: "Silver", price: "₹75,000", capacity: "Up to 100 guests", item: "Sound system" },
-    { name: "Gold Package", short: "Gold", price: "₹1,50,000", capacity: "Up to 200 guests", item: "Photography" },
+    { name: "Silver Package", price: "₹75,000", capacity: "Up to 100 guests", item: "Sound system" },
+    { name: "Gold Package", price: "₹1,50,000", capacity: "Up to 200 guests", item: "Photography" },
     {
       name: "Platinum Package",
-      short: "Platinum",
       price: "₹2,50,000",
       capacity: "Up to 300 guests",
       item: "Bridal suite",
@@ -115,7 +114,7 @@ test("the packages page shows every active package with its own enquiry button",
     await expect(card).toContainText(pkg.price);
     await expect(card).toContainText(pkg.capacity);
     await expect(card.getByRole("listitem").filter({ hasText: pkg.item })).toBeVisible();
-    await expect(card.getByRole("link", { name: `Enquire about the ${pkg.short} package` })).toHaveAttribute(
+    await expect(card.getByRole("link", { name: `Enquire about this package: ${pkg.name}` })).toHaveAttribute(
       "href",
       "/book?type=banquet&package=" + encodeURIComponent("Banquet - " + pkg.name),
     );
