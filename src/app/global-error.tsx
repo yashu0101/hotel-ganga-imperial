@@ -1,5 +1,5 @@
 "use client";
-import "./globals.css";
+import "./app.css";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref } from "@/lib/contact";
 

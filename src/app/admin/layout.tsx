@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./admin.css";
+import "./admin-layer.css";
 import { AdminLanguageProvider } from "@/lib/admin-language";
 
 export const metadata: Metadata = {

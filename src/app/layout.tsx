@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
-import "./site.css";
-import "./pages.css";
-import "./book.css";
+import "./app.css";
 import { Fraunces, Mulish } from "next/font/google";
 import { AppProvider } from "@/lib/context";
 import { HOTEL_TAGLINE } from "@/lib/config";
