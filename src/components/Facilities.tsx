@@ -1,5 +1,8 @@
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { PHOTOS } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 /**
  * The hotel's facilities, in one list shared by the home page, room pages and the Hotel structured data (seo.ts),
@@ -30,12 +33,27 @@ export const FACILITIES = [
   { icon: "M16 3l10 4v8c0 7-4 11-10 14C10 26 6 22 6 15V7zM12 16l3 3 6-6", label: "24/7 security" },
 ] as const;
 
-export function FacilityList({ className = "facility-list" }: { className?: string }) {
+/** Two columns from 601px; an odd last item spans both, so it never sits alone beside an empty cell. */
+export function FacilityList({ className }: { className?: string }) {
   return (
-    <ul className={className}>
+    <ul
+      className={cn(
+        "grid list-none grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2",
+        className,
+      )}
+    >
       {FACILITIES.map(f => (
-        <li key={f.label}>
-          <svg viewBox="0 0 32 32" aria-hidden="true">
+        <li key={f.label} className="flex items-center gap-3 border-b py-2 text-sm font-semibold">
+          <svg
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            className="size-7 shrink-0 text-brand"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d={f.icon} />
             {"circle" in f && <circle cx="16" cy="25" r="1.5" />}
           </svg>
@@ -51,20 +69,32 @@ const pool = PHOTOS.pool;
 /** Home page: the pool, then everything else the hotel offers. Hours stay out until the hotel confirms them. */
 export default function Facilities() {
   return (
-    <section className="section facilities" id="facilities" aria-labelledby="facilities-heading">
-      <div className="wrap facilities-grid">
-        <figure className="facilities-photo photo">
-          <Image src={pool.src} alt={pool.caption} width={520} height={465} sizes="(max-width:900px) 100vw, 40vw" />
-          {pool.sample && <span className="chip">Representative photo</span>}
+    <Section id="facilities" aria-labelledby="facilities-heading">
+      <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
+        {/* A small sample photo: shown at its own proportions, never cropped or stretched. */}
+        <figure className="relative max-w-[520px] overflow-hidden bg-band">
+          <Image
+            src={pool.src}
+            alt={pool.caption}
+            width={520}
+            height={465}
+            sizes="(max-width:900px) 100vw, 40vw"
+            className="h-auto w-full"
+          />
+          {pool.sample && (
+            <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+              Representative photo
+            </Badge>
+          )}
         </figure>
         <div>
-          <div className="section-head">
+          <SectionHeader className="mb-8">
             <h2 id="facilities-heading">A rooftop pool, a spa and a quiet lounge</h2>
             <p>Ask the hotel about opening times when you plan your stay.</p>
-          </div>
+          </SectionHeader>
           <FacilityList />
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

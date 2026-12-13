@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import StayBar from "@/components/StayBar";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/section";
 import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
@@ -51,25 +53,33 @@ export default function Hero({
     ] as const
   ).filter(([, value]) => value.trim());
   return (
-    <section className="hero night" aria-labelledby="hero-title">
-      <div className="wrap hero-grid">
-        <div className="hero-copy">
-          <p className="hero-place">Sarnath, Varanasi</p>
-          <h1 id="hero-title">A warmer welcome in Sarnath.</h1>
-          <p className="hero-lede">{listed(offer)}.</p>
+    <section className="night relative isolate overflow-hidden" aria-labelledby="hero-title">
+      {/* Phones and tablets: the copy, then the photo below it. Desktop: the photo fills the right of the hero. */}
+      <Container className="relative z-1 pt-8 pb-6 md:flex md:min-h-[min(76svh,680px)] md:items-center md:pt-16 md:pb-12">
+        <div className="relative z-1 md:w-[min(52%,560px)] lg:w-[min(46%,560px)]">
+          <p className="mb-4 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-brass before:h-px before:w-8 before:bg-current">
+            Sarnath, Varanasi
+          </p>
+          <h1 id="hero-title" className="text-5xl leading-[1.02] tracking-[-0.02em]">
+            A warmer welcome in Sarnath.
+          </h1>
+          {/* hero-lede: e2e hook (pages.spec.ts), no styling attached. */}
+          <p className="hero-lede mt-6 mb-8 text-lg leading-normal text-muted-foreground">{listed(offer)}.</p>
           {facts.length > 0 && (
-            <dl className="hero-facts">
+            <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t pt-4">
               {facts.map(([label, value]) => (
                 <div key={label}>
-                  <dt>{label}</dt>
-                  <dd className="num">{value}</dd>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="num text-sm">{value}</dd>
                 </div>
               ))}
             </dl>
           )}
-          <p className="hero-tagline">{HOTEL_TAGLINE}</p>
+          <p className="mt-8 mb-0 font-heading text-base text-muted-foreground">{HOTEL_TAGLINE}</p>
         </div>
-        <figure className="hero-photo photo">
+        {/* From 1101px the photo bleeds past the page gutter to the screen edge, like the full-width header above it
+            (its left edge stays where it was). */}
+        <figure className="relative mt-8 aspect-5/4 max-h-[56svh] w-full overflow-hidden bg-night-2 md:absolute md:inset-y-0 md:right-0 md:mt-0 md:aspect-auto md:max-h-none md:w-1/2 lg:right-[min(0px,calc(var(--wrap)/2_+_var(--gutter)_-_50vw))] lg:w-[calc(56%_+_max(0px,50vw_-_var(--wrap)/2_-_var(--gutter)))]">
           <Image
             src={PHOTOS.exterior.src}
             alt="Hotel Ganga Imperial at night, its name lit in brass letters above the entrance"
@@ -77,15 +87,23 @@ export default function Hero({
             sizes="(max-width:900px) 100vw, 58vw"
             preload
             loading="eager"
+            className="object-cover"
+          />
+          {/* Melts the photo's edge facing the copy into the night panel, so the text never sits on a hard seam. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-night to-transparent to-35% md:bg-linear-to-r md:via-night/55 md:via-18% md:to-42%"
           />
         </figure>
-      </div>
-      <div className="wrap hero-bar">
-        <StayBar />
-        <Link className="text-link hero-rooms-link" href="/rooms">
-          See the rooms
-        </Link>
-      </div>
+      </Container>
+      <Container className="relative z-2 flex flex-wrap items-center gap-x-8 gap-y-3 pb-12">
+        {/* Desktop: the bar shares its row with the link. Below 1101px it takes the full row, so the date fields
+            keep enough width, and the link wraps under it. */}
+        <StayBar className="basis-full lg:grow lg:basis-[640px]" />
+        <Button asChild variant="link" className="text-foreground">
+          <Link href="/rooms">See the rooms</Link>
+        </Button>
+      </Container>
     </section>
   );
 }

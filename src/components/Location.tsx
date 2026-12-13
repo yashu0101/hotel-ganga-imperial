@@ -1,21 +1,29 @@
 import { LANDMARKS, SITE_CONFIG, UNESCO_SARNATH_URL } from "@/lib/config";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 
-/** Approximate distances to the places guests come for, shared by the home page and /contact. */
+/**
+ * Approximate distances to the places guests come for, shared by the home page and /contact. Unboxed: the home page
+ * puts it in a card, /contact inside its "Find the hotel" card.
+ */
 export function Distances({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <div className="distances">
-      <Heading>Approximate distances by road</Heading>
+    <div>
+      <Heading className="mb-4 text-lg leading-tight">Approximate distances by road</Heading>
       <dl>
         {LANDMARKS.map(place => (
-          <div key={place.name}>
-            <dt>{place.name}</dt>
-            <dd className="num">about {place.distance}</dd>
+          <div key={place.name} className="flex items-baseline justify-between gap-4 border-b py-3">
+            <dt className="min-w-0">{place.name}</dt>
+            <dd className="num shrink-0 text-right">about {place.distance}</dd>
           </div>
         ))}
       </dl>
-      <p className="note">Estimates, not checked travel times. Ask the hotel about airport and station transfers.</p>
+      <p className="mt-4 mb-0 text-xs text-muted-foreground">
+        Estimates, not checked travel times. Ask the hotel about airport and station transfers.
+      </p>
     </div>
   );
 }
@@ -24,10 +32,11 @@ export function Distances({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
 export default function Location() {
   const c = SITE_CONFIG.contact;
   return (
-    <section className="section location" id="location" aria-labelledby="location-heading">
-      <div className="wrap location-grid">
+    // In the dark theme the page is the hero's night colour: a rule keeps the two from running together.
+    <Section id="location" aria-labelledby="location-heading" className="theme-dark:border-t theme-dark:border-line">
+      <Container className="grid items-start gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
-          <div className="section-head">
+          <SectionHeader className="mb-8">
             <h2 id="location-heading">Sarnath on your doorstep, Varanasi within reach</h2>
             <p>
               The hotel is in Ledhupur, Sarnath, a short drive from the ancient Buddhist site where the Buddha first
@@ -38,18 +47,22 @@ export default function Location() {
               </a>
               . The ghats and temples of Varanasi are across the city.
             </p>
-          </div>
-          {c.address && <address className="location-address">{c.address}</address>}
+          </SectionHeader>
+          {c.address && <address className="mb-6 max-w-[40ch] text-muted-foreground">{c.address}</address>}
           {c.mapEmbedUrl && (
-            <a className="btn btn-line" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-              <Icon name="pin" position="start" />
-              Get directions
-              <NewTabNote />
-            </a>
+            <Button asChild variant="outline">
+              <a href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                <Icon name="pin" />
+                Get directions
+                <NewTabNote />
+              </a>
+            </Button>
           )}
         </div>
-        <Distances />
-      </div>
-    </section>
+        <Card className="gap-0 border-t-2 border-t-brand p-4 sm:p-6 md:p-8">
+          <Distances />
+        </Card>
+      </Container>
+    </Section>
   );
 }
