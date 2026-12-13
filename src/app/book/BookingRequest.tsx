@@ -70,6 +70,7 @@ const rateLines = (lines: RateLine[]) =>
 const FIELD = "grid min-w-0 gap-2";
 const FIELD_ROW = "grid items-start gap-4 sm:grid-cols-2";
 const FIELD_HELP = "text-xs text-muted-foreground";
+/** "optional" after a label, a word space away (its Label has gap-1). */
 const OPTIONAL = "font-normal text-muted-foreground";
 const FIELDSET = "m-0 grid min-w-0 gap-6 border-0 p-0";
 /* Every chosen card and toggle looks the same: the selected tint, the brand border doubled by an inset ring (so
@@ -757,7 +758,7 @@ export default function BookingRequest({
                     </small>
                   </div>
                   <div className={FIELD}>
-                    <Label htmlFor="email">
+                    <Label htmlFor="email" className="gap-1">
                       Email <span className={OPTIONAL}>optional</span>
                     </Label>
                     <Input
@@ -786,7 +787,7 @@ export default function BookingRequest({
               <fieldset className={FIELDSET}>
                 <Legend step={3}>Anything we should know?</Legend>
                 <div className={FIELD}>
-                  <Label htmlFor="special-requests">
+                  <Label htmlFor="special-requests" className="gap-1">
                     Special requests <span className={OPTIONAL}>optional</span>
                   </Label>
                   <Textarea
@@ -827,7 +828,7 @@ export default function BookingRequest({
                     Have an offer code?
                   </summary>
                   <div className={FIELD}>
-                    <Label htmlFor="coupon-code">
+                    <Label htmlFor="coupon-code" className="gap-1">
                       Offer code <span className={OPTIONAL}>optional</span>
                     </Label>
                     <Input

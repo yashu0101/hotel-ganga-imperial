@@ -42,8 +42,8 @@ export default async function Contact() {
       </PageIntro>
 
       <Section aria-label="Contact details and directions">
-        <Container className="grid items-stretch gap-6 md:grid-cols-2 md:gap-8">
-          <Card className="gap-6 p-6 md:p-8">
+        <Container className="grid items-stretch gap-6 sm:gap-8 md:grid-cols-2">
+          <Card className="gap-6 p-6 sm:p-8">
             <h2 className="text-xl">Reach the hotel</h2>
             {phones.length > 0 && (
               // `contact-lines` is a hook for the e2e tests.
@@ -90,12 +90,12 @@ export default async function Contact() {
             </div>
           </Card>
 
-          <Card className="gap-6 p-6 md:p-8">
+          <Card className="gap-6 p-6 sm:p-8">
             <h2 className="text-xl">Find the hotel</h2>
             {/* 40ch: the address wraps like a written address, as it does on the home page. */}
             {c.address && <address className="max-w-[40ch] text-muted-foreground">{c.address}</address>}
             {c.mapEmbedUrl && (
-              <Button asChild variant="outline" className="self-start">
+              <Button asChild variant="outline" className="self-stretch sm:self-start">
                 <a href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
                   <Icon name="pin" />
                   Get directions

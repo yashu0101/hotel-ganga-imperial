@@ -82,7 +82,6 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
     >
       {invite && (
         <>
-          {/* The rule under the invite stays inside the page width, like the columns below it. */}
           <Container className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]">
             <h2 className="text-3xl md:col-span-2">A stay to look forward to.</h2>
             <p className="m-0 text-base text-muted-foreground">
@@ -95,9 +94,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
               </Link>
             </Button>
           </Container>
-          <Container>
-            <Separator className="bg-night-line" />
-          </Container>
+          <Separator className="bg-night-line" />
         </>
       )}
 

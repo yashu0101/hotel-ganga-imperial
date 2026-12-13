@@ -78,7 +78,7 @@ export default function LoginPage() {
               aria-invalid={!!error || undefined}
               aria-describedby={error ? "login-error" : undefined}
               autoFocus
-              className="bg-background"
+              className="bg-background placeholder:text-muted-foreground/70"
             />
           </div>
           <div className="grid gap-2">
@@ -94,10 +94,10 @@ export default function LoginPage() {
               required
               aria-invalid={!!error || undefined}
               aria-describedby={error ? "login-error" : undefined}
-              className="bg-background"
+              className="bg-background placeholder:text-muted-foreground/70"
             />
           </div>
-          <Button className="w-full" type="submit" disabled={loading}>
+          <Button className="w-full text-base" type="submit" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
           </Button>
         </form>

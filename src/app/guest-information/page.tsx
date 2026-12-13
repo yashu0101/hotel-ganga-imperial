@@ -61,7 +61,7 @@ export default async function Guide() {
                   // Label beside value; stacked on phones and in the narrow two-column layout (901–1100px).
                   <div
                     key={label}
-                    className="grid grid-cols-[minmax(7rem,11rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
+                    className="grid grid-cols-[minmax(7rem,12.5rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
                   >
                     <dt className="font-bold text-muted-foreground">{label}</dt>
                     <dd>{value}</dd>

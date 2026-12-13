@@ -201,6 +201,8 @@ body {
   font-weight: 400;
   font-optical-sizing: auto;
   line-height: 1.1;
+  /* Tailwind's text-* sizes read this before their own line height, so a heading keeps its leading. */
+  --tw-leading: 1.1;
   text-wrap: balance;
 }
 :where(h1) {
@@ -214,6 +216,7 @@ body {
 :where(h3) {
   font-size: var(--fs-21);
   line-height: 1.25;
+  --tw-leading: 1.25;
 }
 :where(p) {
   margin: 0 0 1em;
@@ -293,6 +296,13 @@ body {
   flex: none;
   display: inline-block;
   vertical-align: -0.2em;
+}
+/* Icon's position prop ("ui-icon-" + position, built at runtime). */
+.ui-icon-start {
+  margin-right: 0.45em;
+}
+.ui-icon-end {
+  margin-left: 0.45em;
 }
 
 /* ========== 4. Controls ========== */
