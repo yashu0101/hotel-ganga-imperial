@@ -26,6 +26,17 @@
 
 /* Night panels are dark in both themes, so `dark:` applies inside them too. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .night, .night *));
+/* The dark theme itself (not night panels): e.g. to edge a night panel that would merge into a dark page. */
+@custom-variant theme-dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
   /* Only the system's breakpoints. */
@@ -138,6 +149,11 @@
 }
 
 @layer base {
+  /* The <details> content slot is not matched by `*`, so it stays content-box and every field inside a
+     disclosure inherited content-box (an input then grew past its column). */
+  ::details-content {
+    box-sizing: inherit;
+  }
   /* Tailwind's border utilities set width and style but take currentColor unless told otherwise. */
   :where([class*="border"]),
   :where([class*="divide"]) > * {

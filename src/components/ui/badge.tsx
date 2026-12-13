@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-xs font-semibold whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
@@ -15,6 +15,13 @@ const badgeVariants = cva(
         outline: "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
+        // Room facts and similar labels in a row (size, bed, occupancy).
+        fact: "border-border px-3 py-1 text-foreground",
+        // "Sample rate" / "Sample price": shown until the hotel approves a value.
+        sample: "border-current bg-transparent px-2 py-0 leading-[1.6] font-bold text-warning",
+        // Disclosure on a photo ("Representative photo"). Position it with the caller's className,
+        // e.g. "absolute bottom-3 left-3 z-1".
+        overlay: "bg-night-deep/82 px-2 py-1 leading-[1.3] text-night-ink",
       },
     },
     defaultVariants: {
