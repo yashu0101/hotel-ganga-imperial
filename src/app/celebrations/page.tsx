@@ -4,6 +4,10 @@ import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import BookingWays, { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import { Section, Container, SectionHeader } from "@/components/ui/section";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getBanquetPackages, getHalls } from "@/lib/db";
 import { PHOTOS } from "@/lib/config";
 import { hallFacts } from "@/lib/hotel-content";
@@ -45,13 +49,26 @@ export default async function CelebrationsPage() {
     <InteriorShell
       reserve={CELEBRATION_REQUEST}
       whatsappText="Hello, I'd like to ask about a celebration at Hotel Ganga Imperial."
+      footerInvite={false}
     >
       <PageIntro
         title="Weddings and banquets in Sarnath, Varanasi"
         aside={
-          <figure className="intro-photo photo">
-            <Image src={photo.src} alt={photo.caption} width={380} height={285} sizes="380px" preload />
-            {photo.sample && <span className="chip">Representative photo</span>}
+          // The photo's own size (380px) at most: beside the heading from 601px (240px on tablets), above it on phones.
+          <figure className="relative w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95 [&_img]:h-auto [&_img]:w-full">
+            <Image
+              src={photo.src}
+              alt={photo.caption}
+              width={380}
+              height={285}
+              sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"
+              preload
+            />
+            {photo.sample && (
+              <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+                Representative photo
+              </Badge>
+            )}
           </figure>
         }
       >
@@ -61,99 +78,118 @@ export default async function CelebrationsPage() {
           for your guests in the same building. Send your date and guest count and the hotel replies with availability
           and a quote.
         </p>
-        <div className="actions">
-          <Link className="btn btn-solid" href={CELEBRATION_REQUEST.href} data-reserve-cta>
-            {CELEBRATION_REQUEST.label}
-          </Link>
-          <a className="text-link" href="#book">
-            Prefer to call or WhatsApp?
-          </a>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-base">
+          <Button asChild>
+            <Link href={CELEBRATION_REQUEST.href} data-reserve-cta>
+              {CELEBRATION_REQUEST.label}
+            </Link>
+          </Button>
+          <Button asChild variant="link">
+            <a href="#book">Prefer to call or WhatsApp?</a>
+          </Button>
         </div>
       </PageIntro>
 
       {halls.length > 0 && (
-        <section className="section" aria-labelledby="halls-heading">
-          <div className="wrap">
-            <div className="section-head">
+        <Section aria-labelledby="halls-heading">
+          <Container>
+            <SectionHeader>
               <h2 id="halls-heading">Our banquet halls</h2>
-            </div>
-            <div className="hall-grid">
+            </SectionHeader>
+            {/* Two halls side by side from 601px; an odd last hall spans the row instead of sitting alone. */}
+            <div className="grid gap-6 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
               {halls.map(hall => {
                 const facts = hallFacts({ ...hall, area: "" });
                 return (
-                  <article key={hall.id} className="hall-card" aria-labelledby={"hall-" + hall.slug}>
-                    <h3 id={"hall-" + hall.slug}>{hall.name}</h3>
-                    {facts.length > 0 && (
-                      <dl className="hall-facts">
-                        {facts.map(([label, value]) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    {hall.description && <p className="hall-card-text">{hall.description}</p>}
-                    <div className="card-actions">
-                      <Link className="btn btn-line" href={"/book?type=banquet&hall=" + encodeURIComponent(hall.slug)}>
-                        Enquire about this hall<span className="sr-only">: {hall.name}</span>
-                      </Link>
-                      <Link className="text-link" href={"/celebrations/halls/" + hall.slug}>
-                        Hall details<span className="sr-only"> for {hall.name}</span>
-                      </Link>
-                    </div>
+                  <article key={hall.id} className="grid" aria-labelledby={"hall-" + hall.slug}>
+                    <Card className="gap-4 border-t-2 border-t-brand p-6 md:p-8">
+                      <h3 id={"hall-" + hall.slug} className="text-xl">
+                        {hall.name}
+                      </h3>
+                      {facts.length > 0 && (
+                        <dl className="flex flex-wrap gap-x-8 gap-y-3">
+                          {facts.map(([label, value]) => (
+                            <div key={label}>
+                              <dt className="text-xs text-muted-foreground">{label}</dt>
+                              <dd className="font-bold">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {hall.description && <p className="m-0 text-sm text-muted-foreground">{hall.description}</p>}
+                      {/* On the card's bottom edge, so the buttons of a row of cards line up. */}
+                      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+                        <Button asChild variant="outline">
+                          <Link href={"/book?type=banquet&hall=" + encodeURIComponent(hall.slug)}>
+                            Enquire about this hall<span className="sr-only">: {hall.name}</span>
+                          </Link>
+                        </Button>
+                        <Button asChild variant="link">
+                          <Link href={"/celebrations/halls/" + hall.slug}>
+                            Hall details<span className="sr-only"> for {hall.name}</span>
+                          </Link>
+                        </Button>
+                      </div>
+                    </Card>
                   </article>
                 );
               })}
             </div>
-          </div>
-        </section>
+          </Container>
+        </Section>
       )}
 
       {packages.length > 0 && (
-        <section className="section section-band" aria-labelledby="packages-heading">
-          <div className="wrap">
-            <div className="section-head">
+        <Section band aria-labelledby="packages-heading">
+          <Container>
+            <SectionHeader>
               <h2 id="packages-heading">Banquet packages</h2>
               <p>Start from a package that suits your guest count, then talk the details through.</p>
-            </div>
-            <ul className="tariff">
+            </SectionHeader>
+            <ul className="mb-4 list-none divide-y border-y">
               {packages.map(p => (
-                <li key={p.id}>
-                  <span className="tariff-name">
-                    <strong>{p.name}</strong>
-                    {p.capacity && <small>{p.capacity}</small>}
+                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-4">
+                  <span className="grid">
+                    <strong className="font-heading text-lg font-normal">{p.name}</strong>
+                    {p.capacity && <small className="text-sm text-muted-foreground">{p.capacity}</small>}
                   </span>
-                  <span className="tariff-price">
+                  <span className="flex flex-wrap items-center gap-2 text-lg">
                     <span className="num">{p.price || "On request"}</span>
-                    {p.sample && p.price && <span className="sample-label">Sample price</span>}
+                    {p.sample && p.price && <Badge variant="sample">Sample price</Badge>}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="note">Indicative prices, before GST. The hotel confirms them when it replies.</p>
-            <Link className="text-link" href="/celebrations/packages">
-              Compare all packages
-            </Link>
-          </div>
-        </section>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Indicative prices, before GST. The hotel confirms them when it replies.
+            </p>
+            <Button asChild variant="link">
+              <Link href="/celebrations/packages">Compare all packages</Link>
+            </Button>
+          </Container>
+        </Section>
       )}
 
-      <section className="section" aria-labelledby="steps-heading">
-        <div className="wrap">
-          <div className="section-head">
+      <Section aria-labelledby="steps-heading">
+        <Container>
+          <SectionHeader>
             <h2 id="steps-heading">How a celebration request works</h2>
-          </div>
-          <ol className="step-list">
+          </SectionHeader>
+          {/* A real sequence, so it is numbered. Each step is a three-row subgrid (number, title, text), so the
+              texts start level even when one title wraps. */}
+          <ol className="grid list-none gap-8 [counter-reset:step] md:grid-cols-3">
             {STEPS.map(step => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+              <li
+                key={step.title}
+                className="row-span-3 grid grid-rows-subgrid gap-y-0 border-t-2 border-t-brand pt-4 [counter-increment:step] before:mb-3 before:font-heading before:text-3xl before:leading-none before:text-brand before:content-[counter(step)]"
+              >
+                <h3 className="mb-2">{step.title}</h3>
+                <p className="m-0 text-sm text-muted-foreground">{step.text}</p>
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
       <BookingWays
         heading="Book your celebration"
