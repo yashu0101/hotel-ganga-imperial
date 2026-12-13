@@ -1,4 +1,5 @@
 import BookingRequest from "./BookingRequest";
+import { getSettings } from "@/lib/db";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -10,5 +11,10 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     for (const v of Array.isArray(value) ? value : value === undefined ? [] : [value]) params.append(key, v);
   }
   const query = params.toString();
-  return <BookingRequest initialSearch={query ? "?" + query : ""} />;
+  // The form must work even when the settings can't be read: the reply window is then simply not mentioned.
+  const responseTime = await getSettings().then(
+    s => s.responseTime,
+    () => "",
+  );
+  return <BookingRequest initialSearch={query ? "?" + query : ""} responseTime={responseTime} />;
 }

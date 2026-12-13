@@ -16,6 +16,8 @@ import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { findRoom } from "@/lib/hotel-content";
 import {
   addDaysISO,
+  ANY_ROOM,
+  displayDate,
   hotelToday,
   dateError,
   emailError,
@@ -24,10 +26,12 @@ import {
   MAX_NIGHTS,
   phoneError,
   PHONE_MAX_LENGTH,
-  rateText,
+  prefillFromLink,
+  rateParts,
   stayRates,
   type RateLine,
 } from "@/lib/reservation";
+import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room, BanquetPackage, Hall } from "@/lib/types";
 import Icon from "@/components/Icon";
 
@@ -36,7 +40,10 @@ const KINDS: { value: Kind; label: string; hint: string }[] = [
   { value: "banquet", label: "A celebration", hint: "Weddings, parties and gatherings" },
   { value: "dining", label: "Dining", hint: "A table or a group meal (up to 20 guests)" },
 ];
-const KIND_PHOTO = { banquet: PHOTOS.banquet, dining: PHOTOS.lounge } satisfies Record<Exclude<Kind, "room">, unknown>;
+const KIND_PHOTO = { room: PHOTOS.exterior, banquet: PHOTOS.banquet, dining: PHOTOS.lounge } satisfies Record<
+  Kind,
+  unknown
+>;
 const CONTACT_MESSAGE = "Hello, I would like to ask about a reservation at Hotel Ganga Imperial.";
 const SPECIAL_REQUESTS_MAX = 500;
 const COUPON_MAX = 30;
@@ -48,22 +55,23 @@ const rateLines = (lines: RateLine[]) =>
     : "(" + lines.map(l => `${l.count} ${l.occupancy} × ${inr(l.rate)}`).join(" + ") + ")";
 
 type Selection = { type: Kind; choice: string };
-const defaultChoice = (type: Kind, rooms: Room[]) =>
-  type === "room" ? rooms[0]?.slug || "" : type === "banquet" ? "Banquet hall" : "Dining enquiry";
+/** A room request starts on "Any room type" (the hotel suggests one) unless a link names a room. */
+const defaultChoice = (type: Kind) =>
+  type === "room" ? ANY_ROOM : type === "banquet" ? "Banquet hall" : "Dining enquiry";
 /**
  * Falls back to the default choice when the wanted one is not (or no longer) on offer. Rooms are chosen by slug;
  * a link with an older slug or a room name (links made before rooms had their own address) still finds the room.
  */
 function keepValid(wanted: Selection, rooms: Room[], packages: BanquetPackage[], halls: Hall[]): Selection {
   if (wanted.type === "room") {
-    const room = findRoom(rooms, wanted.choice);
-    return { type: "room", choice: room ? room.slug : defaultChoice("room", rooms) };
+    const room = wanted.choice === ANY_ROOM ? undefined : findRoom(rooms, wanted.choice);
+    return { type: "room", choice: room ? room.slug : ANY_ROOM };
   }
   const options =
     wanted.type === "banquet"
       ? ["Banquet hall", ...halls.map(h => HALL_PREFIX + h.name), ...packages.map(p => "Banquet - " + p.name)]
       : ["Dining enquiry"];
-  return options.includes(wanted.choice) ? wanted : { type: wanted.type, choice: defaultChoice(wanted.type, rooms) };
+  return options.includes(wanted.choice) ? wanted : { type: wanted.type, choice: defaultChoice(wanted.type) };
 }
 /** What a link such as /book?type=banquet&package=…, /book?type=banquet&hall=<slug> or /book?offer=…&code=… asks for. */
 function parseLink(search: string) {
@@ -78,6 +86,8 @@ function parseLink(search: string) {
     hall: type === "banquet" ? (q.get("hall") || "").trim() : "",
     offer: (q.get("offer") || "").trim().slice(0, 120),
     code: (q.get("code") || "").trim().toUpperCase().slice(0, COUPON_MAX),
+    /** Dates, guests and rooms from the home dates bar, each only when the form would accept it. */
+    ...prefillFromLink(search, hotelToday()),
   };
 }
 // The query string, read without an effect. On the server and during hydration it is the one the page received.
@@ -158,7 +168,14 @@ function Stepper({
   );
 }
 
-export default function BookingRequest({ initialSearch }: { initialSearch: string }) {
+export default function BookingRequest({
+  initialSearch,
+  responseTime = "",
+}: {
+  initialSearch: string;
+  /** The hotel's published reply window, shown on the receipt once staff set it. */
+  responseTime?: string;
+}) {
   const [rooms, setRooms] = useState<Room[]>(SITE_CONFIG.rooms);
   const [packages, setPackages] = useState<BanquetPackage[]>([]);
   const [halls, setHalls] = useState<Hall[]>([]);
@@ -170,17 +187,20 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
   const { type, choice } = keepValid(
     picked ?? {
       type: link.type,
-      choice: link.choice || (linkedHall ? HALL_PREFIX + linkedHall.name : "") || defaultChoice(link.type, rooms),
+      choice: link.choice || (linkedHall ? HALL_PREFIX + linkedHall.name : "") || defaultChoice(link.type),
     },
     rooms,
     packages,
     halls,
   );
-  const [checkin, setCheckin] = useState("");
-  const [checkout, setCheckout] = useState("");
+  const [datesPicked, setDates] = useState<{ checkin: string; checkout: string } | null>(null);
+  const checkin = datesPicked?.checkin ?? link.checkin,
+    checkout = datesPicked?.checkout ?? link.checkout;
   const [guestsPicked, setGuests] = useState<number | null>(null);
-  const guests = guestsPicked ?? (type === "banquet" ? 50 : 2);
-  const [roomsRequested, setRoomsRequested] = useState(1);
+  // A party size from the dates bar applies to rooms and dining (up to 20); a celebration starts at 50.
+  const guests = guestsPicked ?? (type === "banquet" ? 50 : (link.guests ?? 2));
+  const [roomsPicked, setRoomsRequested] = useState<number | null>(null);
+  const roomsRequested = roomsPicked ?? link.rooms ?? 1;
   const [notePicked, setSpecialRequests] = useState<string | null>(null);
   // An offer with a code fills in the code; one without a code is mentioned in the note instead.
   const specialRequests =
@@ -188,6 +208,9 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
   const [codePicked, setCouponCode] = useState<string | null>(null);
   const couponCode = codePicked ?? link.code;
   const [couponProblem, setCouponProblem] = useState("");
+  // The offer code field starts open when a link brought a code; after that it is open as the guest leaves it.
+  const [codeOpenPicked, setCodeOpen] = useState<boolean | null>(null);
+  const codeOpen = codeOpenPicked ?? Boolean(link.code);
   const [receipt, setReceipt] = useState<ReceiptDetails | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -227,34 +250,49 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
     ? { src: room.image, alt: room.name, sample: room.sample }
     : hall
       ? { src: hall.image, alt: hall.name, sample: hall.sample }
-      : type === "room"
-        ? null
-        : { src: KIND_PHOTO[type].src, alt: KIND_PHOTO[type].caption, sample: KIND_PHOTO[type].sample };
+      : { src: KIND_PHOTO[type].src, alt: KIND_PHOTO[type].caption, sample: KIND_PHOTO[type].sample };
   const choiceLabel = room
     ? room.name
     : hall
       ? hall.name
       : type === "dining"
         ? "Dining at the hotel"
-        : choice.replace(/^Banquet - /, "");
+        : type === "room"
+          ? "Any room type"
+          : choice.replace(/^Banquet - /, "");
   const dateText = !checkin
     ? "Choose your dates"
     : whenText(type, checkin, checkout) + (type === "room" && !checkout ? ", check-out to choose" : "");
   const specialLeft = SPECIAL_REQUESTS_MAX - specialRequests.length;
+  // "Sat, 20 Dec to Mon, 22 Dec, 2 nights" under the dates, so the guest can check the days of the week.
+  const datesLine = checkin
+    ? displayDate(checkin, false) +
+      (checkout ? " to " + displayDate(checkout, false) : "") +
+      (type === "room" && nights > 0 ? `, ${nights} night${nights === 1 ? "" : "s"}` : "")
+    : "";
+  const total = estimate ? estimate.perNight * (nights > 0 ? nights : 1) : 0;
+  // The phone summary bar: what the guest has chosen so far, then the button.
+  const summary = [
+    type === "room" && nights > 0
+      ? `${nights} night${nights === 1 ? "" : "s"}`
+      : checkin
+        ? displayDate(checkin, false)
+        : "",
+    estimate && nights > 0 ? inr(total) + " before GST" : `${guests} guest${guests === 1 ? "" : "s"}`,
+  ].filter(Boolean);
 
   function choose(next: string) {
     setPicked({ type, choice: next });
   }
   function switchType(value: Kind) {
-    setPicked({ type: value, choice: defaultChoice(value, rooms) });
+    setPicked({ type: value, choice: defaultChoice(value) });
     setGuests(value === "banquet" ? 50 : 2);
     setError("");
     setDateProblem("");
     setCouponProblem("");
   }
   function changeDates(nextIn: string, nextOut: string) {
-    setCheckin(nextIn);
-    setCheckout(nextOut);
+    setDates({ checkin: nextIn, checkout: nextOut });
     // Once an error is showing, re-check as the guest edits so it disappears as soon as the dates are fixed.
     if (dateProblem) setDateProblem(dateError(nextIn, nextOut, type === "room"));
     // The offer's conditions depend on the dates, so an old code error no longer applies.
@@ -323,7 +361,11 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
         if (res.status === 400 && data.field === "couponCode") {
           // Shown under the code field only, not as well in the side panel.
           setCouponProblem(data.error || "Check the offer code.");
-          document.getElementById("coupon-code")?.focus();
+          setCodeOpen(true);
+          const field = document.getElementById("coupon-code");
+          const fold = field?.closest("details");
+          if (fold) fold.open = true;
+          field?.focus();
           return;
         }
         throw Error(data.error || "Please try again.");
@@ -357,8 +399,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
       <Header reserve={null} />
       {reference && receipt ? (
         <main className="reservation-done">
-          <h1>Thank you. We have your request.</h1>
-          <RequestReceipt reference={reference} details={receipt} />
+          <RequestReceipt reference={reference} details={receipt} responseTime={responseTime} />
         </main>
       ) : (
         <main className="reservation-layout">
@@ -371,8 +412,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                   : "Plan your stay"}
             </h1>
             <p className="reservation-intro">
-              Tell us what you have in mind and the hotel will reply to confirm availability and the final price.
-              Nothing is charged here.
+              Tell us what you have in mind. The hotel replies with availability and the price. {REQUEST_COPY.noPayment}
             </p>
             <div className="reservation-kinds" role="group" aria-label="What would you like to plan?">
               {KINDS.map(k => (
@@ -404,7 +444,13 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                       aria-invalid={Boolean(dateProblem) || undefined}
                       aria-describedby={dateProblem ? "date-error" : undefined}
                       value={checkin}
-                      onChange={e => changeDates(e.target.value, checkout)}
+                      onChange={e => {
+                        const next = e.target.value;
+                        // A stay needs a check-out: suggest one night unless a later one is already chosen.
+                        const out =
+                          type === "room" && next && (!checkout || checkout <= next) ? addDaysISO(next, 1) : checkout;
+                        changeDates(next, out);
+                      }}
                     />
                   </div>
                   <div className="field">
@@ -422,6 +468,11 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                     />
                   </div>
                 </div>
+                {datesLine && !dateProblem && (
+                  <p className="dates-line" aria-live="polite">
+                    {datesLine}
+                  </p>
+                )}
                 {dateProblem && (
                   <p id="date-error" className="field-error date-error" role="alert">
                     {dateProblem}
@@ -434,6 +485,20 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                       Room preference
                     </p>
                     <div className="room-choices">
+                      <label className="room-choice room-choice-any">
+                        <input
+                          type="radio"
+                          name="roomChoice"
+                          value={ANY_ROOM}
+                          checked={choice === ANY_ROOM}
+                          onChange={() => choose(ANY_ROOM)}
+                          required
+                        />
+                        <span>
+                          <strong>Any room type</strong>
+                          <small>The hotel suggests one for your party</small>
+                        </span>
+                      </label>
                       {rooms.map(r => (
                         <label key={r.slug} className="room-choice">
                           <input
@@ -448,7 +513,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                           <Image src={r.image} alt="" width={96} height={96} sizes="72px" loading="eager" />
                           <span>
                             <strong>{r.name}</strong>
-                            <small>{rateText(r)}</small>
+                            <small className="num">{rateParts(r).join(", ") || "Rate on request"}</small>
                           </span>
                         </label>
                       ))}
@@ -466,7 +531,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                           halls.map(h => ({
                             value: HALL_PREFIX + h.name,
                             name: h.name,
-                            detail: [h.capacity, h.location].filter(Boolean).join(" · "),
+                            detail: [h.capacity, h.location].filter(Boolean).join(", "),
                           })),
                           packages.map(p => ({
                             value: "Banquet - " + p.name,
@@ -551,7 +616,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                       required
                       aria-invalid={Boolean(phoneProblem) || undefined}
                       aria-describedby={phoneProblem ? "mobile-error mobile-help" : "mobile-help"}
-                      placeholder="+91 98765 43210"
+                      placeholder="98765 43210"
                       onChange={e => phoneProblem && setPhoneProblem(phoneError(e.target.value))}
                     />
                     {phoneProblem && (
@@ -559,7 +624,9 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                         {phoneProblem}
                       </small>
                     )}
-                    <small id="mobile-help">Include your country code. The hotel may call or WhatsApp you.</small>
+                    <small id="mobile-help">
+                      We&apos;ll reply on WhatsApp or by phone. Indian numbers don&apos;t need +91.
+                    </small>
                   </div>
                   <div className="field">
                     <label htmlFor="email">
@@ -572,7 +639,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                       autoComplete="email"
                       maxLength={150}
                       aria-invalid={Boolean(emailProblem) || undefined}
-                      aria-describedby={emailProblem ? "email-error" : undefined}
+                      aria-describedby={emailProblem ? "email-error email-help" : "email-help"}
                       placeholder="you@example.com"
                       onChange={e => emailProblem && setEmailProblem(emailError(e.target.value))}
                     />
@@ -581,6 +648,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                         {emailProblem}
                       </small>
                     )}
+                    <small id="email-help">Add an email to check your request&apos;s status online.</small>
                   </div>
                 </div>
               </fieldset>
@@ -620,47 +688,55 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                     {specialLeft <= 50 ? `${specialLeft} characters left.` : ""}
                   </p>
                 </div>
-                <div className="field">
-                  <label htmlFor="coupon-code">
-                    Offer code <span className="optional">optional</span>
-                  </label>
-                  <input
-                    id="coupon-code"
-                    name="couponCode"
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    maxLength={COUPON_MAX}
-                    aria-invalid={Boolean(couponProblem) || undefined}
-                    aria-describedby={couponProblem ? "coupon-code-error coupon-code-help" : "coupon-code-help"}
-                    value={couponCode}
-                    onChange={e => {
-                      setCouponCode(e.target.value.toUpperCase());
-                      setCouponProblem("");
-                    }}
-                    style={{ textTransform: "uppercase" }}
-                  />
-                  {couponProblem && (
-                    <small id="coupon-code-error" className="field-error" role="alert">
-                      {couponProblem}
-                    </small>
-                  )}
-                  <div className="field-meta">
+                {/* Most guests have no code, so the field stays folded away unless a link brought one. */}
+                <details className="offer-code-field" open={codeOpen} onToggle={e => setCodeOpen(e.currentTarget.open)}>
+                  <summary>Have an offer code?</summary>
+                  <div className="field">
+                    <label htmlFor="coupon-code">
+                      Offer code <span className="optional">optional</span>
+                    </label>
+                    <input
+                      id="coupon-code"
+                      name="couponCode"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      maxLength={COUPON_MAX}
+                      aria-invalid={Boolean(couponProblem) || undefined}
+                      aria-describedby={couponProblem ? "coupon-code-error coupon-code-help" : "coupon-code-help"}
+                      value={couponCode}
+                      onChange={e => {
+                        setCouponCode(e.target.value.toUpperCase());
+                        setCouponProblem("");
+                      }}
+                      style={{ textTransform: "uppercase" }}
+                    />
+                    {couponProblem && (
+                      <small id="coupon-code-error" className="field-error" role="alert">
+                        {couponProblem}
+                      </small>
+                    )}
                     <small id="coupon-code-help">
-                      From a current offer on our home page. We check its dates and conditions when you send your
-                      request; the hotel confirms the offer with your rate.
+                      The hotel checks the offer&apos;s dates and conditions and applies it when it confirms your rate.
                     </small>
                   </div>
-                </div>
+                </details>
               </fieldset>
             </form>
           </section>
 
           <aside className="booking-slip" aria-label="Your request">
             {photo && (
-              <figure className="slip-photo" key={photo.src}>
-                <Image src={photo.src} alt={photo.alt} fill sizes="(max-width:900px) 100vw, 420px" loading="eager" />
-                {photo.sample && <figcaption>Representative photo</figcaption>}
+              <figure className="slip-photo photo" key={photo.src}>
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={420}
+                  height={280}
+                  sizes="(max-width:900px) 100vw, 420px"
+                  loading="eager"
+                />
+                {photo.sample && <span className="chip">Representative photo</span>}
               </figure>
             )}
             <div className="slip-body">
@@ -698,8 +774,8 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                     {rateLines(estimate.lines) +
                       (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
                   </span>
-                  <strong>{inr(estimate.perNight * (nights > 0 ? nights : 1))}</strong>
-                  <small>Indicative, before taxes. The hotel confirms the final rate.</small>
+                  <strong className="num">{inr(total)}</strong>
+                  <small>{REQUEST_COPY.estimateNote}</small>
                   {guests > 2 * roomsRequested && (
                     <small>
                       This estimate assumes up to two guests per room. The hotel will confirm the rooms your party
@@ -709,12 +785,12 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                 </div>
               )}
               <ul className="slip-promises">
-                <li>No payment is taken on this website</li>
-                <li>The hotel confirms availability with you</li>
-                <li>Price and terms are agreed before you book</li>
+                {REQUEST_COPY.promises.map(promise => (
+                  <li key={promise}>{promise}</li>
+                ))}
               </ul>
               {error && (
-                <div className="reservation-error" role="alert">
+                <div className="alert" role="alert">
                   <p>{error}</p>
                   {sendFailed && (
                     <>
@@ -725,7 +801,7 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                 </div>
               )}
               {options === "failed" && (
-                <div id="submit-status" className="reservation-error" role="alert">
+                <div id="submit-status" className="alert" role="alert">
                   <p>
                     The latest room, hall and package options could not be loaded, so the request cannot be sent yet.
                   </p>
@@ -758,11 +834,11 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
                     : "Send reservation request"}
               </button>
               {options === "loading" && (
-                <p id="submit-status" className="small-note">
+                <p id="submit-status" className="note">
                   Getting the latest room, hall and package options. This only takes a moment.
                 </p>
               )}
-              <p className="small-note">
+              <p className="note">
                 We use your details only to reply to this request. See <Link href="/privacy">privacy</Link> and the{" "}
                 <Link href="/guest-information">guest policies</Link>.
               </p>
@@ -773,6 +849,21 @@ export default function BookingRequest({ initialSearch }: { initialSearch: strin
               <ContactActions message={CONTACT_MESSAGE} />
             </div>
           </aside>
+          {/* Phones: what the guest has chosen and the send button stay in reach while they scroll the form. */}
+          <div className="book-summary-bar night">
+            {/* One line each; the hidden comma keeps it a sentence for screen readers. */}
+            <p>
+              {summary.map((part, i) => (
+                <span key={part} className={i ? undefined : "num"}>
+                  {i > 0 && <span className="sr-only">, </span>}
+                  {part}
+                </span>
+              ))}
+            </p>
+            <button className="btn btn-solid" form="booking-form" disabled={busy || options !== "ready"} type="submit">
+              {busy ? "Sending…" : "Send request"}
+            </button>
+          </div>
         </main>
       )}
     </div>

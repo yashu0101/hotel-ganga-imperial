@@ -83,7 +83,8 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
   await page.locator("#name").fill(uniqueGuest("E2E Hall"));
   await page.locator("#mobile").fill("+91 98765 43210");
   await page.getByRole("button", { name: "Send reservation request" }).click();
-  const receipt = page.getByRole("status").filter({ hasText: "Your plans, received." });
+  await expect(page.getByRole("heading", { level: 1, name: "Request received, not yet confirmed" })).toBeVisible();
+  const receipt = page.getByRole("main");
   await expect(receipt).toContainText("Fourth-floor banquet hall");
   await expect(receipt).not.toContainText("Banquet hall - ");
 });

@@ -3,6 +3,7 @@ import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import ContactActions from "@/components/ContactActions";
 import { displayDate } from "@/lib/reservation";
+import { guestReference, receiptSummary, replyPromise, REQUEST_COPY } from "@/lib/request-copy";
 import Icon from "@/components/Icon";
 
 export type RequestKind = "room" | "banquet" | "dining";
@@ -39,10 +40,21 @@ export interface ReceiptDetails {
   /** Request tracking needs the email the guest gave, so the link is only offered when there is one. */
   hasEmail?: boolean;
 }
-export default function RequestReceipt({ reference, details }: { reference: string; details: ReceiptDetails }) {
+export default function RequestReceipt({
+  reference,
+  details,
+  responseTime = "",
+}: {
+  reference: string;
+  details: ReceiptDetails;
+  /** The hotel's published reply window (Admin → Settings); nothing is promised until it is set. */
+  responseTime?: string;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState("");
   useEffect(() => heading.current?.focus(), []);
+  const ref = guestReference(reference);
+  const reply = replyPromise(responseTime);
   const nights = details.kind === "room" ? nightsBetween(details.checkin, details.checkout) : 0;
   const rows: [string, string][] = [
     ["Name", details.name],
@@ -57,31 +69,30 @@ export default function RequestReceipt({ reference, details }: { reference: stri
     ...(details.specialRequests ? [["Special requests", details.specialRequests] as [string, string]] : []),
     ...(details.coupon ? [["Offer code", details.coupon] as [string, string]] : []),
   ];
-  const summary = [
-    "HOTEL GANGA IMPERIAL — RESERVATION REQUEST",
-    "Reference: " + reference,
-    "Status: Pending hotel confirmation",
-    ...rows.map(([label, value]) => label + ": " + value),
-    "",
-    "This request does not reserve a room or event space. No payment has been taken. Final availability, price and terms must be agreed with the hotel.",
-  ].join("\n");
   function download() {
-    const url = URL.createObjectURL(new Blob([summary], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(
+      new Blob([receiptSummary(reference, rows, responseTime)], { type: "text/plain;charset=utf-8" }),
+    );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ganga-imperial-request-" + reference.slice(0, 8) + ".txt";
+    link.download = "ganga-imperial-request-" + ref + ".txt";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <div className="reservation-success" role="status">
-      <h2 tabIndex={-1} ref={heading}>
-        Your plans, received.
-      </h2>
-      <span className="request-status">PENDING HOTEL CONFIRMATION</span>
-      <p>
-        Reference <strong>{reference.slice(0, 8).toUpperCase()}</strong>
-      </p>
+    <div className="receipt">
+      <div className="receipt-head" role="status">
+        <h1 tabIndex={-1} ref={heading}>
+          {REQUEST_COPY.receivedHeading}
+        </h1>
+        <p className="receipt-ref">
+          Your reference <strong className="num">{ref}</strong>
+        </p>
+        <p>
+          {REQUEST_COPY.receivedNote} The hotel will contact you about availability and the rate.
+          {reply && " " + reply + "."}
+        </p>
+      </div>
       <dl className="receipt-details">
         {rows.map(([label, value]) => (
           <div key={label}>
@@ -90,53 +101,52 @@ export default function RequestReceipt({ reference, details }: { reference: stri
           </div>
         ))}
       </dl>
-      <p>
-        The hotel will review availability and contact you using the details you provided. Your reservation is not
-        confirmed yet. No payment has been taken.
-      </p>
       <div className="receipt-actions">
-        <button type="button" onClick={download}>
+        <button type="button" className="btn btn-line" onClick={download}>
           <Icon name="download" position="start" />
           Save request summary
         </button>
         <button
           type="button"
+          className="btn btn-line"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(reference);
-              setCopied("Reference copied.");
+              await navigator.clipboard.writeText(ref);
+              setCopied("Reference " + ref + " copied.");
             } catch {
-              setCopied("Copy this reference: " + reference);
+              setCopied("Copy this reference: " + ref);
             }
           }}
         >
           <Icon name="copy" position="start" />
           Copy reference
         </button>
-        <button type="button" onClick={() => window.print()}>
+        <button type="button" className="btn btn-line" onClick={() => window.print()}>
           <Icon name="print" position="start" />
           Print summary
         </button>
       </div>
-      <p className="small-note" aria-live="polite">
+      <p className="note" aria-live="polite">
         {copied}
       </p>
-      <Link className="btn btn-solid" href="/">
-        Explore the hotel <Icon name="arrow-right" position="end" />
-      </Link>
-      <p className="small-note">
-        Need to talk before the hotel replies? Quote reference {reference.slice(0, 8).toUpperCase()}.{" "}
-        <Link href="/guest-information">What happens next?</Link>
-        {details.hasEmail && (
-          <>
-            {" "}
-            · <Link href={"/track?ref=" + reference.slice(0, 8).toUpperCase()}>Check the status of your request</Link>
-          </>
+      <div className="receipt-next">
+        <h2>While you wait</h2>
+        {details.hasEmail ? (
+          <p>
+            Check its status any time with your reference and email.{" "}
+            <Link className="text-link" href={"/track?ref=" + ref}>
+              Track your request
+            </Link>
+          </p>
+        ) : (
+          <p>To talk to the hotel before it replies, quote reference {ref}.</p>
         )}
-      </p>
-      <ContactActions
-        message={"Hello, I sent reservation request " + reference.slice(0, 8).toUpperCase() + " on your website."}
-      />
+        <ContactActions message={"Hello, I sent reservation request " + ref + " on your website."} />
+        <p className="note receipt-links">
+          <Link href="/guest-information">Hotel policies and FAQs</Link>
+          <Link href="/">Back to the home page</Link>
+        </p>
+      </div>
     </div>
   );
 }

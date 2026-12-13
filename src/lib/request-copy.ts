@@ -46,3 +46,22 @@ export function replyPromise(responseTime: string) {
   const text = responseTime.trim();
   return text ? `Reply time: ${text}` : "";
 }
+
+/** The reference guests see, quote, copy and save: the first 8 characters of the request's id, in capitals. */
+export function guestReference(id: string) {
+  return id.slice(0, 8).toUpperCase();
+}
+
+/** The receipt as plain text, for "Save request summary": the reference, what was asked for, and what it isn't. */
+export function receiptSummary(id: string, rows: [string, string][], responseTime: string) {
+  const reply = replyPromise(responseTime);
+  return [
+    "Hotel Ganga Imperial: reservation request",
+    "Reference: " + guestReference(id),
+    "Status: " + REQUEST_COPY.receivedHeading,
+    ...rows.map(([label, value]) => label + ": " + value),
+    "",
+    REQUEST_COPY.receivedNote + " The hotel agrees the availability, price and terms with you.",
+    ...(reply ? [reply + "."] : []),
+  ].join("\n");
+}

@@ -122,7 +122,7 @@ test("checks phone numbers with one rule shared by the form and the server", asy
   assert.equal((await res.json()).error, dates.phoneError("12345"));
 });
 test("formats request dates for guests instead of showing ISO dates", () => {
-  assert.match(dates.displayDate("2026-12-05"), /^Sat, 5 Dec,? 2026$/);
+  assert.equal(dates.displayDate("2026-12-05"), "Sat, 5 Dec 2026", "no comma before the year");
   assert.equal(dates.displayDate("2026-12-05", false), "Sat, 5 Dec");
   assert.equal(dates.displayDate("not-a-date"), "not-a-date");
 });
@@ -2315,6 +2315,51 @@ test("request tracking needs reference and email, and never returns contact deta
   for (const key of ["name", "mobile", "email", "id"]) assert.ok(!(key in found), key + " must not be returned");
 });
 
+test("request tracking names the choice as the guest saw it and says what kind of request it is", async () => {
+  let stored = {};
+  const track = load("src/app/api/track/route.ts", {
+    "@/lib/json-body": jsonBody,
+    "next/server": response,
+    "@/lib/db": {
+      StorageUnavailableError: class extends Error {},
+      getBookingByIdAndEmail: async () => ({
+        id: "3f9a12bc-0000",
+        email: "a@b.in",
+        checkin: future,
+        checkout: "",
+        guests: 2,
+        bookingStatus: "pending",
+        createdAt: "x",
+        ...stored,
+      }),
+    },
+    "@/lib/request-limit": { allowRequest: () => true, clientKey: () => "test" },
+    "@/lib/reservation": dates,
+  });
+  const lookup = async booking => {
+    stored = booking;
+    const res = await track.POST(
+      new Request("http://localhost/api/track", {
+        method: "POST",
+        body: JSON.stringify({ reference: "3f9a12bc", email: "a@b.in" }),
+      }),
+    );
+    const body = await res.json();
+    return [body.roomType, body.kind];
+  };
+  assert.deepEqual(await lookup({ roomType: "Deluxe Room", roomsRequested: 2 }), ["Deluxe Room", "room"]);
+  assert.deepEqual(await lookup({ roomType: "Any room type", roomsRequested: 1 }), ["Any room type", "room"]);
+  assert.deepEqual(await lookup({ roomType: "Banquet - Gold Package", roomsRequested: 0 }), ["Gold Package", "event"]);
+  assert.deepEqual(await lookup({ roomType: "Banquet hall - Fourth-floor banquet hall", roomsRequested: 0 }), [
+    "Fourth-floor banquet hall",
+    "event",
+  ]);
+  assert.deepEqual(await lookup({ roomType: "Banquet hall", roomsRequested: 0 }), ["Banquet hall", "event"]);
+  assert.deepEqual(await lookup({ roomType: "Dining enquiry", roomsRequested: 0 }), ["Dining enquiry", "dining"]);
+  // A stay saved before roomsRequested existed is still a room stay.
+  assert.deepEqual(await lookup({ roomType: "Suite" }), ["Suite", "room"]);
+});
+
 test("stay rules are shared: rooms, events, dining, counts and dates", () => {
   const rooms = [
     { id: "deluxe-room", name: "Deluxe Room", hidden: false },
@@ -2367,6 +2412,70 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
     dates.contactError({ name: "A", mobile: "+91 98765 43210", email: "a@b" }),
     "Enter a valid email address, or leave it blank.",
   );
+});
+
+test("'Any room type' is a room stay with no particular room: 1–10 rooms, a check-out, the room guest limit", () => {
+  const rooms = [
+    { id: "deluxe-room", name: "Deluxe Room", hidden: false },
+    { id: "closed", name: "Closed Room", hidden: true },
+  ];
+  const stay = { checkin: future, checkout: futureOut, guests: 3, roomType: dates.ANY_ROOM };
+  assert.equal(dates.ANY_ROOM, "Any room type");
+  assert.deepEqual(dates.resolveStay({ ...stay, roomsRequested: 2 }, rooms, []).stay, {
+    roomType: "Any room type",
+    roomsRequested: 2,
+    checkin: future,
+    checkout: futureOut,
+    guests: 3,
+    event: false,
+  });
+  // A stray id for a hidden room doesn't attach it.
+  assert.equal(dates.resolveStay({ ...stay, roomId: "closed" }, rooms, []).stay.roomId, undefined);
+  for (const roomsRequested of [0, 11, 1.5])
+    assert.equal(
+      dates.resolveStay({ ...stay, roomsRequested }, rooms, []).error,
+      "Request between 1 and 10 rooms.",
+      String(roomsRequested),
+    );
+  assert.equal(dates.resolveStay({ ...stay, checkout: undefined }, rooms, []).error, "Choose a check-out date.");
+  assert.equal(dates.resolveStay({ ...stay, guests: 21 }, rooms, []).error, "Enter a guest count between 1 and 20.");
+});
+
+test("a link's dates and party size fill in /book only when they are usable", () => {
+  const today = "2026-12-13";
+  const fill = search => dates.prefillFromLink(search, today);
+  const none = { checkin: "", checkout: "", guests: null, rooms: null };
+  assert.deepEqual(fill("?checkin=2026-12-20&checkout=2026-12-22&guests=3&rooms=2"), {
+    checkin: "2026-12-20",
+    checkout: "2026-12-22",
+    guests: 3,
+    rooms: 2,
+  });
+  assert.deepEqual(fill(""), none);
+  // The home dates bar sends empty dates when the guest only picked a party size.
+  assert.deepEqual(fill("?checkin=&checkout=&guests=3"), { ...none, guests: 3 });
+  // Check-out defaults to the next day: missing, not after check-in, or beyond the longest stay.
+  const nextDay = { ...none, checkin: "2026-12-20", checkout: "2026-12-21" };
+  assert.deepEqual(fill("checkin=2026-12-20"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2026-12-20"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2026-12-19"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2027-03-21"), nextDay, "91 nights");
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2027-03-20"), { ...nextDay, checkout: "2027-03-20" }, "90 nights");
+  assert.deepEqual(fill("checkin=2026-12-13&checkout=2026-12-14"), {
+    ...none,
+    checkin: "2026-12-13",
+    checkout: "2026-12-14",
+  });
+  // Unusable arrivals are dropped, and a check-out without one with them.
+  for (const bad of ["2026-12-12", "2020-01-01", "20-12-2026", "2026-02-30", "2028-12-12x", "2028-12-13"])
+    assert.deepEqual(fill("checkin=" + bad + "&checkout=2026-12-25"), none, bad);
+  assert.deepEqual(fill("checkin=2028-12-12"), { ...none, checkin: "2028-12-12", checkout: "2028-12-13" }, "730 days");
+  assert.deepEqual(fill("checkout=2026-12-25"), none);
+  // Party size: whole numbers in the form's ranges only.
+  for (const guests of ["0", "21", "2.5", "abc", "-1", ""]) assert.equal(fill("guests=" + guests).guests, null, guests);
+  assert.equal(fill("guests=20").guests, 20);
+  for (const rooms of ["0", "11", "1.5"]) assert.equal(fill("rooms=" + rooms).rooms, null, rooms);
+  assert.equal(fill("rooms=10").rooms, 10);
 });
 
 test("emailError accepts blank or a dotted address and flags the rest", () => {
@@ -2729,6 +2838,17 @@ test("admin names a hall request and counts it as an event, not a room stay", ()
   assert.equal(format.isRoomStay({ roomType: "Banquet hall - X", roomsRequested: 0 }), false);
   assert.equal(format.isRoomStay({ roomType: "Banquet hall - X" }), false);
   assert.equal(format.roomsRequested([{ roomType: "Banquet hall - X", roomsRequested: 0 }]), 0);
+});
+
+test("admin names an 'Any room type' request in its language and counts its rooms", () => {
+  const format = loadFormat();
+  const { translations } = load("src/lib/i18n.ts");
+  const en = key => translations.en[key] ?? key;
+  const hi = key => translations.hi[key] ?? key;
+  assert.equal(format.requestType(en, "Any room type"), "Any room type");
+  assert.equal(format.requestType(hi, "Any room type"), "कोई भी कमरा");
+  assert.equal(format.isRoomStay({ roomType: "Any room type", roomsRequested: 2 }), true);
+  assert.equal(format.roomsRequested([{ roomType: "Any room type", roomsRequested: 2 }]), 2);
 });
 
 test("the sitemap lists the packages page and every active hall page", async () => {
@@ -3706,4 +3826,22 @@ test("admin request failures read in the admin's language; the server's own mess
     "The code is already used.",
   );
   assert.equal(offline.errorText(t, "plain"), "plain");
+});
+
+test("the receipt shows, copies and saves the same 8-character reference, and never promises a room", () => {
+  const copy = load("src/lib/request-copy.ts");
+  const id = "3f9a12bc-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+  assert.equal(copy.guestReference(id), "3F9A12BC");
+  const rows = [
+    ["Room", "Any room type"],
+    ["Guests", "2"],
+  ];
+  const text = copy.receiptSummary(id, rows, "");
+  assert.match(text, /^Hotel Ganga Imperial: reservation request\nReference: 3F9A12BC\n/);
+  assert.ok(!text.includes(id), "the full id is never shown to the guest");
+  assert.ok(text.includes("Room: Any room type\nGuests: 2"));
+  assert.ok(text.includes("Nothing has been charged and no room is held yet."));
+  assert.ok(!/confirmed\b(?! yet)/i.test(text.replace("not yet confirmed", "")), "never says confirmed");
+  assert.ok(!text.includes("Reply time"), "no reply window until the hotel sets one");
+  assert.ok(copy.receiptSummary(id, rows, "within 2 hours").includes("Reply time: within 2 hours"));
 });

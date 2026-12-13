@@ -1,6 +1,6 @@
 // Dates, durations and labels shared by the admin views. Calendar days are the hotel's
 // (Asia/Kolkata), matching how reservation dates are validated.
-import { HALL_PREFIX } from "@/lib/reservation";
+import { ANY_ROOM, HALL_PREFIX } from "@/lib/reservation";
 
 export const HOTEL_TIME_ZONE = "Asia/Kolkata";
 const DAY = 86_400_000;
@@ -105,6 +105,7 @@ export { HALL_PREFIX };
 export function requestType(t: (key: string) => string, what: string) {
   if (what === HALL) return t("admin.opt.hall");
   if (what === DINING) return t("admin.opt.dining");
+  if (what === ANY_ROOM) return t("admin.opt.anyRoom");
   if (what.startsWith(HALL_PREFIX)) return fill(t("admin.opt.hallNamed"), { name: what.slice(HALL_PREFIX.length) });
   if (what.startsWith(PACKAGE_PREFIX)) return fill(t("admin.opt.package"), { name: what.slice(PACKAGE_PREFIX.length) });
   return what;

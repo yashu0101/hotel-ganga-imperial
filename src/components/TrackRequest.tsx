@@ -1,24 +1,43 @@
 "use client";
 
 import { useEffect, useRef, useState, FormEvent } from "react";
-import Icon from "@/components/Icon";
+import { displayDate } from "@/lib/reservation";
 
 interface Result {
   reference: string;
   roomType: string;
+  kind: "room" | "event" | "dining";
   roomsRequested: number;
   checkin: string;
   checkout: string;
   guests: number;
   status: string;
 }
-const STATUS: Record<string, string> = {
-  pending: "Received. The hotel will contact you to confirm availability and the rate.",
-  confirmed: "Confirmed by the hotel.",
-  "checked-in": "Checked in.",
-  "checked-out": "Completed. Thank you for staying with us.",
-  cancelled: "Cancelled.",
-};
+type Kind = Result["kind"];
+
+/** Each status in words; "completed" reads differently for a stay, an event and a meal. */
+function statusText(status: string, kind: Kind) {
+  switch (status) {
+    case "pending":
+      return "Received, not yet confirmed. The hotel will contact you about availability and the rate.";
+    case "confirmed":
+      return "Confirmed by the hotel.";
+    case "checked-in":
+      return kind === "room" ? "Checked in." : "Under way.";
+    case "checked-out":
+      return kind === "room"
+        ? "Completed. Thank you for staying with us."
+        : kind === "event"
+          ? "Completed. Thank you for celebrating with us."
+          : "Completed. Thank you for dining with us.";
+    case "cancelled":
+      return "Cancelled.";
+    default:
+      return status;
+  }
+}
+
+const CHOICE: Record<Kind, string> = { room: "Room", event: "Hall or package", dining: "Enquiry" };
 
 export default function TrackRequest() {
   const [result, setResult] = useState<Result | null>(null);
@@ -59,11 +78,14 @@ export default function TrackRequest() {
     }
   }
 
+  const dates = (r: Result) =>
+    displayDate(r.checkin) + (r.checkout && r.checkout > r.checkin ? " to " + displayDate(r.checkout) : "");
+
   return (
-    <>
-      <form className="reservation-form" onSubmit={submit}>
+    <div className="track">
+      <form className="track-form" onSubmit={submit}>
         <div className="field">
-          <label htmlFor="reference">Request reference *</label>
+          <label htmlFor="reference">Request reference</label>
           <input
             ref={referenceInput}
             id="reference"
@@ -73,11 +95,11 @@ export default function TrackRequest() {
             maxLength={64}
             autoComplete="off"
             spellCheck={false}
-            placeholder="e.g. 3F9A12BC"
+            placeholder="For example 3F9A12BC"
           />
         </div>
         <div className="field">
-          <label htmlFor="track-email">Email used for the request *</label>
+          <label htmlFor="track-email">Email you gave with the request</label>
           <input
             ref={emailInput}
             id="track-email"
@@ -90,24 +112,30 @@ export default function TrackRequest() {
           />
         </div>
         {error && (
-          <div className="reservation-error on-page" role="alert">
+          <div className="alert" role="alert">
             {error}
           </div>
         )}
-        {/* data-reserve-cta: the floating "Request a reservation" bar steps aside while this button is on screen. */}
-        <button className="btn btn-solid" type="submit" disabled={busy} data-reserve-cta>
-          {busy ? "Checking…" : "Check status"}
-          {!busy && <Icon name="arrow-right" />}
-        </button>
+        <div className="actions">
+          <button className="btn btn-solid" type="submit" disabled={busy}>
+            {busy ? "Checking…" : "Check status"}
+          </button>
+        </div>
       </form>
       {result && (
-        <div className="decision-note" role="status">
-          <h2>Request {result.reference}</h2>
-          <p>{STATUS[result.status] ?? result.status}</p>
+        <div className="track-result" role="status">
+          <h2>
+            Request <span className="num">{result.reference}</span>
+          </h2>
+          <p className="track-status">{statusText(result.status, result.kind)}</p>
           <dl className="policy-list">
             {[
-              ["Preference", result.roomType + (result.roomsRequested > 1 ? " × " + result.roomsRequested : "")],
-              ["Dates", result.checkin + (result.checkout ? " → " + result.checkout : "")],
+              [
+                CHOICE[result.kind] ?? "Preference",
+                result.roomType +
+                  (result.kind === "room" && result.roomsRequested > 1 ? " × " + result.roomsRequested : ""),
+              ],
+              [result.kind === "room" ? "Stay" : "Date", dates(result)],
               ["Guests", String(result.guests)],
             ].map(([label, value]) => (
               <div key={label}>
@@ -118,6 +146,6 @@ export default function TrackRequest() {
           </dl>
         </div>
       )}
-    </>
+    </div>
   );
 }

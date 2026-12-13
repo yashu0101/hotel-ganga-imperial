@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBookingByIdAndEmail, StorageUnavailableError } from "@/lib/db";
 import { allowRequest, clientKey } from "@/lib/request-limit";
-import { cleanText } from "@/lib/reservation";
+import { cleanText, requestChoice, requestKind } from "@/lib/reservation";
 import { logError } from "@/lib/log";
 import { readJsonObject } from "@/lib/json-body";
 
@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
     // Only what the guest already gave us, plus the hotel's status. No contact details are returned.
     return NextResponse.json({
       reference: booking.id.slice(0, 8).toUpperCase(),
-      roomType: booking.roomType,
+      roomType: requestChoice(booking.roomType),
+      kind: requestKind(booking),
       roomsRequested: booking.roomsRequested ?? 0,
       checkin: booking.checkin,
       checkout: booking.checkout,

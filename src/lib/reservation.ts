@@ -22,6 +22,26 @@ export function addDaysISO(iso: string, days: number) {
   if (!validDate(iso)) return "";
   return new Date(Date.parse(iso + "T00:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
 }
+/**
+ * What a link to /book fills in (the home dates bar, a room's "Request this room"): `checkin`, `checkout`, `guests`
+ * and `rooms`, each kept only when the form would accept it, so a stale or edited link never opens with an error.
+ * A missing or unusable check-out becomes the next day; a check-out without a usable arrival is dropped.
+ */
+export function prefillFromLink(search: string, today: string) {
+  const q = new URLSearchParams(search);
+  const whole = (value: string | null, min: number, max: number) => {
+    if (!value || !/^\d+$/.test(value)) return null;
+    const n = Number(value);
+    return n >= min && n <= max ? n : null;
+  };
+  let checkin = q.get("checkin") ?? "",
+    checkout = q.get("checkout") ?? "";
+  if (!validDate(checkin) || checkin < today || checkin > addDaysISO(today, MAX_DAYS_AHEAD)) checkin = "";
+  if (!checkin) checkout = "";
+  else if (!validDate(checkout) || checkout <= checkin || checkout > addDaysISO(checkin, MAX_NIGHTS))
+    checkout = addDaysISO(checkin, 1);
+  return { checkin, checkout, guests: whole(q.get("guests"), 1, 20), rooms: whole(q.get("rooms"), 1, 10) };
+}
 export function dateError(checkin: unknown, checkout: unknown, overnight: boolean) {
   const today = hotelToday();
   if (!validDate(checkin) || checkin < today) return "Choose a valid arrival or event date today or later.";
@@ -47,13 +67,14 @@ export function phoneError(value: unknown) {
 /** "Sat, 5 Dec, 2026" for an ISO date (YYYY-MM-DD); returns the input unchanged if it is not one. */
 export function displayDate(iso: string, withYear = true) {
   if (!validDate(iso)) return iso;
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", {
+  const day = new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", {
     timeZone: "UTC",
     weekday: "short",
     day: "numeric",
     month: "short",
-    ...(withYear ? { year: "numeric" } : {}),
   });
+  // "Sat, 5 Dec 2026": en-IN would put a comma before the year.
+  return withYear ? day + " " + iso.slice(0, 4) : day;
 }
 export function cleanText(value: unknown, max = 200) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -207,6 +228,29 @@ export type StayPackage = { name: string; active: boolean };
 export type StayHall = { name: string; active: boolean };
 /** A request for one banquet hall is stored as this prefix plus the hall's name, e.g. "Banquet hall - Lawn hall". */
 export const HALL_PREFIX = "Banquet hall - ";
+/** A room stay where the guest has no preference and the hotel suggests the room. Stored as the room type. */
+export const ANY_ROOM = "Any room type";
+const PACKAGE_PREFIX = "Banquet - ";
+
+/** What a request is for, read from the request itself: a room stay, an event (hall or package), or dining. */
+export function requestKind(b: { roomType: string; roomsRequested?: number }): "room" | "event" | "dining" {
+  if (b.roomType === "Dining enquiry") return "dining";
+  if (
+    b.roomsRequested === 0 ||
+    b.roomType === "Banquet hall" ||
+    b.roomType.startsWith(PACKAGE_PREFIX) ||
+    b.roomType.startsWith(HALL_PREFIX)
+  )
+    return "event";
+  return "room";
+}
+
+/** The choice as the guest saw it: "Gold Package" for "Banquet - Gold Package", the hall's name for a hall. */
+export function requestChoice(roomType: string) {
+  if (roomType.startsWith(HALL_PREFIX)) return roomType.slice(HALL_PREFIX.length);
+  if (roomType.startsWith(PACKAGE_PREFIX)) return roomType.slice(PACKAGE_PREFIX.length);
+  return roomType;
+}
 export interface Stay {
   /** The room's current name, or the event / dining choice. */
   roomType: string;
@@ -237,14 +281,17 @@ export function resolveStay(
   const pkg = packages.find(p => p.active && "Banquet - " + p.name === roomType);
   // A hall switched off or renamed since the guest opened the form is refused, so the guest chooses again.
   const hall = halls.find(h => h.active && HALL_PREFIX + h.name === roomType);
+  // "Any room type": a stay where the guest leaves the room to the hotel. No room is attached.
+  const anyRoom = !room && roomType === ANY_ROOM;
   // A matched room is a room stay, whatever else the request names, so it keeps the room guest limit.
-  const event = !room && (roomType === "Banquet hall" || !!pkg || !!hall);
-  if (!room && !event && roomType !== "Dining enquiry")
+  const event = !room && !anyRoom && (roomType === "Banquet hall" || !!pkg || !!hall);
+  if (!room && !anyRoom && !event && roomType !== "Dining enquiry")
     return { error: "Please choose an available room or enquiry type." };
-  const roomsRequested = room ? Number(b.roomsRequested ?? 1) : 0;
-  if (room && (!Number.isInteger(roomsRequested) || roomsRequested < 1 || roomsRequested > 10))
+  const roomStay = !!room || anyRoom;
+  const roomsRequested = roomStay ? Number(b.roomsRequested ?? 1) : 0;
+  if (roomStay && (!Number.isInteger(roomsRequested) || roomsRequested < 1 || roomsRequested > 10))
     return { error: "Request between 1 and 10 rooms." };
-  const error = dateError(b.checkin, b.checkout, !!room);
+  const error = dateError(b.checkin, b.checkout, roomStay);
   if (error) return { error };
   const guests = Number(b.guests),
     maximum = event ? 300 : 20;
