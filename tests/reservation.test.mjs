@@ -3924,3 +3924,42 @@ test("the receipt shows, copies and saves the same 8-character reference, and ne
   assert.ok(!text.includes("Reply time"), "no reply window until the hotel sets one");
   assert.ok(copy.receiptSummary(id, rows, "within 2 hours").includes("Reply time: within 2 hours"));
 });
+
+const loadNavData = (db, log = silentLog) =>
+  load("src/lib/navigation-data.ts", { "@/lib/db": db, "@/lib/log": log, react: { cache: fn => fn } });
+
+test("the header menu lists visible rooms and active halls in order, without empty facts", () => {
+  const { headerMenu } = loadNavData({});
+  const menu = headerMenu(
+    [
+      { name: "Deluxe Room", slug: "deluxe-room", rate: "₹5,000/night", sampleRate: false, hidden: false },
+      { name: "Hidden", slug: "hidden", rate: "₹1/night", hidden: true },
+      { name: "Family Room", slug: "family-room", rate: "₹5,500 / night", sampleRate: true },
+      { name: "No Rate", slug: "no-rate", rate: "" },
+    ],
+    [
+      { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests", active: true },
+      { name: "Closed", slug: "closed", capacity: "", active: false },
+      { name: "Lower-level banquet hall", slug: "lower-level-hall", capacity: "", active: true },
+    ],
+  );
+  assert.deepEqual(menu.rooms, [
+    { name: "Deluxe Room", slug: "deluxe-room", fromRate: "₹5,000", sampleRate: false },
+    { name: "Family Room", slug: "family-room", fromRate: "₹5,500", sampleRate: true },
+    { name: "No Rate", slug: "no-rate", fromRate: "", sampleRate: false },
+  ]);
+  assert.deepEqual(menu.halls, [
+    { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests" },
+    { name: "Lower-level banquet hall", slug: "lower-level-hall", capacity: "" },
+  ]);
+});
+
+test("getHeaderMenu returns null when storage fails, and logs it", async () => {
+  const logged = [];
+  const { getHeaderMenu } = loadNavData(
+    { getRooms: async () => Promise.reject(new Error("down")), getHalls: async () => [] },
+    { logError: event => logged.push(event), logWarning: () => {} },
+  );
+  assert.equal(await getHeaderMenu(), null);
+  assert.deepEqual(logged, ["header.menu_failed"]);
+});

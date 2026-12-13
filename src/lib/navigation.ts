@@ -14,3 +14,10 @@ export const NAV_LINKS = [
 
 /** What the navbar's button and the phone bar open on pages that aren't about dining or a celebration. */
 export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a stay" };
+
+/** A room in the navbar's Rooms dropdown. `fromRate` is the single-occupancy rate without "/night" ("" = none). */
+export type MenuRoom = { name: string; slug: string; fromRate: string; sampleRate: boolean };
+/** A hall in the navbar's Weddings & events dropdown. `capacity` is "" until the hotel approves it. */
+export type MenuHall = { name: string; slug: string; capacity: string };
+/** What the navbar's dropdowns list, loaded once on the server by `getHeaderMenu()`. */
+export type HeaderMenu = { rooms: MenuRoom[]; halls: MenuHall[] };
