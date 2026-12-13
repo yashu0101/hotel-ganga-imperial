@@ -4,7 +4,9 @@ test("the menu opens the Weddings and Dining pages", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main" });
 
-  await menu.getByRole("link", { name: "Weddings & events" }).click();
+  // Weddings & events opens a dropdown; its overview card leads to the page.
+  await menu.getByRole("button", { name: "Weddings & events" }).click();
+  await menu.getByRole("link", { name: /^Weddings & events/ }).click();
   await expect(page).toHaveURL(/\/celebrations$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Weddings and banquets in Sarnath, Varanasi" }),
