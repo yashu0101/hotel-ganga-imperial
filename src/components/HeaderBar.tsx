@@ -40,8 +40,8 @@ const PANEL_ROW = "rounded-sm px-3 py-2.5";
  * the middle (Rooms and Weddings & events open dropdowns when `menu` lists something), and the ways to reach the
  * hotel at the far right. `reserve` is what the request button opens; `null` leaves it out (on /book itself).
  * `menu` comes from `getHeaderMenu()` on the server; without it (the error page) every item is a plain link.
- * At ≤900px the menu moves into a Sheet (focus kept inside, Esc closes, the page stops scrolling) and the phone bar
- * takes over the hotel's contacts.
+ * At ≤1100px the links move into a Sheet (focus kept inside, Esc closes, the page stops scrolling); at ≤900px the
+ * phone bar also takes over the hotel's contacts and the request button.
  */
 export default function HeaderBar({
   reserve = ROOM_REQUEST,
@@ -65,11 +65,11 @@ export default function HeaderBar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // The Sheet only exists on phones: widening past 900px (a rotated tablet) closes it and gives the page back.
+  // The Sheet only exists up to 1100px: widening past that (a rotated tablet) closes it and gives the page back.
   useEffect(() => {
     if (!open) return;
     const onResize = () => {
-      if (window.innerWidth > 900) setOpen(false);
+      if (window.innerWidth > 1100) setOpen(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -100,7 +100,7 @@ export default function HeaderBar({
           </Link>
         </div>
 
-        <NavigationMenu aria-label="Main" className="h-full flex-none max-md:hidden">
+        <NavigationMenu aria-label="Main" className="h-full flex-none max-lg:hidden">
           <NavigationMenuList className="gap-0">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
@@ -170,7 +170,7 @@ export default function HeaderBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink md:hidden"
+                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink lg:hidden"
               >
                 <span aria-hidden="true" className="h-2.5 w-[18px] border-y-2 border-current" />
                 Menu

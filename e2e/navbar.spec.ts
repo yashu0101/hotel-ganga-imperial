@@ -103,15 +103,22 @@ test("the links mark the current section, and the number is one tap away", async
   );
 });
 
-test.describe("on a tablet", () => {
-  test.use({ viewport: { width: 1024, height: 800 } });
-
-  test("the links stay in the bar, with no Menu button", async ({ page }) => {
-    await page.goto("/rooms");
-    await expect(items(page)).toHaveText(LINKS);
-    await expect(items(page).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
-  });
+test.describe("between 901 and 1100px", () => {
+  for (const width of [901, 1024, 1100]) {
+    test(`at ${width}px the links fold into the Menu and every control stays on screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/celebrations");
+      const open = page.getByRole("button", { name: "Menu" });
+      await expect(open).toBeVisible();
+      await expect(items(page).first()).toBeHidden();
+      const cta = page.getByRole("banner").getByRole("link", { name: "Plan your celebration", exact: true });
+      const box = (await cta.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width - 20);
+      await open.click();
+      const panel = page.getByRole("dialog", { name: "Menu" }).getByRole("navigation", { name: "Main menu" });
+      await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies & FAQs"]);
+    });
+  }
 });
 
 test("the reservation button follows the page: a stay, a celebration, a meal, or this room", async ({ page }) => {
@@ -171,7 +178,7 @@ test.describe("on a phone", () => {
     await expect(open).toBeFocused();
   });
 
-  test("the menu closes when the window grows past 900px", async ({ page }) => {
+  test("the menu closes when the window grows past 1100px", async ({ page }) => {
     await page.goto("/rooms");
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();

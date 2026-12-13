@@ -64,7 +64,7 @@ The user likes the redesign, but the top navbar looks plain. The links sit right
 
 **Weddings & events dropdown**: a featured "Weddings & events" card (→ `/celebrations`), then each active hall with its capacity (→ `/celebrations/halls/<slug>`), then "Packages" (→ `/celebrations/packages`). Empty facts are left out, as everywhere else.
 
-**Tablet (900–1100 px)**: the same bar. The phone collapses to an icon button named "Call +91 …".
+**Tablet (900–1100 px)**: the links fold into the Menu Sheet. The phone (as an icon), WhatsApp, the theme switch and the request button stay in the bar. The build changed this: with the links inline as well, the bar was wider than the screen from 901 to about 1040 px, and the request button was cut off.
 
 **Phone (≤900 px), 64 px**: wordmark plus a "Menu" button. That button opens a shadcn `Sheet` from the right: full width on phones, at most 420 px on tablets, night panel. The Sheet contains:
 
