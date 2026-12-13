@@ -1,9 +1,9 @@
 import { canonical } from "@/lib/seo";
-import Image from "next/image";
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
 import { SITE_CONFIG } from "@/lib/config";
 import { getTeamMembers } from "@/lib/db";
+import Team from "@/components/Team";
 import { telHref, whatsappHref } from "@/lib/contact";
 import Icon, { NewTabNote } from "@/components/Icon";
 export const metadata = {
@@ -25,15 +25,6 @@ const landmarks = [
 
 // The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.
 export const revalidate = 300;
-
-/** "Dinesh Ji" → "DJ", shown when a team member has no photo. */
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word[0].toUpperCase())
-    .join("");
 
 // Only configured details are shown. Missing ones are listed in the admin launch checklist.
 export default async function Contact() {
@@ -124,45 +115,8 @@ export default async function Contact() {
             </p>
           </div>
         </div>
-        {team.length > 0 && (
-          <section className="team-section" aria-labelledby="team-heading">
-            <span className="eyebrow">THE PEOPLE BEHIND YOUR STAY</span>
-            <h2 id="team-heading">Meet our team</h2>
-            <ul className="team-grid">
-              {team.map(m => {
-                const call = telHref(m.phone);
-                return (
-                  <li key={m.id} className="team-card">
-                    {m.image ? (
-                      <Image
-                        src={m.image}
-                        alt={m.name + (m.role ? ", " + m.role : "")}
-                        width={400}
-                        height={400}
-                        sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 280px"
-                      />
-                    ) : (
-                      <span className="team-initials" aria-hidden="true">
-                        {initials(m.name)}
-                      </span>
-                    )}
-                    <div className="team-body">
-                      <h3>{m.name}</h3>
-                      {m.role && <p>{m.role}</p>}
-                      {call && (
-                        <a href={call}>
-                          <Icon name="phone" position="start" />
-                          {m.phone}
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
       </div>
+      <Team members={team} />
     </InteriorShell>
   );
 }

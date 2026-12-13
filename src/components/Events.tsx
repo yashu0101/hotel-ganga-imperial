@@ -1,13 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PHOTOS } from "@/lib/config";
-import type { BanquetPackage } from "@/lib/types";
 import Icon from "@/components/Icon";
 
 const photo = PHOTOS.banquet;
 
-// In preview mode (homepage) only the introduction is shown; /celebrations passes the packages.
-export default function Events({ packages = [], preview = false }: { packages?: BanquetPackage[]; preview?: boolean }) {
-  const active = packages.filter(p => p.active);
+// The home page's introduction to the halls. The halls and packages have their own pages under /celebrations.
+export default function Events() {
   return (
     <section id="events">
       <div className="wrap events">
@@ -19,54 +18,20 @@ export default function Events({ packages = [], preview = false }: { packages?: 
             dedicated event coordination.
           </p>
           <p>Share your date and guest count and the team will come back with availability.</p>
-          <a className="btn btn-solid" href="/book?type=banquet">
+          <Link className="btn btn-solid" href="/book?type=banquet" data-reserve-cta>
             Enquire about events
-          </a>
+          </Link>
         </div>
         <div className="media">
-          <Image src={photo.src} alt={photo.caption} width={600} height={450} loading={preview ? "lazy" : "eager"} />
+          <Image src={photo.src} alt={photo.caption} width={600} height={450} loading="lazy" />
           {photo.sample && <span className="chip">Representative photo</span>}
         </div>
       </div>
-
-      {preview && (
-        <div className="wrap section-action">
-          <a className="text-action" href="/celebrations">
-            Explore celebration packages <Icon name="arrow-right" position="end" />
-          </a>
-        </div>
-      )}
-      {!preview && active.length > 0 && (
-        <div className="wrap">
-          <div className="head" style={{ marginTop: 48 }}>
-            <h2>Banquet Packages</h2>
-            <p>Choose a package that fits your celebration. All packages include hall rental and coordination.</p>
-          </div>
-          <div className="banquet-grid">
-            {active.map(pkg => (
-              <div key={pkg.id} className="banquet-card">
-                <div className="banquet-price">{pkg.price}</div>
-                <h3>{pkg.name}</h3>
-                <p className="banquet-cap">{pkg.capacity}</p>
-                <p>{pkg.description}</p>
-                {pkg.includes.length > 0 && (
-                  <ul className="banquet-includes">
-                    {pkg.includes.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-                <a
-                  className="btn btn-solid"
-                  href={"/book?type=banquet&package=" + encodeURIComponent("Banquet - " + pkg.name)}
-                >
-                  Enquire about events
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <div className="wrap section-action">
+        <Link className="text-action" href="/celebrations">
+          Explore our halls and packages <Icon name="arrow-right" position="end" />
+        </Link>
+      </div>
     </section>
   );
 }

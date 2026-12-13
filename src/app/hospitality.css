@@ -2,42 +2,8 @@
 .interior-page {
   background: var(--bg);
   min-height: 100vh;
-}
-.interior-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  /* Full-bleed bar, matching /book: wordmark at the far left, actions at the far right. */
-  padding: 22px clamp(20px, 3vw, 40px);
-  background: var(--night);
-  border-bottom: 1px solid color-mix(in srgb, var(--brass) 20%, transparent);
-}
-.interior-header nav {
-  display: flex;
-  gap: 22px;
-  align-items: center;
-}
-.interior-header nav a {
-  color: var(--ink-on-night);
-  text-decoration: none;
-  font-size: 13px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.interior-header nav a:hover {
-  color: var(--brass-soft);
-}
-.interior-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.interior-cta.btn {
-  min-height: 44px;
-  padding: 0 18px;
-  font-size: 13px;
+  /* Room for the fixed navbar (80px tall until the page scrolls). */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
 }
 .page-intro {
   padding-top: 64px;
@@ -227,7 +193,7 @@
 }
 .room-summary {
   position: sticky;
-  top: 24px;
+  top: calc(env(safe-area-inset-top, 0px) + 90px);
   padding: 32px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -629,31 +595,59 @@
   align-self: start;
   margin-bottom: 32px;
 }
-/* Contact page: "Meet our team" (Admin → Team). Square photos, or initials when a person has no photo. */
+/* "Meet our team" (home and Contact; Admin → Team). One row per person, photo side alternating, square photos or
+   an initials panel. Colours come from the theme tokens, so both themes work. */
 .team-section {
-  margin-top: 56px;
+  background: var(--bg);
 }
-.team-section > h2 {
-  margin-bottom: 24px;
+.team-head {
+  max-width: 56ch;
+  margin-bottom: 48px;
 }
-/* Four across (2 on tablets, 1 on phones), so the usual four people fill whole rows. */
-.team-grid {
+.team-head h2 {
+  margin-bottom: 12px;
+}
+.team-head p {
+  margin: 0;
+  color: var(--muted);
+}
+.team-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: clamp(48px, 7vw, 88px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.team-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
+.team-row {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
 }
-.team-card > img,
+.team-row:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+}
+.team-row:nth-child(even) .team-photo {
+  order: 2;
+}
+/* A brass edge offset behind the photo: the one decorative touch. */
+.team-photo {
+  position: relative;
+  isolation: isolate;
+}
+.team-photo::before {
+  content: "";
+  position: absolute;
+  inset: 14px -14px -14px 14px;
+  z-index: -1;
+  border: 1px solid var(--brass);
+}
+.team-row:nth-child(even) .team-photo::before {
+  inset: 14px 14px -14px -14px;
+}
+.team-photo > img,
 .team-initials {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -665,54 +659,72 @@
   background: linear-gradient(145deg, #263249, var(--night));
   color: var(--accent-on-night);
   font-family: var(--display);
-  font-size: clamp(40px, 6vw, 64px);
+  font-size: clamp(56px, 9vw, 96px);
   letter-spacing: 0.06em;
 }
-.team-body {
+.team-text {
   display: grid;
-  gap: 6px;
-  padding: 18px 20px 20px;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.team-body h3 {
-  font-family: var(--display);
-  font-size: 1.25rem;
+.team-role {
+  font: 600 12px/1.5 var(--body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
-.team-body p {
+.team-text h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.15;
+}
+.team-bio {
+  max-width: 52ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  line-height: 1.7;
 }
-.team-body a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 600;
-}
-/* /book header: back link at the far left, then the wordmark; theme toggle on the right. */
-.booking-header-start {
+.team-actions {
   display: flex;
-  align-items: center;
-  gap: 22px;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
 }
-.booking-back {
+.team-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-right: 22px;
-  border-right: 1px solid var(--line-on-night);
-  color: var(--muted-on-night);
-  font-size: 13px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--brass);
+  font: 600 0.95rem var(--body);
   text-decoration: none;
-  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
-.booking-back:hover {
-  color: var(--brass-soft);
+.team-btn-call {
+  background: var(--brass);
+  color: var(--on-brass);
+}
+.team-btn-call:hover,
+.team-btn-call:focus-visible {
+  background: var(--brass-soft);
+}
+.team-btn-chat {
+  background: transparent;
+  color: var(--accent);
+}
+.team-btn-chat:hover,
+.team-btn-chat:focus-visible {
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+}
+.team-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .reservation-success h2 {
   font-size: 32px;
@@ -764,39 +776,366 @@
 .reservation-success .btn {
   margin-top: 14px;
 }
+/* Celebrations: the halls, their pages, the packages and how a request works. */
+.venue-heading {
+  margin: 0 0 28px;
+}
+.venue-heading + .page-lead {
+  margin: -12px 0 28px;
+}
+.venue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.venue-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.venue-photo {
+  position: relative;
+  margin: 0;
+}
+.venue-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+}
+.venue-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px;
+}
+.venue-body h3 {
+  font-size: 28px;
+}
+.venue-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.venue-facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.venue-facts dd {
+  margin: 0;
+  font-size: 15px;
+}
+/* A preview: the hall's page has the full description. */
+.venue-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.venue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+/* The packages at a glance, set like a printed tariff: name and guest count, a dotted leader, the price. */
+.tariff {
+  max-width: 780px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.tariff li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tariff-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tariff-name strong,
+.tariff-price {
+  font: 400 24px/1.25 var(--display);
+}
+.tariff-name small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tariff-leader {
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 2px dotted color-mix(in srgb, var(--brass) 65%, transparent);
+}
+.tariff-price {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.allocation-steps.venue-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+.venue-closing {
+  padding-bottom: 72px;
+}
+.interior-page .venue-closing > .room-cta {
+  margin-top: 8px;
+}
+/* A hall's own page: the room page's layout, with the hall's facts in the summary. */
+.venue-summary .venue-facts {
+  margin: 22px 0 24px;
+}
+.venue-summary .btn + .btn {
+  margin-top: 12px;
+}
+.venue-call.btn {
+  background: transparent;
+  color: var(--accent);
+}
+.venue-call.btn:hover,
+.venue-call.btn:focus-visible {
+  background: color-mix(in srgb, var(--brass) 14%, transparent);
+}
+/* Every way to book (BookingWays on /celebrations and /dining): an always-dark panel, like the location card. The
+   intro and what to have ready sit on the left; the ways to book sit on the right as a ruled list, like the tariff
+   card, because they are alternatives rather than steps. The rows share one grid (subgrid), so the three buttons
+   line up at the same width. */
+.booking-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 28px;
+}
+.booking-ways-wrap {
+  padding-bottom: 72px;
+}
+.booking-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 56px;
+  padding: 48px;
+  background: var(--night);
+  color: var(--ink-on-night);
+  border: 1px solid color-mix(in srgb, var(--brass) 33%, transparent);
+  scroll-margin-top: 96px;
+}
+.booking-ways h2 {
+  margin: 0 0 14px;
+  color: var(--cream-on-night);
+}
+.booking-ways-intro > p {
+  max-width: 46ch;
+  margin: 0 0 28px;
+  color: var(--muted-on-night);
+}
+.booking-ways-intro h3 {
+  margin: 0 0 8px;
+  font: 600 14px/1.5 var(--body);
+  color: var(--accent-on-night);
+}
+.booking-ways-ready {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.9;
+}
+.booking-ways-ready li::marker {
+  color: var(--brass);
+}
+.booking-ways-options ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.booking-ways-options li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line-on-night);
+}
+.booking-ways-options li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.booking-ways-options h3 {
+  margin: 0 0 4px;
+  font: 22px/1.25 var(--display);
+  color: var(--cream-on-night);
+}
+.booking-ways-options li p {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted-on-night);
+}
+.booking-ways-options .btn {
+  justify-self: stretch;
+  white-space: nowrap;
+}
+.booking-ways-alt.btn {
+  background: transparent;
+  color: var(--accent-on-night);
+  border-color: color-mix(in srgb, var(--brass) 60%, transparent);
+}
+.booking-ways-alt.btn:hover,
+.booking-ways-alt.btn:focus-visible {
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+}
+.booking-ways-email {
+  max-width: none;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-on-night);
+  font-size: 14px;
+  color: var(--muted-on-night);
+}
+.booking-ways-email a {
+  color: var(--accent-on-night);
+  text-underline-offset: 4px;
+}
+.venue-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 32px 48px;
+}
+.interior-page .venue-lists > section {
+  padding: 0;
+}
+.venue-lists h2 {
+  font-size: clamp(26px, 3vw, 32px);
+  margin: 0 0 18px;
+}
+.venue-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.venue-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.venue-list li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--brass);
+  transform: translateY(-2px) rotate(45deg);
+}
+/* /celebrations/packages: every package in full. */
+.interior-page .venue-packages {
+  padding-top: 16px;
+}
+.package-sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 20px;
+}
+.package-sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--brass);
+}
+.package-sheet h2 {
+  font-size: 30px;
+  margin: 0 0 6px;
+}
+.package-sheet-cap {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.package-sheet-price {
+  margin: 0 0 20px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+.package-sheet-price strong {
+  display: block;
+  font: 400 34px/1.15 var(--display);
+  color: var(--accent);
+}
+.package-sheet-price small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.package-sheet > p:not([class]) {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.package-sheet h3 {
+  font: 600 13px/1.5 var(--body);
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.package-sheet .venue-list {
+  margin-bottom: 28px;
+}
+/* A longer package name wraps onto a second, centred line rather than overflowing. */
+.package-sheet .btn {
+  width: 100%;
+  margin-top: auto;
+  padding: 10px 18px;
+  line-height: 1.35;
+  text-align: center;
+}
 @media (max-width: 1100px) {
-  /* The page links drop to their own row under the wordmark and actions. */
-  .interior-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-  .interior-header nav {
-    order: 3;
-    width: 100%;
-    flex-wrap: wrap;
-  }
   .allocation-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 32px;
   }
 }
 @media (max-width: 900px) {
-  .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .booking-ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding: 36px 32px;
   }
-  .interior-header {
-    padding: 20px 22px;
-    flex-wrap: wrap;
-    gap: 14px;
+  /* Photo above the text; the offset edge stays inside the page width. */
+  .team-row,
+  .team-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
-  .interior-header .wordmark {
-    font-size: 16px;
+  .team-photo {
+    max-width: 420px;
+    margin-right: 14px;
   }
-  .interior-header nav {
-    gap: 4px 18px;
+  .team-row:nth-child(even) .team-photo {
+    order: 0;
   }
-  .interior-header nav a {
-    font-size: 12px;
+  .team-row:nth-child(even) .team-photo::before {
+    inset: 14px -14px -14px 14px;
   }
   .page-intro {
     padding-top: 40px;
@@ -895,16 +1234,6 @@
   .location-card {
     padding: 24px;
   }
-  .booking-header-start {
-    gap: 12px;
-  }
-  .booking-back {
-    font-size: 12px;
-    padding-right: 12px;
-  }
-  .reservation-header {
-    gap: 12px;
-  }
   .receipt-details > div {
     grid-template-columns: 100px 1fr;
     gap: 12px;
@@ -918,14 +1247,50 @@
   .interior-page .rooms {
     padding-top: 28px;
   }
+  .venue-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  /* One hall per row: the photo sits beside the text instead of filling the screen above it. */
+  .venue-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+  .venue-photo img {
+    height: 100%;
+    min-height: 260px;
+    aspect-ratio: auto;
+  }
+  .venue-body {
+    padding: 22px;
+  }
+  .venue-body h3 {
+    font-size: 26px;
+  }
+  .allocation-steps.venue-steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+  .venue-closing {
+    padding-bottom: 56px;
+  }
+  .booking-ways-wrap {
+    padding-bottom: 56px;
+  }
+  .package-sheet {
+    padding: 26px 22px;
+  }
 }
 @media (max-width: 600px) {
-  .team-grid {
+  .booking-ways {
+    padding: 28px 22px;
+  }
+  .booking-ways-options ul {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Phones get the floating MobileReserve bar instead of a header button. */
-  .interior-cta.btn {
-    display: none;
+  .team-btn {
+    flex: 1 1 100%;
+    justify-content: center;
   }
   .allocation-steps,
   .other-rooms {
@@ -942,32 +1307,37 @@
   .room-comparison td {
     padding: 14px 10px;
   }
+  .venue-card {
+    display: flex;
+  }
+  .venue-photo img {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16/10;
+  }
+  .venue-actions .btn {
+    width: 100%;
+  }
+  .tariff-name strong,
+  .tariff-price {
+    font-size: 20px;
+  }
 }
 @media (max-width: 360px) {
-  .interior-header nav {
-    gap: 0 12px;
-  }
-  .interior-header nav a {
-    font-size: 11px;
-  }
   .spec-grid {
     grid-template-columns: 1fr;
-  }
-  /* Narrow phones: the arrow alone, labelled for screen readers. */
-  .booking-back {
-    font-size: 0;
-    gap: 0;
-  }
-  /* The icon is sized in em: give it its own size back, or it shrinks to nothing with the hidden text. */
-  .booking-back svg {
-    font-size: 18px;
-  }
-  .reservation-header .wordmark {
-    font-size: 12px;
   }
   .receipt-details > div {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+  /* The price drops under the name; the leader has no room left to lead anywhere. */
+  .tariff li {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .tariff-leader {
+    display: none;
   }
 }
 @media print {
@@ -975,7 +1345,7 @@
     background: white !important;
     color: black !important;
   }
-  .reservation-header,
+  .site-header,
   .reservation-done > h1,
   .receipt-actions,
   .reservation-success > .btn,
@@ -987,6 +1357,9 @@
     display: block;
     padding: 0;
     max-width: none;
+  }
+  .reservation-page {
+    padding-top: 0;
   }
   .reservation-success {
     border: 0;

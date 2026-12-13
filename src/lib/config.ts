@@ -1,4 +1,4 @@
-import type { RoomSpecification, SiteConfig, TeamMember } from "./types";
+import type { Hall, RoomSpecification, SiteConfig, TeamMember } from "./types";
 
 /** Room facts the hotel has not approved yet ("" is hidden from guests and listed in the launch checklist). */
 export const unknownFacts = (): RoomSpecification => ({
@@ -146,6 +146,49 @@ export const TEAM_PHOTOS = [
   { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
 ] as const;
 
+/**
+ * The halls shown until staff change them (Admin → Halls). They restate only what the site already says: two halls
+ * (up to 300 and up to 150 guests), in-house catering, AV equipment and event coordination. Area, seating styles and
+ * real photos are unknown, so those stay empty and the photo is flagged as representative.
+ */
+export const DEFAULT_HALLS: Hall[] = [
+  {
+    id: "hall-fourth-floor",
+    name: "Fourth-floor banquet hall",
+    slug: "fourth-floor-hall",
+    location: "Fourth floor",
+    capacity: "Up to 300 guests",
+    area: "",
+    description:
+      "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+    idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
+    seating: [],
+    features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+    image: "/images/image-48.jpeg",
+    sample: true,
+    active: true,
+    position: 1,
+    createdAt: "2026-12-12T00:00:00.000Z",
+  },
+  {
+    id: "hall-lower-level",
+    name: "Lower-level banquet hall",
+    slug: "lower-level-hall",
+    location: "Lower level",
+    capacity: "Up to 150 guests",
+    area: "",
+    description: "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+    idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
+    seating: [],
+    features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+    image: "/images/image-48.jpeg",
+    sample: true,
+    active: true,
+    position: 2,
+    createdAt: "2026-12-12T00:00:00.000Z",
+  },
+];
+
 /** The team shown until staff change it (Admin → Team). Fixed ids, so the seed is recognisable and never doubled. */
 export const DEFAULT_TEAM: TeamMember[] = [
   {
@@ -153,29 +196,23 @@ export const DEFAULT_TEAM: TeamMember[] = [
     name: "Dinesh Ji",
     role: "General Manager",
     phone: "+91 6388360881",
+    bio: "Dinesh makes sure your stay at Hotel Ganga Imperial is comfortable and easy, from the moment you arrive until you leave.",
+    whatsapp: false,
     image: "/images/team-gm.jpeg",
     active: true,
-    position: 1,
-    createdAt: "2026-12-01T00:00:00.000Z",
-  },
-  {
-    id: "team-md",
-    name: "Bushra Ashfaque",
-    role: "Managing Director",
-    phone: "+91 6388360881",
-    image: "",
-    active: true,
     position: 2,
-    createdAt: "2026-12-01T00:00:01.000Z",
+    createdAt: "2026-12-01T00:00:00.000Z",
   },
   {
     id: "team-founder",
     name: "Ashfaque Ahmed",
     role: "Founder, Atlas Tour & Travels (Est. 1983)",
     phone: "+91 9616074995",
+    bio: "Ashfaque started Atlas Tour & Travels in 1983 with one simple aim: to let every traveller feel the real Varanasi, from the ghats at sunrise to the Ganga Aarti at dusk.",
+    whatsapp: false,
     image: "/images/team-founder.jpeg",
     active: true,
-    position: 3,
+    position: 1,
     createdAt: "2026-12-01T00:00:02.000Z",
   },
   {
@@ -183,9 +220,11 @@ export const DEFAULT_TEAM: TeamMember[] = [
     name: "Our front desk team",
     role: "Reception and reservations",
     phone: "+91 96218 50293",
+    bio: "A dedicated team ensuring a warm welcome at every stay, from your first enquiry to check-out.",
+    whatsapp: true,
     image: "/images/team-front-desk.jpeg",
     active: true,
-    position: 4,
+    position: 3,
     createdAt: "2026-12-01T00:00:03.000Z",
   },
 ];

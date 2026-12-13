@@ -1,5 +1,7 @@
 // Dates, durations and labels shared by the admin views. Calendar days are the hotel's
 // (Asia/Kolkata), matching how reservation dates are validated.
+import { HALL_PREFIX } from "@/lib/reservation";
+
 export const HOTEL_TIME_ZONE = "Asia/Kolkata";
 const DAY = 86_400_000;
 
@@ -87,18 +89,23 @@ export function counted(t: (key: string) => string, key: string, n: number) {
   return fill(t(n === 1 ? key + "One" : key), { n });
 }
 
-/** Request types for events and dining, stored in English as the website sends them. */
+/**
+ * Request types for events and dining, stored in English as the website sends them. HALL is a banquet hall not yet
+ * chosen; one chosen hall is HALL_PREFIX + its name.
+ */
 export const HALL = "Banquet hall",
   DINING = "Dining enquiry",
   PACKAGE_PREFIX = "Banquet - ";
+export { HALL_PREFIX };
 
 /**
- * A request's type in the admin's language. The fixed event and dining types are translated; room and
+ * A request's type in the admin's language. The fixed event and dining types are translated; room, hall and
  * package names are shown as staff entered them.
  */
 export function requestType(t: (key: string) => string, what: string) {
   if (what === HALL) return t("admin.opt.hall");
   if (what === DINING) return t("admin.opt.dining");
+  if (what.startsWith(HALL_PREFIX)) return fill(t("admin.opt.hallNamed"), { name: what.slice(HALL_PREFIX.length) });
   if (what.startsWith(PACKAGE_PREFIX)) return fill(t("admin.opt.package"), { name: what.slice(PACKAGE_PREFIX.length) });
   return what;
 }
@@ -109,7 +116,12 @@ export function requestType(t: (key: string) => string, what: string) {
  */
 export function isRoomStay(b: { roomType: string; roomsRequested?: number }) {
   if (b.roomsRequested === 0) return false;
-  return b.roomType !== HALL && b.roomType !== DINING && !b.roomType.startsWith(PACKAGE_PREFIX);
+  return (
+    b.roomType !== HALL &&
+    b.roomType !== DINING &&
+    !b.roomType.startsWith(PACKAGE_PREFIX) &&
+    !b.roomType.startsWith(HALL_PREFIX)
+  );
 }
 /** A checked-in guest due to leave by `today`: on the check-out or end date, or the only day of a one-day request. */
 export function dueToLeave(b: { bookingStatus: string; checkin: string; checkout: string }, today: string) {

@@ -106,9 +106,7 @@ a {
 }
 /* Night-coloured bars in both themes: the light-theme accent is too dark to see on them. */
 .site-header :focus-visible,
-.site-footer :focus-visible,
-.interior-header :focus-visible,
-.reservation-header :focus-visible {
+.site-footer :focus-visible {
   outline-color: var(--accent-on-night);
 }
 h1,
@@ -282,7 +280,7 @@ footer a:not(.btn):hover {
 .ui-icon-start {
   margin-inline-end: 0.45em;
 }
-:is(.btn, .booking-back, .stay-price a) > .ui-icon {
+:is(.btn, .stay-price a) > .ui-icon {
   margin: 0;
 }
 .btn:has(> .ui-icon) {
@@ -302,6 +300,14 @@ footer a:not(.btn):hover {
   transition:
     background 0.35s ease,
     box-shadow 0.35s ease;
+}
+/* Away from home there is no hero under the bar: it is solid from the start (see .interior-page for the space it
+   takes), and condenses on scroll like on the home page. */
+.site-header.is-solid {
+  background: color-mix(in srgb, var(--night-deep) 96%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brass) 28%, transparent);
 }
 .site-header.is-scrolled {
   --bar-h: 66px;
@@ -764,6 +770,41 @@ footer a:not(.btn):hover {
   color: var(--muted);
   margin: 14px 0 18px;
 }
+.stay-includes {
+  margin: 0 0 14px;
+}
+.stay-includes small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.stay-includes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stay-includes li {
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+}
+.stay-includes a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--accent);
+  text-underline-offset: 5px;
+}
 .stay-price {
   display: flex;
   gap: 16px;
@@ -873,7 +914,7 @@ footer a:not(.btn):hover {
   stroke-width: 1.3;
 }
 
-/* Events and banquet packages */
+/* Events: the home page's introduction to the banquet halls (the halls and packages have their own pages) */
 .events {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
@@ -891,23 +932,6 @@ footer a:not(.btn):hover {
 .events .media img {
   height: auto;
 }
-.banquet-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: clamp(16px, 2vw, 24px);
-}
-.banquet-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 24px;
-  position: relative;
-  overflow: hidden;
-}
-.banquet-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.4);
-}
-.banquet-card::before,
 .offer-card::before {
   content: "";
   position: absolute;
@@ -917,45 +941,6 @@ footer a:not(.btn):hover {
   height: 3px;
   background: linear-gradient(90deg, var(--brass), var(--brass-soft));
 }
-.banquet-price {
-  font-family: var(--display);
-  font-size: 26px;
-  color: var(--accent);
-  margin-bottom: 8px;
-}
-.banquet-card h3 {
-  font-family: var(--display);
-  font-size: 1.2rem;
-  margin-bottom: 6px;
-}
-.banquet-cap {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-.banquet-card p {
-  font-size: 14px;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-.banquet-includes {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13px;
-}
-.banquet-includes li {
-  background: color-mix(in srgb, var(--brass) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent);
-  padding: 4px 12px;
-  font-size: 0.78rem;
-  color: var(--accent);
-}
-.banquet-card .btn,
 .offer-card .btn {
   font-size: 0.85rem;
   min-height: 40px;
@@ -1786,17 +1771,9 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
    that summarises the request as it is filled in and carries the single submit action. */
 .reservation-page {
   min-height: 100vh;
+  /* Room for the fixed navbar (80px tall until the page scrolls). */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 80px);
   background: var(--bg);
-}
-.reservation-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-  /* Full-bleed bar: back link at the far left edge, theme toggle at the far right. */
-  padding: 22px clamp(20px, 3vw, 40px);
-  background: var(--night);
-  border-bottom: 1px solid var(--line-on-night);
 }
 .reservation-layout {
   max-width: 1200px;
@@ -2134,7 +2111,8 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
 .booking-slip,
 .room-cta {
   position: sticky;
-  top: 24px;
+  /* Below the fixed navbar, condensed once the page scrolls (66px). */
+  top: calc(env(safe-area-inset-top, 0px) + 90px);
   background: var(--night-2);
   color: var(--ink-on-night);
   border: 1px solid var(--line-on-night);
@@ -2494,7 +2472,6 @@ html[data-welcome-seen] .welcome-gates:not(.replaying) {
 .head,
 .stay-card,
 .amen-feature .tile,
-.banquet-card,
 .g-grid button,
 .footer-top > *,
 .interior-page main > section,
@@ -3100,17 +3077,6 @@ html:not([data-welcome-seen]) .hero-facts::before {
     font-size: 14px;
     line-height: 1.8;
   }
-  .banquet-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .banquet-includes {
-    gap: 7px;
-  }
-  .banquet-includes li {
-    font-size: 11px;
-    padding: 6px 10px;
-  }
-  .banquet-card .btn,
   .offer-card .btn {
     min-height: 44px;
   }
@@ -3219,14 +3185,6 @@ html:not([data-welcome-seen]) .hero-facts::before {
     height: 44px;
     right: 16px;
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .reservation-header {
-    padding: 18px 20px;
-    min-height: 76px;
-  }
-  .reservation-page .reservation-header .wordmark {
-    line-height: 1.25;
   }
   /* /book: one column, the slip follows the form so the summary sits right above the submit button */
   .reservation-layout {

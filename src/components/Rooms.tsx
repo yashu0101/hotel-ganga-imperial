@@ -5,6 +5,8 @@ import { rateText } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 import Icon from "@/components/Icon";
 
+const MAX_LISTED = 6;
+
 // Rooms are loaded once on the server by the page and passed in (visible rooms only).
 export default function Rooms({
   rooms,
@@ -52,6 +54,23 @@ export default function Rooms({
               <div className="stay-body">
                 <h3>{room.name}</h3>
                 <p>{room.text}</p>
+                {(() => {
+                  const items = [...room.services, ...room.inRoom];
+                  if (!items.length) return null;
+                  return (
+                    <div className="stay-includes">
+                      <small>Included</small>
+                      <ul>
+                        {items.slice(0, MAX_LISTED).map((item, i) => (
+                          <li key={i + "-" + item}>{item}</li>
+                        ))}
+                      </ul>
+                      {items.length > MAX_LISTED && (
+                        <Link href={"/rooms/" + room.slug + "#included"}>+{items.length - MAX_LISTED} more</Link>
+                      )}
+                    </div>
+                  );
+                })()}
                 <Link className="room-details-link" href={"/rooms/" + room.slug}>
                   Room details & practical information <Icon name="arrow-right" position="end" />
                 </Link>

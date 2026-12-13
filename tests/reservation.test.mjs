@@ -28,6 +28,8 @@ function load(file, mocks = {}, runtime = {}) {
 }
 const dates = load("src/lib/reservation.ts");
 const hotelContent = load("src/lib/hotel-content.ts");
+// The admin's request labels share the hall prefix with the server's request rules.
+const loadFormat = () => load("src/components/admin/format.ts", { "@/lib/reservation": dates });
 // Arrival dates must be within two years, so tests use dates a month ahead.
 const inDays = n => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const future = inDays(30),
@@ -38,6 +40,10 @@ const db = {
   StorageUnavailableError: class extends Error {},
   getRooms: async () => [{ name: "Deluxe Room", hidden: false }],
   getBanquetPackages: async () => [{ name: "Gold", active: true }],
+  getHalls: async () => [
+    { name: "Fourth-floor banquet hall", active: true },
+    { name: "Lower-level banquet hall", active: false },
+  ],
   getOffers: async () => [
     {
       title: "Early Bird",
@@ -131,6 +137,7 @@ class StorageUnavailableError extends Error {}
 class ConflictError extends Error {}
 class RoomAddressTakenError extends ConflictError {}
 class OfferCodeTakenError extends ConflictError {}
+class HallSlugTakenError extends ConflictError {}
 /** `audits` collects activity-log entries; "throw" makes writing them fail. */
 function adminRoute(name, db, authenticated, revalidated = [], audits = []) {
   const adminRouteModule = load("src/lib/admin-route.ts", {
@@ -172,7 +179,7 @@ test("unauthenticated users cannot read private data or change anything", async 
     {},
     { get: (_, key) => (key === "StorageUnavailableError" ? StorageUnavailableError : forbidden) },
   );
-  for (const name of ["rooms", "offers", "reviews", "dining", "team", "banquet", "enquiries", "bookings"]) {
+  for (const name of ["rooms", "offers", "reviews", "dining", "team", "banquet", "halls", "enquiries", "bookings"]) {
     const route = adminRoute(name, db, false);
     for (const method of ["POST", "PATCH", "DELETE"])
       if (route[method])
@@ -214,6 +221,21 @@ test("guests only receive visible rooms and active packages from the public endp
   assert.deepEqual(
     (await (await banquet.GET()).json()).map(p => p.id),
     ["p"],
+  );
+  const halls = adminRoute(
+    "halls",
+    {
+      getHalls: async () => [
+        { id: "h1", active: true },
+        { id: "h2", active: false },
+      ],
+    },
+    false,
+  );
+  assert.deepEqual(
+    (await (await halls.GET()).json()).map(h => h.id),
+    ["h1"],
+    "guests only receive active halls",
   );
 });
 
@@ -380,7 +402,7 @@ test("local booking and its notification event are persisted in one atomic file 
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -422,7 +444,7 @@ test("a notification that keeps failing is marked failed and can be requeued", a
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -462,7 +484,7 @@ function jsonDb(initial) {
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -736,7 +758,7 @@ test("sign-in works on a new Postgres database before /api/seed has created any 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -764,7 +786,7 @@ test("Postgres saves the booking and event in the same transaction", async () =>
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -801,7 +823,7 @@ test("Postgres marks repeatedly failing notifications failed, requeues them and 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -956,7 +978,7 @@ test("Postgres stores special requests and staff notifications include them", as
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -1023,6 +1045,11 @@ test("hotel contact links are only built from usable numbers", () => {
     "https://wa.me/919876543210?text=Hello%20%26%20welcome",
   );
   assert.equal(contact.whatsappHref("12"), "");
+  assert.equal(contact.whatsappHref("96218 50293"), "https://wa.me/919621850293", "a 10-digit local number gets 91");
+  assert.equal(contact.whatsappHref("+91 96218 50293"), "https://wa.me/919621850293");
+  assert.equal(contact.whatsappHref("919621850293"), "https://wa.me/919621850293");
+  assert.equal(contact.whatsappHref("+9621850293"), "https://wa.me/9621850293", "an explicit + is left alone");
+  assert.equal(contact.telHref("96218 50293"), "tel:9621850293");
 });
 
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {
@@ -1384,7 +1411,7 @@ test("login rejects bad credentials, limits repeated failures and sets a secure 
 function jsonStore(
   initial,
   builtInRooms = [{ name: "Deluxe Room", text: "", image: "", rate: "", sample: true }],
-  { env = {}, file = "/virtual/data/db.json", team = [] } = {},
+  { env = {}, file = "/virtual/data/db.json", team = [], halls = [] } = {},
 ) {
   const files = new Map(initial === undefined ? [] : [[file, JSON.stringify(initial)]]);
   let readOnly = false;
@@ -1411,7 +1438,7 @@ function jsonStore(
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: builtInRooms } },
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: builtInRooms } },
       "./hotel-content": hotelContent,
     },
     { process: { env, cwd: () => "/virtual" } },
@@ -1468,9 +1495,126 @@ test("the team starts with the default people, in order, and keeps staff changes
   assert.deepEqual(await emptied.db.getTeamMembers(), []);
 });
 
+test("stored team members without a bio or WhatsApp switch read back with the defaults for their id (JSON store)", async () => {
+  const team = [
+    {
+      id: "team-a",
+      name: "A",
+      role: "",
+      phone: "1",
+      bio: "Default bio.",
+      whatsapp: true,
+      image: "",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    },
+  ];
+  const old = {
+    id: "team-a",
+    name: "A",
+    role: "",
+    phone: "1",
+    image: "",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  };
+  const other = { ...old, id: "team-z", createdAt: "2026-12-01T00:00:01.000Z" };
+  const kept = { ...old, id: "team-a", bio: "", whatsapp: false, createdAt: "2026-12-01T00:00:02.000Z" };
+  const read = async members =>
+    await jsonStore({ bookings: [], config: { rooms: [] }, teamMembers: members }, undefined, {
+      team,
+    }).db.getTeamMembers();
+  const [a, z] = await read([old, other]);
+  assert.deepEqual([a.bio, a.whatsapp], ["Default bio.", true]);
+  assert.deepEqual([z.bio, z.whatsapp], ["", false]);
+  const [k] = await read([kept]);
+  assert.deepEqual([k.bio, k.whatsapp], ["", false], "a stored value, even empty, is kept");
+});
+
+test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const team = [
+    {
+      id: "team-x",
+      name: "X",
+      role: "",
+      phone: "+91 1",
+      bio: "It's X.",
+      whatsapp: true,
+      image: "",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    },
+    {
+      id: "team-y",
+      name: "Y",
+      role: "",
+      phone: "+91 2",
+      bio: "",
+      whatsapp: false,
+      image: "",
+      active: true,
+      position: 2,
+      createdAt: "2026-12-01T00:00:01.000Z",
+    },
+  ];
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.getTeamMembers();
+  const at = text => queries.indexOf(text);
+  const steps = [
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
+    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' ELSE '' END WHERE bio IS NULL",
+    "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
+    "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
+    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false ELSE false END WHERE whatsapp IS NULL",
+    "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
+    // The Managing Director first seeded here belongs to the travel site only.
+    "DELETE FROM team_members WHERE id = 'team-md'",
+    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
+    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
+  ];
+  for (const step of steps) assert.ok(at(step) >= 0, "missing: " + step + "\n" + queries.join("\n"));
+  assert.deepEqual(
+    steps.map(at),
+    [...steps.map(at)].sort((a, b) => a - b),
+    "in order",
+  );
+});
+
 test("team members are validated: optional photo from /images/, order 0–99", () => {
   const ok = validation.parseInput(validation.TEAM_SCHEMA, { name: "Dinesh Ji" });
-  assert.deepEqual(ok.data, { name: "Dinesh Ji", role: "", phone: "", image: "", active: true, position: 0 });
+  assert.deepEqual(ok.data, {
+    name: "Dinesh Ji",
+    role: "",
+    phone: "",
+    bio: "",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 0,
+  });
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(300) }).ok, true);
+  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(301) });
+  assert.equal(long.ok, false);
+  assert.match(JSON.stringify(long), /bio must be 300 characters or fewer/);
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: "yes" }).ok, false);
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: true }).data.whatsapp, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "/images/team-gm.jpeg" }).ok, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "https://x.test/a.jpg" }).ok, false);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", position: 100 }).ok, false);
@@ -1502,7 +1646,7 @@ test("Postgres creates the team table with the default team only when it does no
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: team, SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -1516,6 +1660,203 @@ test("Postgres creates the team table with the default team only when it does no
     setup,
   );
   assert.ok(queries.includes("SELECT * FROM team_members ORDER BY created_at ASC"));
+});
+
+const hall = (id, name, slug, position, extra = {}) => ({
+  id,
+  name,
+  slug,
+  location: "Fourth floor",
+  capacity: "Up to 300 guests",
+  area: "",
+  description: "",
+  idealFor: ["Weddings"],
+  seating: [],
+  features: ["In-house catering"],
+  image: "/images/image-48.jpeg",
+  sample: true,
+  active: true,
+  position,
+  createdAt: "2026-12-12T00:00:00.000Z",
+  ...extra,
+});
+const hallInput = (name, slug = "") => ({
+  name,
+  slug,
+  location: "",
+  capacity: "",
+  area: "",
+  description: "",
+  idealFor: [],
+  seating: [],
+  features: [],
+  image: "/images/image-48.jpeg",
+  sample: false,
+  active: true,
+  position: 0,
+});
+
+test("halls start with the default halls, keep staff changes and are ordered by position (JSON store)", async () => {
+  const halls = [hall("hall-b", "Second", "second", 2), hall("hall-a", "First", "first", 1)];
+  const store = jsonStore({ bookings: [], config: { rooms: [] } }, undefined, { halls });
+  assert.deepEqual(
+    (await store.db.getHalls()).map(h => h.name),
+    ["First", "Second"],
+  );
+  await store.db.deleteHall("hall-b");
+  await store.db.updateHall("hall-a", { active: false });
+  assert.deepEqual(
+    store.saved().halls.map(h => h.id),
+    ["hall-a"],
+    "a deleted hall does not come back",
+  );
+  assert.equal(await store.db.getHallBySlug("first"), null, "inactive halls have no public page");
+  await store.db.updateHall("hall-a", { active: true });
+  assert.equal((await store.db.getHallBySlug("first")).id, "hall-a");
+  assert.equal(await store.db.getHallBySlug("missing"), null);
+  const emptied = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] }, undefined, { halls });
+  assert.deepEqual(await emptied.db.getHalls(), [], "an existing (even empty) list is kept");
+});
+
+test("a hall's address comes from its name, is unique, and a blank one on edit keeps the current address", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] });
+  const grand = await store.db.addHall(hallInput("Grand Hall"));
+  assert.equal(grand.slug, "grand-hall");
+  await assert.rejects(
+    store.db.addHall(hallInput("Another", "grand-hall")),
+    e =>
+      e.name === "HallSlugTakenError" &&
+      e.message ===
+        'The address "/celebrations/halls/grand-hall" is already used by “Grand Hall”. Choose a different one.',
+  );
+  const small = await store.db.addHall(hallInput("Small Hall", "small"));
+  await assert.rejects(store.db.updateHall(small.id, { slug: "grand-hall" }), e => e.name === "HallSlugTakenError");
+  assert.equal((await store.db.updateHall(small.id, { slug: "" })).slug, "small", "blank keeps the address");
+  assert.equal((await store.db.updateHall(grand.id, { slug: "grand-hall", name: "Grand" })).slug, "grand-hall");
+  // A name with no letters or digits cannot make an address: refused, nothing saved.
+  const before = store.saved().halls.length;
+  await assert.rejects(
+    store.db.addHall(hallInput("!!!", "")),
+    e => e.name === "HallSlugTakenError" && /letters or numbers/.test(e.message),
+  );
+  assert.equal(store.saved().halls.length, before);
+  const renamed = await store.db.updateHall(grand.id, { name: "!!!", slug: "" });
+  assert.equal(renamed.slug, "grand-hall", "renaming keeps the current address");
+});
+
+test("two halls cannot share a name (case and spacing ignored), on adding or editing", async () => {
+  const store = jsonStore({ bookings: [], config: { rooms: [] }, halls: [] });
+  const grand = await store.db.addHall(hallInput("Grand Hall", "grand"));
+  await assert.rejects(
+    store.db.addHall(hallInput(" grand  HALL ", "other")),
+    e => e.name === "HallSlugTakenError" && /already called/.test(e.message),
+  );
+  const small = await store.db.addHall(hallInput("Small Hall", "small"));
+  await assert.rejects(store.db.updateHall(small.id, { name: "GRAND hall" }), e => /already called/.test(e.message));
+  assert.equal(
+    (await store.db.updateHall(grand.id, { name: "Grand Hall" })).name,
+    "Grand Hall",
+    "its own name is fine",
+  );
+  await assert.rejects(
+    store.db.addHall(hallInput("Grand Hall", "")),
+    e => e.message === "Another hall is already called “Grand Hall”. Choose a different name.",
+  );
+  assert.equal(store.saved().halls.length, 2);
+});
+
+test("halls are validated, and an address clash reaches staff as 409", async () => {
+  const ok = validation.parseInput(validation.HALL_SCHEMA, { name: "Hall", slug: " Fourth Floor! " });
+  assert.deepEqual(ok.data, {
+    name: "Hall",
+    slug: "fourth-floor",
+    location: "",
+    capacity: "",
+    area: "",
+    description: "",
+    idealFor: [],
+    seating: [],
+    features: [],
+    image: "/images/image-48.jpeg",
+    sample: true,
+    active: true,
+    position: 0,
+  });
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { slug: "x" }).ok, false, "a name is required");
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", description: "x".repeat(801) }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", idealFor: Array(13).fill("a") }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", features: Array(20).fill("a") }).ok, true);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", position: 100 }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", image: "" }).ok, false);
+  assert.equal(validation.parseInput(validation.HALL_SCHEMA, { name: "H", unknown: 1 }).ok, false);
+  const halls = adminRoute(
+    "halls",
+    {
+      addHall: async d => {
+        throw new HallSlugTakenError(`The address "/celebrations/halls/${d.slug}" is already used.`);
+      },
+    },
+    true,
+  );
+  const res = await halls.POST(jsonRequest("POST", { name: "Copy", slug: "grand-hall" }));
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /already used/);
+  const blank = adminRoute(
+    "halls",
+    {
+      addHall: async () => {
+        throw new HallSlugTakenError("Give this hall a web address that contains letters or numbers.");
+      },
+    },
+    true,
+  );
+  const refused = await blank.POST(jsonRequest("POST", { name: "!!!", slug: "" }));
+  assert.equal(refused.status, 409);
+  assert.match((await refused.json()).error, /letters or numbers/);
+});
+
+test("Postgres creates the halls table with the default halls only when it does not exist yet", async () => {
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const halls = [hall("hall-x", "Fran's Hall", "frans-hall", 1, { idealFor: ["Weddings", "Receptions"] })];
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.getHalls();
+  const setup = queries.find(q => q.includes("banquet_halls") && q.includes("CREATE TABLE"));
+  assert.match(setup, /IF to_regclass\('banquet_halls'\) IS NULL THEN\s+CREATE TABLE banquet_halls/);
+  assert.ok(setup.includes("'hall-x', 'Fran''s Hall', 'frans-hall'"), setup);
+  assert.ok(setup.includes(`'["Weddings","Receptions"]'`), setup);
+  assert.ok(queries.includes("SELECT * FROM banquet_halls ORDER BY created_at ASC"));
+});
+
+test("the launch checklist lists an active hall with a representative photo, not an inactive one", () => {
+  const base = {
+    contact: { phone: "1", whatsapp: "1", email: "a@b.in", address: "x", mapEmbedUrl: "x" },
+    settings: { ...hotelContent.DEFAULT_SETTINGS },
+    rooms: [],
+  };
+  const items = hotelContent
+    .launchChecklist({
+      ...base,
+      halls: [
+        { name: "Fourth floor", active: true, sample: true },
+        { name: "Hidden", active: false, sample: true },
+        { name: "Real photo", active: true, sample: false },
+      ],
+    })
+    .filter(i => i.key === "hallPhoto");
+  assert.deepEqual(items, [{ group: "content", key: "hallPhoto", name: "Fourth floor" }]);
 });
 
 test("HOTEL_DB_FILE points local storage at another file, so end-to-end tests never touch data/db.json", async () => {
@@ -1694,6 +2035,7 @@ test("Postgres gives older rooms an address and their inclusions once, then keep
       "./validation": validation,
       "./config": {
         DEFAULT_TEAM: [],
+        DEFAULT_HALLS: [],
         SITE_CONFIG: { rooms: [{ name: "Suite", inRoom: ["King bed"], services: ["Butler service"] }] },
       },
       "./hotel-content": hotelContent,
@@ -1801,7 +2143,7 @@ test("Postgres collections use parameterised statements for only the changed col
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2005,6 +2347,19 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
     "Enter a valid email address, or leave it blank.",
   );
   assert.equal(dates.contactError({ name: "A", mobile: "+919999999999", email: "" }), "");
+  assert.equal(dates.contactError({ name: "   ", mobile: "+919999999999", email: "" }), "Enter your full name.");
+  assert.equal(
+    dates.contactError({ name: "A", mobile: "+91 98765 43210", email: "a@b" }),
+    "Enter a valid email address, or leave it blank.",
+  );
+});
+
+test("emailError accepts blank or a dotted address and flags the rest", () => {
+  const message = "Enter a valid email address, or leave it blank.";
+  assert.equal(dates.emailError("a@b"), message);
+  assert.equal(dates.emailError(""), "");
+  assert.equal(dates.emailError(undefined), "");
+  assert.equal(dates.emailError("guest@example.com"), "");
 });
 
 test("staff bookings are saved with their status and source and queue no notification", async () => {
@@ -2027,7 +2382,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: fakeFs },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
@@ -2055,7 +2410,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2077,7 +2432,7 @@ test("staff bookings are saved with their status and source and queue no notific
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => Object.assign(() => sqlRows, { transaction: async () => [] }) },
     },
@@ -2096,6 +2451,7 @@ test("staff can add a confirmed booking without notifying the guest", async () =
   const db = {
     getRooms: async () => [{ id: "deluxe-room", name: "Deluxe Room", hidden: false }],
     getBanquetPackages: async () => [],
+    getHalls: async () => [],
     getOffers: offersForTests,
     addBooking: async (b, options) => (added.push({ b, options }), { ...b, id: "new", bookingStatus: options.status }),
   };
@@ -2214,7 +2570,7 @@ test("requests sent before offer codes had their own fields show the code there"
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": {
         neon: () =>
@@ -2273,6 +2629,115 @@ test("calendar weeks start on Monday and stays are split across weeks into lanes
   assert.equal(lane("after"), 1);
 });
 
+test("a request can name an active banquet hall, with the event guest limit", () => {
+  assert.equal(dates.HALL_PREFIX, "Banquet hall - ");
+  const halls = [
+    { name: "Fourth-floor banquet hall", active: true },
+    { name: "Lower-level banquet hall", active: false },
+  ];
+  const ask = (roomType, guests = 300) => dates.resolveStay({ roomType, checkin: future, guests }, [], [], halls);
+  const hall = ask("Banquet hall - Fourth-floor banquet hall");
+  assert.equal(hall.stay.event, true);
+  assert.equal(hall.stay.roomsRequested, 0);
+  assert.equal(hall.stay.guests, 300);
+  assert.equal(hall.stay.roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(ask("Banquet hall - Fourth-floor banquet hall", 301).error, "Enter a guest count between 1 and 300.");
+  const unknown = "Please choose an available room or enquiry type.";
+  // Switched off, renamed or never there: the guest is asked to choose again.
+  assert.equal(ask("Banquet hall - Lower-level banquet hall").error, unknown);
+  assert.equal(ask("Banquet hall - No such hall").error, unknown);
+  assert.equal(
+    dates.resolveStay({ roomType: "Banquet hall - Fourth-floor banquet hall", checkin: future, guests: 50 }, [], [])
+      .error,
+    unknown,
+    "no halls given, no hall accepted",
+  );
+});
+
+test("a hall shows guests only the facts the hotel has given", () => {
+  assert.deepEqual(hotelContent.hallFacts({ location: " Fourth floor ", capacity: "Up to 300 guests", area: "" }), [
+    ["Location", "Fourth floor"],
+    ["Capacity", "Up to 300 guests"],
+  ]);
+  assert.deepEqual(hotelContent.hallFacts({ location: "", capacity: "  ", area: "4,000 sq ft" }), [
+    ["Area", "4,000 sq ft"],
+  ]);
+});
+
+test("the booking API accepts an active hall and refuses one that is switched off", async () => {
+  const before = records.length;
+  const event = { ...payload, checkout: "", guests: 250 };
+  const ok = await booking.POST(request({ ...event, roomType: "Banquet hall - Fourth-floor banquet hall" }));
+  assert.equal(ok.status, 201);
+  assert.equal(records.at(-1).roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(records.at(-1).roomsRequested, 0);
+  const off = await booking.POST(request({ ...event, roomType: "Banquet hall - Lower-level banquet hall" }));
+  assert.equal(off.status, 400);
+  assert.equal((await off.json()).error, "Please choose an available room or enquiry type.");
+  assert.equal(records.length, before + 1);
+});
+
+test("staff can add a booking for an active hall, not for one that is switched off", async () => {
+  const added = [];
+  const route = adminRoute(
+    "bookings",
+    {
+      getRooms: async () => [],
+      getBanquetPackages: async () => [],
+      getHalls: async () => [
+        { name: "Fourth-floor banquet hall", active: true },
+        { name: "Lower-level banquet hall", active: false },
+      ],
+      getOffers: offersForTests,
+      addBooking: async (b, options) => (added.push(b), { ...b, id: "hall", bookingStatus: options.status }),
+    },
+    true,
+  );
+  const body = { name: "Event Guest", mobile: "+919999999999", checkin: future, guests: 280 };
+  const ok = await route.POST(jsonRequest("POST", { ...body, roomType: "Banquet hall - Fourth-floor banquet hall" }));
+  assert.equal(ok.status, 201);
+  assert.equal(added[0].roomType, "Banquet hall - Fourth-floor banquet hall");
+  assert.equal(added[0].roomsRequested, 0);
+  const off = await route.POST(jsonRequest("POST", { ...body, roomType: "Banquet hall - Lower-level banquet hall" }));
+  assert.equal(off.status, 400);
+  assert.equal(added.length, 1);
+});
+
+test("admin names a hall request and counts it as an event, not a room stay", () => {
+  const format = loadFormat();
+  const { translations } = load("src/lib/i18n.ts");
+  const en = key => translations.en[key] ?? key;
+  const hi = key => translations.hi[key] ?? key;
+  assert.equal(format.requestType(en, "Banquet hall - Fourth-floor banquet hall"), "Hall: Fourth-floor banquet hall");
+  assert.equal(format.requestType(hi, "Banquet hall - Fourth-floor banquet hall"), "हॉल: Fourth-floor banquet hall");
+  assert.equal(format.requestType(en, "Banquet hall"), "Banquet hall", "the hall still to be chosen");
+  assert.equal(format.isRoomStay({ roomType: "Banquet hall - X", roomsRequested: 0 }), false);
+  assert.equal(format.isRoomStay({ roomType: "Banquet hall - X" }), false);
+  assert.equal(format.roomsRequested([{ roomType: "Banquet hall - X", roomsRequested: 0 }]), 0);
+});
+
+test("the sitemap lists the packages page and every active hall page", async () => {
+  const sitemap = load(
+    "src/app/sitemap.ts",
+    {
+      "@/lib/db": {
+        getRooms: async () => [{ slug: "deluxe-room", hidden: false }],
+        getHalls: async () => [
+          { slug: "fourth-floor-hall", active: true },
+          { slug: "lower-level-hall", active: false },
+        ],
+      },
+    },
+    { process: { env: { NEXT_PUBLIC_SITE_URL: "https://hotel.example" } } },
+  );
+  const urls = (await sitemap.default()).map(entry => entry.url);
+  assert.ok(urls.includes("https://hotel.example/celebrations"));
+  assert.ok(urls.includes("https://hotel.example/celebrations/packages"));
+  assert.ok(urls.includes("https://hotel.example/celebrations/halls/fourth-floor-hall"));
+  assert.ok(!urls.some(url => url.includes("lower-level-hall")), "a hall switched off has no page");
+  assert.ok(urls.includes("https://hotel.example/rooms/deluxe-room"));
+});
+
 test("a room request can't borrow the event guest limit by also naming an event", () => {
   const rooms = [{ id: "deluxe-room", name: "Deluxe Room", hidden: false }];
   const mixed = dates.resolveStay(
@@ -2300,7 +2765,7 @@ test("calendar places hidden-room stays under their room and shows every day of 
 });
 
 test("booking steppers stay within the server's limits", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.clampCount("0", 1, 10), 1);
   assert.equal(format.clampCount(11, 1, 10), 10);
   assert.equal(format.clampCount("abc", 1, 20), 1);
@@ -2309,7 +2774,7 @@ test("booking steppers stay within the server's limits", () => {
 });
 
 test("admin shows the fixed request types in the admin's language and leaves names as entered", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const hi = {
     "admin.opt.hall": "बैंक्वेट हॉल",
     "admin.opt.dining": "भोजन पूछताछ",
@@ -2455,7 +2920,7 @@ test("Postgres keeps hotel settings in one row, created on first use", async () 
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2837,7 +3302,7 @@ test("local storage never loses a request when many arrive at once", async () =>
 });
 
 test("the calendar tells room stays from events by the request itself, even after its room type is deleted", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.isRoomStay({ roomType: "Premium Room", roomsRequested: 1 }), true, "room since deleted");
   assert.equal(format.isRoomStay({ roomType: "Old Room Name" }), true, "older request without a room count");
   assert.equal(format.isRoomStay({ roomType: "Banquet hall", roomsRequested: 0 }), false);
@@ -2847,13 +3312,13 @@ test("the calendar tells room stays from events by the request itself, even afte
 });
 
 test("the calendar and the booking form name a room the same way", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   assert.equal(format.roomValue({ id: "7", name: "Suite", slug: "suite" }), "room:7");
   assert.equal(format.roomValue({ name: "Suite", slug: "suite" }), "room:Suite");
 });
 
 test("analytics counts the rooms requested, not banquet or dining requests", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const requests = [
     { roomType: "Deluxe Room", roomsRequested: 2 },
     { roomType: "Suite" },
@@ -2864,7 +3329,7 @@ test("analytics counts the rooms requested, not banquet or dining requests", () 
 });
 
 test("Leaving today includes single-day events and dining, not only stays with a check-out date", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const today = "2026-12-05";
   const checkedIn = b => ({ bookingStatus: "checked-in", checkout: "", ...b });
   assert.equal(format.dueToLeave(checkedIn({ checkin: "2026-12-05" }), today), true, "one-day banquet");
@@ -2918,7 +3383,7 @@ test("Postgres leaves notifications of deleted requests waiting and refuses thei
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -2962,7 +3427,11 @@ test("an existing Postgres database gets the seeded content flagged as samples o
       path: { default: path.posix },
       "./validation": validation,
       // The built-in rooms now carry real rates: the backfill must not depend on them.
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹5,000/night" }] } },
+      "./config": {
+        DEFAULT_TEAM: [],
+        DEFAULT_HALLS: [],
+        SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹5,000/night" }] },
+      },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -3145,7 +3614,7 @@ test("Postgres merges a settings change into the stored settings in one statemen
       fs: { default: {} },
       path: { default: path.posix },
       "./validation": validation,
-      "./config": { DEFAULT_TEAM: [], SITE_CONFIG: { rooms: [] } },
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
       "@neondatabase/serverless": { neon: () => sql },
     },
@@ -3179,7 +3648,7 @@ test("CSV cells with a semicolon are quoted, so spreadsheets that split on it ca
 });
 
 test("activity details read in the admin's language", () => {
-  const format = load("src/components/admin/format.ts");
+  const format = loadFormat();
   const hi = {
     "admin.status.confirmed": "पुष्ट",
     "admin.f.discount": "छूट",

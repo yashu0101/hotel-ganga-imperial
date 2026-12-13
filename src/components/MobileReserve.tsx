@@ -9,7 +9,13 @@ import Icon from "@/components/Icon";
  * so guests never see two copies of the same action at once. A form's own submit button (e.g. on /track) carries the
  * mark too, so the bar never sits on top of it.
  */
-export default function MobileReserve() {
+export default function MobileReserve({
+  href = "/book",
+  label = "Request a reservation",
+}: {
+  href?: string;
+  label?: string;
+}) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const targets = document.querySelectorAll("[data-reserve-cta]");
@@ -28,11 +34,11 @@ export default function MobileReserve() {
   return (
     <Link
       className={"mobile-reserve" + (hidden ? " is-hidden" : "")}
-      href="/book"
+      href={href}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
     >
-      Request a reservation <Icon name="arrow-right" position="end" />
+      {label} <Icon name="arrow-right" position="end" />
     </Link>
   );
 }

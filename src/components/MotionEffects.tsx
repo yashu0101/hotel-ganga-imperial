@@ -9,7 +9,6 @@ const REVEAL = [
   ".head",
   ".stay-card",
   ".amen-feature .tile",
-  ".banquet-card",
   ".dining-card",
   ".g-grid button",
   ".footer-top > *",

@@ -1,45 +1,30 @@
-import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
+import Header, { ROOM_REQUEST } from "@/components/Header";
 import MotionEffects from "@/components/MotionEffects";
 import MobileReserve from "@/components/MobileReserve";
 import Footer from "@/components/Footer";
+import type { ReserveAction } from "@/lib/types";
 
-const PAGES = [
-  { href: "/rooms", label: "Rooms" },
-  { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Celebrations" },
-  { href: "/guest-information", label: "Guest guide" },
-  { href: "/contact", label: "Contact" },
-];
-
-export default function InteriorShell({ children }: { children: React.ReactNode }) {
+/**
+ * Every guest page but home and /book: the site's one navbar, the page, the footer and the phone reservation bar.
+ * `reserve` is what the navbar's reservation button and the phone bar open.
+ */
+export default function InteriorShell({
+  children,
+  reserve = ROOM_REQUEST,
+}: {
+  children: React.ReactNode;
+  reserve?: ReserveAction;
+}) {
   return (
     <div className="interior-page">
       <MotionEffects />
       <a className="skip" href="#page-content">
         Skip to content
       </a>
-      <header className="interior-header">
-        <Link className="wordmark" href="/">
-          <small>Hotel</small>Ganga Imperial
-        </Link>
-        <nav aria-label="Hotel pages">
-          {PAGES.map(page => (
-            <Link key={page.href} href={page.href}>
-              {page.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="interior-actions">
-          <ThemeToggle />
-          <Link className="btn btn-solid interior-cta" href="/book" data-reserve-cta>
-            Request a reservation
-          </Link>
-        </div>
-      </header>
+      <Header reserve={reserve} />
       <main id="page-content">{children}</main>
       <Footer />
-      <MobileReserve />
+      <MobileReserve href={reserve.href} label={reserve.label} />
     </div>
   );
 }

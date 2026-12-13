@@ -3,6 +3,7 @@ import {
   addBooking,
   getBanquetPackages,
   getBookings,
+  getHalls,
   getOffers,
   getRooms,
   updateBooking,
@@ -93,8 +94,8 @@ export async function POST(req: NextRequest) {
       email = cleanText(body.email, 150);
     const contactProblem = contactError({ name, mobile, email });
     if (contactProblem) return json({ error: contactProblem }, 400);
-    const [rooms, packages] = await Promise.all([getRooms(), getBanquetPackages()]);
-    const resolved = resolveStay(body, rooms, packages);
+    const [rooms, packages, halls] = await Promise.all([getRooms(), getBanquetPackages(), getHalls()]);
+    const resolved = resolveStay(body, rooms, packages, halls);
     if ("error" in resolved) return json({ error: resolved.error }, 400);
     const { stay } = resolved;
     // An offer the guest quoted by phone follows the website's rule: an active offer that is valid today.

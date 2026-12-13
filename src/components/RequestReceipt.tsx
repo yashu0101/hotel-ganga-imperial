@@ -7,7 +7,11 @@ import Icon from "@/components/Icon";
 
 export type RequestKind = "room" | "banquet" | "dining";
 /** Row labels shared by the booking form's summary slip and the receipt, so both read the same. */
-export const CHOICE_LABEL: Record<RequestKind, string> = { room: "Room", banquet: "Package", dining: "Enquiry" };
+export const CHOICE_LABEL: Record<RequestKind, string> = {
+  room: "Room",
+  banquet: "Hall or package",
+  dining: "Enquiry",
+};
 export const WHEN_LABEL: Record<RequestKind, string> = { room: "Stay", banquet: "Date", dining: "Date" };
 
 export function nightsBetween(checkin: string, checkout: string) {
@@ -24,7 +28,7 @@ export function whenText(kind: RequestKind, checkin: string, checkout: string, w
 export interface ReceiptDetails {
   kind: RequestKind;
   name: string;
-  /** The choice as the guest saw it in the form, e.g. "Deluxe Room" or "Gold". */
+  /** The choice as the guest saw it in the form, e.g. "Deluxe Room", "Fourth-floor banquet hall" or "Gold". */
   preference: string;
   checkin: string;
   checkout: string;

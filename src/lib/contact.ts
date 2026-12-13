@@ -10,7 +10,9 @@ export function telHref(phone: string) {
 }
 
 export function whatsappHref(number: string, text = "") {
-  const n = digits(number);
+  let n = digits(number);
   if (n.length < 6) return "";
+  // A 10-digit number without "+" is a local Indian number: wa.me needs the country code.
+  if (n.length === 10 && !number.trim().startsWith("+")) n = "91" + n;
   return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : "");
 }
