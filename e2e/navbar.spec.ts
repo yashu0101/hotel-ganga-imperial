@@ -143,16 +143,31 @@ test.describe("on a phone", () => {
     expect("Hotel Ganga Imperial, home").toContain(shown);
   });
 
-  test("the menu opens full screen, keeps focus inside and closes with Escape", async ({ page }) => {
+  test("the menu slides in, keeps focus inside, locks the page and closes with Escape", async ({ page }) => {
     await page.goto("/rooms");
     const open = page.getByRole("button", { name: "Menu" });
     await open.click();
-    const panel = page.getByRole("navigation", { name: "Main menu" });
-    await expect(panel.getByRole("link")).toHaveText([...LINKS, "Policies & FAQs"]);
-    await expect(panel.getByRole("link", { name: "Rooms" })).toHaveAttribute("aria-current", "page");
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    const panel = dialog.getByRole("navigation", { name: "Main menu" });
+    await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies & FAQs"]);
+    await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(panel.getByRole("link", { name: "Deluxe Room" })).toHaveAttribute("href", "/rooms/deluxe-room");
+    await expect(dialog.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850293");
+    for (let i = 0; i < 25; i++) await page.keyboard.press("Tab");
+    expect(await dialog.evaluate(d => d.contains(document.activeElement))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
     await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden();
+    await expect(dialog).toBeHidden();
     await expect(open).toBeFocused();
+  });
+
+  test("the menu closes when the window grows past 900px", async ({ page }) => {
+    await page.goto("/rooms");
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    await page.setViewportSize({ width: 1200, height: 844 });
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
   });
 
   test("on the home page, the dates bar's and the events' own buttons stand in for the bar's request button", async ({

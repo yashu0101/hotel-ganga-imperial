@@ -17,6 +17,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu, type MenuHall, type MenuRoom } from "@/lib/navigation";
@@ -39,6 +40,8 @@ const PANEL_ROW = "rounded-sm px-3 py-2.5";
  * the middle (Rooms and Weddings & events open dropdowns when `menu` lists something), and the ways to reach the
  * hotel at the far right. `reserve` is what the request button opens; `null` leaves it out (on /book itself).
  * `menu` comes from `getHeaderMenu()` on the server; without it (the error page) every item is a plain link.
+ * At ≤900px the menu moves into a Sheet (focus kept inside, Esc closes, the page stops scrolling) and the phone bar
+ * takes over the hotel's contacts.
  */
 export default function HeaderBar({
   reserve = ROOM_REQUEST,
@@ -49,6 +52,7 @@ export default function HeaderBar({
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone);
   const whatsapp = whatsappHref(c.whatsapp, WHATSAPP_TEXT);
@@ -60,6 +64,17 @@ export default function HeaderBar({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // The Sheet only exists on phones: widening past 900px (a rotated tablet) closes it and gives the page back.
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => {
+      if (window.innerWidth > 900) setOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open]);
+  const close = () => setOpen(false);
 
   return (
     <header
@@ -147,11 +162,136 @@ export default function HeaderBar({
               </Button>
             </>
           )}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink md:hidden"
+              >
+                <span aria-hidden="true" className="h-2.5 w-[18px] border-y-2 border-current" />
+                Menu
+              </Button>
+            </SheetTrigger>
+            <PhoneMenu
+              menu={menu}
+              reserve={reserve}
+              current={current}
+              close={close}
+              tel={tel}
+              phone={c.phone}
+              whatsapp={whatsapp}
+            />
+          </Sheet>
         </div>
       </div>
       {/* A brass hairline along the bottom of the bar, like the brass light strips on the building. */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-brass/30" />
     </header>
+  );
+}
+
+/** The phone menu: the same items in the display face, the room names under Rooms, then every way to reach the hotel. */
+function PhoneMenu({
+  menu,
+  reserve,
+  current,
+  close,
+  tel,
+  phone,
+  whatsapp,
+}: {
+  menu: HeaderMenu | null;
+  reserve: ReserveAction | null;
+  current: (href: string) => boolean;
+  close: () => void;
+  tel: string;
+  phone: string;
+  whatsapp: string;
+}) {
+  const bigLink =
+    "flex min-h-14 items-center font-heading text-2xl text-night-ink no-underline aria-[current=page]:text-marigold";
+  return (
+    // Portalled out of the header, so it carries the night palette itself.
+    <SheetContent
+      side="right"
+      aria-describedby={undefined}
+      className="night w-full gap-0 overflow-y-auto border-l border-night-line sm:max-w-[420px]"
+    >
+      <div className="flex h-header shrink-0 items-center gap-3 px-gutter">
+        <BrandMark className="size-9" />
+        <SheetTitle className="font-heading text-lg font-normal">Menu</SheetTitle>
+      </div>
+      <nav aria-label="Main menu" className="px-gutter">
+        <ul className="list-none">
+          {NAV_LINKS.map(link => (
+            <li key={link.href} className="border-b border-night-line">
+              <Link
+                href={link.href}
+                aria-current={current(link.href) ? "page" : undefined}
+                onClick={close}
+                className={bigLink}
+              >
+                {link.label}
+              </Link>
+              {link.href === "/rooms" && menu?.rooms.length ? (
+                <ul className="-mt-1 grid list-none pb-3">
+                  {menu.rooms.map(room => (
+                    <li key={room.slug}>
+                      <Link
+                        href={`/rooms/${room.slug}`}
+                        aria-current={current(`/rooms/${room.slug}`) ? "page" : undefined}
+                        onClick={close}
+                        className="flex min-h-11 items-center text-sm text-night-muted no-underline hover:text-night-ink aria-[current=page]:text-marigold"
+                      >
+                        {room.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+          <li className="border-b border-night-line">
+            <Link
+              href="/guest-information"
+              aria-current={current("/guest-information") ? "page" : undefined}
+              onClick={close}
+              className={bigLink}
+            >
+              Policies &amp; FAQs
+            </Link>
+          </li>
+        </ul>
+      </nav>
+      <div className="grid max-w-[420px] gap-3 px-gutter pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
+        {reserve && (
+          <Button asChild variant="cta" className="w-full">
+            <Link href={reserve.href} onClick={close}>
+              {reserve.label}
+            </Link>
+          </Button>
+        )}
+        {tel && (
+          <Button asChild variant="outline" className="w-full">
+            <a href={tel}>
+              <Icon name="phone" position="start" />
+              Call {phone}
+            </a>
+          </Button>
+        )}
+        {whatsapp && (
+          <Button asChild variant="outline" className="w-full">
+            <a href={whatsapp} target="_blank" rel="noreferrer">
+              <Icon name="chat" position="start" />
+              WhatsApp
+              <NewTabNote />
+            </a>
+          </Button>
+        )}
+        <ThemeToggle withLabel />
+      </div>
+    </SheetContent>
   );
 }
 
