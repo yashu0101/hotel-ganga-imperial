@@ -2,6 +2,9 @@ import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
+import { Button } from "@/components/ui/button";
+import { Disclosure, DisclosureList } from "@/components/ui/disclosure";
+import { Container, Section } from "@/components/ui/section";
 import { ROOM_REQUEST } from "@/lib/navigation";
 import { GUEST_FAQS } from "@/lib/hotel-content";
 import { getSettings } from "@/lib/db";
@@ -38,22 +41,29 @@ export default async function Guide() {
         </p>
       </PageIntro>
 
-      <section className="section guide" aria-labelledby="policies-heading">
-        <div className="wrap guide-grid">
+      <Section aria-labelledby="policies-heading">
+        <Container className="grid items-start gap-12 md:grid-cols-2 lg:gap-16">
           <div>
-            <h2 id="policies-heading">Stay policies</h2>
-            <div className="request-explainer">
-              <h3>Reservation requests, explained</h3>
-              <p>
+            <h2 id="policies-heading" className="mb-6 text-2xl">
+              Stay policies
+            </h2>
+            {/* Not an Alert: it is standing information, and an alert role would be announced on load. */}
+            <div className="mb-6 border-l-3 border-brand bg-card p-6">
+              <h3 className="mb-2 font-sans text-base leading-tight font-bold">Reservation requests, explained</h3>
+              <p className="mb-0 text-sm text-muted-foreground">
                 Sending the form saves a request for the hotel to review. {REQUEST_COPY.notHeld} The hotel replies with
                 availability, the price and the terms.
               </p>
             </div>
             {policies.length > 0 && (
-              <dl className="policy-list">
+              <dl className="border-t">
                 {policies.map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
+                  // Label beside value; stacked on phones and in the narrow two-column layout (901–1100px).
+                  <div
+                    key={label}
+                    className="grid grid-cols-[minmax(7rem,11rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
+                  >
+                    <dt className="font-bold text-muted-foreground">{label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
@@ -61,26 +71,29 @@ export default async function Guide() {
             )}
           </div>
           <div>
-            <h2 id="faq-heading">Frequently asked questions</h2>
-            <div className="faq-list">
+            <h2 id="faq-heading" className="mb-6 text-2xl">
+              Frequently asked questions
+            </h2>
+            <DisclosureList>
               {GUEST_FAQS.map(f => (
-                <details key={f.question}>
-                  <summary>{f.question}</summary>
+                <Disclosure key={f.question} summary={f.question}>
                   <p>{f.answer}</p>
-                </details>
+                </Disclosure>
               ))}
-            </div>
-            <div className="actions guide-actions">
-              <Link className="btn btn-solid" href={ROOM_REQUEST.href} data-reserve-cta>
-                {ROOM_REQUEST.label}
-              </Link>
-              <Link className="text-link" href="/contact">
-                Contact and directions
-              </Link>
+            </DisclosureList>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button asChild>
+                <Link href={ROOM_REQUEST.href} data-reserve-cta>
+                  {ROOM_REQUEST.label}
+                </Link>
+              </Button>
+              <Button asChild variant="link">
+                <Link href="/contact">Contact and directions</Link>
+              </Button>
             </div>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
     </InteriorShell>
   );
 }

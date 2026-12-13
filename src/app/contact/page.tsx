@@ -5,6 +5,9 @@ import PageIntro from "@/components/PageIntro";
 import Team from "@/components/Team";
 import { Distances } from "@/components/Location";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Container, Section } from "@/components/ui/section";
 import { ROOM_REQUEST } from "@/lib/navigation";
 import { SITE_CONFIG } from "@/lib/config";
 import { getTeamMembers } from "@/lib/db";
@@ -20,6 +23,12 @@ export const metadata = {
 // The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.
 export const revalidate = 300;
 
+// One contact line: the link, then what it is for (beside it from 601px, under it on phones).
+const lineClass =
+  "flex flex-col items-start gap-0 border-b py-2 max-sm:pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4";
+const lineLinkClass = "inline-flex min-h-11 items-center gap-2 text-base font-semibold";
+const lineNoteClass = "text-xs text-muted-foreground sm:text-right";
+
 // Only configured details are shown. Missing ones are listed in the admin launch checklist.
 export default async function Contact() {
   const team = (await getTeamMembers()).filter(m => m.active);
@@ -32,63 +41,73 @@ export default async function Contact() {
         <p>Call, message or email the front desk, or send a request with your dates and the hotel will reply.</p>
       </PageIntro>
 
-      <section className="section contact" aria-label="Contact details and directions">
-        <div className="wrap contact-grid">
-          <div className="contact-card">
-            <h2>Reach the hotel</h2>
+      <Section aria-label="Contact details and directions">
+        <Container className="grid items-stretch gap-6 md:grid-cols-2 md:gap-8">
+          <Card className="gap-6 p-6 md:p-8">
+            <h2 className="text-xl">Reach the hotel</h2>
             {phones.length > 0 && (
-              <ul className="contact-lines">
+              // `contact-lines` is a hook for the e2e tests.
+              <ul className="contact-lines list-none border-t">
                 {phones.map(phone => (
-                  <li key={phone}>
-                    <a href={telHref(phone)}>
-                      <Icon name="phone" position="start" />
+                  <li key={phone} className={lineClass}>
+                    <a className={lineLinkClass} href={telHref(phone)}>
+                      <Icon name="phone" />
                       <span className="num">{phone}</span>
                     </a>
-                    <span className="contact-line-note">
+                    <span className={lineNoteClass}>
                       {whatsapp && sameNumber(phone, c.whatsapp) ? "Calls and WhatsApp" : "Calls"}
                     </span>
                   </li>
                 ))}
                 {c.email && (
-                  <li>
-                    <a href={"mailto:" + c.email}>
-                      <Icon name="mail" position="start" />
+                  <li className={lineClass}>
+                    {/* A long address breaks rather than running out of a phone-width card. */}
+                    <a className={lineLinkClass + " wrap-anywhere"} href={"mailto:" + c.email}>
+                      <Icon name="mail" />
                       {c.email}
                     </a>
-                    <span className="contact-line-note">Email</span>
+                    <span className={lineNoteClass}>Email</span>
                   </li>
                 )}
               </ul>
             )}
-            <div className="actions">
-              <Link className="btn btn-solid" href={ROOM_REQUEST.href} data-reserve-cta>
-                {ROOM_REQUEST.label}
-              </Link>
+            {/* At the foot of the card, level with the end of "Find the hotel" beside it. */}
+            <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:flex-col max-sm:items-stretch">
+              <Button asChild className="max-sm:w-full">
+                <Link href={ROOM_REQUEST.href} data-reserve-cta>
+                  {ROOM_REQUEST.label}
+                </Link>
+              </Button>
               {whatsapp && (
-                <a className="btn btn-line" href={whatsapp} target="_blank" rel="noreferrer">
-                  <Icon name="chat" position="start" />
-                  WhatsApp
-                  <NewTabNote />
-                </a>
+                <Button asChild variant="outline" className="max-sm:w-full">
+                  <a href={whatsapp} target="_blank" rel="noreferrer">
+                    <Icon name="chat" />
+                    WhatsApp
+                    <NewTabNote />
+                  </a>
+                </Button>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div className="contact-card">
-            <h2>Find the hotel</h2>
-            {c.address && <address className="location-address">{c.address}</address>}
+          <Card className="gap-6 p-6 md:p-8">
+            <h2 className="text-xl">Find the hotel</h2>
+            {/* 40ch: the address wraps like a written address, as it does on the home page. */}
+            {c.address && <address className="max-w-[40ch] text-muted-foreground">{c.address}</address>}
             {c.mapEmbedUrl && (
-              <a className="btn btn-line" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                <Icon name="pin" position="start" />
-                Get directions
-                <NewTabNote />
-              </a>
+              <Button asChild variant="outline" className="self-start">
+                <a href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                  <Icon name="pin" />
+                  Get directions
+                  <NewTabNote />
+                </a>
+              </Button>
             )}
             <Distances />
-          </div>
-        </div>
-      </section>
-      <Team members={team} />
+          </Card>
+        </Container>
+      </Section>
+      <Team members={team} className="pt-0" />
     </InteriorShell>
   );
 }
