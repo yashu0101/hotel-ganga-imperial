@@ -114,7 +114,9 @@ test("the packages page shows every active package with its own enquiry button",
     await expect(card).toContainText(pkg.price);
     await expect(card).toContainText(pkg.capacity);
     await expect(card.getByRole("listitem").filter({ hasText: pkg.item })).toBeVisible();
-    await expect(card.getByRole("link", { name: `Enquire about this package: ${pkg.name}` })).toHaveAttribute(
+    // The package name is screen-reader text after the visible label (Chrome reads "package : Silver Package").
+    const enquire = card.getByRole("link", { name: new RegExp(`^Enquire about this package\\s*: ${pkg.name}$`) });
+    await expect(enquire).toHaveAttribute(
       "href",
       "/book?type=banquet&package=" + encodeURIComponent("Banquet - " + pkg.name),
     );
