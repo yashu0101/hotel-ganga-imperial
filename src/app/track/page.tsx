@@ -2,6 +2,7 @@ import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import TrackRequest from "@/components/TrackRequest";
+import { Container } from "@/components/ui/section";
 import { canonical } from "@/lib/seo";
 
 export const metadata = {
@@ -19,9 +20,9 @@ export default function TrackPage() {
           <Link href="/contact">contact the hotel</Link>.
         </p>
       </PageIntro>
-      <div className="wrap section-tight">
+      <Container className="pt-12 pb-section">
         <TrackRequest />
-      </div>
+      </Container>
     </InteriorShell>
   );
 }

@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, FormEvent } from "react";
+import SummaryList from "@/components/SummaryList";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { displayDate } from "@/lib/reservation";
 
 interface Result {
@@ -82,11 +88,11 @@ export default function TrackRequest() {
     displayDate(r.checkin) + (r.checkout && r.checkout > r.checkin ? " to " + displayDate(r.checkout) : "");
 
   return (
-    <div className="track">
-      <form className="track-form" onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="reference">Request reference</label>
-          <input
+    <div className="grid max-w-2xl gap-6">
+      <form className="grid gap-6" onSubmit={submit}>
+        <div className="grid min-w-0 gap-2">
+          <Label htmlFor="reference">Request reference</Label>
+          <Input
             ref={referenceInput}
             id="reference"
             name="reference"
@@ -98,9 +104,9 @@ export default function TrackRequest() {
             placeholder="For example 3F9A12BC"
           />
         </div>
-        <div className="field">
-          <label htmlFor="track-email">Email you gave with the request</label>
-          <input
+        <div className="grid min-w-0 gap-2">
+          <Label htmlFor="track-email">Email you gave with the request</Label>
+          <Input
             ref={emailInput}
             id="track-email"
             name="email"
@@ -112,40 +118,34 @@ export default function TrackRequest() {
           />
         </div>
         {error && (
-          <div className="alert" role="alert">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
-        <div className="actions">
-          {/* data-reserve-cta: the phone bar's request button steps aside while this one is on screen. */}
-          <button className="btn btn-solid" type="submit" disabled={busy} data-reserve-cta>
-            {busy ? "Checking…" : "Check status"}
-          </button>
-        </div>
+        {/* data-reserve-cta: the phone bar's request button steps aside while this one is on screen. */}
+        <Button className="justify-self-start" type="submit" disabled={busy} data-reserve-cta>
+          {busy ? "Checking…" : "Check status"}
+        </Button>
       </form>
       {result && (
-        <div className="track-result" role="status">
-          <h2>
+        <Card className="track-result gap-3 border-l-4 border-l-brand p-6" role="status">
+          <h2 className="text-xl">
             Request <span className="num">{result.reference}</span>
           </h2>
-          <p className="track-status">{statusText(result.status, result.kind)}</p>
-          <dl className="policy-list">
-            {[
-              [
-                CHOICE[result.kind] ?? "Preference",
-                result.roomType +
+          <p className="m-0 text-base font-semibold">{statusText(result.status, result.kind)}</p>
+          <SummaryList
+            rows={[
+              {
+                label: CHOICE[result.kind] ?? "Preference",
+                value:
+                  result.roomType +
                   (result.kind === "room" && result.roomsRequested > 1 ? " × " + result.roomsRequested : ""),
-              ],
-              [result.kind === "room" ? "Stay" : "Date", dates(result)],
-              ["Guests", String(result.guests)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+              },
+              { label: result.kind === "room" ? "Stay" : "Date", value: dates(result) },
+              { label: "Guests", value: String(result.guests) },
+            ]}
+          />
+        </Card>
       )}
     </div>
   );

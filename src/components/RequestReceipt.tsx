@@ -2,6 +2,9 @@
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import ContactActions from "@/components/ContactActions";
+import SummaryList from "@/components/SummaryList";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { displayDate } from "@/lib/reservation";
 import { guestReference, receiptSummary, replyPromise, REQUEST_COPY } from "@/lib/request-copy";
 import Icon from "@/components/Icon";
@@ -80,35 +83,29 @@ export default function RequestReceipt({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <div className="receipt">
-      <div className="receipt-head" role="status">
-        <h1 tabIndex={-1} ref={heading}>
+    <div className="mx-auto grid max-w-3xl gap-6">
+      <div className="grid gap-3" role="status">
+        {/* Focused on arrival so screen readers start here; the focus is programmatic, so no ring. */}
+        <h1 tabIndex={-1} ref={heading} className="mb-3 text-4xl focus:outline-none">
           {REQUEST_COPY.receivedHeading}
         </h1>
-        <p className="receipt-ref">
-          Your reference <strong className="num">{ref}</strong>
+        <p className="receipt-ref m-0 text-base">
+          Your reference <strong className="num mt-1 block text-2xl tracking-[0.08em] text-brand">{ref}</strong>
         </p>
-        <p>
+        <p className="m-0 max-w-measure text-base">
           {REQUEST_COPY.receivedNote} The hotel will contact you about availability and the rate.
           {reply && " " + reply + "."}
         </p>
       </div>
-      <dl className="receipt-details">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="receipt-actions">
-        <button type="button" className="btn btn-line" onClick={download}>
-          <Icon name="download" position="start" />
+      <SummaryList rows={rows.map(([label, value]) => ({ label, value }))} />
+      <div className="grid gap-3 sm:flex sm:flex-wrap print:hidden">
+        <Button type="button" variant="outline" onClick={download}>
+          <Icon name="download" />
           Save request summary
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className="btn btn-line"
+          variant="outline"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(ref);
@@ -118,35 +115,41 @@ export default function RequestReceipt({
             }
           }}
         >
-          <Icon name="copy" position="start" />
+          <Icon name="copy" />
           Copy reference
-        </button>
-        <button type="button" className="btn btn-line" onClick={() => window.print()}>
-          <Icon name="print" position="start" />
+        </Button>
+        <Button type="button" variant="outline" onClick={() => window.print()}>
+          <Icon name="print" />
           Print summary
-        </button>
+        </Button>
       </div>
-      <p className="note" aria-live="polite">
+      {/* Takes no room (and no gap) until there is something to say. */}
+      <p className="m-0 text-sm text-muted-foreground empty:hidden" aria-live="polite">
         {copied}
       </p>
-      <div className="receipt-next">
-        <h2>While you wait</h2>
+      <Card className="gap-4 border-0 bg-band p-6 print:hidden">
+        <h2 className="text-xl">While you wait</h2>
         {details.hasEmail ? (
-          <p>
-            Check its status any time with your reference and email.{" "}
-            <Link className="text-link" href={"/track?ref=" + ref}>
-              Track your request
-            </Link>
-          </p>
+          <>
+            <p className="m-0">Check its status any time with your reference and email.</p>
+            {/* On its own line: a 44px link inside the sentence stretched the line it sat on. */}
+            <Button asChild variant="link" className="self-start">
+              <Link href={"/track?ref=" + ref}>Track your request</Link>
+            </Button>
+          </>
         ) : (
-          <p>To talk to the hotel before it replies, quote reference {ref}.</p>
+          <p className="m-0">To talk to the hotel before it replies, quote reference {ref}.</p>
         )}
-        <ContactActions message={"Hello, I sent reservation request " + ref + " on your website."} />
-        <p className="note receipt-links">
+        <ContactActions
+          message={"Hello, I sent reservation request " + ref + " on your website."}
+          // Full width and stacked on phones, like the buttons above; side by side at their own width from 601px.
+          className="grid gap-2 sm:grid-cols-[repeat(2,max-content)] sm:gap-3"
+        />
+        <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <Link href="/guest-information">Hotel policies and FAQs</Link>
           <Link href="/">Back to the home page</Link>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }
