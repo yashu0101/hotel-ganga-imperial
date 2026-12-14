@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import { rateText } from "@/lib/reservation";
 import type { BanquetPackage, Booking, Hall, Offer, Room } from "@/lib/types";
 import { adminRequest, errorText } from "./api";
@@ -52,7 +52,7 @@ function Stepper({
   max: number;
   onChange: (value: string) => void;
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const n = clampCount(value, min, max);
   return (
     <div className="adm-field">
@@ -108,7 +108,7 @@ export default function BookingForm({
   onSaved: (booking: Booking) => void;
   onClose: () => void;
 }) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const { confirm } = useAdminUI();
   const today = hotelDay();

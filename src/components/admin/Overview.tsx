@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { Booking, Offer } from "@/lib/types";
 import Icon from "./icons";
 import { ContactLinks, type RequestRow } from "./RequestTable";
@@ -39,7 +39,7 @@ function waitTone(minutes: number) {
 }
 
 export default function Overview({ bookings, requests, enquiries, offers, notices, go, onStatus, bookingRow }: Props) {
-  const { t, lang } = useApp();
+  const { t, lang } = useAdminLanguage();
   const locale = localeFor(lang);
   const [busy, setBusy] = useState<string | null>(null);
   const now = useNow();

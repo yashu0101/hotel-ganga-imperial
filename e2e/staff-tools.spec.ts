@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addStaffBooking, signIn, skipWelcome, uniqueGuest } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
+import { addStaffBooking, signIn, uniqueGuest } from "./helpers";
 
 test("a deleted request goes to Deleted, can be restored, and both steps appear in Activity", async ({ page }) => {
   const name = uniqueGuest("E2E Deleted Guest");
@@ -54,7 +50,9 @@ test("hotel policies saved in Settings appear on the guest information page", as
   await expect(page.getByRole("status").filter({ hasText: "Settings saved" })).toBeVisible();
 
   await page.goto("/guest-information");
-  await expect(page.getByText(checkIn)).toBeVisible();
+  await expect(page.getByRole("main").getByText(checkIn)).toBeVisible();
+  // The footer on every page shows the same time.
+  await expect(page.getByRole("contentinfo").getByText(checkIn)).toBeVisible();
 });
 
 test("the team staff manage under Admin → Team is what guests see on the Contact page", async ({ page }) => {
@@ -73,8 +71,8 @@ test("the team staff manage under Admin → Team is what guests see on the Conta
   // The photo is chosen from the hotel's own pictures, with a preview.
   await page.getByRole("button", { name: "Add person" }).click();
   const drawer = page.getByRole("dialog");
-  await drawer.getByLabel("Photo").selectOption({ label: "Ashfaque Ahmed, Founder" });
-  await expect(drawer.locator(".adm-image-field img")).toHaveAttribute("src", "/images/team-founder.jpeg");
+  await drawer.getByLabel("Photo").selectOption({ label: "Shubham Gupta, Managing Director" });
+  await expect(drawer.locator(".adm-image-field img")).toHaveAttribute("src", "/images/team-managing-director.jpeg");
   await drawer.getByRole("button", { name: "Cancel" }).click();
   const discard = page.getByRole("dialog").filter({ hasText: /discard/i });
   if (await discard.count()) await discard.getByRole("button", { name: /Discard/ }).click();
@@ -104,18 +102,18 @@ test("both default halls are listed under Admin → Halls, and switching one off
     .getByRole("link", { name: /^Halls\b/ })
     .click();
   await expect(page.getByRole("heading", { name: "Halls", level: 1 })).toBeVisible();
-  const fourth = page.getByRole("switch", { name: "On website: Fourth-floor banquet hall" });
+  const fourth = page.getByRole("switch", { name: "On website: Trisul" });
   await expect(fourth).toBeVisible();
-  await expect(page.getByRole("switch", { name: "On website: Lower-level banquet hall" })).toBeVisible();
-  expect(await hallNames()).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+  await expect(page.getByRole("switch", { name: "On website: Trang" })).toBeVisible();
+  expect(await hallNames()).toEqual(["Trisul", "Trang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "false");
-  await expect.poll(hallNames).toEqual(["Lower-level banquet hall"]);
+  await expect.poll(hallNames).toEqual(["Trang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "true");
-  await expect.poll(hallNames).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+  await expect.poll(hallNames).toEqual(["Trisul", "Trang"]);
 });
 
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
@@ -146,10 +144,10 @@ test("staff can book a particular hall from the calendar, and Requests names the
     .click();
   const drawer = page.getByRole("dialog", { name: "New booking" });
   const events = drawer.getByRole("radiogroup", { name: "Events and dining" });
-  await expect(events.getByRole("radio", { name: /Lower-level banquet hall/ })).toBeVisible();
-  await events.locator("label", { hasText: "Fourth-floor banquet hall" }).click();
-  await expect(events.getByRole("radio", { name: /Fourth-floor banquet hall/ })).toBeChecked();
-  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Fourth-floor banquet hall");
+  await expect(events.getByRole("radio", { name: /Trang/ })).toBeVisible();
+  await events.locator("label", { hasText: "Trisul" }).click();
+  await expect(events.getByRole("radio", { name: /Trisul/ })).toBeChecked();
+  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Trisul");
   await drawer.getByLabel("Guest name").fill(name);
   await drawer.getByLabel("Phone").fill("+91 98765 43210");
   await drawer.getByRole("button", { name: "Add booking" }).click();
@@ -160,5 +158,40 @@ test("staff can book a particular hall from the calendar, and Requests names the
     .getByRole("link", { name: /^Requests\b/ })
     .click();
   await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
-  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Fourth-floor banquet hall");
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Trisul");
+});
+
+test("a room staff mark as sample shows guests its disclosures: card, room page, request slip", async ({ page }) => {
+  // The built-in rooms are all the hotel's own now, but stored rooms stay flagged until staff untick them, and a room
+  // staff add starts as a sample. Add one, check what guests see, then remove it.
+  await signIn(page);
+  const added = await page.request.post("/api/rooms", {
+    data: {
+      name: "Disclosure Test Room",
+      text: "A room for checking sample labels.",
+      image: "/images/image-49.jpeg",
+      rate: "₹9,000/night",
+      sample: true,
+      sampleRate: true,
+    },
+  });
+  expect(added.ok()).toBe(true);
+  const { item } = (await added.json()) as { item: { id: string; slug: string } };
+  try {
+    await page.goto("/rooms");
+    const card = page.getByRole("article", { name: "Disclosure Test Room" });
+    await expect(card.getByText("Representative photo")).toBeVisible();
+    await expect(card.getByText("Sample rate")).toBeVisible();
+
+    await page.goto(`/rooms/${item.slug}`);
+    await expect(page.getByText("Representative photo").first()).toBeVisible();
+
+    await page.goto(`/book?room=${item.slug}`);
+    await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+    const slip = page.getByRole("complementary", { name: "Your request" });
+    await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
+    await expect(page.getByText("Room pictures are representative.")).toBeVisible();
+  } finally {
+    expect((await page.request.delete(`/api/rooms?id=${encodeURIComponent(item.id)}`)).ok()).toBe(true);
+  }
 });

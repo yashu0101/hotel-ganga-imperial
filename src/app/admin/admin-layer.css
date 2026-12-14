@@ -1,0 +1,3 @@
+/* admin.css joins the `legacy` cascade layer (declared in app.css), so it keeps exactly the same cascade
+   against globals.css as before Tailwind was added. Edit admin.css itself, not this file. */
+@import "./admin.css" layer(legacy);

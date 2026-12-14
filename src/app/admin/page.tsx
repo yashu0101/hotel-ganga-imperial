@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import Analytics from "@/components/admin/Analytics";
 import BookingForm, { type BookingDraft } from "@/components/admin/BookingForm";
 import CalendarView from "@/components/admin/CalendarView";
@@ -152,7 +153,8 @@ export default function AdminPage() {
 
 function Dashboard() {
   const router = useRouter();
-  const { t, lang, setLang, theme, setTheme } = useApp();
+  const { t, lang, setLang } = useAdminLanguage();
+  const { theme, setTheme } = useApp();
   const { notify } = useAdminUI();
   const locale = localeFor(lang);
   // "checking" until /api/auth/me answers; "offline" when it could not be reached at all.

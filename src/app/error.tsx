@@ -1,21 +1,39 @@
 "use client";
 import Link from "next/link";
-import Header from "@/components/Header";
+import HeaderBar from "@/components/HeaderBar";
+import MobileBar from "@/components/MobileBar";
+import { ROOM_REQUEST } from "@/lib/navigation";
+import { SITE_CONFIG } from "@/lib/config";
+import { telHref } from "@/lib/contact";
+
+/** A page failed to load: keep the navbar and every way to reach the hotel, and offer to try again. */
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+  const tel = telHref(SITE_CONFIG.contact.phone);
   return (
-    <div className="interior-page">
-      <Header />
-      <main className="wrap guide-page">
-        <span className="eyebrow">LET US TRY THAT AGAIN</span>
-        <h1>We could not load this page.</h1>
-        <p>Your connection or the hotel service may be temporarily unavailable.</p>
-        <div className="guide-actions">
-          <button className="btn btn-solid" onClick={reset}>
+    <>
+      {/* No storage read here: Rooms and Banquet are plain links on this page. */}
+      <HeaderBar />
+      {/* A small entrance (motion.css .m-enter): the message, then the ways forward, rise in turn. */}
+      <main id="main" className="wrap page-intro message-page">
+        <h1 className="m-enter">This page didn&apos;t load.</h1>
+        <p className="lede m-enter [--enter-i:1]">
+          The connection or the hotel&apos;s website may be briefly unavailable. Try again, or reach the hotel directly.
+        </p>
+        <div className="actions m-enter [--enter-i:2]">
+          <button className="btn btn-solid" type="button" onClick={reset} data-reserve-cta>
             Try again
           </button>
-          <Link href="/">Return to hotel</Link>
+          {tel && (
+            <a className="btn btn-line" href={tel}>
+              Call {SITE_CONFIG.contact.phone}
+            </a>
+          )}
+          <Link className="text-link" href="/">
+            Back to the home page
+          </Link>
         </div>
       </main>
-    </div>
+      <MobileBar reserve={ROOM_REQUEST} />
+    </>
   );
 }

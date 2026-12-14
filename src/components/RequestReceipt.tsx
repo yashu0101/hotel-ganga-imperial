@@ -1,8 +1,13 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import ContactActions from "@/components/ContactActions";
+import SummaryList from "@/components/SummaryList";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { displayDate } from "@/lib/reservation";
+import { guestReference, receiptSummary, replyPromise, REQUEST_COPY } from "@/lib/request-copy";
 import Icon from "@/components/Icon";
 
 export type RequestKind = "room" | "banquet" | "dining";
@@ -28,7 +33,7 @@ export function whenText(kind: RequestKind, checkin: string, checkout: string, w
 export interface ReceiptDetails {
   kind: RequestKind;
   name: string;
-  /** The choice as the guest saw it in the form, e.g. "Deluxe Room", "Fourth-floor banquet hall" or "Gold". */
+  /** The choice as the guest saw it in the form, e.g. "Deluxe Room", "Trisul" or "Gold". */
   preference: string;
   checkin: string;
   checkout: string;
@@ -39,10 +44,23 @@ export interface ReceiptDetails {
   /** Request tracking needs the email the guest gave, so the link is only offered when there is one. */
   hasEmail?: boolean;
 }
-export default function RequestReceipt({ reference, details }: { reference: string; details: ReceiptDetails }) {
+export default function RequestReceipt({
+  reference,
+  details,
+  responseTime = "",
+}: {
+  reference: string;
+  details: ReceiptDetails;
+  /** The hotel's published reply window (Admin → Settings); nothing is promised until it is set. */
+  responseTime?: string;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState("");
+  // Once the reference is on the clipboard, the copy button's icon becomes a check (drawn in, .m-tick).
+  const [copyDone, setCopyDone] = useState(false);
   useEffect(() => heading.current?.focus(), []);
+  const ref = guestReference(reference);
+  const reply = replyPromise(responseTime);
   const nights = details.kind === "room" ? nightsBetween(details.checkin, details.checkout) : 0;
   const rows: [string, string][] = [
     ["Name", details.name],
@@ -57,86 +75,94 @@ export default function RequestReceipt({ reference, details }: { reference: stri
     ...(details.specialRequests ? [["Special requests", details.specialRequests] as [string, string]] : []),
     ...(details.coupon ? [["Offer code", details.coupon] as [string, string]] : []),
   ];
-  const summary = [
-    "HOTEL GANGA IMPERIAL — RESERVATION REQUEST",
-    "Reference: " + reference,
-    "Status: Pending hotel confirmation",
-    ...rows.map(([label, value]) => label + ": " + value),
-    "",
-    "This request does not reserve a room or event space. No payment has been taken. Final availability, price and terms must be agreed with the hotel.",
-  ].join("\n");
   function download() {
-    const url = URL.createObjectURL(new Blob([summary], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(
+      new Blob([receiptSummary(reference, rows, responseTime)], { type: "text/plain;charset=utf-8" }),
+    );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ganga-imperial-request-" + reference.slice(0, 8) + ".txt";
+    link.download = "ganga-imperial-request-" + ref + ".txt";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  // The receipt replaces the form in reading order (motion.css .m-enter: each block rises in turn as it mounts), and
+  // the reference arrives last, rising out of its own line (.m-ref).
   return (
-    <div className="reservation-success" role="status">
-      <h2 tabIndex={-1} ref={heading}>
-        Your plans, received.
-      </h2>
-      <span className="request-status">PENDING HOTEL CONFIRMATION</span>
-      <p>
-        Reference <strong>{reference.slice(0, 8).toUpperCase()}</strong>
-      </p>
-      <dl className="receipt-details">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p>
-        The hotel will review availability and contact you using the details you provided. Your reservation is not
-        confirmed yet. No payment has been taken.
-      </p>
-      <div className="receipt-actions">
-        <button type="button" onClick={download}>
-          <Icon name="download" position="start" />
+    <div className="mx-auto grid max-w-3xl gap-6">
+      <div className="grid gap-3" role="status">
+        {/* Focused on arrival so screen readers start here; the focus is programmatic, so no ring. */}
+        <h1 tabIndex={-1} ref={heading} className="m-enter mb-3 text-4xl focus:outline-none">
+          {REQUEST_COPY.receivedHeading}
+        </h1>
+        <p className="receipt-ref m-enter m-0 text-base [--enter-i:1]">
+          Your reference <strong className="num m-ref mt-1 block text-2xl tracking-[0.08em] text-brand">{ref}</strong>
+        </p>
+        <p className="m-enter m-0 max-w-measure text-base [--enter-i:2]">
+          {REQUEST_COPY.receivedNote} The hotel will contact you about availability and the rate.
+          {reply && " " + reply + "."}
+        </p>
+      </div>
+      <SummaryList className="m-enter [--enter-i:3]" rows={rows.map(([label, value]) => ({ label, value }))} />
+      <div className="m-enter grid gap-3 [--enter-i:4] sm:flex sm:flex-wrap print:hidden">
+        <Button type="button" variant="outline" onClick={download}>
+          <Icon name="download" />
           Save request summary
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="outline"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(reference);
-              setCopied("Reference copied.");
+              await navigator.clipboard.writeText(ref);
+              setCopied("Reference " + ref + " copied.");
+              setCopyDone(true);
             } catch {
-              setCopied("Copy this reference: " + reference);
+              setCopied("Copy this reference: " + ref);
             }
           }}
         >
-          <Icon name="copy" position="start" />
+          {copyDone ? <Check aria-hidden="true" className="m-tick" strokeWidth={2.5} /> : <Icon name="copy" />}
           Copy reference
-        </button>
-        <button type="button" onClick={() => window.print()}>
-          <Icon name="print" position="start" />
+        </Button>
+        <Button type="button" variant="outline" onClick={() => window.print()}>
+          <Icon name="print" />
           Print summary
-        </button>
+        </Button>
       </div>
-      <p className="small-note" aria-live="polite">
-        {copied}
-      </p>
-      <Link className="btn btn-solid" href="/">
-        Explore the hotel <Icon name="arrow-right" position="end" />
-      </Link>
-      <p className="small-note">
-        Need to talk before the hotel replies? Quote reference {reference.slice(0, 8).toUpperCase()}.{" "}
-        <Link href="/guest-information">What happens next?</Link>
-        {details.hasEmail && (
-          <>
-            {" "}
-            · <Link href={"/track?ref=" + reference.slice(0, 8).toUpperCase()}>Check the status of your request</Link>
-          </>
+      {/* Takes no room (and no gap) until there is something to say. The live region stays; its message fades in. */}
+      <p className="m-0 text-sm text-muted-foreground empty:hidden" aria-live="polite">
+        {copied && (
+          <span
+            key={copied}
+            className="block fade-in slide-in-from-top-1 animation-duration-300 ease-out motion-safe:animate-in"
+          >
+            {copied}
+          </span>
         )}
       </p>
-      <ContactActions
-        message={"Hello, I sent reservation request " + reference.slice(0, 8).toUpperCase() + " on your website."}
-      />
+      <Card className="m-enter gap-4 border-0 bg-band p-6 [--enter-i:5] print:hidden">
+        <h2 className="text-xl">While you wait</h2>
+        {details.hasEmail ? (
+          <>
+            <p className="m-0">Check its status any time with your reference and email.</p>
+            {/* On its own line: a 44px link inside the sentence stretched the line it sat on. */}
+            <Button asChild variant="link" className="self-start">
+              <Link href={"/track?ref=" + ref}>Track your request</Link>
+            </Button>
+          </>
+        ) : (
+          <p className="m-0">To talk to the hotel before it replies, quote reference {ref}.</p>
+        )}
+        <ContactActions
+          message={"Hello, I sent reservation request " + ref + " on your website."}
+          // Full width and stacked on phones, like the buttons above; side by side at their own width from 601px.
+          className="grid gap-2 sm:grid-cols-[repeat(2,max-content)] sm:gap-3"
+        />
+        <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <Link href="/guest-information">Hotel policies and FAQs</Link>
+          <Link href="/">Back to the home page</Link>
+        </p>
+      </Card>
     </div>
   );
 }

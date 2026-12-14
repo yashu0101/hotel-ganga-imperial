@@ -1,0 +1,183 @@
+/*
+  Stylesheet entry point (imported once, by the root layout and global-error).
+
+  Tailwind CSS v4 + shadcn/ui on top of the "Ganga Dusk" design system:
+    - Layer order: theme < base < legacy < components < utilities < motion. The hand-written stylesheets
+      (globals/site/pages/book.css, and admin.css via admin/admin-layer.css) live in `legacy`, so a
+      Tailwind class always wins over them, and they still win over Tailwind's base layer. motion.css
+      (reveals, entrances, hover) sits on top so a component's transition or opacity class never cancels it.
+    - No preflight: the legacy base styles already reset what the site needs. shadcn primitives
+      (anything with data-slot) get the few resets they rely on below.
+    - Colours, type, spacing, radius, shadows and breakpoints come from the tokens in globals.css,
+      so `bg-card`, `text-muted-foreground`, `py-section` and `md:` mean the same thing everywhere.
+      Tokens are mapped with `@theme inline`, so a `.night` panel re-points them automatically.
+    - Breakpoints are the system's own (min-width): xs 361 · sm 601 · md 901 · lg 1101.
+      `max-md:` = ≤900 (one column, header folds), `max-sm:` = ≤600, `max-xs:` = ≤360.
+*/
+@layer theme, base, legacy, components, utilities, motion;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+
+@import "./globals.css" layer(legacy);
+@import "./site.css" layer(legacy);
+@import "./pages.css" layer(legacy);
+@import "./book.css" layer(legacy);
+@import "./motion.css" layer(motion);
+
+/* Night panels are dark in both themes, so `dark:` applies inside them too. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .night, .night *));
+/* The dark theme itself (not night panels): e.g. to edge a night panel that would merge into a dark page. */
+@custom-variant theme-dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* Only the system's breakpoints. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 361px;
+  --breakpoint-sm: 601px;
+  --breakpoint-md: 901px;
+  --breakpoint-lg: 1101px;
+
+  /* Only the system's colours (below) plus black and white. */
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+
+  /* Type scale: shadcn's text-xs…text-5xl land on the system's sizes. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.3125rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.6875rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.0625rem);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: clamp(2rem, 1.5rem + 2vw, 2.625rem);
+  --text-3xl--line-height: 1.1;
+  --text-4xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.25rem);
+  --text-4xl--line-height: 1.1;
+  --text-5xl: clamp(2.5rem, 1.6rem + 4vw, 4.125rem);
+  --text-5xl--line-height: 1.05;
+
+  /* Corners are square-ish everywhere (rounded-full stays round). */
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px rgb(16 23 42 / 0.08);
+  --shadow-sm: 0 1px 2px rgb(16 23 42 / 0.08), 0 2px 8px rgb(16 23 42 / 0.06);
+  --shadow-md: 0 1px 2px rgb(16 23 42 / 0.08), 0 2px 8px rgb(16 23 42 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(16 23 42 / 0.16);
+  --shadow-xl: 0 12px 32px rgb(16 23 42 / 0.16);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  /* Fonts from next/font (the variables are set on <html> by the root layout). */
+  --font-sans: var(--body);
+  --font-heading: var(--display);
+
+  /* Spacing beyond Tailwind's 4px steps: the section rhythm, the page gutter, the page width. */
+  --spacing-section: var(--section-pad);
+  --spacing-gutter: var(--gutter);
+  --spacing-header: var(--header-h);
+  --container-page: calc(var(--wrap) + 2 * var(--gutter));
+  --container-measure: var(--measure);
+
+  /* shadcn's semantic colours, pointed at the Ganga Dusk tokens. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--cta);
+  --color-primary-foreground: var(--cta-ink);
+  --color-secondary: var(--band);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--band);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--selected-bg);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--error);
+  --color-border: var(--line);
+  --color-input: var(--input-border);
+  --color-ring: var(--brand);
+
+  /* The system's own names. */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-text: var(--text);
+  --color-brand: var(--brand);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-cta-hover: var(--cta-hover);
+  --color-line: var(--line);
+  --color-selected: var(--selected-bg);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-deep: var(--night-deep);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-night-line: var(--night-line);
+  --color-brass: var(--brass);
+  --color-marigold: var(--marigold);
+  --color-periwinkle: var(--periwinkle);
+}
+
+@layer base {
+  /* The <details> content slot is not matched by `*`, so it stays content-box and every field inside a
+     disclosure inherited content-box (an input then grew past its column). */
+  ::details-content {
+    box-sizing: inherit;
+  }
+  /* Tailwind's border utilities set width and style but take currentColor unless told otherwise. */
+  :where([class*="border"]),
+  :where([class*="divide"]) > * {
+    border-color: var(--line);
+  }
+  /* shadcn primitives assume Tailwind's preflight; give them its relevant parts only. */
+  :where([data-slot]),
+  :where([data-slot])::before,
+  :where([data-slot])::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--line);
+  }
+  :where(button, input, select, textarea)[data-slot] {
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  :where(a)[data-slot] {
+    text-decoration: inherit;
+  }
+}

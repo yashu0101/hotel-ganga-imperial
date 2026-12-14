@@ -96,6 +96,10 @@ function readDB(): DB {
     const base = DEFAULT_TEAM.find(d => d.id === m.id);
     return { ...m, bio: m.bio ?? base?.bio ?? "", whatsapp: m.whatsapp ?? base?.whatsapp ?? false };
   });
+  if (data.teamMembers.some(m => m.id === REPLACED_TEAM_ID)) {
+    const kept = data.teamMembers.filter(m => m.id !== REPLACED_TEAM_ID);
+    data.teamMembers = [...kept, ...JOINED_TEAM.filter(j => !kept.some(m => m.id === j.id)).map(m => ({ ...m }))];
+  }
   // Stores from before the halls start with the default halls; an existing list, even an empty one, is kept.
   data.halls ??= DEFAULT_HALLS.map(h => ({ ...h }));
   data.bookings = data.bookings.map(withCouponFields);
@@ -232,6 +236,13 @@ const REVIEWS: CollectionDef = {
   fields: [f("name"), f("rating"), f("text"), f("city"), f("active")],
 };
 const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+/**
+ * 14 December 2026: the hotel replaced the card of its travel partner's founder (`team-founder`) with its Managing
+ * Director's (`JOINED_TEAM`). Done once in both stores: only while that card is still stored, so whatever staff do
+ * with the team afterwards stands.
+ */
+const REPLACED_TEAM_ID = "team-founder";
+const JOINED_TEAM = DEFAULT_TEAM.filter(m => m.id === "team-managing-director");
 const TEAM: CollectionDef = {
   table: "team_members",
   jsonKey: "teamMembers",
@@ -276,8 +287,12 @@ const TEAM: CollectionDef = {
     "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
     // The Managing Director first seeded here belongs to the travel site only. (Anyone staff add gets a new id.)
     "DELETE FROM team_members WHERE id = 'team-md'",
-    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
-    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
+    // The hotel's own Managing Director takes the place of the travel partner's founder (see REPLACED_TEAM_ID).
+    ...JOINED_TEAM.map(
+      m =>
+        `INSERT INTO team_members (id, name, role, phone, bio, whatsapp, image, active, sort_order, created_at) SELECT ${[m.id, m.name, m.role, m.phone, m.bio ?? ""].map(sqlText).join(", ")}, ${!!m.whatsapp}, ${sqlText(m.image)}, ${m.active}, ${m.position}, ${sqlText(m.createdAt)}::timestamptz WHERE EXISTS (SELECT 1 FROM team_members WHERE id = ${sqlText(REPLACED_TEAM_ID)}) ON CONFLICT (id) DO NOTHING`,
+    ),
+    `DELETE FROM team_members WHERE id = ${sqlText(REPLACED_TEAM_ID)}`,
   ],
 };
 
@@ -619,6 +634,8 @@ const parseList = (value: unknown): string[] => {
 const LEGACY_SAMPLE_PHOTOS: Record<string, string> = {
   "Family Room": "/images/image-40.jpeg",
   Suite: "/images/image-17.jpeg",
+  "Superior Room": "/images/image-52.jpeg",
+  "Premium Room": "/images/image-52.jpeg",
 };
 /**
  * The sample rooms and rates the site was first seeded with. Rows stored before sample_rate existed still showing one
@@ -631,7 +648,8 @@ const SEEDED_SAMPLE_RATES: [name: string, rate: string][] = [
   ["Family Room", "₹5,500/night"],
 ];
 function legacyRoomUpgrade(room: { name: string; sample?: boolean }) {
-  // By name, or by the address a renamed built-in room had under its old name ("Premium Room" is now Superior).
+  // By name, or by the address a renamed built-in room had under its old name (a stored "Superior Room" is the
+  // built-in Premium Room, whose previous address is superior-room).
   const builtIn = SITE_CONFIG.rooms.find(r => r.name === room.name || r.previousSlugs?.includes(slugify(room.name)));
   return {
     inRoom: builtIn?.inRoom ?? [],

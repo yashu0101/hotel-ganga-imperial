@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import Icon from "./icons";
 import type { Notify } from "./api";
 
@@ -72,7 +72,7 @@ export function Modal({
 }
 
 export function AdminUIProvider({ children }: { children: ReactNode }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const [toast, setToast] = useState<{ message: string; kind: "ok" | "error"; key: number } | null>(null);
   const timer = useRef(0);
   const [pending, setPending] = useState<(ConfirmOptions & { resolve: (ok: boolean) => void }) | null>(null);

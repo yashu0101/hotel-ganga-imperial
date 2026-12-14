@@ -1,24 +1,49 @@
 "use client";
 
 import { useEffect, useRef, useState, FormEvent } from "react";
-import Icon from "@/components/Icon";
+import SummaryList from "@/components/SummaryList";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { displayDate } from "@/lib/reservation";
 
 interface Result {
   reference: string;
   roomType: string;
+  kind: "room" | "event" | "dining";
   roomsRequested: number;
   checkin: string;
   checkout: string;
   guests: number;
   status: string;
 }
-const STATUS: Record<string, string> = {
-  pending: "Received. The hotel will contact you to confirm availability and the rate.",
-  confirmed: "Confirmed by the hotel.",
-  "checked-in": "Checked in.",
-  "checked-out": "Completed. Thank you for staying with us.",
-  cancelled: "Cancelled.",
-};
+type Kind = Result["kind"];
+
+/** Each status in words; "completed" reads differently for a stay, an event and a meal. */
+function statusText(status: string, kind: Kind) {
+  switch (status) {
+    case "pending":
+      return "Received, not yet confirmed. The hotel will contact you about availability and the rate.";
+    case "confirmed":
+      return "Confirmed by the hotel.";
+    case "checked-in":
+      return kind === "room" ? "Checked in." : "Under way.";
+    case "checked-out":
+      return kind === "room"
+        ? "Completed. Thank you for staying with us."
+        : kind === "event"
+          ? "Completed. Thank you for celebrating with us."
+          : "Completed. Thank you for dining with us.";
+    case "cancelled":
+      return "Cancelled.";
+    default:
+      return status;
+  }
+}
+
+const CHOICE: Record<Kind, string> = { room: "Room", event: "Hall or package", dining: "Enquiry" };
 
 export default function TrackRequest() {
   const [result, setResult] = useState<Result | null>(null);
@@ -59,12 +84,17 @@ export default function TrackRequest() {
     }
   }
 
+  const dates = (r: Result) =>
+    displayDate(r.checkin) + (r.checkout && r.checkout > r.checkin ? " to " + displayDate(r.checkout) : "");
+
+  // Motion (motion.css): the form fades in under the page intro as the page opens (a fade only: the email field may
+  // already have focus); the result rises in after each lookup and its status follows a beat later.
   return (
-    <>
-      <form className="reservation-form" onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="reference">Request reference *</label>
-          <input
+    <div className="grid max-w-2xl gap-6">
+      <form className="m-enter-fade grid gap-6 [--enter-i:3]" onSubmit={submit}>
+        <div className="grid min-w-0 gap-2">
+          <Label htmlFor="reference">Request reference</Label>
+          <Input
             ref={referenceInput}
             id="reference"
             name="reference"
@@ -73,12 +103,12 @@ export default function TrackRequest() {
             maxLength={64}
             autoComplete="off"
             spellCheck={false}
-            placeholder="e.g. 3F9A12BC"
+            placeholder="For example 3F9A12BC"
           />
         </div>
-        <div className="field">
-          <label htmlFor="track-email">Email used for the request *</label>
-          <input
+        <div className="grid min-w-0 gap-2">
+          <Label htmlFor="track-email">Email you gave with the request</Label>
+          <Input
             ref={emailInput}
             id="track-email"
             name="email"
@@ -90,34 +120,37 @@ export default function TrackRequest() {
           />
         </div>
         {error && (
-          <div className="reservation-error on-page" role="alert">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
-        {/* data-reserve-cta: the floating "Request a reservation" bar steps aside while this button is on screen. */}
-        <button className="btn btn-solid" type="submit" disabled={busy} data-reserve-cta>
+        {/* data-reserve-cta: the phone bar's request button steps aside while this one is on screen. */}
+        <Button className="justify-self-start" type="submit" disabled={busy} data-reserve-cta>
           {busy ? "Checking…" : "Check status"}
-          {!busy && <Icon name="arrow-right" />}
-        </button>
+        </Button>
       </form>
       {result && (
-        <div className="decision-note" role="status">
-          <h2>Request {result.reference}</h2>
-          <p>{STATUS[result.status] ?? result.status}</p>
-          <dl className="policy-list">
-            {[
-              ["Preference", result.roomType + (result.roomsRequested > 1 ? " × " + result.roomsRequested : "")],
-              ["Dates", result.checkin + (result.checkout ? " → " + result.checkout : "")],
-              ["Guests", String(result.guests)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Card className="track-result m-enter gap-3 border-l-4 border-l-brand p-6" role="status">
+          <h2 className="text-xl">
+            Request <span className="num">{result.reference}</span>
+          </h2>
+          <p className="m-enter-fade m-0 text-base font-semibold [--enter-delay:250ms]">
+            {statusText(result.status, result.kind)}
+          </p>
+          <SummaryList
+            rows={[
+              {
+                label: CHOICE[result.kind] ?? "Preference",
+                value:
+                  result.roomType +
+                  (result.kind === "room" && result.roomsRequested > 1 ? " × " + result.roomsRequested : ""),
+              },
+              { label: result.kind === "room" ? "Stay" : "Date", value: dates(result) },
+              { label: "Guests", value: String(result.guests) },
+            ]}
+          />
+        </Card>
       )}
-    </>
+    </div>
   );
 }

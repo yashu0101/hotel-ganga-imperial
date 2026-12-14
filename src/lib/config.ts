@@ -13,8 +13,23 @@ export const unknownFacts = (): RoomSpecification => ({
 /** The hotel's own tagline, as printed on its tariff card. */
 export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 
-/** The hotel's multi-cuisine restaurant, as the hotel named it (December 2026). */
-export const RESTAURANT_NAME = "Re-Treat";
+/**
+ * The hotel's multi-cuisine restaurant, as the hotel named it on 14 December 2026: the short name, used as
+ * "the Triveni restaurant", and the full name. The hotel has no bar (14 December 2026), so the site names none.
+ */
+export const RESTAURANT_NAME = "Triveni";
+export const RESTAURANT_FULL_NAME = "Triveni Multi-Cuisine Restaurant";
+/** How headings, page titles and links name the restaurant. */
+export const DINING_TITLE = `${RESTAURANT_NAME} restaurant`;
+
+/** The hotel's postal address in parts, for search engines (the hotel's checklist answers, December 2026). */
+export const POSTAL_ADDRESS = {
+  streetAddress: "Ledhupur, Near Power House",
+  addressLocality: "Sarnath, Varanasi",
+  addressRegion: "Uttar Pradesh",
+  postalCode: "221007",
+  addressCountry: "IN",
+};
 
 export const SITE_CONFIG: SiteConfig = {
   hotelName: "Hotel Ganga Imperial",
@@ -29,50 +44,49 @@ export const SITE_CONFIG: SiteConfig = {
     email: process.env.NEXT_PUBLIC_HOTEL_EMAIL || "reservation.hgi1@gmail.com",
     address:
       process.env.NEXT_PUBLIC_HOTEL_ADDRESS ||
-      "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
+      `Hotel Ganga Imperial, ${POSTAL_ADDRESS.streetAddress}, ${POSTAL_ADDRESS.addressLocality}, ${POSTAL_ADDRESS.addressRegion} ${POSTAL_ADDRESS.postalCode}`,
     mapEmbedUrl:
       process.env.NEXT_PUBLIC_HOTEL_MAP_URL ||
       "https://www.google.com/maps/search/?api=1&query=Hotel+Ganga+Imperial+Ledhupur+Sarnath+Varanasi",
   },
   // Built-in rooms: used when storage is empty or read-only, and by /api/seed. Staff edit the stored copies in the
   // admin. Room facts stay "" until the hotel approves them; inclusions list only what the description promises.
-  // Deluxe, Superior and Suite rates (single / double occupancy) are from the hotel's printed tariff card
-  // (November 2026). The Family Room is not on the card, so its rate is still a sample.
+  // Rates and photos are the hotel's own (14 December 2026): one rate per room, before GST, which replaced the
+  // printed tariff card's single / double rates, and the hotel's photos of each room type.
   rooms: [
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
-      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
-      image: "/images/image-49.jpeg",
-      rate: "\u20B95,000/night",
-      doubleRate: "\u20B95,500/night",
-      sample: true,
+      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
+      image: "/images/room-deluxe.jpeg",
+      rate: "\u20B94,000/night",
+      sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Work desk", "City view"],
       services: ["Complimentary breakfast"],
     },
     {
-      // Called "Premium Room" until the tariff card named it Superior; /rooms/premium-room redirects here.
-      slug: "superior-room",
-      previousSlugs: ["premium-room"],
-      name: "Superior Room",
+      // The tariff card called it Superior Room; the hotel named it Premium Room again on 14 December 2026, so
+      // /rooms/superior-room redirects here.
+      slug: "premium-room",
+      previousSlugs: ["superior-room"],
+      name: "Premium Room",
       text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
-      image: "/images/image-49.jpeg",
-      rate: "\u20B96,000/night",
-      doubleRate: "\u20B96,500/night",
-      sample: true,
+      // Its own photo: the Deluxe Room's must never be shown for a second room type.
+      image: "/images/room-premium.jpeg",
+      rate: "\u20B95,000/night",
+      sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Sitting & lounge area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
     },
     {
       slug: "suite",
       name: "Suite",
       text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
-      image: "/images/image-17.jpeg",
-      rate: "\u20B96,500/night",
-      doubleRate: "\u20B97,500/night",
-      sample: true,
+      image: "/images/room-suite.jpeg",
+      rate: "\u20B97,500/night",
+      sample: false,
       ...unknownFacts(),
       inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
       services: ["Butler service", "Welcome drink", "Late checkout"],
@@ -80,35 +94,17 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "family-room",
       name: "Family Room",
-      text: "Twin beds, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
-      image: "/images/image-40.jpeg",
-      rate: "\u20B95,500/night",
-      sample: true,
-      sampleRate: true,
+      // The hotel's photo of this room shows a double and a single bed (to be confirmed with the hotel).
+      text: "A double and a single bed, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
+      image: "/images/room-family.jpeg",
+      rate: "\u20B96,000/night",
+      sample: false,
       ...unknownFacts(),
-      inRoom: ["Twin beds", "Extra floor space", "Extra bedding"],
+      inRoom: ["A double and a single bed", "Extra floor space", "Extra bedding"],
       services: ["Kids\u2019 welcome kit", "Family breakfast"],
     },
   ],
-  venue: {
-    enabled: false,
-    name: "",
-    tagline: "",
-    description: "",
-    logo: "",
-    image: "",
-  },
 };
-
-export const NAV_ITEMS = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#rooms", label: "Rooms" },
-  { href: "#amenities", label: "Amenities" },
-  { href: "#events", label: "Banquet" },
-  { href: "#dining", label: "Dining" },
-  { href: "#gallery", label: "Gallery" },
-];
 
 export type Photo = { src: string; caption: string; sample: boolean };
 
@@ -122,9 +118,15 @@ export const PHOTOS = {
   // The hotel's own photo of its front desk team (published with the client's approval, December 2026); cropped
   // to 4:3 from the top so the tour and gallery frames keep everyone's head in view.
   frontDesk: { src: "/images/front-desk.jpeg", caption: "Our front desk team", sample: false },
-  lobby: { src: "/images/image-14.jpeg", caption: "Lobby lounge with marble details", sample: true },
-  guestRoom: { src: "/images/image-49.jpeg", caption: "Guest room with seating area", sample: true },
-  roomDetail: { src: "/images/image-52.jpeg", caption: "Guest room interior detail", sample: true },
+  // The hotel's own photos (14 December 2026), resized for the web; the Premium Room's is cropped to leave out a
+  // reflection in the mirror.
+  lobby: { src: "/images/lobby.jpeg", caption: "Lobby lounge", sample: false },
+  roomDeluxe: { src: "/images/room-deluxe.jpeg", caption: "Deluxe Room", sample: false },
+  roomPremium: { src: "/images/room-premium.jpeg", caption: "Premium Room with sitting chairs", sample: false },
+  roomSuite: { src: "/images/room-suite.jpeg", caption: "Suite bedroom", sample: false },
+  roomSuiteLounge: { src: "/images/room-suite-lounge.jpeg", caption: "Suite sitting area", sample: false },
+  roomFamily: { src: "/images/room-family.jpeg", caption: "Family Room with a double and a single bed", sample: false },
+  roomTwin: { src: "/images/room-twin.jpeg", caption: "Guest room with twin beds", sample: false },
   pool: { src: "/images/image-23.jpeg", caption: "Rooftop swimming pool", sample: true },
   banquet: { src: "/images/image-48.jpeg", caption: "Banquet hall", sample: true },
   lounge: { src: "/images/image-51.jpeg", caption: "Dining and lounge area", sample: true },
@@ -141,26 +143,47 @@ export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
  * 2026). Staff choose from these in Admin → Team; a new photo is added here by a developer.
  */
 export const TEAM_PHOTOS = [
+  { src: "/images/team-managing-director.jpeg", caption: "Shubham Gupta, Managing Director" },
   { src: "/images/team-gm.jpeg", caption: "Dinesh Ji, General Manager" },
-  { src: "/images/team-founder.jpeg", caption: "Ashfaque Ahmed, Founder" },
   { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
 ] as const;
 
 /**
- * The halls shown until staff change them (Admin → Halls). They restate only what the site already says: two halls
- * (up to 300 and up to 150 guests), in-house catering, AV equipment and event coordination. Area, seating styles and
- * real photos are unknown, so those stay empty and the photo is flagged as representative.
+ * The hotel's founder, shown above "Meet our team" on the home and Contact pages (the hotel's text and framed portrait,
+ * 14 December 2026). Not a team card: he has no phone line for guests. Ganga Steels has no year in the hotel's text.
+ */
+export const FOUNDER = {
+  name: "Mr. Dilip Gupta",
+  title: "Founder & Business Leader",
+  photo: { src: "/images/founder-dilip-gupta.jpeg", width: 1181, height: 1331 },
+  story: [
+    "With a vision built on entrepreneurship, dedication, and long-term growth, Mr. Dilip Gupta has established a business legacy spanning trading, steel, and hospitality. Beginning with Ganga Trading Company in 1998, his entrepreneurial journey reflects a commitment to business development and creating lasting value.",
+    "With Ganga Steels and the establishment of Hotel Ganga Imperial in 2026, he continues to expand this legacy into new industries, bringing together experience, ambition, and a vision for the future.",
+  ],
+  ventures: [
+    { name: "Ganga Trading Company", since: "1998" },
+    { name: "Ganga Steels", since: "" },
+    { name: "Hotel Ganga Imperial", since: "2026" },
+  ],
+  motto: "A Legacy of Trust. A Vision for Tomorrow.",
+} as const;
+
+/**
+ * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Trang.
+ * Otherwise they restate only what the site already says: two halls (up to 300 and up to 150 guests), in-house
+ * catering, AV equipment and event coordination. Area, seating styles and real photos are unknown, so those stay
+ * empty and the photo is flagged as representative.
  */
 export const DEFAULT_HALLS: Hall[] = [
   {
     id: "hall-fourth-floor",
-    name: "Fourth-floor banquet hall",
-    slug: "fourth-floor-hall",
+    name: "Trisul",
+    slug: "trisul",
     location: "Fourth floor",
     capacity: "Up to 300 guests",
     area: "",
     description:
-      "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
     features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
@@ -172,12 +195,13 @@ export const DEFAULT_HALLS: Hall[] = [
   },
   {
     id: "hall-lower-level",
-    name: "Lower-level banquet hall",
-    slug: "lower-level-hall",
+    name: "Trang",
+    slug: "trang",
     location: "Lower level",
     capacity: "Up to 150 guests",
     area: "",
-    description: "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+    description:
+      "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
     features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
@@ -204,16 +228,23 @@ export const DEFAULT_TEAM: TeamMember[] = [
     createdAt: "2026-12-01T00:00:00.000Z",
   },
   {
-    id: "team-founder",
-    name: "Ashfaque Ahmed",
-    role: "Founder, Atlas Tour & Travels (Est. 1983)",
-    phone: "+91 9616074995",
-    bio: "Ashfaque started Atlas Tour & Travels in 1983 with one simple aim: to let every traveller feel the real Varanasi, from the ghats at sunrise to the Ganga Aarti at dusk.",
+    // Joined the site on 14 December 2026, in place of the travel partner's founder: see TEAM in db.ts.
+    // Not "team-md": that id belongs to the travel site's Managing Director, whom db.ts removes.
+    id: "team-managing-director",
+    name: "Shubham Gupta",
+    role: "Managing Director",
+    phone: "+91 96218 50291",
+    bio: [
+      "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.",
+      "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.",
+      "Driven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
+      "His philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+    ].join("\n\n"),
     whatsapp: false,
-    image: "/images/team-founder.jpeg",
+    image: "/images/team-managing-director.jpeg",
     active: true,
     position: 1,
-    createdAt: "2026-12-01T00:00:02.000Z",
+    createdAt: "2026-12-14T00:00:00.000Z",
   },
   {
     id: "team-front-desk",
@@ -229,39 +260,37 @@ export const DEFAULT_TEAM: TeamMember[] = [
   },
 ];
 
+/**
+ * The home page gallery. It stays hidden until it holds at least GALLERY_MINIMUM real photos (the research found a
+ * gallery of samples repeating the facilities hurts more than it helps); add the hotel's photos here as they arrive.
+ */
+// Nine photos: the first is shown at double size, so the four-column grid ends on a full row (2×2 + 8).
 export const GALLERY_IMAGES: Photo[] = [
   PHOTOS.exterior,
   PHOTOS.frontDesk,
-  PHOTOS.guestRoom,
-  PHOTOS.roomDetail,
-  PHOTOS.pool,
-  PHOTOS.banquet,
-  PHOTOS.lounge,
-  PHOTOS.spa,
-  // Not PHOTOS.gym: its only source is 522×108 and looks blurry at gallery size.
-  PHOTOS.tableTennis,
+  PHOTOS.lobby,
+  PHOTOS.roomDeluxe,
+  PHOTOS.roomPremium,
+  PHOTOS.roomSuite,
+  PHOTOS.roomSuiteLounge,
+  PHOTOS.roomFamily,
+  PHOTOS.roomTwin,
 ];
+export const GALLERY_MINIMUM = 8;
 
-export const EXPERIENCE_STEPS = [
-  {
-    title: "A welcome that glows",
-    description:
-      "Our front desk team welcomes you into warm interiors, marble details and spaces made for slowing down.",
-    photo: PHOTOS.frontDesk,
-  },
-  {
-    title: "Your own quiet retreat",
-    description: "Discover welcoming guest rooms, soft lighting and a little space to make yourself at home.",
-    photo: PHOTOS.guestRoom,
-  },
-  {
-    title: "Above the everyday",
-    description: "Take a moment by the rooftop swimming pool, with the city stretching out beyond.",
-    photo: PHOTOS.pool,
-  },
-  {
-    title: "Room for celebration",
-    description: "Bring your people together in a chandelier-lit banquet hall for life's special occasions.",
-    photo: PHOTOS.banquet,
-  },
-];
+/**
+ * Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the
+ * straight-line distance × ~1.3, the ratio of the 8.7 km road distance to Varanasi Junction (November 2026). These are
+ * the developer's estimates, not the hotel's checked figures, so pages present them as approximate.
+ */
+export const LANDMARKS = [
+  { name: "Dhamek Stupa, Sarnath", distance: "4 km" },
+  { name: "Kashi Vishwanath Temple", distance: "8 km" },
+  { name: "Varanasi Junction railway station", distance: "9 km" },
+  { name: "Dashashwamedh Ghat", distance: "9 km" },
+  { name: "Banaras Hindu University", distance: "13 km" },
+  { name: "Lal Bahadur Shastri Airport", distance: "26 km" },
+] as const;
+
+/** The UNESCO decision inscribing the "Ancient Buddhist Site, Sarnath, Varanasi" (25 July 2026). */
+export const UNESCO_SARNATH_URL = "https://whc.unesco.org/en/decisions/9171";

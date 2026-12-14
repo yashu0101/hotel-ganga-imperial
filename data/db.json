@@ -170,11 +170,11 @@
         "id": "deluxe-room",
         "slug": "deluxe-room",
         "name": "Deluxe Room",
-        "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
-        "image": "/images/image-49.jpeg",
-        "rate": "₹5,000/night",
-        "doubleRate": "₹5,500/night",
-        "sample": true,
+        "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
+        "image": "/images/room-deluxe.jpeg",
+        "rate": "₹4,000/night",
+        "doubleRate": "",
+        "sample": false,
         "size": "",
         "bed": "",
         "occupancy": "",
@@ -185,7 +185,6 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Mini-bar",
           "Work desk",
           "City view"
         ],
@@ -196,16 +195,16 @@
       },
       {
         "id": "premium-room",
-        "slug": "superior-room",
+        "slug": "premium-room",
         "previousSlugs": [
-          "premium-room"
+          "superior-room"
         ],
-        "name": "Superior Room",
+        "name": "Premium Room",
         "text": "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
-        "image": "/images/image-49.jpeg",
-        "rate": "₹6,000/night",
-        "doubleRate": "₹6,500/night",
-        "sample": true,
+        "image": "/images/room-premium.jpeg",
+        "rate": "₹5,000/night",
+        "doubleRate": "",
+        "sample": false,
         "size": "",
         "bed": "",
         "occupancy": "",
@@ -216,7 +215,6 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Mini-bar",
           "Sitting & lounge area",
           "Premium toiletries"
         ],
@@ -230,10 +228,10 @@
         "slug": "suite",
         "name": "Suite",
         "text": "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
-        "image": "/images/image-17.jpeg",
-        "rate": "₹6,500/night",
-        "doubleRate": "₹7,500/night",
-        "sample": true,
+        "image": "/images/room-suite.jpeg",
+        "rate": "₹7,500/night",
+        "doubleRate": "",
+        "sample": false,
         "size": "",
         "bed": "",
         "occupancy": "",
@@ -256,10 +254,10 @@
         "id": "family-room",
         "slug": "family-room",
         "name": "Family Room",
-        "text": "Twin beds, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
-        "image": "/images/image-40.jpeg",
-        "rate": "₹5,500/night",
-        "sample": true,
+        "text": "A double and a single bed, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
+        "image": "/images/room-family.jpeg",
+        "rate": "₹6,000/night",
+        "sample": false,
         "size": "",
         "bed": "",
         "occupancy": "",
@@ -267,7 +265,7 @@
         "location": "",
         "view": "",
         "inRoom": [
-          "Twin beds",
+          "A double and a single bed",
           "Extra floor space",
           "Extra bedding"
         ],
@@ -275,18 +273,10 @@
           "Kids’ welcome kit",
           "Family breakfast"
         ],
-        "sampleRate": true,
+        "sampleRate": false,
         "doubleRate": ""
       }
-    ],
-    "venue": {
-      "enabled": false,
-      "name": "",
-      "tagline": "",
-      "description": "",
-      "logo": "",
-      "image": ""
-    }
+    ]
   },
   "notificationJobs": [],
   "reviews": [],
@@ -304,18 +294,6 @@
       "createdAt": "2026-12-01T00:00:00.000Z"
     },
     {
-      "id": "team-founder",
-      "name": "Ashfaque Ahmed",
-      "role": "Founder, Atlas Tour & Travels (Est. 1983)",
-      "phone": "+91 9616074995",
-      "bio": "Ashfaque started Atlas Tour & Travels in 1983 with one simple aim: to let every traveller feel the real Varanasi, from the ghats at sunrise to the Ganga Aarti at dusk.",
-      "whatsapp": false,
-      "image": "/images/team-founder.jpeg",
-      "active": true,
-      "position": 1,
-      "createdAt": "2026-12-01T00:00:02.000Z"
-    },
-    {
       "id": "team-front-desk",
       "name": "Our front desk team",
       "role": "Reception and reservations",
@@ -326,17 +304,29 @@
       "active": true,
       "position": 3,
       "createdAt": "2026-12-01T00:00:03.000Z"
+    },
+    {
+      "id": "team-managing-director",
+      "name": "Shubham Gupta",
+      "role": "Managing Director",
+      "phone": "+91 96218 50291",
+      "bio": "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.\n\nHis vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.\n\nDriven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.\n\nHis philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+      "whatsapp": false,
+      "image": "/images/team-managing-director.jpeg",
+      "active": true,
+      "position": 1,
+      "createdAt": "2026-12-14T00:00:00.000Z"
     }
   ],
   "halls": [
     {
       "id": "hall-fourth-floor",
-      "name": "Fourth-floor banquet hall",
-      "slug": "fourth-floor-hall",
+      "name": "Trisul",
+      "slug": "trisul",
       "location": "Fourth floor",
       "capacity": "Up to 300 guests",
       "area": "",
-      "description": "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      "description": "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
       "idealFor": [
         "Weddings",
         "Receptions",
@@ -357,12 +347,12 @@
     },
     {
       "id": "hall-lower-level",
-      "name": "Lower-level banquet hall",
-      "slug": "lower-level-hall",
+      "name": "Trang",
+      "slug": "trang",
       "location": "Lower level",
       "capacity": "Up to 150 guests",
       "area": "",
-      "description": "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+      "description": "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
       "idealFor": [
         "Weddings",
         "Receptions",

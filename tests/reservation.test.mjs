@@ -122,7 +122,7 @@ test("checks phone numbers with one rule shared by the form and the server", asy
   assert.equal((await res.json()).error, dates.phoneError("12345"));
 });
 test("formats request dates for guests instead of showing ISO dates", () => {
-  assert.match(dates.displayDate("2026-12-05"), /^Sat, 5 Dec,? 2026$/);
+  assert.equal(dates.displayDate("2026-12-05"), "Sat, 5 Dec 2026", "no comma before the year");
   assert.equal(dates.displayDate("2026-12-05", false), "Sat, 5 Dec");
   assert.equal(dates.displayDate("not-a-date"), "not-a-date");
 });
@@ -928,6 +928,14 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.rateText({ rate: "", doubleRate: "₹7,500 per night" }), "₹7,500 double");
   assert.equal(dates.rateText({ rate: "" }), "", "callers say On request");
 
+  // The guest pages show each rate on its own line, without "/night" (the page says "per night + GST").
+  assert.deepEqual(dates.rateParts(deluxe), ["₹5,000 single", "₹5,500 double"]);
+  assert.deepEqual(dates.rateParts({ rate: "₹5,500/night" }), ["₹5,500"]);
+  assert.deepEqual(dates.rateParts({ rate: "₹5,500 per night", doubleRate: "₹5,500/night" }), ["₹5,500"]);
+  assert.deepEqual(dates.rateParts({ rate: "", doubleRate: "₹7,500 per night" }), ["₹7,500 double"]);
+  assert.deepEqual(dates.rateParts({ rate: "Rate on request" }), ["Rate on request"], "free text stays as entered");
+  assert.deepEqual(dates.rateParts({ rate: " " }), [], "callers say On request");
+
   const lines = (rooms, guests) => dates.stayRates(deluxe, rooms, guests);
   assert.deepEqual(lines(1, 1), { perNight: 5000, lines: [{ count: 1, rate: 5000, occupancy: "single" }] });
   assert.deepEqual(lines(1, 2), { perNight: 5500, lines: [{ count: 1, rate: 5500, occupancy: "double" }] });
@@ -1050,6 +1058,13 @@ test("hotel contact links are only built from usable numbers", () => {
   assert.equal(contact.whatsappHref("919621850293"), "https://wa.me/919621850293");
   assert.equal(contact.whatsappHref("+9621850293"), "https://wa.me/9621850293", "an explicit + is left alone");
   assert.equal(contact.telHref("96218 50293"), "tel:9621850293");
+
+  // A phone is only labelled "calls and WhatsApp" when it is the WhatsApp number, however each is written.
+  assert.equal(contact.sameNumber("+91 96218 50293", "919621850293"), true);
+  assert.equal(contact.sameNumber("96218 50293", "+91 96218-50293"), true);
+  assert.equal(contact.sameNumber("+91 96218 50294", "919621850293"), false);
+  assert.equal(contact.sameNumber("", "919621850293"), false);
+  assert.equal(contact.sameNumber("12", "12"), false, "too short to be a number");
 });
 
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {
@@ -1210,25 +1225,53 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   }
   const early = seeded.offers.find(o => o.code === "EARLY20");
   assert.equal(early.minAdvanceDays, 30, "its 30-day condition is checked");
-  // Rates from the hotel's tariff card are real; any other built-in rate is still a flagged sample. The committed
-  // content and the built-in rooms agree.
+  // The hotel's one rate per room (14 December 2026, + GST), with its own photos. The committed content and the
+  // built-in rooms agree.
   const config = load("src/lib/config.ts", {}, {});
-  const card = {
-    "Deluxe Room": ["₹5,000/night", "₹5,500/night"],
-    "Superior Room": ["₹6,000/night", "₹6,500/night"],
-    Suite: ["₹6,500/night", "₹7,500/night"],
+  const rates = {
+    "Deluxe Room": "₹4,000/night",
+    "Premium Room": "₹5,000/night",
+    Suite: "₹7,500/night",
+    "Family Room": "₹6,000/night",
   };
-  for (const rooms of [config.SITE_CONFIG.rooms, seeded.config.rooms])
+  for (const rooms of [config.SITE_CONFIG.rooms, seeded.config.rooms]) {
+    assert.deepEqual(
+      rooms.map(r => r.name),
+      Object.keys(rates),
+    );
     for (const r of rooms) {
-      if (card[r.name]) {
-        assert.deepEqual([r.rate, r.doubleRate], card[r.name], r.name + " has the tariff card's rates");
-        assert.ok(!r.sampleRate, r.name + " rate is not a sample");
-      } else assert.equal(r.sampleRate, true, r.name + " rate is a sample");
+      assert.deepEqual([r.rate, r.doubleRate || ""], [rates[r.name], ""], r.name + " has the hotel's one rate");
+      assert.ok(!r.sampleRate && !r.sample, r.name + " has real rates and a real photo");
     }
-  assert.ok(
-    config.SITE_CONFIG.rooms.some(r => r.name === "Family Room" && r.sampleRate),
-    "a sample rate remains",
+  }
+  assert.deepEqual(config.SITE_CONFIG.rooms.find(r => r.name === "Premium Room").previousSlugs, ["superior-room"]);
+});
+
+test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/db.json agrees", () => {
+  const config = load("src/lib/config.ts", {}, {});
+  const seeded = JSON.parse(fs.readFileSync("data/db.json", "utf8"));
+  for (const halls of [config.DEFAULT_HALLS, seeded.halls])
+    assert.deepEqual(
+      halls.map(h => [h.id, h.name, h.slug, h.capacity]),
+      [
+        ["hall-fourth-floor", "Trisul", "trisul", "Up to 300 guests"],
+        ["hall-lower-level", "Trang", "trang", "Up to 150 guests"],
+      ],
+    );
+});
+
+test("the restaurant is Triveni and the site names no bar (the hotel has none)", () => {
+  const config = load("src/lib/config.ts", {}, {});
+  assert.equal(config.RESTAURANT_NAME, "Triveni");
+  assert.equal(config.RESTAURANT_FULL_NAME, "Triveni Multi-Cuisine Restaurant");
+  assert.equal(config.DINING_TITLE, "Triveni restaurant");
+  assert.equal(config.BAR_NAME, undefined);
+  const { NAV_LINKS } = load("src/lib/navigation.ts");
+  assert.deepEqual(
+    NAV_LINKS.map(link => link.label),
+    ["Rooms", "Services", "Dining", "Banquet", "Contact"],
   );
+  assert.equal(hotelContent.DEFAULT_SETTINGS.barHours, undefined);
 });
 
 test("the contact details default to the tariff card's, with working call and WhatsApp links", () => {
@@ -1258,7 +1301,7 @@ test("the contact details default to the tariff card's, with working call and Wh
 test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag", () => {
   const seo = load("src/lib/seo.ts", {
     "@/lib/reservation": dates,
-    "@/lib/config": { HOTEL_TAGLINE: "Grandeur by the Ganges" },
+    "@/lib/config": { ...SEO_CONFIG, HOTEL_TAGLINE: "Grandeur by the Ganges" },
   });
   const rooms = [
     { name: "Deluxe Room", rate: "₹3,000/night", hidden: false },
@@ -1332,6 +1375,86 @@ test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag",
   ])
     assert.equal(seo.isoTime(text), iso, text);
   assert.doesNotMatch(seo.jsonLdScript({ name: "</script><script>alert(1)</script>" }), /<\/script/i);
+});
+
+const SEO_CONFIG = {
+  HOTEL_TAGLINE: "Grandeur by the Ganges",
+  RESTAURANT_NAME: "Triveni",
+  RESTAURANT_FULL_NAME: "Triveni Multi-Cuisine Restaurant",
+  POSTAL_ADDRESS: {
+    streetAddress: "Ledhupur, Near Power House",
+    addressLocality: "Sarnath, Varanasi",
+    addressRegion: "Uttar Pradesh",
+    postalCode: "221007",
+    addressCountry: "IN",
+  },
+  SITE_CONFIG: {
+    contact: {
+      address: "Hotel Ganga Imperial, Ledhupur, Near Power House, Sarnath, Varanasi, Uttar Pradesh 221007",
+    },
+  },
+};
+
+test("Hotel JSON-LD gives the known address in parts, the rooms with their pages and the restaurant's hours", () => {
+  const seo = load("src/lib/seo.ts", { "@/lib/reservation": dates, "@/lib/config": SEO_CONFIG });
+  const contact = {
+    phone: "",
+    email: "",
+    address: SEO_CONFIG.SITE_CONFIG.contact.address,
+    mapEmbedUrl: "",
+  };
+  const rooms = [
+    { name: "Deluxe Room", slug: "deluxe-room", rate: "₹5,000/night", hidden: false },
+    { name: "Hidden Room", slug: "hidden-room", rate: "₹9,000/night", hidden: true },
+  ];
+  const data = seo.hotelJsonLd({
+    rooms,
+    contact,
+    siteUrl: "https://hotel.in/",
+    times: { checkIn: "12:00 noon", checkOut: "11:00 am", restaurant: "6:00 am – 10:30 pm" },
+  });
+  assert.deepEqual(data.address, { "@type": "PostalAddress", ...SEO_CONFIG.POSTAL_ADDRESS });
+  assert.deepEqual(data.containsPlace, [
+    { "@type": "HotelRoom", name: "Deluxe Room", url: "https://hotel.in/rooms/deluxe-room" },
+  ]);
+  assert.deepEqual(data.department, [
+    { "@type": "Restaurant", name: "Triveni Multi-Cuisine Restaurant", openingHours: "Mo-Su 06:00-22:30" },
+  ]);
+  assert.match(data.description, /banquet halls/);
+  assert.doesNotMatch(JSON.stringify(data), /Premium/);
+  assert.equal(data.aggregateRating, undefined);
+  assert.equal(data.starRating, undefined);
+  assert.doesNotMatch(JSON.stringify(data), /AggregateRating|starRating/);
+
+  // An address staff set some other way is kept as written; hours that aren't times are left out.
+  const other = seo.hotelJsonLd({
+    rooms,
+    contact: { ...contact, address: "Main Road, Patna" },
+    siteUrl: "",
+    times: { checkIn: "", checkOut: "", restaurant: "Ask at reception" },
+  });
+  assert.equal(other.address, "Main Road, Patna");
+  assert.deepEqual(other.department, [{ "@type": "Restaurant", name: "Triveni Multi-Cuisine Restaurant" }]);
+  // Without the site's address there are no page links, so no room list.
+  assert.equal(other.containsPlace, undefined);
+});
+
+test("breadcrumb JSON-LD lists the pages above this one, home first, only when the site has an address", () => {
+  const seo = load("src/lib/seo.ts", { "@/lib/reservation": dates, "@/lib/config": SEO_CONFIG });
+  const items = [
+    { name: "Rooms", path: "/rooms" },
+    { name: "Deluxe Room", path: "/rooms/deluxe-room" },
+  ];
+  assert.deepEqual(seo.breadcrumbJsonLd(items, "https://hotel.in/"), {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://hotel.in/" },
+      { "@type": "ListItem", position: 2, name: "Rooms", item: "https://hotel.in/rooms" },
+      { "@type": "ListItem", position: 3, name: "Deluxe Room", item: "https://hotel.in/rooms/deluxe-room" },
+    ],
+  });
+  assert.equal(seo.breadcrumbJsonLd(items, ""), null);
 });
 
 test("login rejects bad credentials, limits repeated failures and sets a secure session cookie", async () => {
@@ -1533,6 +1656,58 @@ test("stored team members without a bio or WhatsApp switch read back with the de
   assert.deepEqual([k.bio, k.whatsapp], ["", false], "a stored value, even empty, is kept");
 });
 
+test("the travel partner's founder gives way to the Managing Director once (JSON store)", async () => {
+  const md = {
+    id: "team-managing-director",
+    name: "M",
+    role: "Managing Director",
+    phone: "3",
+    bio: "One.\n\nTwo.",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-14T00:00:00.000Z",
+  };
+  const person = (id, extra = {}) => ({
+    id,
+    name: id,
+    role: "",
+    phone: "1",
+    bio: "",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 2,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    ...extra,
+  });
+  const read = async members =>
+    (
+      await jsonStore({ bookings: [], config: { rooms: [] }, teamMembers: members }, undefined, {
+        team: [person("team-gm"), md],
+      }).db.getTeamMembers()
+    ).map(m => m.id);
+  assert.deepEqual(await read([person("team-founder", { position: 1 }), person("team-gm")]), [
+    "team-managing-director",
+    "team-gm",
+  ]);
+  // Already replaced, or edited by staff since: nothing changes, and nobody removed comes back.
+  assert.deepEqual(await read([person("team-gm")]), ["team-gm"]);
+  const edited = { ...md, name: "Edited" };
+  const store = jsonStore(
+    { bookings: [], config: { rooms: [] }, teamMembers: [person("team-founder"), edited] },
+    undefined,
+    {
+      team: [md],
+    },
+  );
+  assert.deepEqual(
+    (await store.db.getTeamMembers()).map(m => [m.id, m.name]),
+    [["team-managing-director", "Edited"]],
+  );
+});
+
 test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
   const queries = [];
   const sql = (strings, ...values) => ({ query: strings.join("?"), values });
@@ -1562,6 +1737,18 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
       position: 2,
       createdAt: "2026-12-01T00:00:01.000Z",
     },
+    {
+      id: "team-managing-director",
+      name: "M",
+      role: "Managing Director",
+      phone: "+91 3",
+      bio: "It's M.\n\nTwo.",
+      whatsapp: false,
+      image: "/images/m.jpeg",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-14T00:00:00.000Z",
+    },
   ];
   const db = load(
     "src/lib/db.ts",
@@ -1579,16 +1766,19 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
   const at = text => queries.indexOf(text);
   const steps = [
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
-    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' ELSE '' END WHERE bio IS NULL",
+    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' WHEN 'team-managing-director' THEN 'It''s M.\n\nTwo.' ELSE '' END WHERE bio IS NULL",
     "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
-    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false ELSE false END WHERE whatsapp IS NULL",
+    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false WHEN 'team-managing-director' THEN false ELSE false END WHERE whatsapp IS NULL",
     "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
     // The Managing Director first seeded here belongs to the travel site only.
     "DELETE FROM team_members WHERE id = 'team-md'",
-    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
-    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
+    // The hotel's own Managing Director replaces the travel partner's founder, once: only while that card is stored.
+    "INSERT INTO team_members (id, name, role, phone, bio, whatsapp, image, active, sort_order, created_at) SELECT 'team-managing-director', 'M', 'Managing Director', '+91 3', 'It''s M.\n\nTwo.', false, '/images/m.jpeg', true, 1, '2026-12-14T00:00:00.000Z'::timestamptz WHERE EXISTS (SELECT 1 FROM team_members WHERE id = 'team-founder') ON CONFLICT (id) DO NOTHING",
+    "DELETE FROM team_members WHERE id = 'team-founder'",
   ];
+  // Only the Managing Director is added this way: the rest of the default team is never brought back.
+  assert.equal(queries.filter(q => q.startsWith("INSERT INTO team_members (id, name, role, phone, bio")).length, 1);
   for (const step of steps) assert.ok(at(step) >= 0, "missing: " + step + "\n" + queries.join("\n"));
   assert.deepEqual(
     steps.map(at),
@@ -1609,10 +1799,15 @@ test("team members are validated: optional photo from /images/, order 0–99", (
     active: true,
     position: 0,
   });
-  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(300) }).ok, true);
-  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(301) });
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1500) }).ok, true);
+  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1501) });
   assert.equal(long.ok, false);
-  assert.match(JSON.stringify(long), /bio must be 300 characters or fewer/);
+  assert.match(JSON.stringify(long), /bio must be 1500 characters or fewer/);
+  // Paragraphs (a blank line between them) are kept as typed.
+  assert.equal(
+    validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: " One.\n\nTwo. " }).data.bio,
+    "One.\n\nTwo.",
+  );
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: "yes" }).ok, false);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: true }).data.whatsapp, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "/images/team-gm.jpeg" }).ok, true);
@@ -1980,14 +2175,14 @@ test("rooms saved before rooms had addresses keep their URL, inclusions and phot
   assert.equal(garden.image, "/images/garden.jpeg", "real photos are left alone");
 });
 
-test("an older Premium Room gets the inclusions of the built-in room it became (Superior Room)", async () => {
+test("an older Superior Room gets the inclusions of the built-in room it became (Premium Room)", async () => {
   const store = jsonStore(
-    { bookings: [], config: { rooms: [{ name: "Premium Room", text: "", image: "", rate: "", sample: false }] } },
-    [{ name: "Superior Room", previousSlugs: ["premium-room"], inRoom: ["Sitting & lounge area"], services: ["Tea"] }],
+    { bookings: [], config: { rooms: [{ name: "Superior Room", text: "", image: "", rate: "", sample: false }] } },
+    [{ name: "Premium Room", previousSlugs: ["superior-room"], inRoom: ["Sitting & lounge area"], services: ["Tea"] }],
   );
   const [premium] = await store.db.getRooms();
-  assert.equal(premium.name, "Premium Room", "a stored room keeps its name until staff change it");
-  assert.equal(premium.slug, "premium-room");
+  assert.equal(premium.name, "Superior Room", "a stored room keeps its name until staff change it");
+  assert.equal(premium.slug, "superior-room");
   assert.deepEqual([premium.inRoom, premium.services], [["Sitting & lounge area"], ["Tea"]]);
   assert.equal(premium.doubleRate, "", "rooms stored before double rates have none");
 });
@@ -2300,6 +2495,51 @@ test("request tracking needs reference and email, and never returns contact deta
   for (const key of ["name", "mobile", "email", "id"]) assert.ok(!(key in found), key + " must not be returned");
 });
 
+test("request tracking names the choice as the guest saw it and says what kind of request it is", async () => {
+  let stored = {};
+  const track = load("src/app/api/track/route.ts", {
+    "@/lib/json-body": jsonBody,
+    "next/server": response,
+    "@/lib/db": {
+      StorageUnavailableError: class extends Error {},
+      getBookingByIdAndEmail: async () => ({
+        id: "3f9a12bc-0000",
+        email: "a@b.in",
+        checkin: future,
+        checkout: "",
+        guests: 2,
+        bookingStatus: "pending",
+        createdAt: "x",
+        ...stored,
+      }),
+    },
+    "@/lib/request-limit": { allowRequest: () => true, clientKey: () => "test" },
+    "@/lib/reservation": dates,
+  });
+  const lookup = async booking => {
+    stored = booking;
+    const res = await track.POST(
+      new Request("http://localhost/api/track", {
+        method: "POST",
+        body: JSON.stringify({ reference: "3f9a12bc", email: "a@b.in" }),
+      }),
+    );
+    const body = await res.json();
+    return [body.roomType, body.kind];
+  };
+  assert.deepEqual(await lookup({ roomType: "Deluxe Room", roomsRequested: 2 }), ["Deluxe Room", "room"]);
+  assert.deepEqual(await lookup({ roomType: "Any room type", roomsRequested: 1 }), ["Any room type", "room"]);
+  assert.deepEqual(await lookup({ roomType: "Banquet - Gold Package", roomsRequested: 0 }), ["Gold Package", "event"]);
+  assert.deepEqual(await lookup({ roomType: "Banquet hall - Fourth-floor banquet hall", roomsRequested: 0 }), [
+    "Fourth-floor banquet hall",
+    "event",
+  ]);
+  assert.deepEqual(await lookup({ roomType: "Banquet hall", roomsRequested: 0 }), ["Banquet hall", "event"]);
+  assert.deepEqual(await lookup({ roomType: "Dining enquiry", roomsRequested: 0 }), ["Dining enquiry", "dining"]);
+  // A stay saved before roomsRequested existed is still a room stay.
+  assert.deepEqual(await lookup({ roomType: "Suite" }), ["Suite", "room"]);
+});
+
 test("stay rules are shared: rooms, events, dining, counts and dates", () => {
   const rooms = [
     { id: "deluxe-room", name: "Deluxe Room", hidden: false },
@@ -2352,6 +2592,70 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
     dates.contactError({ name: "A", mobile: "+91 98765 43210", email: "a@b" }),
     "Enter a valid email address, or leave it blank.",
   );
+});
+
+test("'Any room type' is a room stay with no particular room: 1–10 rooms, a check-out, the room guest limit", () => {
+  const rooms = [
+    { id: "deluxe-room", name: "Deluxe Room", hidden: false },
+    { id: "closed", name: "Closed Room", hidden: true },
+  ];
+  const stay = { checkin: future, checkout: futureOut, guests: 3, roomType: dates.ANY_ROOM };
+  assert.equal(dates.ANY_ROOM, "Any room type");
+  assert.deepEqual(dates.resolveStay({ ...stay, roomsRequested: 2 }, rooms, []).stay, {
+    roomType: "Any room type",
+    roomsRequested: 2,
+    checkin: future,
+    checkout: futureOut,
+    guests: 3,
+    event: false,
+  });
+  // A stray id for a hidden room doesn't attach it.
+  assert.equal(dates.resolveStay({ ...stay, roomId: "closed" }, rooms, []).stay.roomId, undefined);
+  for (const roomsRequested of [0, 11, 1.5])
+    assert.equal(
+      dates.resolveStay({ ...stay, roomsRequested }, rooms, []).error,
+      "Request between 1 and 10 rooms.",
+      String(roomsRequested),
+    );
+  assert.equal(dates.resolveStay({ ...stay, checkout: undefined }, rooms, []).error, "Choose a check-out date.");
+  assert.equal(dates.resolveStay({ ...stay, guests: 21 }, rooms, []).error, "Enter a guest count between 1 and 20.");
+});
+
+test("a link's dates and party size fill in /book only when they are usable", () => {
+  const today = "2026-12-13";
+  const fill = search => dates.prefillFromLink(search, today);
+  const none = { checkin: "", checkout: "", guests: null, rooms: null };
+  assert.deepEqual(fill("?checkin=2026-12-20&checkout=2026-12-22&guests=3&rooms=2"), {
+    checkin: "2026-12-20",
+    checkout: "2026-12-22",
+    guests: 3,
+    rooms: 2,
+  });
+  assert.deepEqual(fill(""), none);
+  // The home dates bar sends empty dates when the guest only picked a party size.
+  assert.deepEqual(fill("?checkin=&checkout=&guests=3"), { ...none, guests: 3 });
+  // Check-out defaults to the next day: missing, not after check-in, or beyond the longest stay.
+  const nextDay = { ...none, checkin: "2026-12-20", checkout: "2026-12-21" };
+  assert.deepEqual(fill("checkin=2026-12-20"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2026-12-20"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2026-12-19"), nextDay);
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2027-03-21"), nextDay, "91 nights");
+  assert.deepEqual(fill("checkin=2026-12-20&checkout=2027-03-20"), { ...nextDay, checkout: "2027-03-20" }, "90 nights");
+  assert.deepEqual(fill("checkin=2026-12-13&checkout=2026-12-14"), {
+    ...none,
+    checkin: "2026-12-13",
+    checkout: "2026-12-14",
+  });
+  // Unusable arrivals are dropped, and a check-out without one with them.
+  for (const bad of ["2026-12-12", "2020-01-01", "20-12-2026", "2026-02-30", "2028-12-12x", "2028-12-13"])
+    assert.deepEqual(fill("checkin=" + bad + "&checkout=2026-12-25"), none, bad);
+  assert.deepEqual(fill("checkin=2028-12-12"), { ...none, checkin: "2028-12-12", checkout: "2028-12-13" }, "730 days");
+  assert.deepEqual(fill("checkout=2026-12-25"), none);
+  // Party size: whole numbers in the form's ranges only.
+  for (const guests of ["0", "21", "2.5", "abc", "-1", ""]) assert.equal(fill("guests=" + guests).guests, null, guests);
+  assert.equal(fill("guests=20").guests, 20);
+  for (const rooms of ["0", "11", "1.5"]) assert.equal(fill("rooms=" + rooms).rooms, null, rooms);
+  assert.equal(fill("rooms=10").rooms, 10);
 });
 
 test("emailError accepts blank or a dotted address and flags the rest", () => {
@@ -2716,6 +3020,17 @@ test("admin names a hall request and counts it as an event, not a room stay", ()
   assert.equal(format.roomsRequested([{ roomType: "Banquet hall - X", roomsRequested: 0 }]), 0);
 });
 
+test("admin names an 'Any room type' request in its language and counts its rooms", () => {
+  const format = loadFormat();
+  const { translations } = load("src/lib/i18n.ts");
+  const en = key => translations.en[key] ?? key;
+  const hi = key => translations.hi[key] ?? key;
+  assert.equal(format.requestType(en, "Any room type"), "Any room type");
+  assert.equal(format.requestType(hi, "Any room type"), "कोई भी कमरा");
+  assert.equal(format.isRoomStay({ roomType: "Any room type", roomsRequested: 2 }), true);
+  assert.equal(format.roomsRequested([{ roomType: "Any room type", roomsRequested: 2 }]), 2);
+});
+
 test("the sitemap lists the packages page and every active hall page", async () => {
   const sitemap = load(
     "src/app/sitemap.ts",
@@ -2950,15 +3265,16 @@ test("settings, offers and content items accept the new fields with safe default
   assert.equal(validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite", doubleRate: "x".repeat(41) }).ok, false);
   const settings = validation.parseInput(
     validation.SETTINGS_SCHEMA,
-    { checkIn: " 12:00 ", retentionMonths: 24, restaurantHours: " 7:30 am – 10:30 pm ", barHours: "" },
+    { checkIn: " 12:00 ", retentionMonths: 24, restaurantHours: " 7:30 am – 10:30 pm " },
     { partial: true },
   );
   assert.deepEqual(settings.data, {
     checkIn: "12:00",
     restaurantHours: "7:30 am – 10:30 pm",
-    barHours: "",
     retentionMonths: 24,
   });
+  // Bar hours are no longer a setting (the hotel has no bar): the field is refused like any unknown one.
+  assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: "" }, { partial: true }).ok, false);
   assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { retentionMonths: -1 }, { partial: true }).ok, false);
   assert.equal(
     validation.parseInput(validation.SETTINGS_SCHEMA, { privacyContactEmail: "nope" }, { partial: true }).ok,
@@ -3691,4 +4007,61 @@ test("admin request failures read in the admin's language; the server's own mess
     "The code is already used.",
   );
   assert.equal(offline.errorText(t, "plain"), "plain");
+});
+
+test("the receipt shows, copies and saves the same 8-character reference, and never promises a room", () => {
+  const copy = load("src/lib/request-copy.ts");
+  const id = "3f9a12bc-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+  assert.equal(copy.guestReference(id), "3F9A12BC");
+  const rows = [
+    ["Room", "Any room type"],
+    ["Guests", "2"],
+  ];
+  const text = copy.receiptSummary(id, rows, "");
+  assert.match(text, /^Hotel Ganga Imperial: reservation request\nReference: 3F9A12BC\n/);
+  assert.ok(!text.includes(id), "the full id is never shown to the guest");
+  assert.ok(text.includes("Room: Any room type\nGuests: 2"));
+  assert.ok(text.includes("Nothing has been charged and no room is held yet."));
+  assert.ok(!/confirmed\b(?! yet)/i.test(text.replace("not yet confirmed", "")), "never says confirmed");
+  assert.ok(!text.includes("Reply time"), "no reply window until the hotel sets one");
+  assert.ok(copy.receiptSummary(id, rows, "within 2 hours").includes("Reply time: within 2 hours"));
+});
+
+const loadNavData = (db, log = silentLog) =>
+  load("src/lib/navigation-data.ts", { "@/lib/db": db, "@/lib/log": log, react: { cache: fn => fn } });
+
+test("the header menu lists visible rooms and active halls in order, without empty facts", () => {
+  const { headerMenu } = loadNavData({});
+  const menu = headerMenu(
+    [
+      { name: "Deluxe Room", slug: "deluxe-room", rate: "₹5,000/night", sampleRate: false, hidden: false },
+      { name: "Hidden", slug: "hidden", rate: "₹1/night", hidden: true },
+      { name: "Family Room", slug: "family-room", rate: "₹5,500 / night", sampleRate: true },
+      { name: "No Rate", slug: "no-rate", rate: "" },
+    ],
+    [
+      { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests", active: true },
+      { name: "Closed", slug: "closed", capacity: "", active: false },
+      { name: "Lower-level banquet hall", slug: "lower-level-hall", capacity: "", active: true },
+    ],
+  );
+  assert.deepEqual(menu.rooms, [
+    { name: "Deluxe Room", slug: "deluxe-room", fromRate: "₹5,000", sampleRate: false },
+    { name: "Family Room", slug: "family-room", fromRate: "₹5,500", sampleRate: true },
+    { name: "No Rate", slug: "no-rate", fromRate: "", sampleRate: false },
+  ]);
+  assert.deepEqual(menu.halls, [
+    { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests" },
+    { name: "Lower-level banquet hall", slug: "lower-level-hall", capacity: "" },
+  ]);
+});
+
+test("getHeaderMenu returns null when storage fails, and logs it", async () => {
+  const logged = [];
+  const { getHeaderMenu } = loadNavData(
+    { getRooms: async () => Promise.reject(new Error("down")), getHalls: async () => [] },
+    { logError: event => logged.push(event), logWarning: () => {} },
+  );
+  assert.equal(await getHeaderMenu(), null);
+  assert.deepEqual(logged, ["header.menu_failed"]);
 });

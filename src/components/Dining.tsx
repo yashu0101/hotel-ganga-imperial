@@ -1,95 +1,77 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
-import type { DiningOption } from "@/lib/types";
-import Icon from "@/components/Icon";
 import { DINING_REQUEST } from "@/components/BookingWays";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
+import { DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 
 const photo = PHOTOS.lounge;
 
-// In preview mode (homepage) only the introduction is shown; /dining passes the menu options.
-// Opening hours come from Admin → Settings; an empty one is left out.
-export default function Dining({
-  options = [],
-  preview = false,
-  hours,
-}: {
-  options?: DiningOption[];
-  preview?: boolean;
-  hours: { restaurant: string; bar: string };
-}) {
-  const active = options.filter(d => d.active);
-  const opening = (
-    [
-      [RESTAURANT_NAME + " restaurant", hours.restaurant],
-      ["Bar", hours.bar],
-    ] as const
-  ).filter(([, value]) => value.trim());
+/** Opening hours from Admin → Settings as [label, value]; empty ones are left out. */
+export function openingHours(hours: { restaurant: string }) {
+  return ([[RESTAURANT_NAME + " restaurant", hours.restaurant]] as const).filter(([, value]) => value.trim());
+}
+
+/** Home page: the restaurant, with its hours. The menu lives on /dining. */
+export default function Dining({ hours }: { hours: { restaurant: string } }) {
+  const opening = openingHours(hours);
   return (
-    <section className={preview ? "dining" : "dining dining-full"} id="dining">
-      <div className="wrap fan-wrap">
+    <Section
+      id="dining"
+      aria-labelledby="dining-heading"
+      // In the dark theme this section and the Events panel above share one colour: a rule keeps them apart.
+      className="theme-dark:border-t theme-dark:border-line"
+    >
+      <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
-          {/* On /dining the page h1 already names the section. */}
-          {preview && <h2>Dining</h2>}
-          <p style={preview ? { marginTop: 24 } : undefined}>
-            At {RESTAURANT_NAME}, our multi-cuisine restaurant, every meal from a hearty breakfast to a candlelit dinner
-            is prepared fresh by our in-house chefs.
-          </p>
+          <SectionHeader className="mb-8">
+            <h2 id="dining-heading">{DINING_TITLE}</h2>
+            <p>
+              Our multi-cuisine restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own
+              chefs. Book a table, or ask about a group meal.
+            </p>
+          </SectionHeader>
           {opening.length > 0 && (
-            <dl className="dining-hours" aria-label="Opening hours">
+            // The opening hours drift up one after the other.
+            <dl data-reveal-group="up" className="mb-8 flex flex-wrap gap-x-12 gap-y-4">
               {opening.map(([label, value]) => (
                 <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="num text-lg">{value}</dd>
                 </div>
               ))}
             </dl>
           )}
-          <div className="booking-start">
-            <Link className="btn btn-solid" href={DINING_REQUEST.href} data-reserve-cta>
-              {DINING_REQUEST.label}
-            </Link>
-            {!preview && (
-              <a className="text-action" href="#book">
-                Prefer to call or WhatsApp?
-              </a>
-            )}
+          <div data-reveal="up" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button asChild variant="outline">
+              <Link href={DINING_REQUEST.href}>{DINING_REQUEST.label}</Link>
+            </Button>
+            <Button asChild variant="link">
+              <Link href="/dining">See the menu</Link>
+            </Button>
           </div>
         </div>
-        <div className="fan">
-          <figure>
-            <Image src={photo.src} alt={photo.caption} width={380} height={475} loading={preview ? "lazy" : "eager"} />
-            {photo.sample && <span className="chip">Representative photo</span>}
-            <figcaption>{photo.caption}</figcaption>
-          </figure>
-        </div>
-      </div>
-
-      {preview && (
-        <div className="wrap section-action">
-          <a className="text-action" href="/dining">
-            Explore dining & menu <Icon name="arrow-right" position="end" />
-          </a>
-        </div>
-      )}
-      {!preview && active.length > 0 && (
-        <div className="wrap">
-          <div className="head" style={{ marginTop: 48 }}>
-            <h2>Menu & Pricing</h2>
-            <p>Fresh, seasonal meals prepared by our in-house chefs.</p>
-          </div>
-          <div className="dining-grid">
-            {active.map(opt => (
-              <div key={opt.id} className="dining-card card-lift">
-                <div className="dining-cat">{opt.category.replace("-", " ")}</div>
-                <h3>{opt.name}</h3>
-                <p>{opt.description}</p>
-                <div className="dining-price">{opt.price}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
+        {/* Unveiled from the waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
+        <figure
+          data-reveal="unveil"
+          className="group relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end"
+        >
+          <Image
+            src={photo.src}
+            alt={photo.caption}
+            width={380}
+            height={290}
+            sizes="(max-width:900px) 100vw, 380px"
+            className="m-zoom h-auto w-full"
+          />
+          {photo.sample && (
+            <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+              Representative photo
+            </Badge>
+          )}
+        </figure>
+      </Container>
+    </Section>
   );
 }

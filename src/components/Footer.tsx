@@ -1,144 +1,234 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { SITE_CONFIG } from "@/lib/config";
-import { telHref, whatsappHref } from "@/lib/contact";
+import { DINING_TITLE, SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
+import { getSettings } from "@/lib/db";
+import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { CONTACT_ICON } from "@/components/ContactActions";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/section";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 const NAME = "Ganga Imperial";
 
-const EXPLORE = [
-  { href: "/rooms", label: "Rooms & suites" },
-  { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Celebrations" },
-  { href: "/guest-information", label: "Guest information" },
+const STAY = [
+  { href: "/rooms", label: "Rooms and suites" },
+  { href: "/dining", label: DINING_TITLE },
+  { href: "/celebrations", label: "Banquet halls" },
+  { href: "/celebrations/packages", label: "Banquet packages" },
+];
+const HELP = [
+  { href: "/guest-information", label: "Policies and FAQs" },
+  { href: "/track", label: "Track a request" },
+  { href: "/contact", label: "Contact and directions" },
+  { href: "/privacy", label: "Privacy notice" },
 ];
 
-// The hotel's name rendered letter by letter so it can rise into place and ripple on hover.
+/** A column heading: small brass label in the body font. */
+const HEADING = "mb-4 font-sans text-xs leading-tight font-bold tracking-[0.08em] text-brass";
+/**
+ * A link in a column: 36px rows on desktop, 44px tap targets on touch screens. On hover and keyboard focus it turns
+ * brass and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
+ */
+const LINK =
+  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-brass focus-visible:text-brass max-md:min-h-11";
+/** The words of a footer link: their underline sweeps in (only as wide as the words, so never past them). */
+const SWEEP = "m-sweep justify-self-start";
+/** A link list: 4px apart on desktop; on touch screens the 44px rows already space them. */
+const LIST = "grid list-none gap-1 max-md:gap-0";
+/**
+ * A "Reach us" link: the icon in its own column, so a second line (the "calls and WhatsApp" note) lines up with the
+ * text rather than running under the icon.
+ */
+const REACH_LINK = cn(LINK, "inline-grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-2");
+
+// The hotel's name rendered letter by letter so it can ripple like the river on hover.
 function Letters() {
   return NAME.split("").map((ch, i) => (
     <span key={i} style={{ "--i": i } as CSSProperties}>
-      {ch === " " ? " " : ch}
+      {/* A plain space collapses inside an inline-block, so the gap between the words is a no-break space. */}
+      {ch === " " ? "\u00a0" : ch}
     </span>
   ));
 }
 
-// Shared by the home page and every interior page.
-// Only configured contact details are shown. Missing ones are listed in the admin launch checklist.
-export default function Footer() {
-  const c = SITE_CONFIG.contact;
-  const tel = telHref(c.phone),
-    whatsapp = whatsappHref(c.whatsapp);
-  // The main number, then any other reservations numbers (each once).
-  const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
-  const anyContact = c.address || tel || c.email || whatsapp;
-  return (
-    <footer className="site-footer" id="enquire">
-      <div className="wrap footer-top">
-        <div className="footer-invite">
-          <h2>A stay to look forward to.</h2>
-          <p>
-            Share your dates or celebration plans. The hotel will reply to confirm availability and the details of your
-            request.
-          </p>
-          <Link className="btn btn-solid" href="/book" data-reserve-cta>
-            Request a reservation
-          </Link>
-        </div>
+/** The wordmark's type. The size is the design's own fluid value (no step of the type scale reaches 8.4rem). */
+const MARK =
+  "footer-mark flex max-w-none justify-center font-heading text-[length:clamp(2.3rem,12vw,8.4rem)] leading-none font-normal tracking-[0.01em] whitespace-pre";
 
-        <nav className="footer-col" aria-label="Explore the hotel">
-          <h3>Explore</h3>
-          <ul>
-            {EXPLORE.map(link => (
+/**
+ * Shared by every guest page but /book. Only configured contact details and approved times are shown; missing
+ * ones are listed in the admin launch checklist instead. `invite` (the "A stay to look forward to" block with its
+ * request button) is left out on pages that already end with their own night request panel.
+ */
+export default async function Footer({ invite = true }: { invite?: boolean }) {
+  const settings = await getSettings();
+  const c = SITE_CONFIG.contact;
+  const whatsapp = whatsappHref(c.whatsapp);
+  // The main number first (calls and WhatsApp), then the other reservations numbers, each once.
+  const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
+  const hours = (
+    [
+      ["Check-in", settings.checkIn],
+      ["Check-out", settings.checkOut],
+      [RESTAURANT_NAME + " restaurant", settings.restaurantHours],
+    ] as const
+  ).filter(([, value]) => value.trim());
+  return (
+    <footer
+      className={cn(
+        "night bg-night-deep text-sm print:hidden",
+        // With the invite, the footer opens with a section's breathing room; in the dark theme the page around it
+        // is night-coloured too, so it gets an edge. Without the invite it follows the page's own night panel:
+        // no second helping of padding, just the edge.
+        invite ? "pt-section theme-dark:border-t theme-dark:border-night-line" : "border-t border-night-line",
+      )}
+    >
+      {/* Below the fold: the invite's heading, text and button drift up in turn, the rule under it draws across,
+          then the columns, the wordmark rising out of the river and the small print follow as they come into view. */}
+      {invite && (
+        <>
+          <Container
+            data-reveal-group="up"
+            className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]"
+          >
+            <h2 className="text-3xl md:col-span-2">A stay to look forward to.</h2>
+            <p className="m-0 text-base text-muted-foreground">
+              Share your dates or celebration plans and the hotel replies with availability and a price.{" "}
+              {REQUEST_COPY.noPayment}
+            </p>
+            <Button asChild className="justify-self-start">
+              <Link href="/book" data-reserve-cta>
+                Request a stay
+              </Link>
+            </Button>
+          </Container>
+          <Separator data-reveal="draw" className="bg-night-line" />
+        </>
+      )}
+
+      <Container data-reveal-group="up" className="grid gap-6 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+        <nav aria-label="Stay with us">
+          <h3 className={HEADING}>Stay</h3>
+          <ul className={LIST}>
+            {STAY.map(link => (
               <li key={link.href}>
-                <Link className="footer-link" href={link.href}>
-                  {link.label}
+                <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
+                  <span className={SWEEP}>{link.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-
-        <div className="footer-col">
-          <h3>Reach the hotel</h3>
-          {c.address && <address>{c.address}</address>}
-          <ul>
+        <nav aria-label="Help">
+          <h3 className={HEADING}>Help</h3>
+          <ul className={LIST}>
+            {HELP.map(link => (
+              <li key={link.href}>
+                <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
+                  <span className={SWEEP}>{link.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h3 className={HEADING}>Reach us</h3>
+          {c.address && <address className="mb-3 leading-normal text-muted-foreground">{c.address}</address>}
+          <ul className={LIST}>
             {phones.map(phone => (
               <li key={phone}>
-                <a className="footer-link" href={telHref(phone)}>
-                  {phone}
+                <a className={REACH_LINK} href={telHref(phone)}>
+                  <Icon name="phone" className={CONTACT_ICON} />
+                  {/* The number never breaks inside; the note goes on its own line under it. */}
+                  <span className={cn("num whitespace-nowrap", SWEEP)}>{phone}</span>
+                  {whatsapp && sameNumber(phone, c.whatsapp) && (
+                    <span className="col-start-2 text-xs text-muted-foreground"> calls and WhatsApp</span>
+                  )}
                 </a>
               </li>
             ))}
-            {c.email && (
+            {whatsapp && (
               <li>
-                <a className="footer-link" href={"mailto:" + c.email}>
-                  {c.email}
+                <a className={REACH_LINK} href={whatsapp} target="_blank" rel="noreferrer">
+                  <Icon name="chat" className={CONTACT_ICON} />
+                  <span className={SWEEP}>
+                    Chat on WhatsApp
+                    <NewTabNote />
+                  </span>
                 </a>
               </li>
             )}
-            {whatsapp && (
+            {c.email && (
               <li>
-                <a className="footer-link" href={whatsapp} target="_blank" rel="noreferrer">
-                  Chat on WhatsApp <Icon name="external" position="end" />
-                  <NewTabNote />
+                <a className={REACH_LINK} href={"mailto:" + c.email}>
+                  <Icon name="mail" className={CONTACT_ICON} />
+                  <span className={cn("wrap-anywhere", SWEEP)}>{c.email}</span>
                 </a>
               </li>
             )}
             {c.mapEmbedUrl && (
               <li>
-                <a className="footer-link" href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                  Get directions <Icon name="external" position="end" />
-                  <NewTabNote />
+                <a className={REACH_LINK} href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                  <Icon name="pin" className={CONTACT_ICON} />
+                  <span className={SWEEP}>
+                    Get directions
+                    <NewTabNote />
+                  </span>
                 </a>
               </li>
             )}
-            <li>
-              <Link className="footer-link" href="/contact">
-                Contact page
-              </Link>
-            </li>
           </ul>
-          {!anyContact && <p>Send a reservation request and the hotel will reply by phone or email.</p>}
-          <p className="small-note">
-            GM: Dinesh Ji · Powered by{" "}
-            <a href="https://atlas-tours-yashu0101s-projects.vercel.app" target="_blank" rel="noopener">
-              Atlas Tour &amp; Travels
-            </a>{" "}
-            (Est. 1983)
-          </p>
         </div>
-      </div>
+        {hours.length > 0 && (
+          <div>
+            <h3 className={HEADING}>Hours</h3>
+            <dl className="grid gap-3">
+              {hours.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className="num">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </Container>
 
-      {/* The name rises out of the river and leaves a reflection on the water below. */}
-      <div className="footer-river" aria-hidden="true">
-        <div className="wrap">
-          <p className="footer-mark">
+      {/* The name and its reflection on the river: the site's one decorative flourish. The gradient letters, the
+          mirrored reflection and the hover ripple are custom CSS (site.css: .footer-mark span, .footer-reflection,
+          .footer-river:hover). As it comes into view the name rises out of the water (unveiled from its foot) and
+          its reflection fades in with it. The reflection's fade is on a plain box round it: the reflection keeps its
+          own transform (the mirroring) and its 30% opacity, and its negative margins still collapse through the box. */}
+      <div className="footer-river overflow-hidden border-t border-night-line pt-8 select-none" aria-hidden="true">
+        <Container>
+          <p data-reveal="unveil" className={cn(MARK, "m-0")}>
             <Letters />
           </p>
-          <p className="footer-mark footer-reflection">
-            <Letters />
-          </p>
-        </div>
+          <div data-reveal="fade" data-reveal-delay="250">
+            {/* No margin class here: .footer-reflection sets the negative margins that tuck the reflection under. */}
+            <p className={cn(MARK, "footer-reflection")}>
+              <Letters />
+            </p>
+          </div>
+        </Container>
       </div>
 
-      <div className="wrap footer-base">
-        <span>© {new Date().getFullYear()} Hotel Ganga Imperial</span>
-        <p className="small-note">
-          Check-in and check-out times are on the <Link href="/guest-information">guest information</Link> page;
-          cancellation terms and payment conditions come with your reservation quote.
+      {/* The bottom padding clears the phone bar (--bar-h is 0 where there is no bar). */}
+      <Container
+        data-reveal="fade"
+        className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-6 pb-[calc(2rem+var(--bar-h))] text-xs text-muted-foreground [&>p]:m-0"
+      >
+        <p>
+          © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
         </p>
-        <nav aria-label="Guest information">
-          <Link className="footer-link" href="/track">
-            Track a request
-          </Link>
-          <Link className="footer-link" href="/guest-information">
-            Policies & FAQs
-          </Link>
-          <Link className="footer-link" href="/privacy">
-            Privacy
-          </Link>
-        </nav>
-      </div>
+        <p>
+          Rates are indicative and before GST. Cancellation and payment terms come with the hotel&apos;s reply to your
+          request.
+        </p>
+      </Container>
     </footer>
   );
 }

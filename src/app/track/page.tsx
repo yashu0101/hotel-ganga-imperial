@@ -1,26 +1,28 @@
 import Link from "next/link";
 import InteriorShell from "@/components/InteriorShell";
+import PageIntro from "@/components/PageIntro";
 import TrackRequest from "@/components/TrackRequest";
+import { Container } from "@/components/ui/section";
 import { canonical } from "@/lib/seo";
 
 export const metadata = {
   ...canonical("/track"),
   title: "Track your request | Hotel Ganga Imperial",
-  description: "Check the status of a reservation request sent to Hotel Ganga Imperial.",
+  description: "Check the status of a reservation request sent to Hotel Ganga Imperial, Sarnath, Varanasi.",
 };
 
 export default function TrackPage() {
   return (
     <InteriorShell>
-      <div className="wrap guide-page">
-        <span className="eyebrow">YOUR REQUEST</span>
-        <h1>Track your request.</h1>
-        <p className="page-lead">
-          Enter the reference from your request receipt and the email you gave. Requests sent without an email can be
-          checked by contacting the hotel. <Link href="/contact">Contact details</Link>.
+      <PageIntro title="Track your request">
+        <p>
+          Enter the reference from your receipt and the email you gave. For a request sent without an email,{" "}
+          <Link href="/contact">contact the hotel</Link>.
         </p>
+      </PageIntro>
+      <Container className="pt-12 pb-section">
         <TrackRequest />
-      </div>
+      </Container>
     </InteriorShell>
   );
 }

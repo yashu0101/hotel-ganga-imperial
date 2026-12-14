@@ -1,0 +1,8 @@
+/* /book is styled with Tailwind in src/app/book/BookingRequest.tsx. */
+
+@media (max-width: 900px) {
+  /* Keyboard focus scrolls fields clear of the sticky summary bar (WCAG 2.2 2.4.11). */
+  html:has(.book-summary-bar) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  }
+}

@@ -1,7 +1,11 @@
 import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { Button } from "@/components/ui/button";
+import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { telHref, whatsappHref } from "@/lib/contact";
 import type { TeamMember } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** "Dinesh Ji" → "DJ", shown when a team member has no photo. */
 const initials = (name: string) =>
@@ -14,59 +18,141 @@ const initials = (name: string) =>
 
 const WHATSAPP_GREETING = "Hello, I found you on the Hotel Ganga Imperial website.";
 
+/** Staff separate a bio's paragraphs with a blank line. */
+const paragraphs = (bio: string | undefined) =>
+  (bio ?? "")
+    .split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(Boolean);
+
 /**
- * “Meet our team” (home and Contact pages): one row per person, the photo alternating sides, with Call and
- * (when staff switch it on) WhatsApp buttons. Shows the members it is given, so callers filter the active ones.
+ * "Meet our team" (home and Contact pages; Admin → Team): one portrait per person with Call and, when staff switch it
+ * on, WhatsApp. Shows the members it is given, so callers pass the active ones. `band` puts it on the band colour;
+ * `className` is merged into the section, e.g. "pt-0" after another section on the same background.
+ *
+ * Every photo sits in the same arched frame ("jharokha", the window arch of Varanasi's old houses) with a brass inner
+ * line, at one size per screen width, answering the founder's gilt-framed portrait above it. Up to 1100px each person
+ * is a row (portrait beside the text); from 1101px they stand side by side, portrait above the text, with the
+ * Call/WhatsApp links at the foot so they line up across the row. A bio of several paragraphs shows the first and folds
+ * the rest under "More about <first name>" (native <details>: no script, and the text stays in the page), so a long
+ * story doesn't stretch one column far past the others.
+ *
+ * Motion (motion.css, block 8): the people drift up in reading order, each arch opening from its sill up as they come
+ * and its brass line settling into place after. Hover or keyboard focus anywhere on a person zooms the photo slowly
+ * inside the arch and brightens the brass line; Call and WhatsApp tip their icons; "More about" opens smoothly.
  */
-export default function Team({ members }: { members: TeamMember[] }) {
+export default function Team({
+  members,
+  band = false,
+  className,
+}: {
+  members: TeamMember[];
+  band?: boolean;
+  className?: string;
+}) {
   if (!members.length) return null;
   return (
-    <section className="team-section" id="team" aria-labelledby="team-heading">
-      <div className="wrap">
-        <header className="team-head">
-          <span className="eyebrow">THE PEOPLE BEHIND YOUR STAY</span>
+    <Section band={band} aria-labelledby="team-heading" className={className}>
+      <Container>
+        <SectionHeader>
           <h2 id="team-heading">Meet our team</h2>
           <p>The people who look after Hotel Ganga Imperial. Call or message them directly.</p>
-        </header>
-        <ul className="team-list">
+        </SectionHeader>
+        <ul
+          data-reveal-group="up"
+          className={cn(
+            "grid list-none gap-10 lg:gap-x-10 lg:gap-y-14",
+            members.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3",
+          )}
+        >
           {members.map(m => {
             const call = telHref(m.phone);
             const chat = m.whatsapp ? whatsappHref(m.phone, WHATSAPP_GREETING) : "";
+            const [lead, ...more] = paragraphs(m.bio);
             return (
-              <li key={m.id} className="team-row">
-                <div className="team-photo">
+              <li
+                key={m.id}
+                className="team-card group grid max-w-180 grid-cols-[112px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 lg:flex lg:max-w-none lg:flex-col lg:items-stretch lg:gap-0"
+              >
+                <div
+                  className={cn(
+                    // The arch: the top corners are quarter-ellipses meeting at the crown.
+                    "team-arch relative aspect-square w-full overflow-hidden bg-card [border-radius:50%_50%_0_0/34%_34%_0_0]",
+                    // Grounded by a soft shadow only at full size: under a small portrait it reads as a smudge.
+                    "lg:mb-7 lg:max-w-88 lg:shadow-[0_22px_40px_-26px_rgb(16_23_42/0.55)]",
+                    // The brass line inside the frame, following the same arch.
+                    "after:pointer-events-none after:absolute after:inset-1.5 after:border after:border-brass after:[border-radius:inherit] sm:after:inset-2",
+                  )}
+                >
                   {m.image ? (
                     <Image
                       src={m.image}
                       alt={m.name + (m.role ? ", " + m.role : "")}
-                      width={560}
-                      height={560}
-                      sizes="(max-width:900px) 90vw, 400px"
+                      width={704}
+                      height={704}
+                      sizes="(max-width:600px) 112px, (max-width:1100px) 168px, 352px"
+                      className="m-zoom size-full object-cover"
                     />
                   ) : (
-                    <span className="team-initials" aria-hidden="true">
+                    <span
+                      className="m-zoom grid size-full place-items-center pt-[12%] font-heading text-2xl text-brand lg:text-5xl"
+                      aria-hidden="true"
+                    >
                       {initials(m.name)}
                     </span>
                   )}
                 </div>
-                <div className="team-text">
-                  {m.role && <span className="team-role">{m.role}</span>}
-                  <h3>{m.name}</h3>
-                  {m.bio && <p className="team-bio">{m.bio}</p>}
+                <div className="flex min-w-0 flex-col lg:flex-1">
+                  <h3 className="text-xl">{m.name}</h3>
+                  {m.role && <p className="mt-1 mb-3 text-sm font-bold text-muted-foreground">{m.role}</p>}
+                  {lead && <p className="mb-3 text-sm">{lead}</p>}
+                  {more.length > 0 && (
+                    <details className="m-details group mb-3">
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                        <span className="group-open:hidden">More about {m.name.split(/\s+/)[0]}</span>
+                        <span className="hidden group-open:inline">Less about {m.name.split(/\s+/)[0]}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                        />
+                      </summary>
+                      <div className="mt-3 grid gap-3 text-sm">
+                        {more.map((p, i) => (
+                          <p key={i} className="m-0">
+                            {p}
+                          </p>
+                        ))}
+                      </div>
+                    </details>
+                  )}
                   {(call || chat) && (
-                    <div className="team-actions" role="group" aria-label={"Connect with " + m.name}>
+                    <div className="mt-auto flex flex-wrap gap-x-5" role="group" aria-label={"Connect with " + m.name}>
+                      {/* On hover or keyboard focus the phone tips like a lifted receiver and the chat bubble rises. */}
                       {call && (
-                        <a className="team-btn team-btn-call" href={call}>
-                          <Icon name="phone" position="start" />
-                          Call {m.phone}
-                        </a>
+                        <Button asChild variant="link" className="group/link">
+                          <a href={call}>
+                            <Icon
+                              name="phone"
+                              className="transition-[rotate] duration-450 ease-(--m-ease) motion-safe:group-hover/link:-rotate-12 motion-safe:group-focus-visible/link:-rotate-12"
+                            />
+                            {/* One span, so "Call" and the number are underlined as one link. */}
+                            <span>
+                              Call <span className="num">{m.phone}</span>
+                            </span>
+                          </a>
+                        </Button>
                       )}
                       {chat && (
-                        <a className="team-btn team-btn-chat" href={chat} target="_blank" rel="noreferrer">
-                          <Icon name="chat" position="start" />
-                          WhatsApp
-                          <NewTabNote />
-                        </a>
+                        <Button asChild variant="link" className="group/link">
+                          <a href={chat} target="_blank" rel="noreferrer">
+                            <Icon
+                              name="chat"
+                              className="transition-[translate] duration-450 ease-(--m-ease) motion-safe:group-hover/link:-translate-y-0.5 motion-safe:group-focus-visible/link:-translate-y-0.5"
+                            />
+                            WhatsApp
+                            <NewTabNote />
+                          </a>
+                        </Button>
                       )}
                     </div>
                   )}
@@ -75,7 +161,7 @@ export default function Team({ members }: { members: TeamMember[] }) {
             );
           })}
         </ul>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

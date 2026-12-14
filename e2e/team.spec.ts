@@ -1,19 +1,48 @@
 import { expect, test } from "@playwright/test";
-import { skipWelcome } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
 
 async function checkTeam(page: import("@playwright/test").Page) {
+  // The founder, just above the team: portrait, title, the businesses he founded in order, motto. Not a team card.
+  const founder = page.getByRole("region", { name: "Mr. Dilip Gupta" });
+  await expect(founder.getByRole("img", { name: "Mr. Dilip Gupta, founder of Hotel Ganga Imperial" })).toBeVisible();
+  await expect(founder.getByText("Founder & Business Leader")).toBeVisible();
+  await expect(founder.getByRole("list", { name: "Businesses he founded" }).getByRole("listitem")).toHaveText([
+    /^Ganga Trading Company\s*Est\. 1998$/,
+    /^Ganga Steels$/,
+    /^Hotel Ganga Imperial\s*Est\. 2026$/,
+  ]);
+  await expect(founder.getByText("A Legacy of Trust. A Vision for Tomorrow.")).toBeVisible();
+  const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
   const team = page.getByRole("region", { name: "Meet our team" });
+  expect(await founder.evaluate(top)).toBeLessThan(await team.evaluate(top));
+
   await expect(team.getByRole("heading", { name: "Meet our team", level: 2 })).toBeVisible();
-  // The hotel's order: Founder, General Manager, front desk. (The Managing Director is on the travel site only.)
+  // Managing Director, General Manager, front desk. The travel partner's founder is no longer listed.
   await expect(team.getByRole("heading", { level: 3 })).toHaveText([
-    "Ashfaque Ahmed",
+    "Shubham Gupta",
     "Dinesh Ji",
     "Our front desk team",
   ]);
+  await expect(page.getByText("Ashfaque")).toHaveCount(0);
+
+  // Every portrait is the same size.
+  const sizes = await team.getByRole("img").evaluateAll(imgs => imgs.map(i => i.getBoundingClientRect().width));
+  expect(new Set(sizes).size).toBe(1);
+
+  // Managing Director: photo, Call only; his first paragraph shows, the other three open under "More about Shubham".
+  const md = team.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Shubham Gupta" }) });
+  await expect(md.getByRole("img", { name: "Shubham Gupta, Managing Director" })).toBeVisible();
+  await expect(md.getByText(/^Shubham Gupta, Managing Director of Hotel Ganga Imperial/)).toBeVisible();
+  const philosophy = md.locator("p", { hasText: /^His philosophy: “Excellence in every detail/ });
+  await expect(philosophy).toBeHidden();
+  await md.getByText("More about Shubham").click();
+  await expect(philosophy).toBeVisible();
+  await expect(
+    md.locator("p").filter({ hasText: /^(Shubham Gupta, Managing|His vision|Driven by|His philosophy)/ }),
+  ).toHaveCount(4);
+  await md.getByText("Less about Shubham").click();
+  await expect(philosophy).toBeHidden();
+  await expect(md.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850291");
+  await expect(md.getByRole("link", { name: /WhatsApp/ })).toHaveCount(0);
 
   // Front desk: Call and WhatsApp.
   const frontDesk = team
@@ -30,8 +59,6 @@ async function checkTeam(page: import("@playwright/test").Page) {
   const gm = team.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Dinesh Ji" }) });
   await expect(gm.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+916388360881");
   await expect(gm.getByRole("link", { name: /WhatsApp/ })).toHaveCount(0);
-
-  await expect(team.getByText("Ashfaque started Atlas Tour & Travels in 1983", { exact: false })).toBeVisible();
 }
 
 test("the home page shows Meet our team with Call and WhatsApp buttons", async ({ page }) => {

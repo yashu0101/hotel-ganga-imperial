@@ -1,11 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { sendRoomRequest, signIn, skipWelcome, uniqueGuest } from "./helpers";
+import { hotelDate, sendRoomRequest, signIn, uniqueGuest } from "./helpers";
 
 test("staff sign in, find a guest's request, and sign out", async ({ page, request }) => {
   const name = uniqueGuest("E2E Admin Guest");
   const reference = await sendRoomRequest(request, name);
 
-  await skipWelcome(page);
   await signIn(page);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
@@ -44,4 +43,50 @@ test("a wrong password is refused and stays on the login page", async ({ page })
   await expect(email).toHaveAccessibleDescription("Invalid email or password.");
   await expect(page).toHaveURL(/\/login$/);
   expect((await page.request.get("/api/auth/me")).ok()).toBe(false);
+});
+
+test("an 'Any room type' request appears in Requests and the calendar, and room filters still work", async ({
+  page,
+  request,
+}) => {
+  const name = uniqueGuest("E2E Any Room");
+  const res = await request.post("/api/book", {
+    data: {
+      name,
+      mobile: "+91 98765 43210",
+      roomType: "Any room type",
+      checkin: hotelDate(1),
+      checkout: hotelDate(3),
+      guests: 3,
+      roomsRequested: 2,
+      website: "",
+    },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+
+  await signIn(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Requests\b/ })
+    .click();
+  await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Any room type");
+
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: /^Calendar\b/ })
+    .click();
+  // The stay starts tomorrow, which may be next month.
+  if (hotelDate(1).slice(0, 7) !== hotelDate(0).slice(0, 7))
+    await page.getByRole("button", { name: "Next month" }).click();
+  const bar = page.getByRole("button", { name: new RegExp("^" + name + ", Any room type × 2") }).first();
+  await expect(bar).toBeVisible();
+
+  // A particular room type leaves it out (it has no room yet); "All room types" brings it back.
+  const show = page.getByLabel("Show");
+  const firstRoom = (await show.locator("option").nth(1).textContent()) ?? "";
+  await show.selectOption({ label: firstRoom });
+  await expect(page.getByRole("button", { name: new RegExp("^" + name) })).toHaveCount(0);
+  await show.selectOption({ label: "All room types" });
+  await expect(bar).toBeVisible();
 });

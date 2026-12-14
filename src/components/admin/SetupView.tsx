@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import type { LaunchGroup, LaunchItem } from "@/lib/hotel-content";
 import Icon from "./icons";
 import { fill } from "./format";
@@ -56,7 +56,7 @@ export default function SetupView({
   onRetry: (requeue: boolean) => Promise<void>;
   go: (section: Section) => void;
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   const [busy, setBusy] = useState(false);
   const failed = status?.failed ?? 0;
 

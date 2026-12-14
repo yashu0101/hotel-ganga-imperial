@@ -1,0 +1,751 @@
+/*
+  Motion: one vocabulary for the guest site, "Ganga at dusk".
+    - Things rise into view the way the ghats come out of the river mist: a short upward drift, never a bounce.
+    - Photos are unveiled from the waterline up (a clip from the bottom edge) and settle as they open.
+    - Brass is light: hairlines draw across on hover, the filled button catches a lamp's sheen.
+    - The hero's night photograph opens a little dim and brightens, like the lamps coming on at dusk.
+
+  Loaded by app.css into the `motion` layer, above Tailwind's utilities, so a reveal or hover rule is never cancelled
+  by a component's own `transition-*` or `opacity-*` class. globals.css's reduced-motion block (legacy layer,
+  !important) still beats everything here, and every transform below is also gated on `no-preference`.
+  Hover rules sit inside `(hover: hover)` so touch screens never get a stuck hover state.
+
+  Transforms: keyframes animate `transform`; hover rules use the individual `translate` and `scale` properties (as
+  Tailwind's utilities do), so an entrance never blocks a hover and the two compose.
+
+  1. Tokens
+  2. Scroll reveals (MotionEffects.tsx): data-reveal, data-reveal-group, data-reveal-delay
+  3. Page-load entrances: .m-enter*, .m-dusk
+  4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
+  5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
+  6–11. One block per area, owned by its components (add area-specific rules there only)
+  12. Keyframes
+*/
+
+/* ========== 1. Tokens ========== */
+:root {
+  --m-ease: cubic-bezier(0.22, 1, 0.36, 1); /* the system's --ease: a long, soft landing */
+  --m-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* unveils: starts and ends gently */
+  --m-reveal: 850ms; /* scroll entrances */
+  --m-hover: 450ms; /* lifts, rules, nudges */
+  --m-media: 1100ms; /* photo zoom and settle */
+  --m-rise: 24px; /* how far things drift up into place */
+  --m-drift: min(32px, var(--gutter)); /* sideways drifts: never further than the page gutter, so no edge is cut */
+}
+
+/* ========== 2. Scroll reveals ==========
+  Markup (server components are fine: MotionEffects does the work on the client):
+    data-reveal="up"       drift up and fade in (default)
+    data-reveal="fade"     fade only (large panels, night bands)
+    data-reveal="left"     drift in from the left (a column on the left of a two-column row)
+    data-reveal="right"    drift in from the right
+    data-reveal="zoom"     settle from 94% (icons, badges, small tiles)
+    data-reveal="unveil"   clip up from the bottom edge; an <img> inside settles from 112% (photos, figures)
+    data-reveal="draw"     scale in from the left edge (brass rules and dividers)
+    data-reveal="head"     each child drifts up in turn (SectionHeader uses it: heading, then lede)
+    data-reveal-group="up" on a list or grid: every element child reveals with that variant
+    data-reveal-delay="150" extra delay in ms
+  Elements revealed together are staggered in reading order by MotionEffects (90ms apart).
+  Only elements below the fold when the page loads are hidden, so nothing above the fold waits and every element is
+  visible without JavaScript, with reduced motion, and when printing. Don't nest a revealed element in another. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-pending {
+    opacity: 0;
+  }
+  .is-revealed {
+    animation: m-rise var(--m-reveal) var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  .is-revealed[data-reveal="fade"] {
+    animation-name: m-fade;
+    animation-duration: 1000ms;
+  }
+  .is-revealed[data-reveal="left"] {
+    animation-name: m-from-left;
+  }
+  .is-revealed[data-reveal="right"] {
+    animation-name: m-from-right;
+  }
+  .is-revealed[data-reveal="zoom"] {
+    animation-name: m-zoom;
+  }
+  .is-revealed[data-reveal="unveil"] {
+    animation: m-unveil 1150ms var(--m-ease-in-out) var(--reveal-delay, 0ms) backwards;
+  }
+  .is-revealed[data-reveal="unveil"] img:not(.m-parallax) {
+    animation: m-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  .is-revealed[data-reveal="draw"] {
+    transform-origin: left center;
+    animation: m-draw 1000ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  [data-reveal="head"] {
+    --m-rise: 14px;
+  }
+  .is-revealed[data-reveal="head"] {
+    animation: none;
+  }
+  .is-revealed[data-reveal="head"] > * {
+    animation: m-rise var(--m-reveal) var(--m-ease) calc(var(--reveal-delay, 0ms) + var(--m-i, 0) * 110ms) backwards;
+  }
+  [data-reveal="head"] > :nth-child(2) {
+    --m-i: 1;
+  }
+  [data-reveal="head"] > :nth-child(3) {
+    --m-i: 2;
+  }
+  [data-reveal="head"] > :nth-child(n + 4) {
+    --m-i: 3;
+  }
+}
+
+/* ========== 3. Page-load entrances ==========
+  For what is on screen when a page opens (the hero, a page intro). CSS only, so they play on first paint.
+  Order them with the arbitrary property [--enter-i:N] (N × 100ms) and shift a whole block with [--enter-delay:Nms].
+  Keep the first visible text at --enter-i 0 or 1: it is often the largest paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-enter,
+  .m-enter-fade,
+  .m-enter-draw,
+  .m-enter-unveil {
+    animation: m-rise 900ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+  }
+  .m-enter-fade {
+    animation-name: m-fade;
+    animation-duration: 1100ms;
+  }
+  .m-enter-draw {
+    transform-origin: left center;
+    animation-name: m-draw;
+    animation-duration: 1000ms;
+  }
+  .m-enter-unveil {
+    animation-name: m-unveil;
+    animation-duration: 1300ms;
+    animation-timing-function: var(--m-ease-in-out);
+  }
+  .m-enter-unveil img:not(.m-parallax) {
+    animation: m-settle 1800ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+  }
+  /* The hero's night photograph: opens dim and a little close, then the lamps come up. */
+  .m-dusk {
+    animation: m-dusk 2600ms var(--m-ease) backwards;
+  }
+}
+
+/* ========== 4. Hover and focus ==========
+  Card pattern: put `group` on the card's outer element (the article), then
+    .m-lift  on the card surface: rises 4px, deeper shadow, the border warms to brass
+    .m-zoom  on the photo <img> (its frame needs overflow-hidden): a slow 5% zoom
+    .m-rule  on a positioned block (add `relative`; it needs no ::after of its own): a brass hairline draws along
+             its bottom edge
+    .m-nudge on an arrow or chevron icon: moves 4px along the reading direction
+    .m-sweep on a link's text (no underline of its own): an underline sweeps in from the left
+  Each one also answers its own :hover, and keyboard focus inside the group (:focus-visible) triggers the same state,
+  so the hover look is never mouse-only. Colour changes apply everywhere; movement only with motion allowed.
+  This layer beats utilities, so it sets no layout (position, display, size): components carry those. */
+.m-rule::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms var(--m-ease);
+  pointer-events: none;
+}
+.m-sweep {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+  transition: background-size 550ms var(--m-ease);
+}
+.m-lift {
+  transition:
+    translate var(--m-hover) var(--m-ease),
+    box-shadow var(--m-hover) var(--m-ease),
+    border-color var(--m-hover) var(--m-ease);
+}
+.m-zoom {
+  transition:
+    scale var(--m-media) var(--m-ease),
+    filter var(--m-media) var(--m-ease);
+}
+.m-nudge {
+  transition: translate var(--m-hover) var(--m-ease);
+}
+
+/* Keyboard focus on a group, or anywhere in it, shows the hover state (always on, it is not a pointer feature). */
+.group:is(:focus-visible, :has(:focus-visible)) .m-rule::after,
+.m-rule:is(:focus-visible, :has(:focus-visible))::after {
+  transform: scaleX(1);
+}
+.group:is(:focus-visible, :has(:focus-visible)) .m-sweep,
+.m-sweep:focus-visible {
+  background-size: 100% 1px;
+}
+.group:is(:focus-visible, :has(:focus-visible)) .m-lift,
+.m-lift:has(:focus-visible) {
+  border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+}
+
+@media (hover: hover) {
+  .group:hover .m-rule::after,
+  .m-rule:hover::after {
+    transform: scaleX(1);
+  }
+  .group:hover .m-sweep,
+  .m-sweep:hover {
+    background-size: 100% 1px;
+  }
+  .group:hover .m-lift,
+  .m-lift:hover {
+    border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+    box-shadow: var(--shadow-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group:is(:focus-visible, :has(:focus-visible)) .m-lift,
+  .m-lift:has(:focus-visible) {
+    translate: 0 -4px;
+  }
+  .group:is(:focus-visible, :has(:focus-visible)) .m-zoom {
+    scale: 1.05;
+  }
+  .group:is(:focus-visible, :has(:focus-visible)) .m-nudge {
+    translate: 4px 0;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .m-lift,
+  .m-lift:hover {
+    translate: 0 -4px;
+  }
+  .group:hover .m-zoom,
+  .m-zoom:hover {
+    scale: 1.05;
+  }
+  .group:hover .m-nudge,
+  .m-nudge:hover {
+    translate: 4px 0;
+  }
+}
+
+/* Filled buttons (button.tsx's `default` and `cta`, which are `relative isolate overflow-hidden`): a lamp's sheen
+   crosses once on hover, and a warm glow settles under them. The sheen sits under the label (z-index -1 inside the
+   button's own stacking context). */
+:is([data-slot="button"][data-variant="cta"], [data-slot="button"][data-variant="default"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  :is([data-slot="button"][data-variant="cta"], [data-slot="button"][data-variant="default"]):hover {
+    box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--cta) 75%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is([data-slot="button"][data-variant="cta"], [data-slot="button"][data-variant="default"]):hover::before {
+    transform: translateX(110%);
+    transition: transform 900ms var(--m-ease);
+  }
+}
+
+/* ========== 5. Scroll-linked ==========
+  .m-parallax on a photo <img> inside an overflow-hidden frame: the photo drifts against the scroll (±6%, drawn at
+  112% so its edges never show). Browsers without scroll-driven animations simply show the photo still. Use it on a
+  few large photos per page, not on cards in a grid. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-parallax {
+      animation: m-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+/* Native <details> (FAQ rows, "More about <name>"): `.m-details` on the <details> opens and closes its content
+   smoothly. Browsers without ::details-content or interpolate-size open it at once, as before. The clip margin keeps
+   the focus outline of a link at the content's edge visible. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-details {
+      interpolate-size: allow-keywords;
+    }
+    .m-details::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px;
+      transition:
+        block-size 450ms var(--m-ease),
+        opacity 450ms var(--m-ease),
+        content-visibility 450ms allow-discrete;
+    }
+    .m-details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+/* ========== 6. Home: hero, partner strip, dates bar, offers, rooms (Hero, PartnerStrip, StayBar, Offers, Rooms) ========== */
+/* Hero: the night veil over the photo's inner edge opens wide and recedes to its place as the photo brightens
+   (m-dusk), like mist lifting off the river: from the bottom edge on phones (the photo sits under the copy), from
+   the left edge from 901px (the photo is beside it). Transform only, on a decorative overlay, so the LCP photo is
+   painted at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-hero-mist {
+    transform-origin: center bottom;
+    animation: m-hero-mist-up 2000ms var(--m-ease) backwards;
+  }
+  @media (width >= 901px) {
+    .m-hero-mist {
+      transform-origin: left center;
+      animation-name: m-hero-mist-in;
+    }
+  }
+}
+@keyframes m-hero-mist-up {
+  from {
+    transform: scaleY(1.9);
+  }
+}
+@keyframes m-hero-mist-in {
+  from {
+    transform: scaleX(1.9);
+  }
+}
+
+/* Rooms (home and /rooms): as a card drifts up, its photo settles inside its overflow-hidden frame, as an unveiled
+   photo does. Plays only while the card carries .is-revealed. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-room-grid > .is-revealed img {
+    animation: m-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+}
+
+/* Offers: the lift warms a card's borders to brass; its saffron top edge stays saffron. */
+.group:is(:focus-visible, :has(:focus-visible)) .m-lift.offer-card {
+  border-top-color: var(--cta);
+}
+@media (hover: hover) {
+  .group:hover .m-lift.offer-card {
+    border-top-color: var(--cta);
+  }
+}
+
+/* ========== 7. Home: facilities, halls, dining, request steps, FAQ, location (Facilities, Events, Dining, RequestSteps, FaqTeaser, Location, disclosure) ========== */
+/* Parts that move with a revealed parent, so nothing here is hidden on its own: each animation plays only while an
+   ancestor carries .is-revealed (`backwards` holds its first frame through its delay); the rest of the time the part
+   simply rests in place. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Services: as a facility row rises, its icon blooms in just behind it, like a lamp being lit. */
+  .is-revealed > .facility-icon {
+    animation: m7-bloom 900ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 120ms) backwards;
+  }
+  /* How a request works: each step's rule draws across from the left as the step rises. Side by side (901px up) the
+     rules wait a little longer each, so they read as one line drawn across the three steps in turn. */
+  .is-revealed > .step-rule {
+    transform-origin: left center;
+    animation: m-draw 1000ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 150ms + var(--m7-step, 0ms)) backwards;
+  }
+  @media (min-width: 901px) {
+    li:nth-child(2) > .step-rule {
+      --m7-step: 180ms;
+    }
+    li:nth-child(n + 3) > .step-rule {
+      --m7-step: 360ms;
+    }
+  }
+  /* Approximate distances (home page card, /contact's "Find the hotel" card): once the card around them is revealed,
+     the rows follow one by one, rising a short way. */
+  .distances {
+    --m-rise: 10px;
+  }
+  .is-revealed .distances > * {
+    animation: m-rise 700ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 150ms + var(--m7-i, 0) * 60ms) backwards;
+  }
+  .distances > :nth-child(2) {
+    --m7-i: 1;
+  }
+  .distances > :nth-child(3) {
+    --m7-i: 2;
+  }
+  .distances > :nth-child(4) {
+    --m7-i: 3;
+  }
+  .distances > :nth-child(5) {
+    --m7-i: 4;
+  }
+  .distances > :nth-child(n + 6) {
+    --m7-i: 5;
+  }
+}
+@keyframes m7-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ========== 8. Home: founder, team, gallery (Founder, Team, Gallery) ========== */
+/* Every entrance here plays only while its element (or an ancestor) carries .is-revealed, and holds its first frame
+   through its delay (`backwards`), so nothing is hidden outside the reveal system. Each finishes inside the 1800ms
+   MotionEffects allows a reveal. */
+
+/* Founder. The framed portrait carries its own painted frame, so it is unveiled from its foot up and settles as one
+   object, never cropped; the clip runs wide of the photo so its shadow comes with it. The timeline is a single reveal:
+   its line draws (down on phones, across from 601px), then each business arrives on it in the order he founded them,
+   its brass mark lighting as its name drifts up. The motto comes into focus last, like an inscription out of mist. */
+@media (prefers-reduced-motion: no-preference) {
+  .founder-portrait.is-revealed {
+    animation:
+      m-founder-unveil 1300ms var(--m-ease-in-out) var(--reveal-delay, 0ms) backwards,
+      m-founder-settle 1700ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  .founder-timeline.is-revealed {
+    animation: none;
+  }
+  .founder-timeline.is-revealed::before {
+    transform-origin: center top;
+    animation: m-founder-line-down 1100ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  .founder-timeline > li:nth-child(2) {
+    --m-step: 1;
+  }
+  .founder-timeline > li:nth-child(n + 3) {
+    --m-step: 2;
+  }
+  /* The business fades in as one (its "Est." line is inline, so it can't move); its name drifts up as it does. */
+  .founder-timeline.is-revealed > li {
+    --m-at: calc(var(--reveal-delay, 0ms) + 150ms + var(--m-step, 0) * 280ms);
+    animation: m-fade 900ms var(--m-ease) var(--m-at) backwards;
+  }
+  .founder-timeline.is-revealed > li::before {
+    animation: m-founder-mark 750ms var(--m-ease) var(--m-at) backwards;
+  }
+  .founder-timeline.is-revealed > li > span:first-child {
+    animation: m-founder-drift 900ms var(--m-ease) var(--m-at) backwards;
+  }
+  .founder-motto.is-revealed {
+    animation: m-founder-motto 1400ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+}
+/* Across from 601px, where Founder's timeline turns into a row (`sm:`). */
+@media (prefers-reduced-motion: no-preference) and (width >= 601px) {
+  .founder-timeline.is-revealed::before {
+    transform-origin: left center;
+    animation-name: m-founder-line-across;
+  }
+}
+/* Hover (the portrait and the timeline aren't controls, so these stay quiet): the portrait warms as if a lamp were
+   brought closer; a business's mark on the line glows. */
+.founder-portrait {
+  transition: filter var(--m-media) var(--m-ease);
+}
+.founder-timeline > li::before {
+  transition:
+    box-shadow var(--m-hover) var(--m-ease),
+    scale var(--m-hover) var(--m-ease);
+}
+@media (hover: hover) {
+  .founder-portrait:hover {
+    filter: brightness(1.04) drop-shadow(0 0 28px color-mix(in srgb, var(--brass) 30%, transparent));
+  }
+  .founder-timeline > li:hover::before {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--brass) 22%, transparent),
+      0 0 14px color-mix(in srgb, var(--brass) 55%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .founder-timeline > li:hover::before {
+    scale: 1.2;
+  }
+}
+
+/* Team. Each arch opens from its sill up as its person drifts in (data-reveal-group="up" on the list; the clip runs
+   wide to keep the arch's shadow), and its brass line settles into place once the photo is open. Clip-path and the
+   line's transform leave the photo's own box alone, so the portraits measure the same at every moment
+   (e2e/team.spec.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  .team-card.is-revealed .team-arch {
+    animation: m-team-arch 1200ms var(--m-ease-in-out) calc(var(--reveal-delay, 0ms) + 60ms) backwards;
+  }
+  .team-card.is-revealed .team-arch::after {
+    animation: m-team-line 1100ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 550ms) backwards;
+  }
+}
+/* Hover or keyboard focus anywhere on a person: the photo comes closer (.m-zoom) while the brass line doubles, glows
+   and draws in a little, so the window tightens around it. */
+.team-arch::after {
+  transition:
+    box-shadow var(--m-hover) var(--m-ease),
+    scale var(--m-media) var(--m-ease);
+}
+.team-card:has(:focus-visible) .team-arch::after {
+  box-shadow:
+    inset 0 0 0 1px var(--brass),
+    0 0 12px color-mix(in srgb, var(--brass) 55%, transparent);
+}
+@media (hover: hover) {
+  .team-card:hover .team-arch::after {
+    box-shadow:
+      inset 0 0 0 1px var(--brass),
+      0 0 12px color-mix(in srgb, var(--brass) 55%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-card:has(:focus-visible) .team-arch::after {
+    scale: 0.975;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .team-card:hover .team-arch::after {
+    scale: 0.975;
+  }
+}
+
+/* Gallery. The photos are unveiled in reading order (data-reveal-group="unveil" on the grid) and each warms as it
+   settles, like the lamps coming on at dusk. The viewer rises out of a darkening backdrop on opening and fades back on
+   closing (Gallery sets data-closing, waits CLOSE_MS, then closes it); the step between photos is a short drift that
+   Gallery plays with the Web Animations API. With reduced motion it opens and closes at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-grid > .is-revealed[data-reveal="unveil"] img {
+    animation: m-gallery-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
+  }
+  .gallery-viewer {
+    transition:
+      opacity 450ms var(--m-ease),
+      scale 600ms var(--m-ease),
+      translate 600ms var(--m-ease);
+  }
+  .gallery-viewer::backdrop {
+    transition: background-color 450ms var(--m-ease);
+  }
+  @starting-style {
+    .gallery-viewer[open] {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 16px;
+    }
+    .gallery-viewer[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+  .gallery-viewer[data-closing] {
+    opacity: 0;
+    scale: 0.98;
+    transition-duration: 240ms;
+    transition-timing-function: ease-in;
+  }
+  .gallery-viewer[data-closing]::backdrop {
+    background-color: transparent;
+    transition-duration: 240ms;
+    transition-timing-function: ease-in;
+  }
+}
+
+@keyframes m-founder-unveil {
+  from {
+    clip-path: inset(100% -12% 0 -12%);
+  }
+  to {
+    clip-path: inset(-12% -12% -18% -12%);
+  }
+}
+@keyframes m-founder-settle {
+  from {
+    transform: translate3d(0, 16px, 0) scale(1.03);
+  }
+}
+@keyframes m-founder-line-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes m-founder-line-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes m-founder-mark {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes m-founder-drift {
+  from {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+@keyframes m-founder-motto {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes m-team-arch {
+  from {
+    clip-path: inset(100% -10% 0 -10%);
+  }
+  to {
+    clip-path: inset(-4% -10% -14% -10%);
+  }
+}
+@keyframes m-team-line {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+@keyframes m-gallery-settle {
+  from {
+    transform: scale(1.12);
+    filter: brightness(0.7) saturate(0.85);
+  }
+}
+
+/* ========== 9. Chrome: navbar, footer, phone bar, page intro, booking ways (HeaderBar, Footer, MobileBar, ThemeToggle, BrandMark, PageIntro, BookingWays, ContactActions) ========== */
+/* Chrome is used all the time, so its responses are quick (150–300ms; the photo zoom and hairlines keep the
+   system's slower pace because nothing waits on them). Most of it is Tailwind in the components; only what needs
+   keyframes or a selector Tailwind can't write lives here. */
+
+/* The phone menu (HeaderBar's Sheet): as the panel slides in, its items drift up 12px into place one after another,
+   35ms apart (`--enter-i` is set inline). Short, so the menu is ready almost as soon as the panel lands; focus is in
+   the menu from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-menu-item {
+    --m-rise: 12px;
+    animation: m-rise 420ms var(--m-ease) calc(120ms + var(--enter-i, 0) * 35ms) backwards;
+  }
+}
+
+/* The theme switch's icon turns in when the guest switches (ThemeToggle adds the class only after a click). */
+@media (prefers-reduced-motion: no-preference) {
+  .m-theme-turn {
+    animation: m-theme-turn 360ms var(--m-ease);
+  }
+}
+@keyframes m-theme-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+/* PageIntro's photo: the shared unveil, shortened so the whole intro (crumbs, h1, lede, photo) settles in about a
+   second. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-enter-unveil.m-intro-photo {
+    animation-duration: 950ms;
+  }
+  .m-enter-unveil.m-intro-photo img:not(.m-parallax) {
+    animation-duration: 1300ms;
+  }
+}
+
+/* ========== 10. Interior: rooms, dining and celebrations pages ========== */
+
+/* ========== 11. Interior: contact, guest information, privacy, book, receipt, track, error pages ========== */
+/* .m-tick: a check mark drawn from left to right as it appears (the /book choice cards' check, the receipt's copy
+   button once the reference is copied). It plays whenever the mark is shown, also when it was display:none.
+   .m-ref: the receipt's reference rises out of its own line, last, once the rest of the receipt has settled
+   (the clip and the lift move together, so the number never shows below its line). */
+@media (prefers-reduced-motion: no-preference) {
+  .m-tick {
+    animation: m-tick 450ms var(--m-ease) 120ms backwards;
+  }
+  .m-ref {
+    animation: m-ref 1000ms var(--m-ease) 800ms backwards;
+  }
+}
+@keyframes m-tick {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes m-ref {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* ========== 12. Keyframes ========== */
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--m-rise), 0);
+  }
+}
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(-1 * var(--m-drift)), 0, 0);
+  }
+}
+@keyframes m-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--m-drift), 0, 0);
+  }
+}
+@keyframes m-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes m-unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes m-settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes m-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes m-dusk {
+  from {
+    filter: brightness(0.45) saturate(0.75);
+    transform: scale(1.08);
+  }
+}
+@keyframes m-parallax {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.12);
+  }
+}

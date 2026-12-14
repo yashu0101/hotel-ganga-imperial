@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { useApp } from "@/lib/context";
+import { useAdminLanguage } from "@/lib/admin-language";
 import Icon, { type IconName } from "./icons";
 
 // Dashboard navigation. Sections are addressed by the URL hash (#requests, #requests/<id>),
@@ -72,7 +72,7 @@ export default function Sidebar({
   badges: Badges;
   hidden?: readonly Section[];
 }) {
-  const { t } = useApp();
+  const { t } = useAdminLanguage();
   // At ≤1100px the sidebar is a horizontal strip: bring the current section into view (only the strip scrolls).
   const strip = useRef<HTMLElement>(null);
   useEffect(() => {

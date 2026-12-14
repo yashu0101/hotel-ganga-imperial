@@ -1,26 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
-import { skipWelcome } from "./helpers";
 
-test.beforeEach(async ({ page }) => {
-  await skipWelcome(page);
-});
-
-test("the home menu opens the Celebrations and Dining pages instead of scrolling", async ({ page }) => {
+test("the menu opens the Weddings and Dining pages", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main" });
 
-  await menu.getByRole("link", { name: /Celebrate/ }).click();
+  // Banquet opens a dropdown; its overview card leads to the page.
+  await menu.getByRole("button", { name: "Banquet" }).click();
+  await menu.getByRole("link", { name: /^Banquet/ }).click();
   await expect(page).toHaveURL(/\/celebrations$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Celebrations & banquet halls" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Weddings and banquets in Sarnath, Varanasi" }),
+  ).toBeVisible();
 
-  await page.goto("/");
-  await menu.getByRole("link", { name: /Dining/ }).click();
+  await menu.getByRole("link", { name: "Dining" }).click();
   await expect(page).toHaveURL(/\/dining$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Dining & menu" })).toBeVisible();
-
-  // The sections without their own page still scroll.
-  await page.goto("/");
-  await expect(menu.getByRole("link", { name: /About/ })).toHaveAttribute("href", "#about");
+  await expect(page.getByRole("heading", { level: 1, name: "Triveni restaurant" })).toBeVisible();
 });
 
 /** The booking section: the request form, the front desk's phone and WhatsApp, and email. */
@@ -60,9 +54,9 @@ test("Dining shows every way to book a table", async ({ page }) => {
 });
 
 test("on a hall's page the header button asks about that hall", async ({ page }) => {
-  await page.goto("/celebrations/halls/fourth-floor-hall");
+  await page.goto("/celebrations/halls/trisul");
   await expect(page.getByRole("banner").getByRole("link", { name: "Enquire about this hall" })).toHaveAttribute(
     "href",
-    "/book?type=banquet&hall=fourth-floor-hall",
+    "/book?type=banquet&hall=trisul",
   );
 });
