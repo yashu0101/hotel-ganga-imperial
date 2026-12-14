@@ -66,7 +66,7 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
   await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveAttribute("href", "/rooms");
   const deluxe = menu(page).getByRole("link", { name: /Deluxe Room/ });
   await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
-  await expect(deluxe).toContainText("from ₹5,000");
+  await expect(deluxe).toContainText("from ₹4,000");
   await expect(menu(page)).toContainText(
     "Indicative rates per night, before GST. The hotel confirms your rate and room when it replies.",
   );
