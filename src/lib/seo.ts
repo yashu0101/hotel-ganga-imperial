@@ -8,7 +8,6 @@ const AMENITIES = [
   "Banquet halls",
   "Spa",
   "Gym",
-  "Club lounge",
   "Table tennis",
   "24/7 security",
   "Power backup",

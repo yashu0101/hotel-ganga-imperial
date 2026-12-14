@@ -170,7 +170,7 @@
         "id": "deluxe-room",
         "slug": "deluxe-room",
         "name": "Deluxe Room",
-        "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
+        "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
         "image": "/images/room-deluxe.jpeg",
         "rate": "₹4,000/night",
         "doubleRate": "",
@@ -185,7 +185,6 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Mini-bar",
           "Work desk",
           "City view"
         ],
@@ -216,7 +215,6 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Mini-bar",
           "Sitting & lounge area",
           "Premium toiletries"
         ],

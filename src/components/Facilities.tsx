@@ -19,10 +19,6 @@ export const FACILITIES = [
     label: "Spa",
   },
   { icon: "M3 16h26M7 10v12M11 8v16M21 8v16M25 10v12", label: "Gym" },
-  {
-    icon: "M5 24v-8a3 3 0 0 1 6 0v3h10v-3a3 3 0 0 1 6 0v8zM8 24v3M24 24v3M11 19V12a5 5 0 0 1 10 0v7",
-    label: "Club lounge",
-  },
   { icon: "M16 3v4M10 7h12l-2 5h-8zM8 28V16h16v12M5 28h22M12 20h8", label: "Banquet halls" },
   { icon: "M12 12a7 7 0 1 0 0 .1M17 17l9 9M24 6a2 2 0 1 0 0 .1", label: "Table tennis" },
   {
@@ -100,7 +96,7 @@ export default function Facilities() {
         <div>
           <SectionHeader className="mb-8">
             <h2 id="services-heading">Services</h2>
-            <p>A rooftop pool, a spa and a quiet lounge. Ask the hotel about opening times when you plan your stay.</p>
+            <p>A rooftop pool and a spa. Ask the hotel about opening times when you plan your stay.</p>
           </SectionHeader>
           {/* Rows drift up one by one in reading order. */}
           <FacilityList data-reveal-group="up" />

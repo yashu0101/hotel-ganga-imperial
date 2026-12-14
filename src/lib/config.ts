@@ -57,12 +57,12 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
-      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
+      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
       image: "/images/room-deluxe.jpeg",
       rate: "\u20B94,000/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Work desk", "City view"],
       services: ["Complimentary breakfast"],
     },
     {
@@ -77,7 +77,7 @@ export const SITE_CONFIG: SiteConfig = {
       rate: "\u20B95,000/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Sitting & lounge area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
     },
     {
