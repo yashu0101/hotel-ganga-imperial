@@ -1246,6 +1246,13 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   );
 });
 
+test("the restaurant is Triveni and Re-Treat is the bar (hotel, 14 December 2026)", () => {
+  const config = load("src/lib/config.ts", {}, {});
+  assert.equal(config.RESTAURANT_NAME, "Triveni");
+  assert.equal(config.RESTAURANT_FULL_NAME, "Triveni Multi-Cuisine Restaurant");
+  assert.equal(config.BAR_NAME, "Re-Treat Bar");
+});
+
 test("the contact details default to the tariff card's, with working call and WhatsApp links", () => {
   const { SITE_CONFIG } = load("src/lib/config.ts", {}, { process: { env: {} } });
   const contactLinks = load("src/lib/contact.ts");
@@ -1351,7 +1358,8 @@ test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag",
 
 const SEO_CONFIG = {
   HOTEL_TAGLINE: "Grandeur by the Ganges",
-  RESTAURANT_NAME: "Re-Treat",
+  RESTAURANT_NAME: "Triveni",
+  RESTAURANT_FULL_NAME: "Triveni Multi-Cuisine Restaurant",
   POSTAL_ADDRESS: {
     streetAddress: "Ledhupur, Near Power House",
     addressLocality: "Sarnath, Varanasi",
@@ -1389,7 +1397,7 @@ test("Hotel JSON-LD gives the known address in parts, the rooms with their pages
     { "@type": "HotelRoom", name: "Deluxe Room", url: "https://hotel.in/rooms/deluxe-room" },
   ]);
   assert.deepEqual(data.department, [
-    { "@type": "Restaurant", name: "Hotel Ganga Imperial Re-Treat", openingHours: "Mo-Su 06:00-22:30" },
+    { "@type": "Restaurant", name: "Triveni Multi-Cuisine Restaurant", openingHours: "Mo-Su 06:00-22:30" },
   ]);
   assert.match(data.description, /banquet halls/);
   assert.doesNotMatch(JSON.stringify(data), /Premium/);
@@ -1405,7 +1413,7 @@ test("Hotel JSON-LD gives the known address in parts, the rooms with their pages
     times: { checkIn: "", checkOut: "", restaurant: "Ask at reception" },
   });
   assert.equal(other.address, "Main Road, Patna");
-  assert.deepEqual(other.department, [{ "@type": "Restaurant", name: "Hotel Ganga Imperial Re-Treat" }]);
+  assert.deepEqual(other.department, [{ "@type": "Restaurant", name: "Triveni Multi-Cuisine Restaurant" }]);
   // Without the site's address there are no page links, so no room list.
   assert.equal(other.containsPlace, undefined);
 });

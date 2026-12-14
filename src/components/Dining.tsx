@@ -4,7 +4,7 @@ import { DINING_REQUEST } from "@/components/BookingWays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
-import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
+import { BAR_NAME, DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 
 const photo = PHOTOS.lounge;
 
@@ -13,7 +13,7 @@ export function openingHours(hours: { restaurant: string; bar: string }) {
   return (
     [
       [RESTAURANT_NAME + " restaurant", hours.restaurant],
-      ["Bar", hours.bar],
+      [BAR_NAME, hours.bar],
     ] as const
   ).filter(([, value]) => value.trim());
 }
@@ -31,7 +31,7 @@ export default function Dining({ hours }: { hours: { restaurant: string; bar: st
       <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
           <SectionHeader className="mb-8">
-            <h2 id="dining-heading">{RESTAURANT_NAME} restaurant and bar</h2>
+            <h2 id="dining-heading">{DINING_TITLE}</h2>
             <p>
               Our multi-cuisine restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own
               chefs. Book a table, or ask about a group meal.

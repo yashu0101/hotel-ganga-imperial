@@ -1,6 +1,6 @@
 // schema.org Hotel structured data for the homepage. Only facts the site actually knows are
 // included: unset contact details and unapproved times are omitted, never guessed.
-import { HOTEL_TAGLINE, POSTAL_ADDRESS, RESTAURANT_NAME, SITE_CONFIG } from "@/lib/config";
+import { HOTEL_TAGLINE, POSTAL_ADDRESS, RESTAURANT_FULL_NAME, RESTAURANT_NAME, SITE_CONFIG } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
 
 const AMENITIES = [
@@ -96,7 +96,7 @@ export function hotelJsonLd({
     department: [
       {
         "@type": "Restaurant",
-        name: `Hotel Ganga Imperial ${RESTAURANT_NAME}`,
+        name: RESTAURANT_FULL_NAME,
         ...(restaurantHours ? { openingHours: restaurantHours } : {}),
       },
     ],

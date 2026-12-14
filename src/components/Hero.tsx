@@ -49,7 +49,7 @@ export default function Hero({
     [
       ["Check-in", times.checkIn],
       ["Check-out", times.checkOut],
-      [RESTAURANT_NAME, times.restaurant],
+      [RESTAURANT_NAME + " restaurant", times.restaurant],
     ] as const
   ).filter(([, value]) => value.trim());
   return (

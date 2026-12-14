@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const [path, title] of [
   ["/rooms", "Rooms and suites in Sarnath"],
-  ["/dining", "Re-Treat restaurant and bar"],
+  ["/dining", "Triveni restaurant and Re-Treat Bar"],
   ["/celebrations", "Weddings and banquets in Sarnath, Varanasi"],
   ["/guest-information", "Policies and FAQs"],
   ["/contact", "Contact and directions"],
@@ -143,7 +143,7 @@ test("dining labels sample prices and shows the opening hours", async ({ page })
   await expect(page.getByRole("heading", { name: "Menu and prices" })).toBeVisible();
   const breakfast = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Breakfast Buffet" }) });
   await expect(breakfast.getByText("Sample price")).toBeVisible();
-  await expect(page.getByRole("term").filter({ hasText: "Re-Treat restaurant" }).first()).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: "Triveni restaurant" }).first()).toBeVisible();
 });
 
 test("contact lists each number as its own call link, and the WhatsApp number says so", async ({ page }) => {

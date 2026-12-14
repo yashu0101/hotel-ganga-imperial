@@ -11,15 +11,15 @@ import { Card, CardAction, CardContent, CardFooter, CardHeader } from "@/compone
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDiningOptions, getSettings } from "@/lib/db";
-import { PHOTOS, RESTAURANT_NAME } from "@/lib/config";
+import { BAR_NAME, DINING_TITLE, PHOTOS, RESTAURANT_FULL_NAME, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 
 // Menu options (Admin → Dining) and opening hours (Admin → Settings): static, refreshed every 5 minutes and after edits.
 export const revalidate = 300;
 export const metadata = {
   ...canonical("/dining"),
-  title: `${RESTAURANT_NAME} restaurant and bar, Sarnath | Hotel Ganga Imperial`,
-  description: `${RESTAURANT_NAME}, Hotel Ganga Imperial's multi-cuisine restaurant in Sarnath, Varanasi: breakfast to dinner from in-house chefs, a bar and event catering.`,
+  title: `${DINING_TITLE}, Sarnath | Hotel Ganga Imperial`,
+  description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial in Sarnath, Varanasi: breakfast to dinner from in-house chefs, the ${BAR_NAME} and event catering.`,
 };
 
 const CATEGORY_NAMES: Record<DiningOption["category"], string> = {
@@ -53,7 +53,7 @@ export default async function Page() {
       footerInvite={false}
     >
       <PageIntro
-        title={`${RESTAURANT_NAME} restaurant and bar`}
+        title={DINING_TITLE}
         aside={
           // The photo's own size (380px) at most: beside the heading from 601px (240px on tablets), above it on phones.
           <figure className="relative w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95 [&_img]:h-auto [&_img]:w-full">
@@ -74,8 +74,8 @@ export default async function Page() {
         }
       >
         <p>
-          Our multi-cuisine restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own
-          chefs, with a bar for the evening.
+          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs,
+          and the {BAR_NAME} is open in the evening.
         </p>
         {hours.length > 0 && (
           <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4 text-base">

@@ -13,8 +13,16 @@ export const unknownFacts = (): RoomSpecification => ({
 /** The hotel's own tagline, as printed on its tariff card. */
 export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 
-/** The hotel's multi-cuisine restaurant, as the hotel named it (December 2026). */
-export const RESTAURANT_NAME = "Re-Treat";
+/**
+ * The hotel's multi-cuisine restaurant, as the hotel named it on 14 December 2026: the short name, used as
+ * "the Triveni restaurant", and the full name. (Until then the site called the restaurant Re-Treat, which is the bar.)
+ */
+export const RESTAURANT_NAME = "Triveni";
+export const RESTAURANT_FULL_NAME = "Triveni Multi-Cuisine Restaurant";
+/** The hotel's bar (the hotel, 14 December 2026). */
+export const BAR_NAME = "Re-Treat Bar";
+/** How headings, page titles and links name the two together. */
+export const DINING_TITLE = `${RESTAURANT_NAME} restaurant and ${BAR_NAME}`;
 
 /** The hotel's postal address in parts, for search engines (the hotel's checklist answers, December 2026). */
 export const POSTAL_ADDRESS = {

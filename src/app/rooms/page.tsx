@@ -48,7 +48,7 @@ export default async function RoomsPage() {
     <InteriorShell>
       <PageIntro title="Rooms and suites in Sarnath">
         <p>
-          What each room includes, with the rooftop pool and Re-Treat restaurant for every guest.{" "}
+          What each room includes, with the rooftop pool and Triveni restaurant for every guest.{" "}
           {REQUEST_COPY.ratesNote}
         </p>
       </PageIntro>

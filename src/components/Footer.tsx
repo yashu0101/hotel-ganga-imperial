@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { BAR_NAME, DINING_TITLE, SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
 import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
@@ -14,7 +14,7 @@ const NAME = "Ganga Imperial";
 
 const STAY = [
   { href: "/rooms", label: "Rooms and suites" },
-  { href: "/dining", label: "Re-Treat restaurant and bar" },
+  { href: "/dining", label: DINING_TITLE },
   { href: "/celebrations", label: "Weddings and events" },
   { href: "/celebrations/packages", label: "Banquet packages" },
 ];
@@ -67,7 +67,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
       ["Check-in", settings.checkIn],
       ["Check-out", settings.checkOut],
       [RESTAURANT_NAME + " restaurant", settings.restaurantHours],
-      ["Bar", settings.barHours],
+      [BAR_NAME, settings.barHours],
     ] as const
   ).filter(([, value]) => value.trim());
   return (
