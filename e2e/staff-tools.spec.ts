@@ -160,3 +160,38 @@ test("staff can book a particular hall from the calendar, and Requests names the
   await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
   await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Trisul");
 });
+
+test("a room staff mark as sample shows guests its disclosures: card, room page, request slip", async ({ page }) => {
+  // The built-in rooms are all the hotel's own now, but stored rooms stay flagged until staff untick them, and a room
+  // staff add starts as a sample. Add one, check what guests see, then remove it.
+  await signIn(page);
+  const added = await page.request.post("/api/rooms", {
+    data: {
+      name: "Disclosure Test Room",
+      text: "A room for checking sample labels.",
+      image: "/images/image-49.jpeg",
+      rate: "₹9,000/night",
+      sample: true,
+      sampleRate: true,
+    },
+  });
+  expect(added.ok()).toBe(true);
+  const { item } = (await added.json()) as { item: { id: string; slug: string } };
+  try {
+    await page.goto("/rooms");
+    const card = page.getByRole("article", { name: "Disclosure Test Room" });
+    await expect(card.getByText("Representative photo")).toBeVisible();
+    await expect(card.getByText("Sample rate")).toBeVisible();
+
+    await page.goto(`/rooms/${item.slug}`);
+    await expect(page.getByText("Representative photo").first()).toBeVisible();
+
+    await page.goto(`/book?room=${item.slug}`);
+    await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+    const slip = page.getByRole("complementary", { name: "Your request" });
+    await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
+    await expect(page.getByText("Room pictures are representative.")).toBeVisible();
+  } finally {
+    expect((await page.request.delete(`/api/rooms?id=${encodeURIComponent(item.id)}`)).ok()).toBe(true);
+  }
+});
