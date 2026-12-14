@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   const tel = telHref(SITE_CONFIG.contact.phone);
   return (
     <>
-      {/* No storage read here: Rooms and Weddings & events are plain links on this page. */}
+      {/* No storage read here: Rooms and Banquet are plain links on this page. */}
       <HeaderBar />
       <main id="main" className="wrap page-intro message-page">
         <h1>This page didn&apos;t load.</h1>

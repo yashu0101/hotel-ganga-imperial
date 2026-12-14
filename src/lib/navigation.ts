@@ -1,3 +1,4 @@
+import { BAR_NAME } from "./config";
 import type { ReserveAction } from "./types";
 
 /**
@@ -7,8 +8,11 @@ import type { ReserveAction } from "./types";
  */
 export const NAV_LINKS = [
   { href: "/rooms", label: "Rooms" },
+  // The hotel's order (14 December 2026): Services and the bar sit before Dining. Both jump to a section.
+  { href: "/#services", label: "Services" },
+  { href: "/dining#bar", label: BAR_NAME },
   { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Weddings & events" },
+  { href: "/celebrations", label: "Banquet" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
@@ -17,7 +21,7 @@ export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a st
 
 /** A room in the navbar's Rooms dropdown. `fromRate` is the single-occupancy rate without "/night" ("" = none). */
 export type MenuRoom = { name: string; slug: string; fromRate: string; sampleRate: boolean };
-/** A hall in the navbar's Weddings & events dropdown. `capacity` is "" until the hotel approves it. */
+/** A hall in the navbar's Banquet dropdown. `capacity` is "" until the hotel approves it. */
 export type MenuHall = { name: string; slug: string; capacity: string };
 /** What the navbar's dropdowns list, loaded once on the server by `getHeaderMenu()`. */
 export type HeaderMenu = { rooms: MenuRoom[]; halls: MenuHall[] };

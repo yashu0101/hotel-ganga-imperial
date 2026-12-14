@@ -21,7 +21,7 @@ export function headerMenu(rooms: Room[], halls: Hall[]): HeaderMenu {
 
 /**
  * Loads the navbar's dropdowns once per render. When storage can't be read the page still renders: the navbar then
- * shows Rooms and Weddings & events as plain links.
+ * shows Rooms and Banquet as plain links.
  */
 export const getHeaderMenu = cache(async (): Promise<HeaderMenu | null> => {
   try {

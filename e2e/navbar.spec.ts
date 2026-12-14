@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /** The one navbar: the same items, in the same order, on every guest page. */
-const LINKS = ["Rooms", "Dining", "Weddings & events", "Contact"];
+const LINKS = ["Rooms", "Services", "Re-Treat Bar", "Dining", "Banquet", "Contact"];
 
 function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });
@@ -39,8 +39,8 @@ test("the bar runs edge to edge: brand far left, request button far right, links
   for (const [width, path, label] of [
     [1440, "/", "Request a stay"],
     [1280, "/celebrations", "Plan your celebration"],
-    [1101, "/celebrations", "Plan your celebration"],
-    [1101, "/celebrations/halls/fourth-floor-hall", "Enquire about this hall"],
+    [1216, "/celebrations", "Plan your celebration"],
+    [1216, "/celebrations/halls/fourth-floor-hall", "Enquire about this hall"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -72,14 +72,14 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
   );
 });
 
-test("the Weddings & events dropdown lists the halls, packages and the overview", async ({ page }) => {
+test("the Banquet dropdown lists the halls, packages and the overview", async ({ page }) => {
   await page.goto("/");
-  await menu(page).getByRole("button", { name: "Weddings & events" }).click();
+  await menu(page).getByRole("button", { name: "Banquet" }).click();
   const hall = menu(page).getByRole("link", { name: /Fourth-floor banquet hall/ });
   await expect(hall).toHaveAttribute("href", "/celebrations/halls/fourth-floor-hall");
   await expect(hall).toContainText("Up to 300 guests");
   await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/celebrations/packages");
-  await expect(menu(page).getByRole("link", { name: /^Weddings & events/ })).toHaveAttribute("href", "/celebrations");
+  await expect(menu(page).getByRole("link", { name: /^Banquet/ })).toHaveAttribute("href", "/celebrations");
 });
 
 test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
@@ -104,7 +104,7 @@ test("a dropdown stays open when the mouse rests on it and then clicks", async (
 });
 
 test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
-  for (const width of [1101, 1280]) {
+  for (const width of [1216, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/celebrations");
     // The browser's "Large" font setting: everything sized in rem grows by a quarter.
@@ -118,7 +118,7 @@ test("with a larger browser font the links fold before the request button runs o
 
 test("the links mark the current section, and the number is one tap away", async ({ page }) => {
   await page.goto("/celebrations/packages");
-  await expect(menu(page).getByRole("button", { name: "Weddings & events" })).toHaveAttribute("aria-current", "page");
+  await expect(menu(page).getByRole("button", { name: "Banquet" })).toHaveAttribute("aria-current", "page");
   await expect(menu(page).getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
   await expect(menu(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
   await expect(menu(page).getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
@@ -129,8 +129,8 @@ test("the links mark the current section, and the number is one tap away", async
   );
 });
 
-test.describe("between 901 and 1100px", () => {
-  for (const width of [901, 1024, 1100]) {
+test.describe("between 901 and 1215px", () => {
+  for (const width of [901, 1024, 1100, 1215]) {
     test(`at ${width}px the links fold into the Menu and every control stays on screen`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/celebrations");
@@ -206,11 +206,11 @@ test.describe("on a phone", () => {
     await expect(open).toBeFocused();
   });
 
-  test("the menu closes when the window grows past 1100px", async ({ page }) => {
+  test("the menu closes when the window grows past 1215px", async ({ page }) => {
     await page.goto("/rooms");
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
-    await page.setViewportSize({ width: 1200, height: 844 });
+    await page.setViewportSize({ width: 1280, height: 844 });
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
   });

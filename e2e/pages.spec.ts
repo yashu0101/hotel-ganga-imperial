@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 for (const [path, title] of [
   ["/rooms", "Rooms and suites in Sarnath"],
@@ -163,4 +163,27 @@ test("the privacy notice only mentions the theme choice as stored in the browser
   await page.goto("/privacy");
   await expect(page.getByText("If you choose a light or dark theme")).toBeVisible();
   await expect(page.getByText(/welcome animation/)).toHaveCount(0);
+});
+
+test("the menu's Re-Treat Bar and Services links land on their sections, below the sticky navbar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/rooms");
+  const menu = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+  const below = async (heading: ReturnType<Page["getByRole"]>) => {
+    const bar = (await page.getByRole("banner").boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  };
+
+  await menu.getByRole("link", { name: "Re-Treat Bar" }).click();
+  await expect(page).toHaveURL(/\/dining#bar$/);
+  const bar = page.getByRole("heading", { level: 2, name: "Re-Treat Bar" });
+  await expect(bar).toBeInViewport();
+  await below(bar);
+  await expect(page.locator("#bar")).toContainText("2:00 pm – 11:00 pm");
+
+  await menu.getByRole("link", { name: "Services" }).click();
+  await expect(page).toHaveURL(/\/#services$/);
+  const services = page.getByRole("heading", { level: 2, name: "Services" });
+  await expect(services).toBeInViewport();
+  await below(services);
 });

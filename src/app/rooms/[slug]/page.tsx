@@ -192,7 +192,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
           </h2>
           <p className="mb-0">
             The hotel has a {listed(FACILITIES.map(f => f.label[0].toLowerCase() + f.label.slice(1)))}.{" "}
-            <Link href="/#facilities">See the facilities</Link>
+            <Link href="/#services">See the services</Link>
           </p>
         </section>
 

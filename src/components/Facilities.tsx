@@ -66,10 +66,13 @@ export function FacilityList({ className }: { className?: string }) {
 
 const pool = PHOTOS.pool;
 
-/** Home page: the pool, then everything else the hotel offers. Hours stay out until the hotel confirms them. */
+/**
+ * Home page: the pool, then everything else the hotel offers, under the name the hotel chose for it, "Services" (14
+ * December 2026; the menu links here). Hours stay out until the hotel confirms them.
+ */
 export default function Facilities() {
   return (
-    <Section id="facilities" aria-labelledby="facilities-heading">
+    <Section id="services" aria-labelledby="services-heading">
       <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
         {/* A small sample photo: shown at its own proportions, never cropped or stretched. */}
         <figure className="relative max-w-[520px] overflow-hidden bg-band">
@@ -89,8 +92,8 @@ export default function Facilities() {
         </figure>
         <div>
           <SectionHeader className="mb-8">
-            <h2 id="facilities-heading">A rooftop pool, a spa and a quiet lounge</h2>
-            <p>Ask the hotel about opening times when you plan your stay.</p>
+            <h2 id="services-heading">Services</h2>
+            <p>A rooftop pool, a spa and a quiet lounge. Ask the hotel about opening times when you plan your stay.</p>
           </SectionHeader>
           <FacilityList />
         </div>

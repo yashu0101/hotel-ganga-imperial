@@ -32,11 +32,11 @@ export default async function PackagesPage() {
     <InteriorShell reserve={CELEBRATION_REQUEST} footerInvite={false}>
       <BreadcrumbJsonLd
         items={[
-          { name: "Weddings and events", path: "/celebrations" },
+          { name: "Banquet", path: "/celebrations" },
           { name: "Banquet packages", path: "/celebrations/packages" },
         ]}
       />
-      <PageIntro title="Banquet packages" crumbs={[{ name: "Weddings and events", href: "/celebrations" }]}>
+      <PageIntro title="Banquet packages" crumbs={[{ name: "Banquet", href: "/celebrations" }]}>
         <p>
           Compare what each package includes and the guest count it suits. Choose one in your request, or send your date
           and talk the options through with the hotel.

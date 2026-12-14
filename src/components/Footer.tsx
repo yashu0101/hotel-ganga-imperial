@@ -15,7 +15,7 @@ const NAME = "Ganga Imperial";
 const STAY = [
   { href: "/rooms", label: "Rooms and suites" },
   { href: "/dining", label: DINING_TITLE },
-  { href: "/celebrations", label: "Weddings and events" },
+  { href: "/celebrations", label: "Banquet halls" },
   { href: "/celebrations/packages", label: "Banquet packages" },
 ];
 const HELP = [

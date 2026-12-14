@@ -66,12 +66,12 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
     <InteriorShell reserve={reserve} whatsappText={`Hello, I'd like to ask about the ${hall.name}.`}>
       <BreadcrumbJsonLd
         items={[
-          { name: "Weddings and events", path: "/celebrations" },
+          { name: "Banquet", path: "/celebrations" },
           { name: hall.name, path: "/celebrations/halls/" + hall.slug },
         ]}
       />
       <IntroFrame>
-        <PageCrumbs title={hall.name} crumbs={[{ name: "Weddings and events", href: "/celebrations" }]} />
+        <PageCrumbs title={hall.name} crumbs={[{ name: "Banquet", href: "/celebrations" }]} />
 
         <div className="grid items-start gap-8 sm:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
           <div className="grid max-w-measure content-start gap-4">

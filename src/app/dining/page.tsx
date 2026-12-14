@@ -18,7 +18,7 @@ import type { DiningOption } from "@/lib/types";
 export const revalidate = 300;
 export const metadata = {
   ...canonical("/dining"),
-  title: `${DINING_TITLE}, Sarnath | Hotel Ganga Imperial`,
+  title: `${DINING_TITLE} | Hotel Ganga Imperial`,
   description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial in Sarnath, Varanasi: breakfast to dinner from in-house chefs, the ${BAR_NAME} and event catering.`,
 };
 
@@ -98,6 +98,22 @@ export default async function Page() {
           </Button>
         </div>
       </PageIntro>
+
+      {/* The navbar's Re-Treat Bar link lands here. Only the name and hours are known: no photo or prices yet. */}
+      <Section id="bar" band aria-labelledby="bar-heading">
+        <Container>
+          <SectionHeader className="mb-8">
+            <h2 id="bar-heading">{BAR_NAME}</h2>
+            <p>The hotel&apos;s bar, for a drink in the evening.</p>
+          </SectionHeader>
+          {settings.barHours.trim() && (
+            <dl className="m-0">
+              <dt className="text-xs text-muted-foreground">Opening hours</dt>
+              <dd className="num m-0 text-lg">{settings.barHours}</dd>
+            </dl>
+          )}
+        </Container>
+      </Section>
 
       {menu.length > 0 && (
         <Section aria-labelledby="menu-heading">

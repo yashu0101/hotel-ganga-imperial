@@ -38,10 +38,10 @@ const PANEL_ROW = "rounded-sm px-3 py-2.5";
 
 /**
  * The night bar at the top of every guest page, edge to edge: the hotel's mark and name at the far left, the menu in
- * the middle (Rooms and Weddings & events open dropdowns when `menu` lists something), and the ways to reach the
+ * the middle (Rooms and Banquet open dropdowns when `menu` lists something), and the ways to reach the
  * hotel at the far right. `reserve` is what the request button opens; `null` leaves it out (on /book itself).
  * `menu` comes from `getHeaderMenu()` on the server; without it (the error page) every item is a plain link.
- * At ≤1100px the links move into a Sheet (focus kept inside, Esc closes, the page stops scrolling); at ≤900px the
+ * At ≤1215px the links move into a Sheet (focus kept inside, Esc closes, the page stops scrolling); at ≤900px the
  * phone bar also takes over the hotel's contacts and the request button.
  */
 export default function HeaderBar({
@@ -103,9 +103,9 @@ export default function HeaderBar({
           </Link>
         </div>
 
-        {/* The bar folds on its own width in rem (68.8125rem = 1101px at the default font), so a larger browser font
-            folds it sooner instead of pushing the request button off screen. */}
-        <NavigationMenu aria-label="Main" clickOnly className="h-full flex-none @max-[68.8125rem]:hidden">
+        {/* Six links fit from 1216px (76rem at the default font). The bar folds on its own width in rem, so a larger
+            browser font folds it sooner instead of pushing the request button off screen. */}
+        <NavigationMenu aria-label="Main" clickOnly className="h-full flex-none @max-[76rem]:hidden">
           <NavigationMenuList className="gap-0">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
@@ -148,8 +148,8 @@ export default function HeaderBar({
               <span className="grid size-9 place-items-center rounded-full border border-night-line text-brass">
                 <Icon name="phone" />
               </span>
-              {/* The bar has no room for the number below 1280px: the icon stays, and the number stays its name. */}
-              <span className="grid leading-tight whitespace-nowrap @max-7xl:sr-only">
+              {/* Beside six links the number fits from 1440px: below that the icon stays, and the number stays its name. */}
+              <span className="grid leading-tight whitespace-nowrap @max-[90rem]:sr-only">
                 <span className="text-xs text-night-muted">Reservations</span>{" "}
                 <span className="text-sm font-semibold tabular-nums group-hover:underline">{c.phone}</span>
               </span>
@@ -177,7 +177,7 @@ export default function HeaderBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink @min-[68.8125rem]:hidden"
+                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink @min-[76rem]:hidden"
               >
                 <span aria-hidden="true" className="h-2.5 w-[18px] border-y-2 border-current" />
                 Menu
@@ -359,7 +359,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
   );
 }
 
-/** Weddings & events: the overview, each hall in use with its capacity (when approved), then the packages. */
+/** Banquet: the overview, each hall in use with its capacity (when approved), then the packages. */
 function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
   return (
     <div className="grid w-[min(600px,calc(100vw-2*var(--gutter)))] grid-cols-[220px_minmax(0,1fr)] gap-2 p-2">
@@ -368,10 +368,8 @@ function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
         className="justify-end border-t-2 border-brass bg-night-deep p-5 hover:bg-night-deep focus:bg-night-deep"
       >
         <Link href="/celebrations" className="min-h-48">
-          <span className="font-heading text-lg leading-tight">Weddings &amp; events</span>{" "}
-          <span className="text-xs text-muted-foreground">
-            Banquet halls for weddings, receptions and family functions.
-          </span>
+          <span className="font-heading text-lg leading-tight">Banquet</span>{" "}
+          <span className="text-xs text-muted-foreground">Halls for weddings, receptions and family functions.</span>
         </Link>
       </NavigationMenuLink>
       <ul className="grid list-none content-start">
