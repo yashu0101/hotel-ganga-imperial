@@ -230,8 +230,6 @@ export interface HotelSettings {
   accessibility: string;
   /** Restaurant opening hours, e.g. "7:30 am – 10:30 pm"; "" hides them. */
   restaurantHours: string;
-  /** Bar opening hours, e.g. "2:00 pm – 11:00 pm"; "" hides them. */
-  barHours: string;
   /** Typical time to reply to a request, e.g. "within 4 hours". */
   responseTime: string;
   /** Registered name of the business responsible for guest data. */

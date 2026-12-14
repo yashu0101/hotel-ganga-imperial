@@ -1260,11 +1260,18 @@ test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/
     );
 });
 
-test("the restaurant is Triveni and Re-Treat is the bar (hotel, 14 December 2026)", () => {
+test("the restaurant is Triveni and the site names no bar (the hotel has none)", () => {
   const config = load("src/lib/config.ts", {}, {});
   assert.equal(config.RESTAURANT_NAME, "Triveni");
   assert.equal(config.RESTAURANT_FULL_NAME, "Triveni Multi-Cuisine Restaurant");
-  assert.equal(config.BAR_NAME, "Re-Treat Bar");
+  assert.equal(config.DINING_TITLE, "Triveni restaurant");
+  assert.equal(config.BAR_NAME, undefined);
+  const { NAV_LINKS } = load("src/lib/navigation.ts");
+  assert.deepEqual(
+    NAV_LINKS.map(link => link.label),
+    ["Rooms", "Services", "Dining", "Banquet", "Contact"],
+  );
+  assert.equal(hotelContent.DEFAULT_SETTINGS.barHours, undefined);
 });
 
 test("the contact details default to the tariff card's, with working call and WhatsApp links", () => {
@@ -3258,15 +3265,16 @@ test("settings, offers and content items accept the new fields with safe default
   assert.equal(validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite", doubleRate: "x".repeat(41) }).ok, false);
   const settings = validation.parseInput(
     validation.SETTINGS_SCHEMA,
-    { checkIn: " 12:00 ", retentionMonths: 24, restaurantHours: " 7:30 am – 10:30 pm ", barHours: "" },
+    { checkIn: " 12:00 ", retentionMonths: 24, restaurantHours: " 7:30 am – 10:30 pm " },
     { partial: true },
   );
   assert.deepEqual(settings.data, {
     checkIn: "12:00",
     restaurantHours: "7:30 am – 10:30 pm",
-    barHours: "",
     retentionMonths: 24,
   });
+  // Bar hours are no longer a setting (the hotel has no bar): the field is refused like any unknown one.
+  assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: "" }, { partial: true }).ok, false);
   assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { retentionMonths: -1 }, { partial: true }).ok, false);
   assert.equal(
     validation.parseInput(validation.SETTINGS_SCHEMA, { privacyContactEmail: "nope" }, { partial: true }).ok,

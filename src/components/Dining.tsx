@@ -4,22 +4,17 @@ import { DINING_REQUEST } from "@/components/BookingWays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
-import { BAR_NAME, DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
+import { DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 
 const photo = PHOTOS.lounge;
 
 /** Opening hours from Admin → Settings as [label, value]; empty ones are left out. */
-export function openingHours(hours: { restaurant: string; bar: string }) {
-  return (
-    [
-      [RESTAURANT_NAME + " restaurant", hours.restaurant],
-      [BAR_NAME, hours.bar],
-    ] as const
-  ).filter(([, value]) => value.trim());
+export function openingHours(hours: { restaurant: string }) {
+  return ([[RESTAURANT_NAME + " restaurant", hours.restaurant]] as const).filter(([, value]) => value.trim());
 }
 
-/** Home page: the restaurant and bar, with their hours. The menu lives on /dining. */
-export default function Dining({ hours }: { hours: { restaurant: string; bar: string } }) {
+/** Home page: the restaurant, with its hours. The menu lives on /dining. */
+export default function Dining({ hours }: { hours: { restaurant: string } }) {
   const opening = openingHours(hours);
   return (
     <Section

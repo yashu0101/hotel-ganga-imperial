@@ -14,7 +14,7 @@ test("the menu opens the Weddings and Dining pages", async ({ page }) => {
 
   await menu.getByRole("link", { name: "Dining" }).click();
   await expect(page).toHaveURL(/\/dining$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Triveni restaurant and Re-Treat Bar" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Triveni restaurant" })).toBeVisible();
 });
 
 /** The booking section: the request form, the front desk's phone and WhatsApp, and email. */

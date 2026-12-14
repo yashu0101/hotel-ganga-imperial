@@ -477,8 +477,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.setting.checkOutHint": "For example “11:00 am”.",
     "admin.setting.restaurantHours": "Restaurant hours",
     "admin.setting.restaurantHoursHint": "Shown in the Dining section, e.g. “7:30 am – 10:30 pm”. Leave blank to hide.",
+    // No longer a setting (the hotel has no bar): kept so older activity-log entries still name the field.
     "admin.setting.barHours": "Bar hours",
-    "admin.setting.barHoursHint": "Shown in the Dining section, e.g. “2:00 pm – 11:00 pm”. Leave blank to hide.",
     "admin.setting.responseTime": "Typical response time",
     "admin.setting.responseTimeHint": "How soon guests hear back, e.g. “within 4 hours, 8 am to 10 pm”.",
     "admin.setting.cancellation": "Cancellation",
@@ -990,8 +990,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.setting.restaurantHours": "रेस्टोरेंट का समय",
     "admin.setting.restaurantHoursHint":
       "डाइनिंग सेक्शन में दिखता है, जैसे “7:30 am – 10:30 pm”। छिपाने के लिए खाली छोड़ें।",
+    // Kept for older activity-log entries (see the English entry).
     "admin.setting.barHours": "बार का समय",
-    "admin.setting.barHoursHint": "डाइनिंग सेक्शन में दिखता है, जैसे “2:00 pm – 11:00 pm”। छिपाने के लिए खाली छोड़ें।",
     "admin.setting.responseTime": "सामान्य जवाब समय",
     "admin.setting.responseTimeHint": "अतिथियों को कितनी जल्दी जवाब मिलता है, जैसे “within 4 hours, 8 am to 10 pm”।",
     "admin.setting.cancellation": "रद्दीकरण",

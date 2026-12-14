@@ -6,13 +6,12 @@ import type { Hall, HotelSettings, RoomSpecification } from "./types";
  * values are hidden on the site (never shown as "to be updated") and listed in the admin launch checklist instead.
  */
 export const DEFAULT_SETTINGS: HotelSettings = {
-  // Check-out, the bar hours and the extra-bed price are from the hotel's printed tariff card (November 2026). The
+  // Check-out and the extra-bed price are from the hotel's printed tariff card (November 2026). The
   // hotel confirmed (10 December 2026) check-in at noon and the restaurant open 6:00 am – 10:30 pm; the card's
   // 1:00 pm check-in and 7:30 am opening are out of date.
   checkIn: "12:00 noon",
   checkOut: "11:00 am",
   restaurantHours: "6:00 am – 10:30 pm",
-  barHours: "2:00 pm – 11:00 pm",
   cancellation: "Cancellation terms are included in your individual quote.",
   deposits: "Deposit and payment terms are included in your individual quote.",
   children: "An extra bed is ₹1,200, before taxes. Child rates are confirmed with your quote.",

@@ -75,7 +75,7 @@ export default async function Home() {
         <Rooms rooms={rooms} home />
         <Facilities />
         <Events halls={halls} />
-        <Dining hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
+        <Dining hours={{ restaurant: settings.restaurantHours }} />
         <RequestSteps responseTime={settings.responseTime} />
         <Founder />
         <Team members={team} band />

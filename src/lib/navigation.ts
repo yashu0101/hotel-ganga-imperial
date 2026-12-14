@@ -1,4 +1,3 @@
-import { BAR_NAME } from "./config";
 import type { ReserveAction } from "./types";
 
 /**
@@ -8,9 +7,8 @@ import type { ReserveAction } from "./types";
  */
 export const NAV_LINKS = [
   { href: "/rooms", label: "Rooms" },
-  // The hotel's order (14 December 2026): Services and the bar sit before Dining. Both jump to a section.
+  // The hotel's order (14 December 2026): Services sits before Dining and jumps to the home page's section.
   { href: "/#services", label: "Services" },
-  { href: "/dining#bar", label: BAR_NAME },
   { href: "/dining", label: "Dining" },
   { href: "/celebrations", label: "Banquet" },
   { href: "/contact", label: "Contact" },

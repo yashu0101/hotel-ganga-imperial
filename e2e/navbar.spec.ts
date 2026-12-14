@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /** The one navbar: the same items, in the same order, on every guest page. */
-const LINKS = ["Rooms", "Services", "Re-Treat Bar", "Dining", "Banquet", "Contact"];
+const LINKS = ["Rooms", "Services", "Dining", "Banquet", "Contact"];
 
 function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });

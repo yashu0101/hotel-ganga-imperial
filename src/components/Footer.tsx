@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BAR_NAME, DINING_TITLE, SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { DINING_TITLE, SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
 import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
@@ -74,7 +74,6 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
       ["Check-in", settings.checkIn],
       ["Check-out", settings.checkOut],
       [RESTAURANT_NAME + " restaurant", settings.restaurantHours],
-      [BAR_NAME, settings.barHours],
     ] as const
   ).filter(([, value]) => value.trim());
   return (

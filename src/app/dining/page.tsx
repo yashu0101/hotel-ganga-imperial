@@ -11,7 +11,7 @@ import { Card, CardAction, CardContent, CardFooter, CardHeader } from "@/compone
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDiningOptions, getSettings } from "@/lib/db";
-import { BAR_NAME, DINING_TITLE, PHOTOS, RESTAURANT_FULL_NAME, RESTAURANT_NAME } from "@/lib/config";
+import { DINING_TITLE, PHOTOS, RESTAURANT_FULL_NAME, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 
 // Menu options (Admin → Dining) and opening hours (Admin → Settings): static, refreshed every 5 minutes and after edits.
@@ -19,7 +19,7 @@ export const revalidate = 300;
 export const metadata = {
   ...canonical("/dining"),
   title: `${DINING_TITLE} | Hotel Ganga Imperial`,
-  description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial in Sarnath, Varanasi: breakfast to dinner from in-house chefs, the ${BAR_NAME} and event catering.`,
+  description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial in Sarnath, Varanasi: breakfast to dinner from in-house chefs, and event catering.`,
 };
 
 const CATEGORY_NAMES: Record<DiningOption["category"], string> = {
@@ -45,7 +45,7 @@ const photo = PHOTOS.lounge;
 export default async function Page() {
   const [options, settings] = await Promise.all([getDiningOptions(), getSettings()]);
   const menu = options.filter(o => o.active);
-  const hours = openingHours({ restaurant: settings.restaurantHours, bar: settings.barHours });
+  const hours = openingHours({ restaurant: settings.restaurantHours });
   return (
     <InteriorShell
       reserve={DINING_REQUEST}
@@ -74,8 +74,7 @@ export default async function Page() {
         }
       >
         <p>
-          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs, and
-          the {BAR_NAME} is open in the evening.
+          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs.
         </p>
         {hours.length > 0 && (
           <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4 text-base">
@@ -98,23 +97,6 @@ export default async function Page() {
           </Button>
         </div>
       </PageIntro>
-
-      {/* The navbar's Re-Treat Bar link lands here. Only the name and hours are known: no photo or prices yet. */}
-      <Section id="bar" band aria-labelledby="bar-heading">
-        <Container>
-          <SectionHeader className="mb-8">
-            <h2 id="bar-heading">{BAR_NAME}</h2>
-            <p>The hotel&apos;s bar, for a drink in the evening.</p>
-          </SectionHeader>
-          {/* The hours fade in just after the heading and its line, like the bar's lamps coming on. */}
-          {settings.barHours.trim() && (
-            <dl className="m-0" data-reveal="fade" data-reveal-delay="150">
-              <dt className="text-xs text-muted-foreground">Opening hours</dt>
-              <dd className="num m-0 text-lg">{settings.barHours}</dd>
-            </dl>
-          )}
-        </Container>
-      </Section>
 
       {menu.length > 0 && (
         <Section aria-labelledby="menu-heading">
