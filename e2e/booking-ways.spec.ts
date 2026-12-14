@@ -54,9 +54,9 @@ test("Dining shows every way to book a table", async ({ page }) => {
 });
 
 test("on a hall's page the header button asks about that hall", async ({ page }) => {
-  await page.goto("/celebrations/halls/fourth-floor-hall");
+  await page.goto("/celebrations/halls/trisul");
   await expect(page.getByRole("banner").getByRole("link", { name: "Enquire about this hall" })).toHaveAttribute(
     "href",
-    "/book?type=banquet&hall=fourth-floor-hall",
+    "/book?type=banquet&hall=trisul",
   );
 });

@@ -21,7 +21,7 @@ test("every guest page shows the same navbar", async ({ page }) => {
     "/rooms/deluxe-room",
     "/dining",
     "/celebrations",
-    "/celebrations/halls/fourth-floor-hall",
+    "/celebrations/halls/trisul",
     "/celebrations/packages",
     "/guest-information",
     "/contact",
@@ -40,7 +40,7 @@ test("the bar runs edge to edge: brand far left, request button far right, links
     [1440, "/", "Request a stay"],
     [1280, "/celebrations", "Plan your celebration"],
     [1216, "/celebrations", "Plan your celebration"],
-    [1216, "/celebrations/halls/fourth-floor-hall", "Enquire about this hall"],
+    [1216, "/celebrations/halls/trisul", "Enquire about this hall"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -75,8 +75,8 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
 test("the Banquet dropdown lists the halls, packages and the overview", async ({ page }) => {
   await page.goto("/");
   await menu(page).getByRole("button", { name: "Banquet" }).click();
-  const hall = menu(page).getByRole("link", { name: /Fourth-floor banquet hall/ });
-  await expect(hall).toHaveAttribute("href", "/celebrations/halls/fourth-floor-hall");
+  const hall = menu(page).getByRole("link", { name: /Trisul/ });
+  await expect(hall).toHaveAttribute("href", "/celebrations/halls/trisul");
   await expect(hall).toContainText("Up to 300 guests");
   await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/celebrations/packages");
   await expect(menu(page).getByRole("link", { name: /^Banquet/ })).toHaveAttribute("href", "/celebrations");

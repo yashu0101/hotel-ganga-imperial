@@ -74,8 +74,8 @@ export default async function Page() {
         }
       >
         <p>
-          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs,
-          and the {BAR_NAME} is open in the evening.
+          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs, and
+          the {BAR_NAME} is open in the evening.
         </p>
         {hours.length > 0 && (
           <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4 text-base">

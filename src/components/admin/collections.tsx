@@ -324,7 +324,7 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         kind: "text",
         required: true,
         full: true,
-        placeholder: "Fourth-floor banquet hall",
+        placeholder: "Trisul",
         group: t("admin.g.basics"),
       },
       {
@@ -332,7 +332,7 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         label: t("admin.f.slug"),
         kind: "text",
         group: t("admin.g.basics"),
-        placeholder: "fourth-floor-hall",
+        placeholder: "trisul",
         hint: t("admin.h.hallSlug"),
       },
       {

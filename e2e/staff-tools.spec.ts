@@ -102,18 +102,18 @@ test("both default halls are listed under Admin → Halls, and switching one off
     .getByRole("link", { name: /^Halls\b/ })
     .click();
   await expect(page.getByRole("heading", { name: "Halls", level: 1 })).toBeVisible();
-  const fourth = page.getByRole("switch", { name: "On website: Fourth-floor banquet hall" });
+  const fourth = page.getByRole("switch", { name: "On website: Trisul" });
   await expect(fourth).toBeVisible();
-  await expect(page.getByRole("switch", { name: "On website: Lower-level banquet hall" })).toBeVisible();
-  expect(await hallNames()).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+  await expect(page.getByRole("switch", { name: "On website: Trang" })).toBeVisible();
+  expect(await hallNames()).toEqual(["Trisul", "Trang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "false");
-  await expect.poll(hallNames).toEqual(["Lower-level banquet hall"]);
+  await expect.poll(hallNames).toEqual(["Trang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "true");
-  await expect.poll(hallNames).toEqual(["Fourth-floor banquet hall", "Lower-level banquet hall"]);
+  await expect.poll(hallNames).toEqual(["Trisul", "Trang"]);
 });
 
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
@@ -144,10 +144,10 @@ test("staff can book a particular hall from the calendar, and Requests names the
     .click();
   const drawer = page.getByRole("dialog", { name: "New booking" });
   const events = drawer.getByRole("radiogroup", { name: "Events and dining" });
-  await expect(events.getByRole("radio", { name: /Lower-level banquet hall/ })).toBeVisible();
-  await events.locator("label", { hasText: "Fourth-floor banquet hall" }).click();
-  await expect(events.getByRole("radio", { name: /Fourth-floor banquet hall/ })).toBeChecked();
-  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Fourth-floor banquet hall");
+  await expect(events.getByRole("radio", { name: /Trang/ })).toBeVisible();
+  await events.locator("label", { hasText: "Trisul" }).click();
+  await expect(events.getByRole("radio", { name: /Trisul/ })).toBeChecked();
+  await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Trisul");
   await drawer.getByLabel("Guest name").fill(name);
   await drawer.getByLabel("Phone").fill("+91 98765 43210");
   await drawer.getByRole("button", { name: "Add booking" }).click();
@@ -158,5 +158,5 @@ test("staff can book a particular hall from the calendar, and Requests names the
     .getByRole("link", { name: /^Requests\b/ })
     .click();
   await page.getByRole("searchbox", { name: "Search name, phone, email or reference" }).fill(name);
-  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Fourth-floor banquet hall");
+  await expect(page.getByRole("row").filter({ hasText: name })).toContainText("Hall: Trisul");
 });

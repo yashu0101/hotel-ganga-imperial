@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { hotelDate, signIn, uniqueGuest } from "./helpers";
 
 const HALLS = [
-  { name: "Fourth-floor banquet hall", slug: "fourth-floor-hall", capacity: "Up to 300 guests" },
-  { name: "Lower-level banquet hall", slug: "lower-level-hall", capacity: "Up to 150 guests" },
+  { name: "Trisul", slug: "trisul", capacity: "Up to 300 guests" },
+  { name: "Trang", slug: "trang", capacity: "Up to 150 guests" },
 ];
 
 test("celebrations lists both halls with their capacity and links to their pages and the packages", async ({
@@ -33,9 +33,9 @@ test("celebrations lists both halls with their capacity and links to their pages
 });
 
 test("a hall page shows the hall's details and leaves out facts the hotel hasn't given", async ({ page }) => {
-  await page.goto("/celebrations/halls/fourth-floor-hall");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fourth-floor banquet hall");
-  await expect(page).toHaveTitle("Fourth-floor banquet hall, Sarnath | Hotel Ganga Imperial");
+  await page.goto("/celebrations/halls/trisul");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trisul");
+  await expect(page).toHaveTitle("Trisul, Sarnath | Hotel Ganga Imperial");
   const facts = page.getByRole("definition");
   await expect(page.getByRole("term").filter({ hasText: "Location" })).toBeVisible();
   await expect(facts.filter({ hasText: "Fourth floor" })).toBeVisible();
@@ -54,9 +54,9 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
   await expect(page.getByRole("heading", { name: /Seating/ })).toHaveCount(0);
   await expect(page.getByRole("term").filter({ hasText: "Area" })).toHaveCount(0);
   // Links on to the other hall and to the packages.
-  await expect(page.getByRole("link", { name: /Lower-level banquet hall/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /Trang/ })).toHaveAttribute(
     "href",
-    "/celebrations/halls/lower-level-hall",
+    "/celebrations/halls/trang",
   );
   await expect(page.getByRole("link", { name: /Compare banquet packages/ }).first()).toHaveAttribute(
     "href",
@@ -67,16 +67,16 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
 test("enquiring about a hall opens the request form with that hall chosen, and the receipt names it", async ({
   page,
 }) => {
-  await page.goto("/celebrations/halls/fourth-floor-hall");
+  await page.goto("/celebrations/halls/trisul");
   await page.getByRole("main").getByRole("link", { name: "Enquire about this hall" }).click();
-  await expect(page).toHaveURL(/\/book\?type=banquet&hall=fourth-floor-hall$/);
+  await expect(page).toHaveURL(/\/book\?type=banquet&hall=trisul$/);
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
-  await expect(group.getByRole("radio", { name: /Fourth-floor banquet hall/ })).toBeChecked();
+  await expect(group.getByRole("radio", { name: /Trisul/ })).toBeChecked();
   await expect(group.getByRole("radio", { name: /Gold Package/ })).toBeVisible();
   await expect(group.getByRole("radio", { name: /Not sure yet/ })).not.toBeChecked();
   const slip = page.getByRole("complementary", { name: "Your request" });
-  await expect(slip).toContainText("Fourth-floor banquet hall");
+  await expect(slip).toContainText("Trisul");
   await expect(slip).not.toContainText("Banquet hall - ");
 
   await page.locator("#arrival").fill(hotelDate(60));
@@ -85,7 +85,7 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
   await page.getByRole("button", { name: "Send reservation request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Request received, not yet confirmed" })).toBeVisible();
   const receipt = page.getByRole("main");
-  await expect(receipt).toContainText("Fourth-floor banquet hall");
+  await expect(receipt).toContainText("Trisul");
   await expect(receipt).not.toContainText("Banquet hall - ");
 });
 

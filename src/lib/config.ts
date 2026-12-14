@@ -145,20 +145,21 @@ export const TEAM_PHOTOS = [
 ] as const;
 
 /**
- * The halls shown until staff change them (Admin → Halls). They restate only what the site already says: two halls
- * (up to 300 and up to 150 guests), in-house catering, AV equipment and event coordination. Area, seating styles and
- * real photos are unknown, so those stay empty and the photo is flagged as representative.
+ * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Trang.
+ * Otherwise they restate only what the site already says: two halls (up to 300 and up to 150 guests), in-house
+ * catering, AV equipment and event coordination. Area, seating styles and real photos are unknown, so those stay
+ * empty and the photo is flagged as representative.
  */
 export const DEFAULT_HALLS: Hall[] = [
   {
     id: "hall-fourth-floor",
-    name: "Fourth-floor banquet hall",
-    slug: "fourth-floor-hall",
+    name: "Trisul",
+    slug: "trisul",
     location: "Fourth floor",
     capacity: "Up to 300 guests",
     area: "",
     description:
-      "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
     features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
@@ -170,12 +171,13 @@ export const DEFAULT_HALLS: Hall[] = [
   },
   {
     id: "hall-lower-level",
-    name: "Lower-level banquet hall",
-    slug: "lower-level-hall",
+    name: "Trang",
+    slug: "trang",
     location: "Lower level",
     capacity: "Up to 150 guests",
     area: "",
-    description: "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+    description:
+      "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
     features: ["In-house catering", "AV equipment", "Dedicated event coordination"],

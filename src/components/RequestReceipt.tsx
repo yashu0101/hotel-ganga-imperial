@@ -32,7 +32,7 @@ export function whenText(kind: RequestKind, checkin: string, checkout: string, w
 export interface ReceiptDetails {
   kind: RequestKind;
   name: string;
-  /** The choice as the guest saw it in the form, e.g. "Deluxe Room", "Fourth-floor banquet hall" or "Gold". */
+  /** The choice as the guest saw it in the form, e.g. "Deluxe Room", "Trisul" or "Gold". */
   preference: string;
   checkin: string;
   checkout: string;

@@ -323,12 +323,12 @@
   "halls": [
     {
       "id": "hall-fourth-floor",
-      "name": "Fourth-floor banquet hall",
-      "slug": "fourth-floor-hall",
+      "name": "Trisul",
+      "slug": "trisul",
       "location": "Fourth floor",
       "capacity": "Up to 300 guests",
       "area": "",
-      "description": "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      "description": "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
       "idealFor": [
         "Weddings",
         "Receptions",
@@ -349,12 +349,12 @@
     },
     {
       "id": "hall-lower-level",
-      "name": "Lower-level banquet hall",
-      "slug": "lower-level-hall",
+      "name": "Trang",
+      "slug": "trang",
       "location": "Lower level",
       "capacity": "Up to 150 guests",
       "area": "",
-      "description": "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+      "description": "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
       "idealFor": [
         "Weddings",
         "Receptions",

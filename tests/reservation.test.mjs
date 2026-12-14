@@ -1246,6 +1246,19 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   );
 });
 
+test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/db.json agrees", () => {
+  const config = load("src/lib/config.ts", {}, {});
+  const seeded = JSON.parse(fs.readFileSync("data/db.json", "utf8"));
+  for (const halls of [config.DEFAULT_HALLS, seeded.halls])
+    assert.deepEqual(
+      halls.map(h => [h.id, h.name, h.slug, h.capacity]),
+      [
+        ["hall-fourth-floor", "Trisul", "trisul", "Up to 300 guests"],
+        ["hall-lower-level", "Trang", "trang", "Up to 150 guests"],
+      ],
+    );
+});
+
 test("the restaurant is Triveni and Re-Treat is the bar (hotel, 14 December 2026)", () => {
   const config = load("src/lib/config.ts", {}, {});
   assert.equal(config.RESTAURANT_NAME, "Triveni");
