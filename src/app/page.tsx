@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Offers from "@/components/Offers";
+import PartnerStrip from "@/components/PartnerStrip";
 import Location from "@/components/Location";
 import Rooms from "@/components/Rooms";
 import Facilities from "@/components/Facilities";
@@ -68,6 +69,7 @@ export default async function Home() {
           hallCount={halls.length}
           times={{ checkIn: settings.checkIn, checkOut: settings.checkOut, restaurant: settings.restaurantHours }}
         />
+        <PartnerStrip />
         <Offers offers={offers} />
         <Location />
         <Rooms rooms={rooms} home />

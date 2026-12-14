@@ -84,6 +84,17 @@ test("the home page leads with where the hotel is, its rooms and prices, from ap
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
   // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
   await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + GST");
+  // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026). Plain text: no link.
+  const partner = page.getByRole("complementary", { name: "Our travel partner" });
+  await expect(partner).toContainText("Atlas Tour & Travels");
+  await expect(partner).toContainText("since 1983");
+  await expect(partner.getByRole("link")).toHaveCount(0);
+  const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+  const heroBottom = await page
+    .locator('section[aria-labelledby="hero-title"]')
+    .evaluate(el => el.getBoundingClientRect().bottom + window.scrollY);
+  expect(await partner.evaluate(top)).toBeGreaterThanOrEqual(heroBottom - 1);
+  expect(await partner.evaluate(top)).toBeLessThan(await page.locator("#location").evaluate(top));
   await expect(page.getByRole("heading", { name: "Four ways to stay" })).toBeVisible();
   await expect(page.getByRole("link", { name: "a UNESCO World Heritage Site" })).toHaveAttribute(
     "href",
