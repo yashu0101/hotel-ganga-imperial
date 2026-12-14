@@ -96,13 +96,18 @@ export default async function CelebrationsPage() {
             <SectionHeader>
               <h2 id="halls-heading">Our banquet halls</h2>
             </SectionHeader>
-            {/* Two halls side by side from 601px; an odd last hall spans the row instead of sitting alone. */}
-            <div className="grid gap-6 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
+            {/* Two halls side by side from 601px; an odd last hall spans the row instead of sitting alone. Motion: the
+                cards rise in turn; on hover or keyboard focus a card lifts and its border warms to brass, except the
+                indigo accent along its top (important, so it holds against .m-lift's border colour). */}
+            <div
+              className="grid gap-6 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2"
+              data-reveal-group="up"
+            >
               {halls.map(hall => {
                 const facts = hallFacts({ ...hall, area: "" });
                 return (
-                  <article key={hall.id} className="grid" aria-labelledby={"hall-" + hall.slug}>
-                    <Card className="gap-4 border-t-2 border-t-brand p-6 md:p-8">
+                  <article key={hall.id} className="group grid" aria-labelledby={"hall-" + hall.slug}>
+                    <Card className="m-lift gap-4 border-t-2 border-t-brand! p-6 md:p-8">
                       <h3 id={"hall-" + hall.slug} className="text-xl">
                         {hall.name}
                       </h3>
@@ -146,7 +151,8 @@ export default async function CelebrationsPage() {
               <h2 id="packages-heading">Banquet packages</h2>
               <p>Start from a package that suits your guest count, then talk the details through.</p>
             </SectionHeader>
-            <ul className="mb-4 list-none divide-y border-y">
+            {/* Motion: the ledger's rows drift in from the left one after another; the note and link follow. */}
+            <ul className="mb-4 list-none divide-y border-y" data-reveal-group="left">
               {packages.map(p => (
                 <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-4">
                   <span className="grid">
@@ -160,10 +166,10 @@ export default async function CelebrationsPage() {
                 </li>
               ))}
             </ul>
-            <p className="mb-4 text-sm text-muted-foreground">
+            <p className="mb-4 text-sm text-muted-foreground" data-reveal="fade">
               Indicative prices, before GST. The hotel confirms them when it replies.
             </p>
-            <Button asChild variant="link">
+            <Button asChild variant="link" data-reveal="fade">
               <Link href="/celebrations/packages">Compare all packages</Link>
             </Button>
           </Container>
@@ -176,11 +182,13 @@ export default async function CelebrationsPage() {
             <h2 id="steps-heading">How a celebration request works</h2>
           </SectionHeader>
           {/* A real sequence, so it is numbered. Each step is a three-row subgrid (number, title, text), so the
-              texts start level even when one title wraps. */}
-          <ol className="grid list-none gap-8 [counter-reset:step] md:grid-cols-3">
-            {STEPS.map(step => (
+              texts start level even when one title wraps. Motion: the steps rise in order, spaced wider than a
+              grid's stagger so the sequence reads 1, 2, 3. */}
+          <ol className="grid list-none gap-8 [counter-reset:step] md:grid-cols-3" data-reveal-group="up">
+            {STEPS.map((step, i) => (
               <li
                 key={step.title}
+                data-reveal-delay={i * 140}
                 className="row-span-3 grid grid-rows-subgrid gap-y-0 border-t-2 border-t-brand pt-4 [counter-increment:step] before:mb-3 before:font-heading before:text-3xl before:leading-none before:text-brand before:content-[counter(step)]"
               >
                 <h3 className="mb-2">{step.title}</h3>

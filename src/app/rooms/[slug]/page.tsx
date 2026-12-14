@@ -84,11 +84,12 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
         ]}
       />
       <IntroFrame>
-        <PageCrumbs title={room.name} crumbs={[{ name: "Rooms", href: "/rooms" }]} />
+        <PageCrumbs title={room.name} crumbs={[{ name: "Rooms", href: "/rooms" }]} className="m-enter-fade" />
 
         <div className="grid items-start gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
-          {/* `room-detail-photo` is a test hook. */}
-          <figure className="room-detail-photo relative m-0">
+          {/* `room-detail-photo` is a test hook. Motion: the photo (and its caption) unveils from the bottom edge as
+              the page opens, then drifts gently against the scroll. */}
+          <figure className="room-detail-photo relative m-0 m-enter-unveil">
             {/* The label sits on the photo itself, so it never covers the caption when that moves below on phones. */}
             <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-band">
               <Image
@@ -99,7 +100,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                 sizes="(max-width:900px) 100vw, 58vw"
                 preload
                 loading="eager"
-                className="size-full object-cover"
+                className="m-parallax size-full object-cover"
               />
               {label && (
                 <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
@@ -120,11 +121,12 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             )}
           </figure>
 
+          {/* The summary rises in reading order beside the photo: name, description, facts, rate, actions, note. */}
           <div className="grid content-start gap-4">
-            <h1 className={pageTitleClass}>{room.name}</h1>
-            <p className="m-0 text-base text-muted-foreground">{room.text}</p>
+            <h1 className={`${pageTitleClass} m-enter [--enter-i:1]`}>{room.name}</h1>
+            <p className="m-enter m-0 text-base text-muted-foreground [--enter-i:2]">{room.text}</p>
             {chips.length > 0 && (
-              <ul className="flex list-none flex-wrap gap-2" aria-label="Room facts">
+              <ul className="m-enter flex list-none flex-wrap gap-2 [--enter-i:3]" aria-label="Room facts">
                 {chips.map(chip => (
                   <Badge asChild variant="fact" key={chip}>
                     <li>{chip}</li>
@@ -132,9 +134,9 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                 ))}
               </ul>
             )}
-            <RoomRate room={room} className="border-t pt-4 text-xl" />
+            <RoomRate room={room} className="m-enter border-t pt-4 text-xl [--enter-i:4]" />
             {/* One group: the request button on its own line, then Call and WhatsApp; all full width on phones. */}
-            <div className="flex flex-col items-start gap-3 max-sm:items-stretch">
+            <div className="m-enter flex flex-col items-start gap-3 [--enter-i:5] max-sm:items-stretch">
               <Button asChild>
                 <Link href={reserve.href} data-reserve-cta>
                   Request this room
@@ -142,7 +144,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
               </Button>
               <ContactActions message={`Hello, I'd like to ask about the ${room.name}.`} />
             </div>
-            <p className="m-0 text-sm text-muted-foreground">
+            <p className="m-enter-fade m-0 text-sm text-muted-foreground [--enter-i:6]">
               {REQUEST_COPY.notHeld}
               {reply && " " + reply + "."}
             </p>
@@ -153,18 +155,19 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
       <Container className="flex flex-col gap-16 pt-12 pb-section max-md:gap-12">
         {included.length > 0 && (
           // Reading-width sections stop at 896px (they were 880px); "Other rooms" uses the full page width.
+          // Motion: the heading rises, then each inclusion in reading order; the note fades in after them.
           <section className="max-w-4xl" id="included" aria-labelledby="included-heading">
-            <h2 id="included-heading" className={sectionHeading}>
+            <h2 id="included-heading" className={sectionHeading} data-reveal="up">
               In the room
             </h2>
-            <ul className="list-none gap-x-6 sm:columns-2">
+            <ul className="list-none gap-x-6 sm:columns-2" data-reveal-group="up">
               {included.map((item, i) => (
                 <li key={i + "-" + item} className={bulletItem}>
                   {item}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 mb-0 text-sm text-muted-foreground">
+            <p className="mt-4 mb-0 text-sm text-muted-foreground" data-reveal="fade">
               Your quote confirms what&apos;s included for your dates and rate.
             </p>
           </section>
@@ -172,10 +175,10 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
 
         {facts.length > 0 && (
           <section className="max-w-4xl" aria-labelledby="facts-heading">
-            <h2 id="facts-heading" className={sectionHeading}>
+            <h2 id="facts-heading" className={sectionHeading} data-reveal="up">
               Room facts
             </h2>
-            <dl className="border-t">
+            <dl className="border-t" data-reveal-group="up">
               {facts.map(([factLabel, value]) => (
                 <div key={factLabel} className={factRow}>
                   <dt className="font-bold text-muted-foreground">{factLabel}</dt>
@@ -186,7 +189,8 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
           </section>
         )}
 
-        <section className="max-w-4xl" aria-labelledby="hotel-heading">
+        {/* Heading, then its paragraph, drift up in turn, as a section header does. */}
+        <section className="max-w-4xl" aria-labelledby="hotel-heading" data-reveal="head">
           <h2 id="hotel-heading" className={sectionHeading}>
             Around the hotel
           </h2>
@@ -198,10 +202,10 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
 
         {policies.length > 0 && (
           <section className="max-w-4xl" aria-labelledby="policies-heading">
-            <h2 id="policies-heading" className={sectionHeading}>
+            <h2 id="policies-heading" className={sectionHeading} data-reveal="up">
               Good to know
             </h2>
-            <dl className="border-t">
+            <dl className="border-t" data-reveal-group="up">
               {policies.map(([policy, value]) => (
                 <div key={policy} className={factRow}>
                   <dt className="font-bold text-muted-foreground">{policy}</dt>
@@ -209,7 +213,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                 </div>
               ))}
             </dl>
-            <Button asChild variant="link" className="mt-4">
+            <Button asChild variant="link" className="mt-4" data-reveal="up">
               <Link href="/guest-information">All policies and FAQs</Link>
             </Button>
           </section>
@@ -217,11 +221,12 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
 
         {others.length > 0 && (
           <section aria-labelledby="others-heading">
-            <h2 id="others-heading" className={sectionHeading}>
+            <h2 id="others-heading" className={sectionHeading} data-reveal="up">
               Other rooms
             </h2>
-            {/* Three across from 601px, so no card is left alone on a row. */}
-            <div className="grid gap-6 sm:grid-cols-3">
+            {/* Three across from 601px, so no card is left alone on a row. Each card rises in turn (RoomCard has its
+                own hover, and no reveal of its own). */}
+            <div className="grid gap-6 sm:grid-cols-3" data-reveal-group="up">
               {others.map(r => (
                 <RoomCard key={r.slug} room={r} compact />
               ))}

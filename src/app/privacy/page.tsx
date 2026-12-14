@@ -27,9 +27,13 @@ export default async function Privacy() {
   return (
     <InteriorShell>
       <PageIntro title="Privacy notice">{lastUpdated && <p>Last updated {lastUpdated}.</p>}</PageIntro>
-      {/* Long-form text: one reading column aligned with the page, 48px below the intro like a section after it. */}
+      {/* Long-form text: one reading column aligned with the page, 48px below the intro like a section after it.
+          Kept calm: below the fold each heading and paragraph only fades in as it comes into view (motion.css). */}
       <Container className="pt-12 pb-section">
-        <div className="max-w-measure [&>*:last-child]:mb-0 [&>h2]:mt-12 [&>h2]:mb-3 [&>h2]:text-xl [&>p]:mb-4 [&>ul]:mb-4 [&>ul]:list-disc [&>ul]:pl-6">
+        <div
+          className="max-w-measure [&>*:last-child]:mb-0 [&>h2]:mt-12 [&>h2]:mb-3 [&>h2]:text-xl [&>p]:mb-4 [&>ul]:mb-4 [&>ul]:list-disc [&>ul]:pl-6"
+          data-reveal-group="fade"
+        >
           <p>
             This notice explains how {business} handles the personal details you share through this website. It applies
             to reservation, celebration and dining requests and to request tracking.

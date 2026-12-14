@@ -19,7 +19,8 @@ export default function FaqTeaser() {
             <Link href="/guest-information">policies and FAQs</Link> page.
           </p>
         </SectionHeader>
-        <DisclosureList>
+        {/* The questions drift up one by one (each row is revealed, so don't wrap this list in another reveal). */}
+        <DisclosureList data-reveal-group="up">
           {FIRST.map(f => (
             <Disclosure key={f.question} summary={f.question}>
               <p>{f.answer}</p>

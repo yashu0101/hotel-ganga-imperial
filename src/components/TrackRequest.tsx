@@ -87,9 +87,11 @@ export default function TrackRequest() {
   const dates = (r: Result) =>
     displayDate(r.checkin) + (r.checkout && r.checkout > r.checkin ? " to " + displayDate(r.checkout) : "");
 
+  // Motion (motion.css): the form fades in under the page intro as the page opens (a fade only: the email field may
+  // already have focus); the result rises in after each lookup and its status follows a beat later.
   return (
     <div className="grid max-w-2xl gap-6">
-      <form className="grid gap-6" onSubmit={submit}>
+      <form className="m-enter-fade grid gap-6 [--enter-i:3]" onSubmit={submit}>
         <div className="grid min-w-0 gap-2">
           <Label htmlFor="reference">Request reference</Label>
           <Input
@@ -128,11 +130,13 @@ export default function TrackRequest() {
         </Button>
       </form>
       {result && (
-        <Card className="track-result gap-3 border-l-4 border-l-brand p-6" role="status">
+        <Card className="track-result m-enter gap-3 border-l-4 border-l-brand p-6" role="status">
           <h2 className="text-xl">
             Request <span className="num">{result.reference}</span>
           </h2>
-          <p className="m-0 text-base font-semibold">{statusText(result.status, result.kind)}</p>
+          <p className="m-enter-fade m-0 text-base font-semibold [--enter-delay:250ms]">
+            {statusText(result.status, result.kind)}
+          </p>
           <SummaryList
             rows={[
               {

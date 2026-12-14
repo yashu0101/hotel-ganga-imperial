@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import ContactActions from "@/components/ContactActions";
 import SummaryList from "@/components/SummaryList";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,8 @@ export default function RequestReceipt({
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState("");
+  // Once the reference is on the clipboard, the copy button's icon becomes a check (drawn in, .m-tick).
+  const [copyDone, setCopyDone] = useState(false);
   useEffect(() => heading.current?.focus(), []);
   const ref = guestReference(reference);
   const reply = replyPromise(responseTime);
@@ -82,23 +85,25 @@ export default function RequestReceipt({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  // The receipt replaces the form in reading order (motion.css .m-enter: each block rises in turn as it mounts), and
+  // the reference arrives last, rising out of its own line (.m-ref).
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div className="grid gap-3" role="status">
         {/* Focused on arrival so screen readers start here; the focus is programmatic, so no ring. */}
-        <h1 tabIndex={-1} ref={heading} className="mb-3 text-4xl focus:outline-none">
+        <h1 tabIndex={-1} ref={heading} className="m-enter mb-3 text-4xl focus:outline-none">
           {REQUEST_COPY.receivedHeading}
         </h1>
-        <p className="receipt-ref m-0 text-base">
-          Your reference <strong className="num mt-1 block text-2xl tracking-[0.08em] text-brand">{ref}</strong>
+        <p className="receipt-ref m-enter m-0 text-base [--enter-i:1]">
+          Your reference <strong className="num m-ref mt-1 block text-2xl tracking-[0.08em] text-brand">{ref}</strong>
         </p>
-        <p className="m-0 max-w-measure text-base">
+        <p className="m-enter m-0 max-w-measure text-base [--enter-i:2]">
           {REQUEST_COPY.receivedNote} The hotel will contact you about availability and the rate.
           {reply && " " + reply + "."}
         </p>
       </div>
-      <SummaryList rows={rows.map(([label, value]) => ({ label, value }))} />
-      <div className="grid gap-3 sm:flex sm:flex-wrap print:hidden">
+      <SummaryList className="m-enter [--enter-i:3]" rows={rows.map(([label, value]) => ({ label, value }))} />
+      <div className="m-enter grid gap-3 [--enter-i:4] sm:flex sm:flex-wrap print:hidden">
         <Button type="button" variant="outline" onClick={download}>
           <Icon name="download" />
           Save request summary
@@ -110,12 +115,13 @@ export default function RequestReceipt({
             try {
               await navigator.clipboard.writeText(ref);
               setCopied("Reference " + ref + " copied.");
+              setCopyDone(true);
             } catch {
               setCopied("Copy this reference: " + ref);
             }
           }}
         >
-          <Icon name="copy" />
+          {copyDone ? <Check aria-hidden="true" className="m-tick" strokeWidth={2.5} /> : <Icon name="copy" />}
           Copy reference
         </Button>
         <Button type="button" variant="outline" onClick={() => window.print()}>
@@ -123,11 +129,18 @@ export default function RequestReceipt({
           Print summary
         </Button>
       </div>
-      {/* Takes no room (and no gap) until there is something to say. */}
+      {/* Takes no room (and no gap) until there is something to say. The live region stays; its message fades in. */}
       <p className="m-0 text-sm text-muted-foreground empty:hidden" aria-live="polite">
-        {copied}
+        {copied && (
+          <span
+            key={copied}
+            className="block fade-in slide-in-from-top-1 animation-duration-300 ease-out motion-safe:animate-in"
+          >
+            {copied}
+          </span>
+        )}
       </p>
-      <Card className="gap-4 border-0 bg-band p-6 print:hidden">
+      <Card className="m-enter gap-4 border-0 bg-band p-6 [--enter-i:5] print:hidden">
         <h2 className="text-xl">While you wait</h2>
         {details.hasEmail ? (
           <>

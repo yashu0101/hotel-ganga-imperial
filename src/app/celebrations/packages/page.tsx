@@ -47,11 +47,17 @@ export default async function PackagesPage() {
         <Container>
           {packages.length > 0 ? (
             // Each card is a six-row subgrid (name, guests, price, description, inclusions, button), so a row of
-            // cards lines up its prices, "Included" lists and buttons whatever their lengths.
-            <div className={cn("grid gap-6", packageColumns(packages.length))}>
+            // cards lines up its prices, "Included" lists and buttons whatever their lengths. Motion: the cards rise
+            // in turn; on hover or keyboard focus a card lifts and its border warms to brass, except the brass accent
+            // along its top, which keeps its full colour (important, so it holds against .m-lift's border colour).
+            <div className={cn("grid gap-6", packageColumns(packages.length))} data-reveal-group="up">
               {packages.map(p => (
-                <article key={p.id} className="row-span-6 grid grid-rows-subgrid" aria-labelledby={"package-" + p.id}>
-                  <Card className="row-span-6 grid grid-rows-subgrid gap-3 border-t-2 border-t-brass p-6 md:p-8">
+                <article
+                  key={p.id}
+                  className="group row-span-6 grid grid-rows-subgrid"
+                  aria-labelledby={"package-" + p.id}
+                >
+                  <Card className="m-lift row-span-6 grid grid-rows-subgrid gap-3 border-t-2 border-t-brass! p-6 md:p-8">
                     <h2 id={"package-" + p.id} className="row-start-1 text-xl">
                       {p.name}
                     </h2>
@@ -103,16 +109,17 @@ export default async function PackagesPage() {
               No packages are listed right now. Send your date and guest count and the hotel will reply with options.
             </p>
           )}
-          <p className="mt-6 mb-0 text-sm text-muted-foreground">
+          <p className="mt-6 mb-0 text-sm text-muted-foreground" data-reveal="fade">
             Prices and inclusions are confirmed by the hotel when it replies.
           </p>
         </Container>
       </Section>
 
-      {/* In the dark theme the page is the night colour too, so the panel gets a top edge to stand apart. */}
+      {/* In the dark theme the page is the night colour too, so the panel gets a top edge to stand apart. Motion: the
+          text drifts in from the left and the button from the right, meeting in the middle of the panel. */}
       <Section night aria-labelledby="unsure-heading" className="theme-dark:border-t theme-dark:border-night-line">
         <Container className="flex flex-wrap items-center justify-between gap-6">
-          <div>
+          <div data-reveal="left">
             <h2 id="unsure-heading" className="text-2xl">
               Not sure which package?
             </h2>
@@ -120,7 +127,7 @@ export default async function PackagesPage() {
               Send your date and guest count without choosing one, and talk the options through with the hotel.
             </p>
           </div>
-          <Button asChild>
+          <Button asChild data-reveal="right" data-reveal-delay="120">
             <Link href="/book?type=banquet" data-reserve-cta>
               Plan your celebration
             </Link>

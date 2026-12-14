@@ -5,6 +5,7 @@ import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { CONTACT_ICON } from "@/components/ContactActions";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Separator } from "@/components/ui/separator";
@@ -27,8 +28,14 @@ const HELP = [
 
 /** A column heading: small brass label in the body font. */
 const HEADING = "mb-4 font-sans text-xs leading-tight font-bold tracking-[0.08em] text-brass";
-/** A link in a column: 36px rows on desktop, 44px tap targets on touch screens. */
-const LINK = "min-h-9 text-foreground no-underline hover:underline max-md:min-h-11";
+/**
+ * A link in a column: 36px rows on desktop, 44px tap targets on touch screens. On hover and keyboard focus it turns
+ * brass and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
+ */
+const LINK =
+  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-brass focus-visible:text-brass max-md:min-h-11";
+/** The words of a footer link: their underline sweeps in (only as wide as the words, so never past them). */
+const SWEEP = "m-sweep justify-self-start";
 /** A link list: 4px apart on desktop; on touch screens the 44px rows already space them. */
 const LIST = "grid list-none gap-1 max-md:gap-0";
 /**
@@ -80,9 +87,14 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
         invite ? "pt-section theme-dark:border-t theme-dark:border-night-line" : "border-t border-night-line",
       )}
     >
+      {/* Below the fold: the invite's heading, text and button drift up in turn, the rule under it draws across,
+          then the columns, the wordmark rising out of the river and the small print follow as they come into view. */}
       {invite && (
         <>
-          <Container className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]">
+          <Container
+            data-reveal-group="up"
+            className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]"
+          >
             <h2 className="text-3xl md:col-span-2">A stay to look forward to.</h2>
             <p className="m-0 text-base text-muted-foreground">
               Share your dates or celebration plans and the hotel replies with availability and a price.{" "}
@@ -94,18 +106,18 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
               </Link>
             </Button>
           </Container>
-          <Separator className="bg-night-line" />
+          <Separator data-reveal="draw" className="bg-night-line" />
         </>
       )}
 
-      <Container className="grid gap-6 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+      <Container data-reveal-group="up" className="grid gap-6 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
         <nav aria-label="Stay with us">
           <h3 className={HEADING}>Stay</h3>
           <ul className={LIST}>
             {STAY.map(link => (
               <li key={link.href}>
                 <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
-                  {link.label}
+                  <span className={SWEEP}>{link.label}</span>
                 </Link>
               </li>
             ))}
@@ -117,7 +129,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             {HELP.map(link => (
               <li key={link.href}>
                 <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
-                  {link.label}
+                  <span className={SWEEP}>{link.label}</span>
                 </Link>
               </li>
             ))}
@@ -130,9 +142,9 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             {phones.map(phone => (
               <li key={phone}>
                 <a className={REACH_LINK} href={telHref(phone)}>
-                  <Icon name="phone" />
+                  <Icon name="phone" className={CONTACT_ICON} />
                   {/* The number never breaks inside; the note goes on its own line under it. */}
-                  <span className="num whitespace-nowrap">{phone}</span>
+                  <span className={cn("num whitespace-nowrap", SWEEP)}>{phone}</span>
                   {whatsapp && sameNumber(phone, c.whatsapp) && (
                     <span className="col-start-2 text-xs text-muted-foreground"> calls and WhatsApp</span>
                   )}
@@ -142,8 +154,8 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             {whatsapp && (
               <li>
                 <a className={REACH_LINK} href={whatsapp} target="_blank" rel="noreferrer">
-                  <Icon name="chat" />
-                  <span>
+                  <Icon name="chat" className={CONTACT_ICON} />
+                  <span className={SWEEP}>
                     Chat on WhatsApp
                     <NewTabNote />
                   </span>
@@ -153,16 +165,16 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             {c.email && (
               <li>
                 <a className={REACH_LINK} href={"mailto:" + c.email}>
-                  <Icon name="mail" />
-                  <span className="wrap-anywhere">{c.email}</span>
+                  <Icon name="mail" className={CONTACT_ICON} />
+                  <span className={cn("wrap-anywhere", SWEEP)}>{c.email}</span>
                 </a>
               </li>
             )}
             {c.mapEmbedUrl && (
               <li>
                 <a className={REACH_LINK} href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                  <Icon name="pin" />
-                  <span>
+                  <Icon name="pin" className={CONTACT_ICON} />
+                  <span className={SWEEP}>
                     Get directions
                     <NewTabNote />
                   </span>
@@ -188,21 +200,28 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
 
       {/* The name and its reflection on the river: the site's one decorative flourish. The gradient letters, the
           mirrored reflection and the hover ripple are custom CSS (site.css: .footer-mark span, .footer-reflection,
-          .footer-river:hover). */}
+          .footer-river:hover). As it comes into view the name rises out of the water (unveiled from its foot) and
+          its reflection fades in with it. The reflection's fade is on a plain box round it: the reflection keeps its
+          own transform (the mirroring) and its 30% opacity, and its negative margins still collapse through the box. */}
       <div className="footer-river overflow-hidden border-t border-night-line pt-8 select-none" aria-hidden="true">
         <Container>
-          <p className={cn(MARK, "m-0")}>
+          <p data-reveal="unveil" className={cn(MARK, "m-0")}>
             <Letters />
           </p>
-          {/* No margin class here: .footer-reflection sets the negative margins that tuck the reflection under. */}
-          <p className={cn(MARK, "footer-reflection")}>
-            <Letters />
-          </p>
+          <div data-reveal="fade" data-reveal-delay="250">
+            {/* No margin class here: .footer-reflection sets the negative margins that tuck the reflection under. */}
+            <p className={cn(MARK, "footer-reflection")}>
+              <Letters />
+            </p>
+          </div>
         </Container>
       </div>
 
       {/* The bottom padding clears the phone bar (--bar-h is 0 where there is no bar). */}
-      <Container className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-6 pb-[calc(2rem+var(--bar-h))] text-xs text-muted-foreground [&>p]:m-0">
+      <Container
+        data-reveal="fade"
+        className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-6 pb-[calc(2rem+var(--bar-h))] text-xs text-muted-foreground [&>p]:m-0"
+      >
         <p>
           © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
         </p>

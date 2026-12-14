@@ -2,9 +2,10 @@
   Stylesheet entry point (imported once, by the root layout and global-error).
 
   Tailwind CSS v4 + shadcn/ui on top of the "Ganga Dusk" design system:
-    - Layer order: theme < base < legacy < components < utilities. The hand-written stylesheets
+    - Layer order: theme < base < legacy < components < utilities < motion. The hand-written stylesheets
       (globals/site/pages/book.css, and admin.css via admin/admin-layer.css) live in `legacy`, so a
-      Tailwind class always wins over them, and they still win over Tailwind's base layer.
+      Tailwind class always wins over them, and they still win over Tailwind's base layer. motion.css
+      (reveals, entrances, hover) sits on top so a component's transition or opacity class never cancels it.
     - No preflight: the legacy base styles already reset what the site needs. shadcn primitives
       (anything with data-slot) get the few resets they rely on below.
     - Colours, type, spacing, radius, shadows and breakpoints come from the tokens in globals.css,
@@ -13,7 +14,7 @@
     - Breakpoints are the system's own (min-width): xs 361 · sm 601 · md 901 · lg 1101.
       `max-md:` = ≤900 (one column, header folds), `max-sm:` = ≤600, `max-xs:` = ≤360.
 */
-@layer theme, base, legacy, components, utilities;
+@layer theme, base, legacy, components, utilities, motion;
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -23,6 +24,7 @@
 @import "./site.css" layer(legacy);
 @import "./pages.css" layer(legacy);
 @import "./book.css" layer(legacy);
+@import "./motion.css" layer(motion);
 
 /* Night panels are dark in both themes, so `dark:` applies inside them too. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .night, .night *));

@@ -24,9 +24,10 @@ export const metadata = {
 // The team is edited under Admin → Team: static, refreshed every 5 minutes and right after a change.
 export const revalidate = 300;
 
-// One contact line: the link, then what it is for (beside it from 601px, under it on phones).
+// One contact line: the link, then what it is for (beside it from 601px, under it on phones). On hover or keyboard
+// focus a brass hairline draws along its rule (.m-rule).
 const lineClass =
-  "flex flex-col items-start gap-0 border-b py-2 max-sm:pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4";
+  "relative m-rule flex flex-col items-start gap-0 border-b py-2 max-sm:pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4";
 const lineLinkClass = "inline-flex min-h-11 items-center gap-2 text-base font-semibold";
 const lineNoteClass = "text-xs text-muted-foreground sm:text-right";
 
@@ -42,13 +43,17 @@ export default async function Contact() {
         <p>Call, message or email the front desk, or send a request with your dates and the hotel will reply.</p>
       </PageIntro>
 
+      {/* Motion (motion.css): the cards lift on hover; below the fold their contents rise in as they come into view
+          (the distances are Location's own). */}
       <Section aria-label="Contact details and directions">
         <Container className="grid items-stretch gap-6 sm:gap-8 md:grid-cols-2">
-          <Card className="gap-6 p-6 sm:p-8">
-            <h2 className="text-xl">Reach the hotel</h2>
+          <Card className="m-lift gap-6 p-6 sm:p-8">
+            <h2 className="text-xl" data-reveal="up">
+              Reach the hotel
+            </h2>
             {phones.length > 0 && (
               // `contact-lines` is a hook for the e2e tests.
-              <ul className="contact-lines list-none border-t">
+              <ul className="contact-lines list-none border-t" data-reveal-group="up">
                 {phones.map(phone => (
                   <li key={phone} className={lineClass}>
                     <a className={lineLinkClass} href={telHref(phone)}>
@@ -73,7 +78,10 @@ export default async function Contact() {
               </ul>
             )}
             {/* At the foot of the card, level with the end of "Find the hotel" beside it. */}
-            <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:flex-col max-sm:items-stretch">
+            <div
+              className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:flex-col max-sm:items-stretch"
+              data-reveal="up"
+            >
               <Button asChild className="max-sm:w-full">
                 <Link href={ROOM_REQUEST.href} data-reserve-cta>
                   {ROOM_REQUEST.label}
@@ -91,12 +99,18 @@ export default async function Contact() {
             </div>
           </Card>
 
-          <Card className="gap-6 p-6 sm:p-8">
-            <h2 className="text-xl">Find the hotel</h2>
+          <Card className="m-lift gap-6 p-6 sm:p-8">
+            <h2 className="text-xl" data-reveal="up">
+              Find the hotel
+            </h2>
             {/* 40ch: the address wraps like a written address, as it does on the home page. */}
-            {c.address && <address className="max-w-[40ch] text-muted-foreground">{c.address}</address>}
+            {c.address && (
+              <address className="max-w-[40ch] text-muted-foreground" data-reveal="up">
+                {c.address}
+              </address>
+            )}
             {c.mapEmbedUrl && (
-              <Button asChild variant="outline" className="self-stretch sm:self-start">
+              <Button asChild variant="outline" className="self-stretch sm:self-start" data-reveal="up">
                 <a href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
                   <Icon name="pin" />
                   Get directions

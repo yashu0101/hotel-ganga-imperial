@@ -73,11 +73,30 @@ const FIELD_HELP = "text-xs text-muted-foreground";
 /** "optional" after a label, a word space away (its Label has gap-1). */
 const OPTIONAL = "font-normal text-muted-foreground";
 const FIELDSET = "m-0 grid min-w-0 gap-6 border-0 p-0";
+/* Motion (src/app/motion.css): the form answers what the guest does and shows what changed. Nothing delays typing,
+   focus or sending, and no field moves while the guest uses it: fields only fade, and only messages and summary
+   values travel (4px). All of it is tw-animate-css under motion-safe, or motion.css, so reduced motion shows it at once. */
+/** Something that appears after the guest acts (a field's error, the estimate): fades in and drops 4px into place. */
+const APPEAR = "fade-in slide-in-from-top-1 animation-duration-300 ease-out motion-safe:animate-in";
+/** A summary value that just changed: its element is keyed by the value, so it fades and rises 4px on every change.
+ * Needs a block-level box (a grid item or `block`) to move; inline it only fades. */
+const CHANGED = "fade-in slide-in-from-bottom-1 animation-duration-500 ease-out motion-safe:animate-in";
+/** Choices that arrive or change in place (the room, hall and package cards; the title when the request type
+ * changes): a fade only, so nothing under the pointer moves. */
+const FADE_IN = "fade-in animation-duration-500 ease-out motion-safe:animate-in";
+/** Choice cards and the request-type toggles: the chosen state eases in, and hover deepens the border and adds a soft
+ * shadow (no lift: a control never moves under the pointer). */
+const CHOICE_EASE =
+  "transition-[border-color,background-color,box-shadow,outline-color] duration-300 ease-out hover:shadow-sm";
 /* Every chosen card and toggle looks the same: the selected tint, the brand border doubled by an inset ring (so
    nothing moves when it is chosen) and a check in the corner (CheckMark). */
-/** Room, hall and package cards: the whole card is the radio button (see CHOICE_RADIO). */
-const CHOICE_CARD =
-  "group/choice relative flex min-h-18 cursor-pointer items-center gap-3 rounded-sm border bg-card py-3 pr-10 pl-3 hover:border-input has-checked:border-brand has-checked:bg-accent has-checked:inset-ring-1 has-checked:inset-ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand";
+/** Room, hall and package cards: the whole card is the radio button (see CHOICE_RADIO). `group` lets a thumbnail
+ * zoom (.m-zoom) on hover and keyboard focus. */
+const CHOICE_CARD = cn(
+  "group group/choice relative flex min-h-18 cursor-pointer items-center gap-3 rounded-sm border bg-card py-3 pr-10 pl-3 outline-transparent hover:border-input has-checked:border-brand has-checked:bg-accent has-checked:inset-ring-1 has-checked:inset-ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
+  CHOICE_EASE,
+  FADE_IN,
+);
 /** The radio covers its card, invisibly: a click anywhere lands on it, and it stays in the form and the accessibility
  * tree. The card shows the choice. */
 const CHOICE_RADIO = "absolute inset-0 m-0 size-full cursor-pointer opacity-0";
@@ -219,7 +238,7 @@ function Stepper({
 /** A field's problem, under it: the error colour and an alert icon, so it never relies on colour alone. */
 function FieldError({ id, alert = false, children }: { id: string; alert?: boolean; children: React.ReactNode }) {
   return (
-    <small id={id} role={alert ? "alert" : undefined} className="flex gap-2 text-xs font-bold text-error">
+    <small id={id} role={alert ? "alert" : undefined} className={cn("flex gap-2 text-xs font-bold text-error", APPEAR)}>
       <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={2.5} />
       {children}
     </small>
@@ -241,14 +260,15 @@ function Legend({ step, children }: { step: number; children: React.ReactNode })
   );
 }
 
-/** The chosen card's check, top right: shown when its card's radio is checked, or its toggle button is pressed. */
+/** The chosen card's check, top right: shown when its card's radio is checked, or its toggle button is pressed.
+ * Each time it is shown the badge settles in from half size and the tick is drawn (.m-tick). */
 function CheckMark() {
   return (
     <span
       aria-hidden="true"
-      className="absolute top-3 right-3 hidden size-5 place-items-center rounded-full bg-brand text-card group-has-checked/choice:grid group-aria-pressed/kind:grid"
+      className="absolute top-3 right-3 hidden size-5 place-items-center rounded-full bg-brand text-card zoom-in-50 fade-in animation-duration-300 ease-out group-has-checked/choice:grid group-aria-pressed/kind:grid motion-safe:animate-in"
     >
-      <Check className="size-3.5" strokeWidth={3} />
+      <Check className="m-tick size-3.5" strokeWidth={3} />
     </span>
   );
 }
@@ -498,15 +518,20 @@ export default function BookingRequest({
         // Form and summary side by side from 901px (the summary column 320–400px wide); one column below, where the
         // summary bar at the foot of the screen takes over the send button, so the page ends at the bar.
         <main className="mx-auto grid w-full max-w-page grid-cols-1 gap-12 px-gutter pt-12 pb-section max-md:pt-8 max-md:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:gap-16">
+          {/* The page opens in reading order (motion.css .m-enter, CSS only, so it plays on first paint): the title,
+              the lede and the three request types rise in; the form itself only fades, so no field moves. */}
           <section className="min-w-0" aria-labelledby="book-title">
-            <h1 id="book-title" className="mb-3 text-4xl">
-              {type === "banquet"
-                ? "Plan your celebration"
-                : type === "dining"
-                  ? "Plan a meal with us"
-                  : "Plan your stay"}
+            <h1 id="book-title" className="m-enter mb-3 text-4xl">
+              {/* Keyed by the request type, so a new title fades in when the guest switches. */}
+              <span key={type} className={FADE_IN}>
+                {type === "banquet"
+                  ? "Plan your celebration"
+                  : type === "dining"
+                    ? "Plan a meal with us"
+                    : "Plan your stay"}
+              </span>
             </h1>
-            <p className="mb-6 max-w-measure text-base text-muted-foreground">
+            <p className="m-enter mb-6 max-w-measure text-base text-muted-foreground [--enter-i:1]">
               Tell us what you have in mind. The hotel replies with availability and the price. {REQUEST_COPY.noPayment}
             </p>
             <div
@@ -514,13 +539,17 @@ export default function BookingRequest({
               role="group"
               aria-label="What would you like to plan?"
             >
-              {KINDS.map(k => (
+              {KINDS.map((k, i) => (
                 <button
                   key={k.value}
                   type="button"
                   aria-pressed={type === k.value}
                   onClick={() => switchType(k.value)}
-                  className="group/kind relative grid min-h-22 cursor-pointer content-start gap-1 rounded-sm border bg-card p-4 text-left text-foreground hover:border-input aria-pressed:border-brand aria-pressed:bg-accent aria-pressed:inset-ring-1 aria-pressed:inset-ring-brand max-sm:min-h-0"
+                  style={{ "--enter-i": 2 + i } as React.CSSProperties}
+                  className={cn(
+                    "group/kind m-enter relative grid min-h-22 cursor-pointer content-start gap-1 rounded-sm border bg-card p-4 text-left text-foreground hover:border-input aria-pressed:border-brand aria-pressed:bg-accent aria-pressed:inset-ring-1 aria-pressed:inset-ring-brand max-sm:min-h-0",
+                    CHOICE_EASE,
+                  )}
                 >
                   <strong className="text-base">{k.label}</strong>
                   <span className="text-xs text-muted-foreground">{k.hint}</span>
@@ -528,7 +557,7 @@ export default function BookingRequest({
                 </button>
               ))}
             </div>
-            <form id="booking-form" className="grid gap-12" onSubmit={submit}>
+            <form id="booking-form" className="m-enter-fade grid gap-12 [--enter-i:4]" onSubmit={submit}>
               {/* Spam trap: hidden from guests and screen readers; only bots fill it in. */}
               <div className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
                 <label htmlFor="website">Website</label>
@@ -578,7 +607,10 @@ export default function BookingRequest({
                       className="dates-line m-0 text-sm text-muted-foreground tabular-nums lining-nums"
                       aria-live="polite"
                     >
-                      {datesLine}
+                      {/* The live region stays; only its text is replaced (and fades in) when the dates change. */}
+                      <span key={datesLine} className={FADE_IN}>
+                        {datesLine}
+                      </span>
                     </p>
                   )}
                   {dateProblem && (
@@ -589,7 +621,7 @@ export default function BookingRequest({
                 </div>
 
                 {type === "room" && (
-                  <div className="grid gap-2" role="radiogroup" aria-labelledby="room-choice-label">
+                  <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="room-choice-label">
                     <p id="room-choice-label" className="m-0 text-sm font-bold">
                       Room preference
                     </p>
@@ -621,16 +653,19 @@ export default function BookingRequest({
                             required
                             className={CHOICE_RADIO}
                           />
-                          {/* Eager: before a room is chosen, a thumbnail can be the largest image on the page. */}
-                          <Image
-                            src={r.image}
-                            alt=""
-                            width={96}
-                            height={96}
-                            sizes="72px"
-                            loading="eager"
-                            className="size-16 shrink-0 rounded-sm object-cover"
-                          />
+                          {/* Eager: before a room is chosen, a thumbnail can be the largest image on the page. Its
+                              frame clips the slow hover zoom (.m-zoom). */}
+                          <span className="size-16 shrink-0 overflow-hidden rounded-sm">
+                            <Image
+                              src={r.image}
+                              alt=""
+                              width={96}
+                              height={96}
+                              sizes="72px"
+                              loading="eager"
+                              className="m-zoom size-full object-cover"
+                            />
+                          </span>
                           <span className="grid min-w-0 gap-1">
                             <strong className="text-sm">{r.name}</strong>
                             <small className="num text-xs font-normal text-muted-foreground">
@@ -648,7 +683,7 @@ export default function BookingRequest({
                   </div>
                 )}
                 {type === "banquet" && (
-                  <div className="grid gap-2" role="radiogroup" aria-labelledby="package-choice-label">
+                  <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="package-choice-label">
                     <p id="package-choice-label" className="m-0 text-sm font-bold">
                       Hall or package preference
                     </p>
@@ -812,7 +847,11 @@ export default function BookingRequest({
                     </small>
                     <small
                       id="special-requests-count"
-                      className={cn(FIELD_HELP, "shrink-0 tabular-nums", specialLeft <= 50 && "font-bold text-warning")}
+                      className={cn(
+                        FIELD_HELP,
+                        "shrink-0 tabular-nums transition-colors duration-300",
+                        specialLeft <= 50 && "font-bold text-warning",
+                      )}
                     >
                       {specialRequests.length} / {SPECIAL_REQUESTS_MAX}
                     </small>
@@ -822,8 +861,13 @@ export default function BookingRequest({
                     {specialLeft <= 50 ? `${specialLeft} characters left.` : ""}
                   </p>
                 </div>
-                {/* Most guests have no code, so the field stays folded away unless a link brought one. */}
-                <details className="group/offer" open={codeOpen} onToggle={e => setCodeOpen(e.currentTarget.open)}>
+                {/* Most guests have no code, so the field stays folded away unless a link brought one. It opens and
+                    closes smoothly (.m-details); the field is focusable as soon as it starts to open. */}
+                <details
+                  className="group/offer m-details"
+                  open={codeOpen}
+                  onToggle={e => setCodeOpen(e.currentTarget.open)}
+                >
                   <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-bold text-brand underline decoration-1 underline-offset-[0.25em] group-open/offer:mb-3 hover:decoration-2 [&::-webkit-details-marker]:hidden">
                     Have an offer code?
                   </summary>
@@ -866,8 +910,9 @@ export default function BookingRequest({
                 form until this wrapper ends, just above "Prefer to talk?". The column stretches to the form's length,
                 and the wrapper takes the room the column has left. */}
             <div className="flex flex-1 flex-col">
+              {/* Keyed by the photo, so a newly chosen room or hall is unveiled from the bottom edge up and settles. */}
               <figure
-                className="slip-photo relative m-0 aspect-3/2 overflow-hidden rounded-t-sm border border-b-0 bg-band max-md:hidden"
+                className="slip-photo m-enter-unveil relative m-0 aspect-3/2 overflow-hidden rounded-t-sm border border-b-0 bg-band [--enter-i:1] max-md:hidden"
                 key={photo.src}
               >
                 <Image
@@ -885,41 +930,73 @@ export default function BookingRequest({
                   </Badge>
                 )}
               </figure>
-              <Card className="gap-4 p-6 md:sticky md:top-[calc(var(--header-h)+--spacing(6))] md:rounded-t-none">
+              <Card className="m-enter gap-4 p-6 [--enter-i:2] md:sticky md:top-[calc(var(--header-h)+--spacing(6))] md:rounded-t-none">
                 <h2 className="text-xl">Your request</h2>
+                {/* Each value is keyed by what it shows, so the one the guest just changed rises into place. */}
                 <SummaryList
                   compact
                   aria-live="polite"
                   rows={[
-                    { label: CHOICE_LABEL[type], value: choiceLabel || "Choose a room" },
+                    {
+                      label: CHOICE_LABEL[type],
+                      value: (
+                        <span key={choiceLabel} className={cn("block", CHANGED)}>
+                          {choiceLabel || "Choose a room"}
+                        </span>
+                      ),
+                    },
                     {
                       label: WHEN_LABEL[type],
                       placeholder: !checkin,
                       value: (
-                        <>
+                        <span key={dateText + nights} className={cn("block", CHANGED)}>
                           {dateText}
                           {type === "room" && nights > 0 && (
                             <small className="block text-xs font-normal text-muted-foreground">
                               {nights} night{nights === 1 ? "" : "s"}
                             </small>
                           )}
-                        </>
+                        </span>
                       ),
                     },
-                    ...(type === "room" ? [{ label: "Rooms", value: roomsRequested }] : []),
-                    { label: "Guests", value: guests },
+                    ...(type === "room"
+                      ? [
+                          {
+                            label: "Rooms",
+                            value: (
+                              <span key={roomsRequested} className={cn("block", CHANGED)}>
+                                {roomsRequested}
+                              </span>
+                            ),
+                          },
+                        ]
+                      : []),
+                    {
+                      label: "Guests",
+                      value: (
+                        <span key={guests} className={cn("block", CHANGED)}>
+                          {guests}
+                        </span>
+                      ),
+                    },
                   ]}
                 />
                 {type === "room" && estimate && (
-                  <div className="slip-estimate grid gap-1">
-                    <span className="text-xs text-muted-foreground tabular-nums lining-nums">
+                  <div className={cn("slip-estimate grid gap-1", APPEAR)}>
+                    {/* The rate line and the total are keyed by their text: an updated estimate rises into place. */}
+                    <span
+                      key={"rate " + rateLines(estimate.lines) + nights}
+                      className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
+                    >
                       {rateLines(estimate.lines) +
                         (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
                     </span>
-                    <strong className="num text-2xl">{inr(total)}</strong>
+                    <strong key={"total " + total} className={cn("num text-2xl", CHANGED)}>
+                      {inr(total)}
+                    </strong>
                     <small className="text-xs text-muted-foreground">{REQUEST_COPY.estimateNote}</small>
                     {guests > 2 * roomsRequested && (
-                      <small className="text-xs text-muted-foreground">
+                      <small className={cn("text-xs text-muted-foreground", APPEAR)}>
                         This estimate assumes up to two guests per room. The hotel will confirm the rooms your party
                         needs.
                       </small>
@@ -1001,7 +1078,7 @@ export default function BookingRequest({
                 </p>
               </Card>
             </div>
-            <Card className="gap-2 p-6">
+            <Card className="m-enter gap-2 p-6 [--enter-i:3]">
               <h3 className="text-lg">Prefer to talk?</h3>
               <p className="m-0 text-sm text-muted-foreground">Call or message the hotel with your dates.</p>
               {/* Two equal buttons side by side (16px side padding, so "Call the hotel" fits the 400px column on one
@@ -1011,12 +1088,13 @@ export default function BookingRequest({
           </aside>
           {/* Phones: what the guest has chosen and the send button stay in reach while they scroll the form. It is the
               last thing in the page, so at the end it rests on the bottom edge. Kept under 72px: the legacy
-              html:has(.book-summary-bar) scroll-padding keeps focused fields clear of it. */}
-          <div className="book-summary-bar night sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(0_0_0/0.35)]">
+              html:has(.book-summary-bar) scroll-padding keeps focused fields clear of it. It rises into place as the
+              page opens, and each part of the summary rises in again when it changes. */}
+          <div className="book-summary-bar night m-enter [--enter-i:2] sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(0_0_0/0.35)]">
             {/* One line each; the hidden comma keeps it a sentence for screen readers. */}
             <p className="m-0 grid min-w-0 text-sm leading-snug">
               {summary.map((part, i) => (
-                <span key={part} className={i ? "text-xs text-muted-foreground" : "num"}>
+                <span key={part} className={cn(i ? "text-xs text-muted-foreground" : "num", CHANGED)}>
                   {i > 0 && <span className="sr-only">, </span>}
                   {part}
                 </span>

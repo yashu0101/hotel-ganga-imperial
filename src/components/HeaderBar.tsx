@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +19,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { CONTACT_ICON } from "@/components/ContactActions";
 import { PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { REQUEST_COPY } from "@/lib/request-copy";
@@ -33,8 +34,18 @@ const TOP_LINK = cn(
   navigationMenuTriggerStyle(),
   "flex-row gap-0 rounded-none py-0 hover:bg-transparent focus:bg-transparent data-[active=true]:bg-transparent data-[active=true]:hover:bg-transparent data-[active=true]:focus:bg-transparent",
 );
-/** A row inside a dropdown panel. */
-const PANEL_ROW = "rounded-sm px-3 py-2.5";
+/**
+ * A row inside a dropdown panel. On hover and keyboard focus a brass bar grows along its left edge from the middle
+ * (PANEL_TEXT nudges the words beside it 4px along).
+ */
+const PANEL_ROW =
+  "group/row relative rounded-sm px-3 py-2.5 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:bg-brass before:transition-transform before:duration-300 before:ease-(--m-ease) hover:before:scale-y-100 focus-visible:before:scale-y-100 motion-reduce:before:transition-none";
+/** The words of a dropdown row: they move 4px along while the row is hovered or focused. */
+const PANEL_TEXT =
+  "transition-[translate] duration-300 ease-(--m-ease) motion-safe:group-hover/row:translate-x-1 motion-safe:group-focus-visible/row:translate-x-1";
+/** A link in the phone menu: brass on hover, and the words move 4px along. */
+const MENU_LINK_MOTION =
+  "transition-[color,translate] duration-200 ease-out hover:text-brass motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1";
 
 /**
  * The night bar at the top of every guest page, edge to edge: the hotel's mark and name at the far left, the menu in
@@ -82,16 +93,17 @@ export default function HeaderBar({
   return (
     <header
       className={cn(
-        "site-header night @container sticky top-0 z-(--z-header) bg-night text-night-ink transition-shadow duration-200 motion-reduce:transition-none",
+        "site-header night @container sticky top-0 z-(--z-header) bg-night text-night-ink transition-shadow duration-300 ease-out motion-reduce:transition-none",
         scrolled && "is-scrolled shadow-lg",
       )}
     >
       {/* The brand and the tools take equal shares of the spare width, so the menu sits midway between them. */}
       <div className="flex h-header items-center gap-6 px-gutter @max-7xl:gap-4">
         <div className="flex flex-[1_0_auto] justify-start">
+          {/* `group/brand`: the mark catches the light while the link is hovered or focused (BrandMark). */}
           <Link
             href="/"
-            className="flex min-h-11 items-center gap-3 text-night-ink no-underline"
+            className="group/brand flex min-h-11 items-center gap-3 text-night-ink no-underline"
             aria-label="Hotel Ganga Imperial, home"
           >
             <BrandMark className="max-md:size-9" />
@@ -141,24 +153,30 @@ export default function HeaderBar({
 
         <div className="flex flex-[1_0_auto] items-center justify-end gap-1 whitespace-nowrap">
           {tel && (
+            // On hover and focus the ring warms to brass, the handset tilts and the number's underline sweeps in.
             <a
-              className="group flex min-h-11 items-center gap-2.5 px-1 text-night-ink no-underline max-md:hidden"
+              className="group group/contact flex min-h-11 items-center gap-2.5 px-1 text-night-ink no-underline max-md:hidden"
               href={tel}
             >
-              <span className="grid size-9 place-items-center rounded-full border border-night-line text-brass">
-                <Icon name="phone" />
+              <span className="grid size-9 place-items-center rounded-full border border-night-line text-brass transition-[border-color,background-color] duration-300 ease-out group-hover:border-brass/70 group-hover:bg-brass/10 group-focus-visible:border-brass/70 group-focus-visible:bg-brass/10">
+                <Icon name="phone" className={CONTACT_ICON} />
               </span>
               {/* Beside six links the number fits from 1440px: below that the icon stays, and the number stays its name. */}
               <span className="grid leading-tight whitespace-nowrap @max-[90rem]:sr-only">
                 <span className="text-xs text-night-muted">Reservations</span>{" "}
-                <span className="text-sm font-semibold tabular-nums group-hover:underline">{c.phone}</span>
+                <span className="m-sweep text-sm font-semibold tabular-nums">{c.phone}</span>
               </span>
             </a>
           )}
           {whatsapp && (
-            <Button asChild variant="ghost" size="icon" className="size-11 rounded-full text-foreground max-md:hidden">
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="group/contact size-11 rounded-full text-foreground max-md:hidden"
+            >
               <a href={whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp the hotel">
-                <Icon name="chat" />
+                <Icon name="chat" className={CONTACT_ICON} />
                 <NewTabNote />
               </a>
             </Button>
@@ -195,8 +213,15 @@ export default function HeaderBar({
           </Sheet>
         </div>
       </div>
-      {/* A brass hairline along the bottom of the bar, like the brass light strips on the building. */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-brass/30" />
+      {/* A brass hairline along the bottom of the bar, like the brass light strips on the building. It brightens a
+          little once the page scrolls under the bar. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-px transition-colors duration-300 ease-out",
+          scrolled ? "bg-brass/55" : "bg-brass/30",
+        )}
+      />
     </header>
   );
 }
@@ -220,8 +245,12 @@ function PhoneMenu({
   whatsapp: string;
 }) {
   const firstLink = useRef<HTMLAnchorElement>(null);
-  const bigLink =
-    "flex min-h-14 items-center font-heading text-2xl text-night-ink no-underline aria-[current=page]:text-marigold";
+  const bigLink = cn(
+    "flex min-h-14 items-center font-heading text-2xl text-night-ink no-underline aria-[current=page]:text-marigold",
+    MENU_LINK_MOTION,
+  );
+  // As the panel slides in, its items (`m-menu-item`, motion.css block 9) drift up into place one after another.
+  const step = (i: number) => ({ "--enter-i": i }) as CSSProperties;
   return (
     // Portalled out of the header, so it carries the night palette itself.
     <SheetContent
@@ -240,8 +269,8 @@ function PhoneMenu({
       </div>
       <nav aria-label="Main menu" className="px-gutter">
         <ul className="list-none">
-          {NAV_LINKS.map(link => (
-            <li key={link.href} className="border-b border-night-line">
+          {NAV_LINKS.map((link, i) => (
+            <li key={link.href} className="m-menu-item border-b border-night-line" style={step(i)}>
               <Link
                 ref={link.href === NAV_LINKS[0].href ? firstLink : undefined}
                 href={link.href}
@@ -259,7 +288,7 @@ function PhoneMenu({
                         href={`/rooms/${room.slug}`}
                         aria-current={current(`/rooms/${room.slug}`) ? "page" : undefined}
                         onClick={close}
-                        className="flex min-h-11 items-center text-sm text-night-muted no-underline hover:text-night-ink aria-[current=page]:text-marigold"
+                        className="flex min-h-11 items-center text-sm text-night-muted no-underline transition-[color,translate] duration-200 ease-out hover:text-night-ink aria-[current=page]:text-marigold motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1"
                       >
                         {room.name}
                       </Link>
@@ -269,7 +298,7 @@ function PhoneMenu({
               ) : null}
             </li>
           ))}
-          <li className="border-b border-night-line">
+          <li className="m-menu-item border-b border-night-line" style={step(NAV_LINKS.length)}>
             <Link
               href="/guest-information"
               aria-current={current("/guest-information") ? "page" : undefined}
@@ -281,7 +310,10 @@ function PhoneMenu({
           </li>
         </ul>
       </nav>
-      <div className="grid max-w-[420px] gap-3 px-gutter pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
+      <div
+        className="m-menu-item grid max-w-[420px] gap-3 px-gutter pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]"
+        style={step(NAV_LINKS.length + 1)}
+      >
         {reserve && (
           <Button asChild variant="cta" className="w-full">
             <Link href={reserve.href} onClick={close}>
@@ -290,17 +322,17 @@ function PhoneMenu({
           </Button>
         )}
         {tel && (
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="outline" className="group/contact w-full">
             <a href={tel}>
-              <Icon name="phone" position="start" />
+              <Icon name="phone" position="start" className={CONTACT_ICON} />
               Call {phone}
             </a>
           </Button>
         )}
         {whatsapp && (
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="outline" className="group/contact w-full">
             <a href={whatsapp} target="_blank" rel="noreferrer">
-              <Icon name="chat" position="start" />
+              <Icon name="chat" position="start" className={CONTACT_ICON} />
               WhatsApp
               <NewTabNote />
             </a>
@@ -312,13 +344,19 @@ function PhoneMenu({
   );
 }
 
-/** Rooms: the night photo of the building leads to every room; each room shows its indicative "from" rate. */
+/**
+ * Rooms: the night photo of the building leads to every room; each room shows its indicative "from" rate. On hover
+ * and focus the photo zooms slowly and a brass hairline draws along its foot (m-zoom, m-rule).
+ */
 function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
   return (
     <div className="grid w-[min(680px,calc(100vw-2*var(--gutter)))] grid-cols-[240px_minmax(0,1fr)] gap-2 p-2">
-      <NavigationMenuLink asChild className="relative justify-end overflow-hidden p-5 hover:bg-transparent">
+      <NavigationMenuLink
+        asChild
+        className="group m-rule relative justify-end overflow-hidden p-5 hover:bg-transparent"
+      >
         <Link href="/rooms" className="min-h-60 text-night-ink">
-          <Image src={PHOTOS.exterior.src} alt="" fill sizes="240px" className="object-cover" />
+          <Image src={PHOTOS.exterior.src} alt="" fill sizes="240px" className="m-zoom object-cover" />
           <span
             aria-hidden="true"
             className="absolute inset-0 bg-linear-to-t from-night-deep via-night-deep/70 to-transparent"
@@ -333,7 +371,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
             <li key={room.slug}>
               <NavigationMenuLink asChild className={cn(PANEL_ROW, "flex-row items-center justify-between gap-4")}>
                 <Link href={`/rooms/${room.slug}`}>
-                  <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className={cn("flex min-w-0 flex-wrap items-center gap-2", PANEL_TEXT)}>
                     <span className="font-heading text-base">{room.name}</span>
                     {room.sampleRate && (
                       <Badge variant="outline" className="border-night-line text-night-muted">
@@ -359,13 +397,16 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
   );
 }
 
-/** Banquet: the overview, each hall in use with its capacity (when approved), then the packages. */
+/**
+ * Banquet: the overview, each hall in use with its capacity (when approved), then the packages. The overview card
+ * answers hover and focus with a brass hairline drawn along its foot (m-rule), echoing its brass top edge.
+ */
 function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
   return (
     <div className="grid w-[min(600px,calc(100vw-2*var(--gutter)))] grid-cols-[220px_minmax(0,1fr)] gap-2 p-2">
       <NavigationMenuLink
         asChild
-        className="justify-end border-t-2 border-brass bg-night-deep p-5 hover:bg-night-deep focus:bg-night-deep"
+        className="group m-rule relative justify-end border-t-2 border-brass bg-night-deep p-5 hover:bg-night-deep focus:bg-night-deep"
       >
         <Link href="/celebrations" className="min-h-48">
           <span className="font-heading text-lg leading-tight">Banquet</span>{" "}
@@ -377,8 +418,10 @@ function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
           <li key={hall.slug}>
             <NavigationMenuLink asChild className={PANEL_ROW}>
               <Link href={`/celebrations/halls/${hall.slug}`}>
-                <span className="font-heading text-base">{hall.name}</span>{" "}
-                {hall.capacity && <span className="text-xs text-muted-foreground">{hall.capacity}</span>}
+                <span className={cn("font-heading text-base", PANEL_TEXT)}>{hall.name}</span>{" "}
+                {hall.capacity && (
+                  <span className={cn("text-xs text-muted-foreground", PANEL_TEXT)}>{hall.capacity}</span>
+                )}
               </Link>
             </NavigationMenuLink>
           </li>
@@ -386,7 +429,7 @@ function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
         <li>
           <NavigationMenuLink asChild className={PANEL_ROW}>
             <Link href="/celebrations/packages">
-              <span className="font-heading text-base">Celebration packages</span>
+              <span className={cn("font-heading text-base", PANEL_TEXT)}>Celebration packages</span>
             </Link>
           </NavigationMenuLink>
         </li>

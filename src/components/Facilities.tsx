@@ -1,3 +1,4 @@
+import * as React from "react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
@@ -33,21 +34,26 @@ export const FACILITIES = [
   { icon: "M16 3l10 4v8c0 7-4 11-10 14C10 26 6 22 6 15V7zM12 16l3 3 6-6", label: "24/7 security" },
 ] as const;
 
-/** Two columns from 601px; an odd last item spans both, so it never sits alone beside an empty cell. */
-export function FacilityList({ className }: { className?: string }) {
+/**
+ * Two columns from 601px; an odd last item spans both, so it never sits alone beside an empty cell. On hover a brass
+ * hairline draws under the row and its icon lifts a little (motion.css block 7: the icon also settles in as its row
+ * is revealed).
+ */
+export function FacilityList({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
       className={cn(
         "grid list-none grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2",
         className,
       )}
+      {...props}
     >
       {FACILITIES.map(f => (
-        <li key={f.label} className="flex items-center gap-3 border-b py-2 text-sm font-semibold">
+        <li key={f.label} className="group m-rule relative flex items-center gap-3 border-b py-2 text-sm font-semibold">
           <svg
             viewBox="0 0 32 32"
             aria-hidden="true"
-            className="size-7 shrink-0 text-brand"
+            className="facility-icon size-7 shrink-0 text-brand transition-[scale,translate] duration-(--m-hover) ease-(--m-ease) motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:scale-110"
             fill="none"
             stroke="currentColor"
             strokeWidth={1.5}
@@ -75,14 +81,15 @@ export default function Facilities() {
     <Section id="services" aria-labelledby="services-heading">
       <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
         {/* A small sample photo: shown at its own proportions, never cropped or stretched. */}
-        <figure className="relative max-w-[520px] overflow-hidden bg-band">
+        {/* Unveiled from the waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
+        <figure data-reveal="unveil" className="group relative max-w-[520px] overflow-hidden bg-band">
           <Image
             src={pool.src}
             alt={pool.caption}
             width={520}
             height={465}
             sizes="(max-width:900px) 100vw, 40vw"
-            className="h-auto w-full"
+            className="m-zoom h-auto w-full"
           />
           {pool.sample && (
             <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
@@ -95,7 +102,8 @@ export default function Facilities() {
             <h2 id="services-heading">Services</h2>
             <p>A rooftop pool, a spa and a quiet lounge. Ask the hotel about opening times when you plan your stay.</p>
           </SectionHeader>
-          <FacilityList />
+          {/* Rows drift up one by one in reading order. */}
+          <FacilityList data-reveal-group="up" />
         </div>
       </Container>
     </Section>

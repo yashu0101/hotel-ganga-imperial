@@ -1,7 +1,7 @@
 /*
   What the guest site still needs beyond Tailwind (components carry their own classes):
-  the footer wordmark's gradient letters, reflection and ripple, the section-heading reveal
-  (MotionEffects) and the header and phone-bar heights below 900px.
+  the footer wordmark's gradient letters, reflection and ripple, and the header and phone-bar heights
+  below 900px. Scroll reveals, entrances and hover motion live in motion.css.
 */
 
 /* ========== 1. Header ========== */
@@ -45,18 +45,7 @@
   }
 }
 
-/* ========== 3. Section reveal (MotionEffects: .section-head, .is-pending) ========== */
-.section-head {
-  transition:
-    opacity 300ms var(--ease),
-    transform 300ms var(--ease);
-}
-.section-head.is-pending {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-/* ========== 4. ≤900: a shorter header, and the phone bar's height for padding and scrolling ========== */
+/* ========== 3. ≤900: a shorter header, and the phone bar's height for padding and scrolling ========== */
 @media (max-width: 900px) {
   :root {
     --header-h: 64px;

@@ -44,9 +44,9 @@ function BreadcrumbLink({ asChild, className, ...props }: React.ComponentProps<"
   return (
     <Comp
       data-slot="breadcrumb-link"
-      // 24px tall so each crumb is a comfortable target on a phone.
+      // 24px tall so each crumb is a comfortable target on a phone. On hover the underline thickens and warms to brass.
       className={cn(
-        "inline-flex min-h-6 items-center text-brand underline decoration-1 underline-offset-[0.2em] hover:decoration-2",
+        "inline-flex min-h-6 items-center text-brand underline decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] duration-200 ease-out hover:decoration-brass hover:decoration-2",
         className,
       )}
       {...props}

@@ -40,18 +40,18 @@ export default function Events({ halls }: { halls: Hall[] }) {
             </p>
           </SectionHeader>
           {halls.length > 0 && (
-            <ul className="mb-8 list-none border-t">
+            // The halls glide in from the left one by one; on hover or keyboard focus a brass hairline draws under the
+            // row and an underline sweeps under the hall's name (the row is the group, so focus on its link counts).
+            <ul data-reveal-group="left" className="mb-8 list-none border-t">
               {halls.map(hall => {
                 const facts = hallFacts(hall).map(([, value]) => value);
                 return (
-                  <li key={hall.id}>
+                  <li key={hall.id} className="group">
                     <Link
                       href={"/celebrations/halls/" + hall.slug}
-                      className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
+                      className="m-rule relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
                     >
-                      <span className="font-heading text-xl leading-[1.2] decoration-1 underline-offset-[0.15em] group-hover:underline">
-                        {hall.name}
-                      </span>
+                      <span className="m-sweep font-heading text-xl leading-[1.2]">{hall.name}</span>
                       {facts.length > 0 && <span className="text-sm text-muted-foreground">{facts.join(", ")}</span>}
                     </Link>
                   </li>
@@ -59,7 +59,7 @@ export default function Events({ halls }: { halls: Hall[] }) {
               })}
             </ul>
           )}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div data-reveal="up" className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild>
               <Link href={CELEBRATION_REQUEST.href} data-reserve-cta>
                 {CELEBRATION_REQUEST.label}
@@ -79,14 +79,18 @@ export default function Events({ halls }: { halls: Hall[] }) {
             </Button>
           </div>
         </div>
-        <figure className="relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end">
+        {/* Unveiled from the waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
+        <figure
+          data-reveal="unveil"
+          className="group relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end"
+        >
           <Image
             src={photo.src}
             alt={photo.caption}
             width={380}
             height={285}
             sizes="(max-width:600px) 100vw, 380px"
-            className="h-auto w-full"
+            className="m-zoom h-auto w-full"
           />
           {photo.sample && (
             <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">

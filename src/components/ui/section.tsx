@@ -27,13 +27,14 @@ function Container({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * A section's heading block: the heading, then an optional lead paragraph. Keeps the `section-head` class,
- * which MotionEffects uses to fade headings in as they scroll into view.
+ * A section's heading block: the heading, then an optional lead paragraph. Below the fold, its children drift up in
+ * turn as it scrolls into view (`data-reveal="head"`, MotionEffects; pass `data-reveal={undefined}` to opt out).
  */
 function SectionHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="section-header"
+      data-reveal="head"
       className={cn(
         "section-head mb-12 grid max-w-[720px] gap-4 max-sm:mb-8 [&>p]:m-0 [&>p]:text-base [&>p]:text-muted-foreground",
         className,

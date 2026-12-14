@@ -56,12 +56,14 @@ export default function Offers({ offers }: { offers: Offer[] }) {
           <h2 id="offers-heading">Current offers</h2>
           <p>The hotel checks each offer&apos;s dates and conditions and applies it when it confirms your rate.</p>
         </SectionHeader>
-        <ul className={cn("grid list-none gap-6 sm:grid-cols-2", n !== 4 && "lg:grid-cols-3")}>
+        {/* Cards drift up in reading order. Hover or keyboard focus lifts a card, warms its borders to brass (the
+            saffron top edge stays: offer-card, motion.css section 6) and draws a brass line along its foot. */}
+        <ul data-reveal-group="up" className={cn("grid list-none gap-6 sm:grid-cols-2", n !== 4 && "lg:grid-cols-3")}>
           {visible.map((o, i) => {
             const conditions = [validity(o), ...offerConditions(o)].filter(Boolean);
             return (
-              <li key={o.id} className={cn("flex", spanLast && i === n - 1 && "sm:max-lg:col-span-2")}>
-                <Card className="flex-1 gap-4 border-t-2 border-t-primary">
+              <li key={o.id} className={cn("group flex", spanLast && i === n - 1 && "sm:max-lg:col-span-2")}>
+                <Card className="offer-card m-lift m-rule relative flex-1 gap-4 border-t-2 border-t-primary">
                   <CardHeader>
                     <p className="m-0 font-heading text-2xl leading-none text-brand">{o.discount}</p>
                     <h3 className="text-lg">{o.title}</h3>

@@ -106,8 +106,9 @@ export default async function Page() {
             <h2 id="bar-heading">{BAR_NAME}</h2>
             <p>The hotel&apos;s bar, for a drink in the evening.</p>
           </SectionHeader>
+          {/* The hours fade in just after the heading and its line, like the bar's lamps coming on. */}
           {settings.barHours.trim() && (
-            <dl className="m-0">
+            <dl className="m-0" data-reveal="fade" data-reveal-delay="150">
               <dt className="text-xs text-muted-foreground">Opening hours</dt>
               <dd className="num m-0 text-lg">{settings.barHours}</dd>
             </dl>
@@ -123,16 +124,18 @@ export default async function Page() {
               <p>Indicative prices, before GST. The hotel confirms them when it replies.</p>
             </SectionHeader>
             {/* Each card is a three-row subgrid (heading, description, price), so a row of cards lines up its
-                titles, descriptions and prices whatever their lengths. */}
+                titles, descriptions and prices whatever their lengths. Motion: the cards rise in turn; they are not
+                links, so hover only draws a brass hairline along a card's foot rather than lifting it. */}
             <ul
               className={cn(
                 "grid list-none gap-6 sm:grid-cols-2 sm:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2",
                 menuColumns(menu.length),
               )}
+              data-reveal-group="up"
             >
               {menu.map(o => (
                 <li key={o.id} className="row-span-3 grid grid-rows-subgrid">
-                  <Card className="row-span-3 grid grid-rows-subgrid gap-2">
+                  <Card className="m-rule relative row-span-3 grid grid-rows-subgrid gap-2">
                     <CardHeader>
                       {/* At least the badge's height, so titles line up whether or not a card has the badge. */}
                       <p className="m-0 flex min-h-6 items-center text-xs font-bold text-muted-foreground">

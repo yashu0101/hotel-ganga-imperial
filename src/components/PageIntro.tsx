@@ -67,6 +67,10 @@ export function PageCrumbs({ title, crumbs, className }: { title: string; crumbs
  * The top of every interior page: where it sits (breadcrumb, when it is below a section), its one h1, and a lede.
  * The current page is the last crumb, shown as text. `variant="message"` is the layout of a page that is only a
  * message (the 404 page).
+ *
+ * It is on screen when the page opens, so it plays a short entrance instead of a scroll reveal (motion.css section
+ * 3): the breadcrumb fades in, the h1 rises, then the lede, while the aside photo is unveiled from its foot up; all
+ * settled in about a second. Pages leave the aside's own entrance to this component.
  */
 export default function PageIntro({
   title,
@@ -85,21 +89,34 @@ export default function PageIntro({
   className?: string;
   variant?: "default" | "message";
 }) {
+  // The h1 is the first text when there is no breadcrumb, so it starts at once (it is often the largest paint).
+  const crumbed = crumbs.length > 0;
   return (
     <IntroFrame variant={variant} className={className}>
       <div className={aside ? "grid gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:gap-12" : undefined}>
         <div>
-          {crumbs.length > 0 && <PageCrumbs title={title} crumbs={crumbs} />}
-          <h1 className={cn("max-w-[20ch]", pageTitleClass)}>{title}</h1>
+          {crumbed && <PageCrumbs title={title} crumbs={crumbs} className="m-enter-fade" />}
+          <h1 className={cn("m-enter max-w-[20ch]", crumbed ? "[--enter-i:1]" : "[--enter-i:0]", pageTitleClass)}>
+            {title}
+          </h1>
           {children && (
             // Lede: its blocks (a paragraph, then hours or actions) sit 24px apart. The spacing is a zero-specificity
             // margin, so a child's own margin class wins and margins still collapse.
-            <div className="mt-4 max-w-measure space-y-6 text-lg leading-normal text-muted-foreground max-sm:text-base [&>:last-child]:mb-0">
+            <div
+              className={cn(
+                "m-enter mt-4 max-w-measure space-y-6 text-lg leading-normal text-muted-foreground max-sm:text-base [&>:last-child]:mb-0",
+                crumbed ? "[--enter-i:2]" : "[--enter-i:1]",
+              )}
+            >
               {children}
             </div>
           )}
         </div>
-        {aside}
+        {/* A plain box round the aside, so its entrance needs nothing from the page (it takes the aside's size in
+            the grid). The photo's unveil is shortened in motion.css block 9 (.m-intro-photo). */}
+        {aside && (
+          <div className={cn("m-enter-unveil m-intro-photo", crumbed ? "[--enter-i:2]" : "[--enter-i:1]")}>{aside}</div>
+        )}
       </div>
     </IntroFrame>
   );

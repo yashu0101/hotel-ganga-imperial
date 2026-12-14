@@ -6,14 +6,16 @@ import { cn } from "@/lib/utils";
 
 // shadcn/ui Button, tuned to Ganga Dusk: one filled saffron (marigold on night panels) action per view
 // (`default`), indigo outline for everything else, 48px tall, square corners. Focus uses the site's
-// global :focus-visible outline, so keyboard focus looks the same on every control.
+// global :focus-visible outline, so keyboard focus looks the same on every control. Every button presses in slightly;
+// the filled ones are their own stacking context so motion.css can pass a lamp's sheen under the label on hover.
+const FILLED = "relative isolate overflow-hidden bg-primary text-primary-foreground hover:bg-cta-hover";
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm border border-transparent text-center text-sm font-bold tracking-[0.01em] leading-[1.2] no-underline transition-[background-color,border-color,color] duration-200 ease-out disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1.15em]",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm border border-transparent text-center text-sm font-bold tracking-[0.01em] leading-[1.2] no-underline transition-[background-color,border-color,color,box-shadow,scale] duration-200 ease-out motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1.15em]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-cta-hover",
-        cta: "bg-primary text-primary-foreground hover:bg-cta-hover",
+        default: FILLED,
+        cta: FILLED,
         outline: "border-brand bg-transparent text-brand hover:bg-accent in-[.night]:hover:bg-periwinkle/12",
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "text-brand hover:bg-accent in-[.night]:hover:bg-periwinkle/12",

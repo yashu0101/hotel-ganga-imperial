@@ -38,7 +38,8 @@ export default function Dining({ hours }: { hours: { restaurant: string; bar: st
             </p>
           </SectionHeader>
           {opening.length > 0 && (
-            <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4">
+            // The opening hours drift up one after the other.
+            <dl data-reveal-group="up" className="mb-8 flex flex-wrap gap-x-12 gap-y-4">
               {opening.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -47,7 +48,7 @@ export default function Dining({ hours }: { hours: { restaurant: string; bar: st
               ))}
             </dl>
           )}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div data-reveal="up" className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="outline">
               <Link href={DINING_REQUEST.href}>{DINING_REQUEST.label}</Link>
             </Button>
@@ -56,14 +57,18 @@ export default function Dining({ hours }: { hours: { restaurant: string; bar: st
             </Button>
           </div>
         </div>
-        <figure className="relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end">
+        {/* Unveiled from the waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
+        <figure
+          data-reveal="unveil"
+          className="group relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end"
+        >
           <Image
             src={photo.src}
             alt={photo.caption}
             width={380}
             height={290}
             sizes="(max-width:900px) 100vw, 380px"
-            className="h-auto w-full"
+            className="m-zoom h-auto w-full"
           />
           {photo.sample && (
             <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">

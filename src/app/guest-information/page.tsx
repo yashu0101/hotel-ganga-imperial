@@ -41,14 +41,17 @@ export default async function Guide() {
         </p>
       </PageIntro>
 
+      {/* Motion (motion.css): below the fold, the headings, the explainer and each policy row rise in as they come
+          into view (the FAQ rows are the Disclosure component's own); a brass hairline draws under a policy row on
+          hover. */}
       <Section aria-labelledby="policies-heading">
         <Container className="grid items-start gap-12 md:grid-cols-2 lg:gap-16">
           <div>
-            <h2 id="policies-heading" className="mb-6 text-2xl">
+            <h2 id="policies-heading" className="mb-6 text-2xl" data-reveal="up">
               Stay policies
             </h2>
             {/* Not an Alert: it is standing information, and an alert role would be announced on load. */}
-            <div className="mb-6 border-l-3 border-brand bg-card p-6">
+            <div className="mb-6 border-l-3 border-brand bg-card p-6" data-reveal="up">
               <h3 className="mb-2 font-sans text-base leading-tight font-bold">Reservation requests, explained</h3>
               <p className="mb-0 text-sm text-muted-foreground">
                 Sending the form saves a request for the hotel to review. {REQUEST_COPY.notHeld} The hotel replies with
@@ -56,12 +59,12 @@ export default async function Guide() {
               </p>
             </div>
             {policies.length > 0 && (
-              <dl className="border-t">
+              <dl className="border-t" data-reveal-group="up">
                 {policies.map(([label, value]) => (
                   // Label beside value; stacked on phones and in the narrow two-column layout (901–1100px).
                   <div
                     key={label}
-                    className="grid grid-cols-[minmax(7rem,12.5rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
+                    className="relative m-rule grid grid-cols-[minmax(7rem,12.5rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
                   >
                     <dt className="font-bold text-muted-foreground">{label}</dt>
                     <dd>{value}</dd>
@@ -71,7 +74,7 @@ export default async function Guide() {
             )}
           </div>
           <div>
-            <h2 id="faq-heading" className="mb-6 text-2xl">
+            <h2 id="faq-heading" className="mb-6 text-2xl" data-reveal="up">
               Frequently asked questions
             </h2>
             <DisclosureList>
@@ -81,7 +84,7 @@ export default async function Guide() {
                 </Disclosure>
               ))}
             </DisclosureList>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" data-reveal="up">
               <Button asChild>
                 <Link href={ROOM_REQUEST.href} data-reserve-cta>
                   {ROOM_REQUEST.label}

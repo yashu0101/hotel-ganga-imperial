@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/Icon";
+import { CONTACT_ICON } from "@/components/ContactActions";
 import { Button } from "@/components/ui/button";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
@@ -11,10 +12,13 @@ import { cn } from "@/lib/utils";
 /** How much of the page's request button has to show between the navbar and the bar to count as on screen. */
 const IN_VIEW_RATIO = 0.99;
 
-/** Call and WhatsApp: icon over a short label, 64px wide (52px on the narrowest phones), 48px tall. */
+/**
+ * Call and WhatsApp: icon over a short label, 64px wide (52px on the narrowest phones), 48px tall. A tap presses
+ * them in and turns them brass for its moment; with a pointer, hovering turns them brass and tilts the icon.
+ */
 const CONTACT_LINK =
   // gap-0.5 (2px) and min-w-13 (52px) are the bar's own existing measures.
-  "grid min-h-12 min-w-16 content-center justify-items-center gap-0.5 text-xs font-bold text-foreground no-underline max-xs:min-w-13";
+  "group/contact grid min-h-12 min-w-16 content-center justify-items-center gap-0.5 text-xs font-bold text-foreground no-underline transition-[color,scale] duration-150 ease-out hover:text-brass active:text-brass motion-safe:active:scale-[0.94] max-xs:min-w-13";
 
 /**
  * The phone bar (shown at ≤900px): Call, WhatsApp and the page's request button. Call and WhatsApp are always
@@ -92,23 +96,24 @@ export default function MobileBar({
     >
       {tel && (
         <a className={CONTACT_LINK} href={tel}>
-          <Icon name="phone" className="size-5" />
+          <Icon name="phone" className={cn("size-5", CONTACT_ICON)} />
           <span>Call</span>
         </a>
       )}
       {whatsapp && (
         <a className={CONTACT_LINK} href={whatsapp} target="_blank" rel="noreferrer">
-          <Icon name="chat" className="size-5" />
+          <Icon name="chat" className={cn("size-5", CONTACT_ICON)} />
           <span>WhatsApp</span>
           <NewTabNote />
         </a>
       )}
-      {/* Hidden (and out of the tab order) while the page's own request button is on screen. */}
+      {/* Hidden (and out of the tab order) while the page's own request button is on screen: it sinks 8px as it
+          fades, and rises back into place when it returns. `scale` keeps the button's own press-in smooth. */}
       <Button
         asChild
         className={cn(
-          "transition-[background-color,opacity,visibility] duration-200 ease-out",
-          pageButtonInView && "invisible opacity-0",
+          "transition-[background-color,opacity,visibility,translate,scale] duration-200 ease-out",
+          pageButtonInView && "invisible opacity-0 motion-safe:translate-y-2",
         )}
       >
         <Link href={reserve.href}>{reserve.label}</Link>

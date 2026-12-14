@@ -61,7 +61,11 @@ export function RoomRate({ room, className, level = false }: { room: Room; class
   );
 }
 
-/** One room, as the home page, /rooms and "Other rooms" show it. */
+/**
+ * One room, as the home page, /rooms and "Other rooms" show it. Hover or keyboard focus anywhere in the card lifts
+ * it and warms its border to brass, slowly zooms the photo inside its frame and draws a brass line under the photo
+ * (motion.css, section 4). Its scroll reveal comes from the grid it sits in, never from the card itself.
+ */
 export function RoomCard({
   room,
   eager = false,
@@ -76,14 +80,16 @@ export function RoomCard({
   const included = [...room.services, ...room.inRoom];
   const chips = factChips(room);
   return (
-    <article className="flex" aria-labelledby={"room-" + room.slug}>
+    <article className="group flex" aria-labelledby={"room-" + room.slug}>
       <Card
         className={cn(
-          "flex-1 gap-0 overflow-hidden py-0",
+          "m-lift flex-1 gap-0 overflow-hidden py-0",
           compact && "max-sm:grid max-sm:grid-cols-[112px_minmax(0,1fr)] max-sm:items-start max-sm:gap-4 max-sm:p-4",
         )}
       >
-        <figure className="relative m-0">
+        {/* The frame clips the zooming photo. In a compact row on phones the label is a caption under the photo,
+            so the brass line (which runs along the frame's foot) is left out there rather than underline it. */}
+        <figure className={cn("m-rule relative m-0 overflow-hidden", compact && label && "max-sm:after:hidden")}>
           <Image
             src={room.image}
             alt={room.sample ? "Representative imagery for " + room.name : room.name}
@@ -91,7 +97,7 @@ export function RoomCard({
             height={480}
             sizes={compact ? "(max-width:600px) 112px, 33vw" : "(max-width:600px) 100vw, 50vw"}
             loading={eager ? "eager" : "lazy"}
-            className={cn("aspect-3/2 h-auto w-full bg-band object-cover", compact && "max-sm:aspect-4/3")}
+            className={cn("m-zoom aspect-3/2 h-auto w-full bg-band object-cover", compact && "max-sm:aspect-4/3")}
           />
           {label && (
             <Badge
@@ -180,7 +186,10 @@ export default function Rooms({ rooms, home = false }: { rooms: Room[]; home?: b
             Our rooms
           </h2>
         )}
-        <div className="grid gap-6 sm:grid-cols-2 md:gap-8">
+        {/* The cards drift up in reading order and each photo settles in its frame as its card arrives
+            (m-room-grid, motion.css section 6). Not an unveil: a card is taller than the part of it on screen when
+            it starts, so a clip from its foot would leave a blank gap. */}
+        <div data-reveal-group="up" className="m-room-grid grid gap-6 sm:grid-cols-2 md:gap-8">
           {rooms.map((room, i) => (
             <RoomCard key={room.slug} room={room} eager={!home && i < 2} />
           ))}

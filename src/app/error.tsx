@@ -13,12 +13,13 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
     <>
       {/* No storage read here: Rooms and Banquet are plain links on this page. */}
       <HeaderBar />
+      {/* A small entrance (motion.css .m-enter): the message, then the ways forward, rise in turn. */}
       <main id="main" className="wrap page-intro message-page">
-        <h1>This page didn&apos;t load.</h1>
-        <p className="lede">
+        <h1 className="m-enter">This page didn&apos;t load.</h1>
+        <p className="lede m-enter [--enter-i:1]">
           The connection or the hotel&apos;s website may be briefly unavailable. Try again, or reach the hotel directly.
         </p>
-        <div className="actions">
+        <div className="actions m-enter [--enter-i:2]">
           <button className="btn btn-solid" type="button" onClick={reset} data-reserve-cta>
             Try again
           </button>

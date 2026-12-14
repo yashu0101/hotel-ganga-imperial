@@ -36,6 +36,10 @@ const paragraphs = (bio: string | undefined) =>
  * Call/WhatsApp links at the foot so they line up across the row. A bio of several paragraphs shows the first and folds
  * the rest under "More about <first name>" (native <details>: no script, and the text stays in the page), so a long
  * story doesn't stretch one column far past the others.
+ *
+ * Motion (motion.css, block 8): the people drift up in reading order, each arch opening from its sill up as they come
+ * and its brass line settling into place after. Hover or keyboard focus anywhere on a person zooms the photo slowly
+ * inside the arch and brightens the brass line; Call and WhatsApp tip their icons; "More about" opens smoothly.
  */
 export default function Team({
   members,
@@ -55,6 +59,7 @@ export default function Team({
           <p>The people who look after Hotel Ganga Imperial. Call or message them directly.</p>
         </SectionHeader>
         <ul
+          data-reveal-group="up"
           className={cn(
             "grid list-none gap-10 lg:gap-x-10 lg:gap-y-14",
             members.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3",
@@ -67,12 +72,12 @@ export default function Team({
             return (
               <li
                 key={m.id}
-                className="grid max-w-180 grid-cols-[112px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 lg:flex lg:max-w-none lg:flex-col lg:items-stretch lg:gap-0"
+                className="team-card group grid max-w-180 grid-cols-[112px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 lg:flex lg:max-w-none lg:flex-col lg:items-stretch lg:gap-0"
               >
                 <div
                   className={cn(
                     // The arch: the top corners are quarter-ellipses meeting at the crown.
-                    "relative aspect-square w-full overflow-hidden bg-card [border-radius:50%_50%_0_0/34%_34%_0_0]",
+                    "team-arch relative aspect-square w-full overflow-hidden bg-card [border-radius:50%_50%_0_0/34%_34%_0_0]",
                     // Grounded by a soft shadow only at full size: under a small portrait it reads as a smudge.
                     "lg:mb-7 lg:max-w-88 lg:shadow-[0_22px_40px_-26px_rgb(16_23_42/0.55)]",
                     // The brass line inside the frame, following the same arch.
@@ -86,11 +91,11 @@ export default function Team({
                       width={704}
                       height={704}
                       sizes="(max-width:600px) 112px, (max-width:1100px) 168px, 352px"
-                      className="size-full object-cover"
+                      className="m-zoom size-full object-cover"
                     />
                   ) : (
                     <span
-                      className="grid size-full place-items-center pt-[12%] font-heading text-2xl text-brand lg:text-5xl"
+                      className="m-zoom grid size-full place-items-center pt-[12%] font-heading text-2xl text-brand lg:text-5xl"
                       aria-hidden="true"
                     >
                       {initials(m.name)}
@@ -102,7 +107,7 @@ export default function Team({
                   {m.role && <p className="mt-1 mb-3 text-sm font-bold text-muted-foreground">{m.role}</p>}
                   {lead && <p className="mb-3 text-sm">{lead}</p>}
                   {more.length > 0 && (
-                    <details className="group mb-3">
+                    <details className="m-details group mb-3">
                       <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
                         <span className="group-open:hidden">More about {m.name.split(/\s+/)[0]}</span>
                         <span className="hidden group-open:inline">Less about {m.name.split(/\s+/)[0]}</span>
@@ -122,10 +127,14 @@ export default function Team({
                   )}
                   {(call || chat) && (
                     <div className="mt-auto flex flex-wrap gap-x-5" role="group" aria-label={"Connect with " + m.name}>
+                      {/* On hover or keyboard focus the phone tips like a lifted receiver and the chat bubble rises. */}
                       {call && (
-                        <Button asChild variant="link">
+                        <Button asChild variant="link" className="group/link">
                           <a href={call}>
-                            <Icon name="phone" />
+                            <Icon
+                              name="phone"
+                              className="transition-[rotate] duration-450 ease-(--m-ease) motion-safe:group-hover/link:-rotate-12 motion-safe:group-focus-visible/link:-rotate-12"
+                            />
                             {/* One span, so "Call" and the number are underlined as one link. */}
                             <span>
                               Call <span className="num">{m.phone}</span>
@@ -134,9 +143,12 @@ export default function Team({
                         </Button>
                       )}
                       {chat && (
-                        <Button asChild variant="link">
+                        <Button asChild variant="link" className="group/link">
                           <a href={chat} target="_blank" rel="noreferrer">
-                            <Icon name="chat" />
+                            <Icon
+                              name="chat"
+                              className="transition-[translate] duration-450 ease-(--m-ease) motion-safe:group-hover/link:-translate-y-0.5 motion-safe:group-focus-visible/link:-translate-y-0.5"
+                            />
                             WhatsApp
                             <NewTabNote />
                           </a>

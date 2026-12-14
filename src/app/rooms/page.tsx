@@ -61,8 +61,9 @@ export default async function RoomsPage() {
               <h2 id="compare-heading">Compare the rooms</h2>
             </SectionHeader>
 
-            {/* From 601px: a table. Cells wrap rather than scroll; the thumbnails join it from 901px. */}
-            <div className="rounded-sm border bg-card max-sm:hidden">
+            {/* From 601px: a table. Cells wrap rather than scroll; the thumbnails join it from 901px. Motion: the table
+                rises as one panel, so its rows never shift against each other while they are read. */}
+            <div className="rounded-sm border bg-card max-sm:hidden" data-reveal="up">
               <Table className="border-collapse">
                 <TableCaption className="sr-only">
                   Rooms compared by approved facts and indicative nightly rate
@@ -128,8 +129,8 @@ export default async function RoomsPage() {
               </Table>
             </div>
 
-            {/* Up to 600px: one card per room, its facts as label and value rows. */}
-            <ul className="grid list-none gap-4 sm:hidden" aria-label="Room comparison">
+            {/* Up to 600px: one card per room, its facts as label and value rows. Each card rises in turn. */}
+            <ul className="grid list-none gap-4 sm:hidden" aria-label="Room comparison" data-reveal-group="up">
               {rooms.map(r => (
                 <li key={r.slug} className="rounded-sm border bg-card p-4">
                   <h3 className="text-lg">

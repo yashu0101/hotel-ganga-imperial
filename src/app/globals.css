@@ -5,8 +5,9 @@
 
   Styling is Tailwind CSS + shadcn/ui (src/app/app.css maps the theme to the tokens below; components in
   src/components/ui). These stylesheets sit in app.css's `legacy` layer, under Tailwind's utilities:
-  globals.css (tokens, base, the few shared classes the error pages still use) · site.css (footer wordmark,
-  section reveal) · pages.css (error-page intro) · book.css (/book scroll padding). admin.css is admin-only.
+  globals.css (tokens, base, the few shared classes the error pages still use) · site.css (footer wordmark) ·
+  pages.css (error-page intro) · book.css (/book scroll padding). motion.css (reveals, entrances, hover) has its
+  own layer above the utilities. admin.css is admin-only.
 
   Rules that keep it consistent:
     - Only the values in the scales below. Breakpoints: 1100 / 900 / 600 / 360, nothing else.
@@ -395,7 +396,9 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

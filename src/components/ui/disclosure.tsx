@@ -11,7 +11,11 @@ function DisclosureList({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="disclosure-list" className={cn("border-t", className)} {...props} />;
 }
 
-/** One question and its answer. */
+/**
+ * One question and its answer. The answer opens and closes smoothly (`m-details`, motion.css section 5). On hover or
+ * keyboard focus the question takes the brand colour, a brass hairline draws under it and the chevron nudges the way
+ * the row will move (down to open, up to close).
+ */
 function Disclosure({
   summary,
   className,
@@ -19,12 +23,12 @@ function Disclosure({
   ...props
 }: Omit<React.ComponentProps<"details">, "summary"> & { summary: React.ReactNode }) {
   return (
-    <details data-slot="disclosure" className={cn("group border-b", className)} {...props}>
-      <summary className="box-border flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+    <details data-slot="disclosure" className={cn("group m-details border-b", className)} {...props}>
+      <summary className="group/summary m-rule relative box-border flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold transition-colors duration-(--m-hover) ease-(--m-ease) hover:text-brand focus-visible:text-brand [&::-webkit-details-marker]:hidden">
         {summary}
         <ChevronDown
           aria-hidden="true"
-          className="size-4 shrink-0 text-brand transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+          className="size-4 shrink-0 text-brand transition-[rotate,translate] duration-(--m-hover) ease-(--m-ease) group-open:rotate-180 motion-safe:group-hover/summary:translate-y-0.5 motion-safe:group-focus-visible/summary:translate-y-0.5 motion-safe:group-open:group-hover/summary:-translate-y-0.5 motion-safe:group-open:group-focus-visible/summary:-translate-y-0.5 motion-reduce:transition-none"
         />
       </summary>
       <div className="pb-4 text-muted-foreground [&>p]:mb-0 [&>p+p]:mt-3">{children}</div>

@@ -52,10 +52,11 @@ function NavigationMenuItem({ className, ...props }: React.ComponentProps<typeof
   );
 }
 
-// Tuned to the site: a link-like trigger with a brass underline that grows on hover, while open and on the current
-// section. Keyboard focus uses the site's global :focus-visible outline (no shadcn ring).
+// Tuned to the site: a link-like trigger with a brass underline, shown on the current section and while open. On
+// hover and keyboard focus it sweeps in from the left and, when the pointer leaves, runs on out to the right (the
+// origin flips with the state). Keyboard focus also uses the site's global :focus-visible outline (no shadcn ring).
 const navigationMenuTriggerStyle = cva(
-  "group relative inline-flex min-h-11 w-max cursor-pointer items-center justify-center gap-1 bg-transparent px-3 text-sm font-semibold text-foreground no-underline transition-colors disabled:pointer-events-none disabled:opacity-50 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-center after:scale-x-0 after:bg-brass after:transition-transform after:duration-200 after:ease-out hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none",
+  "group relative inline-flex min-h-11 w-max cursor-pointer items-center justify-center gap-1 bg-transparent px-3 text-sm font-semibold text-foreground no-underline transition-colors disabled:pointer-events-none disabled:opacity-50 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-right after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-(--m-ease) hover:after:origin-left hover:after:scale-x-100 focus-visible:after:origin-left focus-visible:after:scale-x-100 aria-[current=page]:after:scale-x-100 data-[state=open]:after:origin-left data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none",
 );
 
 function NavigationMenuTrigger({
@@ -100,8 +101,9 @@ function NavigationMenuViewport({
     <div className={cn("absolute top-full left-1/2 isolate z-50 flex -translate-x-1/2 justify-center")}>
       <NavigationMenuPrimitive.Viewport
         data-slot="navigation-menu-viewport"
+        // Opens with a short drop out from under the bar (fade, 4px, 95% to full size) and closes a little faster.
         className={cn(
-          "origin-top relative h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg data-[state=closed]:animate-out motion-reduce:animate-none data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]",
+          "origin-top relative h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 data-[state=closed]:ease-in data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200 data-[state=open]:ease-(--m-ease) motion-reduce:animate-none md:w-[var(--radix-navigation-menu-viewport-width)]",
           className,
         )}
         {...props}
@@ -115,7 +117,7 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex flex-col gap-1 rounded-sm p-2 text-sm text-foreground no-underline transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground data-[active=true]:hover:bg-accent data-[active=true]:focus:bg-accent [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "flex flex-col gap-1 rounded-sm p-2 text-sm text-foreground no-underline transition-colors duration-200 hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground data-[active=true]:hover:bg-accent data-[active=true]:focus:bg-accent [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
       {...props}

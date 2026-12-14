@@ -52,21 +52,29 @@ export default function Hero({
       [RESTAURANT_NAME + " restaurant", times.restaurant],
     ] as const
   ).filter(([, value]) => value.trim());
+  // Opening sequence (motion.css, sections 3 and 6), all CSS so it plays on first paint and has settled by about
+  // 1.2s: the brass rule draws and the place name fades in, the heading rises at 100ms (it is the largest text, so it
+  // never waits longer), then the lede, the facts, the tagline, the dates bar and the rooms link follow about 100ms
+  // apart. Meanwhile the night photograph brightens (m-dusk) and the veil over its inner edge recedes like river mist
+  // (m-hero-mist).
   return (
     <section className="night relative isolate overflow-hidden" aria-labelledby="hero-title">
       {/* Phones and tablets: the copy, then the photo below it. Desktop: the photo fills the right of the hero. */}
       <Container className="relative z-1 pt-8 pb-6 md:flex md:min-h-[min(76svh,680px)] md:items-center md:pt-16 md:pb-12">
         <div className="relative z-1 md:w-[min(52%,560px)] lg:w-[min(46%,560px)]">
-          <p className="mb-4 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-brass before:h-px before:w-8 before:bg-current">
-            Sarnath, Varanasi
+          <p className="mb-4 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-brass">
+            <span aria-hidden="true" className="m-enter-draw h-px w-8 bg-current" />
+            <span className="m-enter-fade [--enter-delay:80ms]">Sarnath, Varanasi</span>
           </p>
-          <h1 id="hero-title" className="text-5xl leading-[1.02] tracking-[-0.02em]">
+          <h1 id="hero-title" className="m-enter text-5xl leading-[1.02] tracking-[-0.02em] [--enter-i:1]">
             A warmer welcome in Sarnath.
           </h1>
           {/* hero-lede: e2e hook (pages.spec.ts), no styling attached. */}
-          <p className="hero-lede mt-6 mb-8 text-lg leading-normal text-muted-foreground">{listed(offer)}.</p>
+          <p className="hero-lede m-enter mt-6 mb-8 text-lg leading-normal text-muted-foreground [--enter-i:2]">
+            {listed(offer)}.
+          </p>
           {facts.length > 0 && (
-            <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t pt-4">
+            <dl className="m-enter flex flex-wrap gap-x-8 gap-y-3 border-t pt-4 [--enter-i:3]">
               {facts.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -75,7 +83,9 @@ export default function Hero({
               ))}
             </dl>
           )}
-          <p className="mt-8 mb-0 font-heading text-base text-muted-foreground">{HOTEL_TAGLINE}</p>
+          <p className="m-enter-fade mt-8 mb-0 font-heading text-base text-muted-foreground [--enter-i:4]">
+            {HOTEL_TAGLINE}
+          </p>
         </div>
         {/* From 1101px the photo bleeds past the page gutter to the screen edge, like the full-width header above it
             (its left edge stays where it was). */}
@@ -87,20 +97,22 @@ export default function Hero({
             sizes="(max-width:900px) 100vw, 58vw"
             preload
             loading="eager"
-            className="object-cover"
+            // m-dusk animates only filter and transform, so this LCP image is still painted at once.
+            className="m-dusk object-cover"
           />
-          {/* Melts the photo's edge facing the copy into the night panel, so the text never sits on a hard seam. */}
+          {/* Melts the photo's edge facing the copy into the night panel, so the text never sits on a hard seam.
+              On load it opens wider and recedes to its place (m-hero-mist). */}
           <span
             aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-night to-transparent to-35% md:bg-linear-to-r md:via-night/55 md:via-18% md:to-42%"
+            className="m-hero-mist absolute inset-0 bg-linear-to-t from-night to-transparent to-35% md:bg-linear-to-r md:via-night/55 md:via-18% md:to-42%"
           />
         </figure>
       </Container>
       <Container className="relative z-2 flex flex-wrap items-center gap-x-8 gap-y-3 pb-12">
         {/* Desktop: the bar shares its row with the link. Below 1101px it takes the full row, so the date fields
             keep enough width, and the link wraps under it. */}
-        <StayBar className="basis-full lg:grow lg:basis-[640px]" />
-        <Button asChild variant="link" className="text-foreground">
+        <StayBar className="m-enter basis-full [--enter-delay:50ms] [--enter-i:4] lg:grow lg:basis-[640px]" />
+        <Button asChild variant="link" className="m-enter-fade text-foreground [--enter-delay:50ms] [--enter-i:5]">
           <Link href="/rooms">See the rooms</Link>
         </Button>
       </Container>

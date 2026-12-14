@@ -17,13 +17,19 @@ export default function RequestSteps({ responseTime }: { responseTime: string })
             {reply && " " + reply + "."}
           </p>
         </SectionHeader>
-        {/* The step number is a CSS counter, as before: screen readers read it with the step. */}
-        <ol className="grid list-none gap-6 [counter-reset:step] md:grid-cols-3">
+        {/* The step number is a CSS counter, as before: screen readers read it with the step. The steps rise in order
+            and each one's rule draws across as it arrives (motion.css block 7): the rule is a span laid over the
+            step's transparent top border, so it can be drawn without moving anything. */}
+        <ol data-reveal-group="up" className="grid list-none gap-6 [counter-reset:step] md:grid-cols-3">
           {REQUEST_COPY.steps.map(step => (
             <li
               key={step.title}
-              className="border-t-2 border-brand pt-4 [counter-increment:step] before:mb-3 before:block before:font-heading before:text-3xl before:leading-none before:text-brand before:content-[counter(step)]"
+              className="group relative border-t-2 border-transparent pt-4 [counter-increment:step] before:mb-3 before:block before:font-heading before:text-3xl before:leading-none before:text-brand before:transition-[translate] before:duration-(--m-hover) before:ease-(--m-ease) before:content-[counter(step)] motion-safe:hover:before:-translate-y-1"
             >
+              <span
+                aria-hidden="true"
+                className="step-rule absolute inset-x-0 -top-0.5 h-0.5 bg-brand transition-colors duration-(--m-hover) ease-(--m-ease) group-hover:bg-brass"
+              />
               <h3 className="mb-2">{step.title}</h3>
               <p className="m-0 text-sm text-muted-foreground">{step.text}</p>
             </li>

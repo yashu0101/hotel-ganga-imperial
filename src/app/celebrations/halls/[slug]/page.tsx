@@ -71,14 +71,17 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
         ]}
       />
       <IntroFrame>
-        <PageCrumbs title={hall.name} crumbs={[{ name: "Banquet", href: "/celebrations" }]} />
+        <PageCrumbs title={hall.name} crumbs={[{ name: "Banquet", href: "/celebrations" }]} className="m-enter-fade" />
 
+        {/* Motion: the summary rises in reading order as the page opens while the photo unveils beside it. */}
         <div className="grid items-start gap-8 sm:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
           <div className="grid max-w-measure content-start gap-4">
-            <h1 className={pageTitleClass}>{hall.name}</h1>
-            {hall.description && <p className="m-0 text-base text-muted-foreground">{hall.description}</p>}
+            <h1 className={`${pageTitleClass} m-enter [--enter-i:1]`}>{hall.name}</h1>
+            {hall.description && (
+              <p className="m-enter m-0 text-base text-muted-foreground [--enter-i:2]">{hall.description}</p>
+            )}
             {facts.length > 0 && (
-              <dl className="flex flex-wrap gap-x-8 gap-y-3">
+              <dl className="m-enter flex flex-wrap gap-x-8 gap-y-3 [--enter-i:3]">
                 {facts.map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -88,7 +91,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
               </dl>
             )}
             {/* Side by side; stacked at full width on phones. */}
-            <div className="flex flex-wrap gap-x-6 gap-y-3 max-sm:flex-col">
+            <div className="m-enter flex flex-wrap gap-x-6 gap-y-3 [--enter-i:4] max-sm:flex-col">
               <Button asChild>
                 <Link href={reserve.href} data-reserve-cta>
                   Enquire about this hall
@@ -103,12 +106,12 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
                 </Button>
               )}
             </div>
-            <p className="m-0 text-sm text-muted-foreground">
+            <p className="m-enter-fade m-0 text-sm text-muted-foreground [--enter-i:5]">
               Capacity, layout and availability for your date are confirmed in the hotel&apos;s reply.
             </p>
           </div>
           {/* The photo's own size (380px) at most: beside the summary from 601px (240px on tablets), above it on phones. */}
-          <figure className="relative m-0 w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95">
+          <figure className="m-enter-unveil relative m-0 w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95">
             <Image
               src={hall.image}
               alt={hall.sample ? "Representative imagery for the " + hall.name : hall.name}
@@ -132,11 +135,12 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
         {lists.length > 0 && (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-8">
             {lists.map(([title, items], i) => (
+              // Motion: each heading rises, then its diamond rows one by one, across the columns in reading order.
               <section key={title} aria-labelledby={"hall-list-" + i}>
-                <h2 id={"hall-list-" + i} className="mb-4 text-lg">
+                <h2 id={"hall-list-" + i} className="mb-4 text-lg" data-reveal="up">
                   {title}
                 </h2>
-                <ul className="list-none">
+                <ul className="list-none" data-reveal-group="up">
                   {items.map((item, j) => (
                     <li key={j + "-" + item} className={bulletItem}>
                       {item}
@@ -149,28 +153,27 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
         )}
 
         <section aria-labelledby="more-heading">
-          <h2 id="more-heading" className={sectionHeading}>
+          <h2 id="more-heading" className={sectionHeading} data-reveal="up">
             {others.length ? "Other halls" : "Banquet packages"}
           </h2>
           {others.length > 0 && (
-            // The full page width, like the lists above it.
-            <ul className="mb-6 list-none border-t">
+            // The full page width, like the lists above it. Hover or focus: the name's underline sweeps in and a brass
+            // hairline draws along the row's rule (`group` is on the item, so keyboard focus on the link shows it too).
+            <ul className="mb-6 list-none border-t" data-reveal-group="up">
               {others.map(h => (
-                <li key={h.id}>
+                <li key={h.id} className="group">
                   <Link
                     href={"/celebrations/halls/" + h.slug}
-                    className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
+                    className="m-rule relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
                   >
-                    <span className="font-heading text-xl leading-[1.2] decoration-1 underline-offset-[0.15em] group-hover:underline">
-                      {h.name}
-                    </span>
+                    <span className="m-sweep font-heading text-xl leading-[1.2]">{h.name}</span>
                     {h.capacity && <span className="text-sm text-muted-foreground">{h.capacity}</span>}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          <Button asChild variant="link">
+          <Button asChild variant="link" data-reveal="up">
             <Link href="/celebrations/packages">Compare banquet packages</Link>
           </Button>
         </section>

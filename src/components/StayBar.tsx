@@ -9,9 +9,14 @@ import { cn } from "@/lib/utils";
 const GUEST_OPTIONS = Array.from({ length: 20 }, (_, i) => i + 1);
 const subscribeToNothing = () => () => {};
 
+/** On hover a field's border warms to brass, as the dates bar's top edge is (keyboard focus keeps its own ring). */
+const FIELD_HOVER = "hover:border-brass";
+
 /** A native select drawn like the ui Input beside it (same height, border, surface and focus ring). */
-const SELECT =
-  "box-border h-12 w-full min-w-0 rounded-sm border border-input bg-card px-4 py-3 font-sans text-base leading-[1.4] text-foreground transition-[border-color] duration-200 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+const SELECT = cn(
+  "box-border h-12 w-full min-w-0 rounded-sm border border-input bg-card px-4 py-3 font-sans text-base leading-[1.4] text-foreground transition-[border-color] duration-200 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+  FIELD_HOVER,
+);
 
 /**
  * The home page's dates bar: arrival, departure and guests, then straight to /book with them filled in
@@ -42,6 +47,7 @@ export default function StayBar({ className }: { className?: string }) {
           id="stay-checkin"
           name="checkin"
           type="date"
+          className={FIELD_HOVER}
           min={today || undefined}
           max={today ? addDaysISO(today, MAX_DAYS_AHEAD) : undefined}
           value={checkin}
@@ -59,6 +65,7 @@ export default function StayBar({ className }: { className?: string }) {
           id="stay-checkout"
           name="checkout"
           type="date"
+          className={FIELD_HOVER}
           min={checkin ? addDaysISO(checkin, 1) : today ? addDaysISO(today, 1) : undefined}
           max={checkin ? addDaysISO(checkin, MAX_NIGHTS) : undefined}
           value={checkout}

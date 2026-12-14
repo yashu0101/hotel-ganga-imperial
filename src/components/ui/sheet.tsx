@@ -26,7 +26,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-(--z-overlay) bg-night-deep/70 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-(--z-overlay) bg-night-deep/70 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300 motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -47,10 +47,11 @@ function SheetContent({
   return (
     <SheetPortal>
       <SheetOverlay />
+      {/* Slides in quickly and lands softly (the site's long ease), and leaves a little faster than it came. */}
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-(--z-overlay) flex flex-col gap-4 bg-background text-foreground shadow-lg transition ease-in-out motion-reduce:animate-none data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
+          "fixed z-(--z-overlay) flex flex-col gap-4 bg-background text-foreground shadow-lg motion-reduce:animate-none data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=closed]:ease-in data-[state=open]:animate-in data-[state=open]:duration-400 data-[state=open]:ease-(--m-ease)",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
@@ -67,7 +68,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            className="absolute top-2.5 right-3 grid size-11 cursor-pointer place-items-center rounded-full text-foreground hover:bg-accent disabled:pointer-events-none"
+            className="absolute top-2.5 right-3 grid size-11 cursor-pointer place-items-center rounded-full text-foreground transition-colors duration-200 hover:bg-accent disabled:pointer-events-none"
           >
             <XIcon className="size-5" aria-hidden="true" />
             <span className="sr-only">Close</span>
