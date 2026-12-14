@@ -1225,25 +1225,26 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   }
   const early = seeded.offers.find(o => o.code === "EARLY20");
   assert.equal(early.minAdvanceDays, 30, "its 30-day condition is checked");
-  // Rates from the hotel's tariff card are real; any other built-in rate is still a flagged sample. The committed
-  // content and the built-in rooms agree.
+  // The hotel's one rate per room (14 December 2026, + GST), with its own photos. The committed content and the
+  // built-in rooms agree.
   const config = load("src/lib/config.ts", {}, {});
-  const card = {
-    "Deluxe Room": ["₹5,000/night", "₹5,500/night"],
-    "Superior Room": ["₹6,000/night", "₹6,500/night"],
-    Suite: ["₹6,500/night", "₹7,500/night"],
+  const rates = {
+    "Deluxe Room": "₹4,000/night",
+    "Premium Room": "₹5,000/night",
+    Suite: "₹7,500/night",
+    "Family Room": "₹6,000/night",
   };
-  for (const rooms of [config.SITE_CONFIG.rooms, seeded.config.rooms])
+  for (const rooms of [config.SITE_CONFIG.rooms, seeded.config.rooms]) {
+    assert.deepEqual(
+      rooms.map(r => r.name),
+      Object.keys(rates),
+    );
     for (const r of rooms) {
-      if (card[r.name]) {
-        assert.deepEqual([r.rate, r.doubleRate], card[r.name], r.name + " has the tariff card's rates");
-        assert.ok(!r.sampleRate, r.name + " rate is not a sample");
-      } else assert.equal(r.sampleRate, true, r.name + " rate is a sample");
+      assert.deepEqual([r.rate, r.doubleRate || ""], [rates[r.name], ""], r.name + " has the hotel's one rate");
+      assert.ok(!r.sampleRate && !r.sample, r.name + " has real rates and a real photo");
     }
-  assert.ok(
-    config.SITE_CONFIG.rooms.some(r => r.name === "Family Room" && r.sampleRate),
-    "a sample rate remains",
-  );
+  }
+  assert.deepEqual(config.SITE_CONFIG.rooms.find(r => r.name === "Premium Room").previousSlugs, ["superior-room"]);
 });
 
 test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/db.json agrees", () => {
@@ -2095,14 +2096,14 @@ test("rooms saved before rooms had addresses keep their URL, inclusions and phot
   assert.equal(garden.image, "/images/garden.jpeg", "real photos are left alone");
 });
 
-test("an older Premium Room gets the inclusions of the built-in room it became (Superior Room)", async () => {
+test("an older Superior Room gets the inclusions of the built-in room it became (Premium Room)", async () => {
   const store = jsonStore(
-    { bookings: [], config: { rooms: [{ name: "Premium Room", text: "", image: "", rate: "", sample: false }] } },
-    [{ name: "Superior Room", previousSlugs: ["premium-room"], inRoom: ["Sitting & lounge area"], services: ["Tea"] }],
+    { bookings: [], config: { rooms: [{ name: "Superior Room", text: "", image: "", rate: "", sample: false }] } },
+    [{ name: "Premium Room", previousSlugs: ["superior-room"], inRoom: ["Sitting & lounge area"], services: ["Tea"] }],
   );
   const [premium] = await store.db.getRooms();
-  assert.equal(premium.name, "Premium Room", "a stored room keeps its name until staff change it");
-  assert.equal(premium.slug, "premium-room");
+  assert.equal(premium.name, "Superior Room", "a stored room keeps its name until staff change it");
+  assert.equal(premium.slug, "superior-room");
   assert.deepEqual([premium.inRoom, premium.services], [["Sitting & lounge area"], ["Tea"]]);
   assert.equal(premium.doubleRate, "", "rooms stored before double rates have none");
 });

@@ -82,8 +82,8 @@ test("guest pages don't download the staff dashboard's translations", async ({ p
 test("the home page leads with where the hotel is, its rooms and prices, from approved data", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
-  // The lowest approved single rate (Deluxe, ₹5,000): the Family Room's sample rate is never quoted.
-  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹5,000 a night + GST");
+  // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
+  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + GST");
   await expect(page.getByRole("heading", { name: "Four ways to stay" })).toBeVisible();
   await expect(page.getByRole("link", { name: "a UNESCO World Heritage Site" })).toHaveAttribute(
     "href",
@@ -94,9 +94,10 @@ test("the home page leads with where the hotel is, its rooms and prices, from ap
   await expect(page.getByText("Ask the hotel about opening times when you plan your stay.")).toBeVisible();
   await expect(page.getByText("Everything here is for hotel guests")).toHaveCount(0);
   // Sections with nothing approved to show are left out rather than shown empty: no offer is switched on in the
-  // seeded data, and there are too few real photos for a gallery.
+  // seeded data. The gallery shows the hotel's own photos, none of them representative.
   await expect(page.getByRole("heading", { name: "Current offers" })).toHaveCount(0);
-  await expect(page.locator("#gallery")).toHaveCount(0);
+  await expect(page.locator("#gallery img")).toHaveCount(9);
+  await expect(page.locator("#gallery")).not.toContainText("Representative photo");
 });
 
 test("the dates bar opens the request form with the dates and guests filled in", async ({ page }) => {
@@ -107,16 +108,16 @@ test("the dates bar opens the request form with the dates and guests filled in",
   await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=3$/);
 });
 
-test("room cards show each room's inclusions and two-line rates, and sample content is labelled", async ({ page }) => {
+test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
   await expect(deluxe.getByRole("listitem").filter({ hasText: "Complimentary breakfast" })).toBeVisible();
   await expect(deluxe.getByRole("link", { name: /\+1 more/ })).toHaveAttribute("href", "/rooms/deluxe-room#included");
-  await expect(deluxe.locator(".room-rate")).toContainText("₹5,000 single");
-  await expect(deluxe.locator(".room-rate")).toContainText("₹5,500 double");
+  await expect(deluxe.locator(".room-rate")).toContainText("₹4,000");
   await expect(deluxe.locator(".room-rate")).toContainText("per night + GST");
-  await expect(deluxe.getByText("Representative photo")).toBeVisible();
-  await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toBeVisible();
+  await expect(deluxe.locator(".room-rate")).not.toContainText(/single|double/);
+  await expect(page.getByText("Representative photo")).toHaveCount(0);
+  await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toHaveCount(0);
   await expect(
     page.getByRole("article", { name: "Suite" }).getByRole("listitem").filter({ hasText: "Butler service" }),
   ).toBeVisible();
@@ -125,17 +126,20 @@ test("room cards show each room's inclusions and two-line rates, and sample cont
 });
 
 test("a room page has its facts, inclusions and other rooms, and no unapproved facts", async ({ page }) => {
-  await page.goto("/rooms/superior-room");
-  await expect(page).toHaveTitle("Superior Room in Sarnath, Varanasi | Hotel Ganga Imperial");
+  await page.goto("/rooms/premium-room");
+  await expect(page).toHaveTitle("Premium Room in Sarnath, Varanasi | Hotel Ganga Imperial");
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Rooms");
   await expect(page.getByRole("heading", { name: "In the room" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Room facts" })).toHaveCount(0);
-  // The Superior Room has its own photo, never the Deluxe Room's.
-  await expect(page.locator(".room-detail-photo img")).toHaveAttribute("src", /image-52/);
+  // The Premium Room has its own photo, never the Deluxe Room's.
+  await expect(page.locator(".room-detail-photo img")).toHaveAttribute("src", /room-premium/);
   await expect(page.getByRole("heading", { name: "Other rooms" })).toBeVisible();
   await expect(
     page.getByRole("article", { name: "Deluxe Room" }).getByRole("link", { name: /Room details/ }),
   ).toHaveAttribute("href", "/rooms/deluxe-room");
+  // Its address while it was called the Superior Room still leads here.
+  await page.goto("/rooms/superior-room");
+  await expect(page).toHaveURL(/\/rooms\/premium-room$/);
 });
 
 test("dining labels sample prices and shows the opening hours", async ({ page }) => {

@@ -66,27 +66,26 @@ test("a guest sends a room request and gets a pending receipt with a reference",
   expect(text).not.toMatch(/\b(booking|reservation|stay) (is|has been) confirmed\b/i);
 });
 
-test("the estimate charges the single or double rate by how many guests share each room", async ({ page }) => {
-  // An old link: the Premium Room is now the Superior Room.
-  await page.goto("/book?room=premium-room");
+test("a room's one rate is charged whatever the party size", async ({ page }) => {
+  // An old link: the Superior Room is the Premium Room again.
+  await page.goto("/book?room=superior-room");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
-  await expect(page.getByRole("radio", { name: /Superior Room/ })).toBeChecked();
-  await expect(page.locator(".room-choices")).toContainText("₹6,000 single, ₹6,500 double");
+  await expect(page.getByRole("radio", { name: /Premium Room/ })).toBeChecked();
+  await expect(page.locator(".room-choices")).toContainText("₹5,000");
   await page.getByLabel("Check-in").fill(hotelDate(60));
   await page.getByLabel("Check-out").fill(hotelDate(63));
   const estimate = page.getByRole("complementary", { name: "Your request" }).locator(".slip-estimate");
   const guests = page.getByLabel("Guests in your party", { exact: true });
 
-  await expect(estimate).toContainText("₹6,500 double × 1 × 3 nights"); // 1 room, 2 guests
+  await expect(estimate).toContainText("₹5,000 × 1 × 3 nights"); // 1 room, 2 guests
   await guests.fill("1");
-  await expect(estimate).toContainText("₹6,000 single × 1 × 3 nights");
+  await expect(estimate).toContainText("₹5,000 × 1 × 3 nights");
   await page.getByLabel("Rooms", { exact: true }).fill("2");
   await guests.fill("3");
-  await expect(estimate).toContainText("(1 single × ₹6,000 + 1 double × ₹6,500) × 3 nights");
-  await expect(estimate).toContainText("₹37,500");
-  // A room with one rate is charged it whatever the party size.
+  await expect(estimate).toContainText("₹5,000 × 2 × 3 nights");
+  await expect(estimate).toContainText("₹30,000");
   await page.getByRole("radio", { name: /Family Room/ }).check();
-  await expect(estimate).toContainText("₹5,500 × 2 × 3 nights");
+  await expect(estimate).toContainText("₹6,000 × 2 × 3 nights");
 });
 
 test("submitting with missing details shows validation errors and sends nothing", async ({ page }) => {
@@ -240,18 +239,17 @@ test("the estimate says it assumes two guests per room when the party is larger"
   );
 });
 
-test("room pictures are disclosed: the slip names an illustration as one, and the thumbnails are marked", async ({
-  page,
-}) => {
+test("room photos are the hotel's own, and a representative hall photo is still labelled", async ({ page }) => {
   await page.goto("/book?room=family-room");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   const slip = page.getByRole("complementary", { name: "Your request" });
-  await expect(slip.locator(".slip-photo")).toContainText("Room illustration");
-  await page.getByRole("radio", { name: /Deluxe Room/ }).check();
+  await expect(slip.locator(".slip-photo img")).toHaveAttribute("src", /room-family/);
+  await expect(slip.locator(".slip-photo")).not.toContainText(/Representative photo|Room illustration/);
+  await expect(page.getByText("Room pictures are representative.")).toHaveCount(0);
+
+  await page.goto("/book?type=banquet&hall=trisul");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
-  await expect(page.getByRole("radiogroup", { name: "Room preference" })).toContainText(
-    "Room pictures are representative.",
-  );
 });
 
 test("the home dates bar's link fills in the dates and party, and the hotel suggests the room", async ({ page }) => {

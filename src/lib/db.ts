@@ -633,7 +633,8 @@ const SEEDED_SAMPLE_RATES: [name: string, rate: string][] = [
   ["Family Room", "₹5,500/night"],
 ];
 function legacyRoomUpgrade(room: { name: string; sample?: boolean }) {
-  // By name, or by the address a renamed built-in room had under its old name ("Premium Room" is now Superior).
+  // By name, or by the address a renamed built-in room had under its old name (a stored "Superior Room" is the
+  // built-in Premium Room, whose previous address is superior-room).
   const builtIn = SITE_CONFIG.rooms.find(r => r.name === room.name || r.previousSlugs?.includes(slugify(room.name)));
   return {
     inRoom: builtIn?.inRoom ?? [],

@@ -53,32 +53,31 @@ export const SITE_CONFIG: SiteConfig = {
   },
   // Built-in rooms: used when storage is empty or read-only, and by /api/seed. Staff edit the stored copies in the
   // admin. Room facts stay "" until the hotel approves them; inclusions list only what the description promises.
-  // Deluxe, Superior and Suite rates (single / double occupancy) are from the hotel's printed tariff card
-  // (November 2026). The Family Room is not on the card, so its rate is still a sample.
+  // Rates and photos are the hotel's own (14 December 2026): one rate per room, before GST, which replaced the
+  // printed tariff card's single / double rates, and the hotel's photos of each room type.
   rooms: [
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
       text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
-      image: "/images/image-49.jpeg",
-      rate: "\u20B95,000/night",
-      doubleRate: "\u20B95,500/night",
-      sample: true,
+      image: "/images/room-deluxe.jpeg",
+      rate: "\u20B94,000/night",
+      sample: false,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
       services: ["Complimentary breakfast"],
     },
     {
-      // Called "Premium Room" until the tariff card named it Superior; /rooms/premium-room redirects here.
-      slug: "superior-room",
-      previousSlugs: ["premium-room"],
-      name: "Superior Room",
+      // The tariff card called it Superior Room; the hotel named it Premium Room again on 14 December 2026, so
+      // /rooms/superior-room redirects here.
+      slug: "premium-room",
+      previousSlugs: ["superior-room"],
+      name: "Premium Room",
       text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
       // Its own photo: the Deluxe Room's must never be shown for a second room type.
-      image: "/images/image-52.jpeg",
-      rate: "\u20B96,000/night",
-      doubleRate: "\u20B96,500/night",
-      sample: true,
+      image: "/images/room-premium.jpeg",
+      rate: "\u20B95,000/night",
+      sample: false,
       ...unknownFacts(),
       inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
@@ -87,10 +86,9 @@ export const SITE_CONFIG: SiteConfig = {
       slug: "suite",
       name: "Suite",
       text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
-      image: "/images/image-17.jpeg",
-      rate: "\u20B96,500/night",
-      doubleRate: "\u20B97,500/night",
-      sample: true,
+      image: "/images/room-suite.jpeg",
+      rate: "\u20B97,500/night",
+      sample: false,
       ...unknownFacts(),
       inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
       services: ["Butler service", "Welcome drink", "Late checkout"],
@@ -98,13 +96,13 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "family-room",
       name: "Family Room",
-      text: "Twin beds, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
-      image: "/images/image-40.jpeg",
-      rate: "\u20B95,500/night",
-      sample: true,
-      sampleRate: true,
+      // The hotel's photo of this room shows a double and a single bed (to be confirmed with the hotel).
+      text: "A double and a single bed, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
+      image: "/images/room-family.jpeg",
+      rate: "\u20B96,000/night",
+      sample: false,
       ...unknownFacts(),
-      inRoom: ["Twin beds", "Extra floor space", "Extra bedding"],
+      inRoom: ["A double and a single bed", "Extra floor space", "Extra bedding"],
       services: ["Kids\u2019 welcome kit", "Family breakfast"],
     },
   ],
@@ -122,7 +120,15 @@ export const PHOTOS = {
   // The hotel's own photo of its front desk team (published with the client's approval, December 2026); cropped
   // to 4:3 from the top so the tour and gallery frames keep everyone's head in view.
   frontDesk: { src: "/images/front-desk.jpeg", caption: "Our front desk team", sample: false },
-  lobby: { src: "/images/image-14.jpeg", caption: "Lobby lounge with marble details", sample: true },
+  // The hotel's own photos (14 December 2026), resized for the web; the Premium Room's is cropped to leave out a
+  // reflection in the mirror.
+  lobby: { src: "/images/lobby.jpeg", caption: "Lobby lounge", sample: false },
+  roomDeluxe: { src: "/images/room-deluxe.jpeg", caption: "Deluxe Room", sample: false },
+  roomPremium: { src: "/images/room-premium.jpeg", caption: "Premium Room with sitting chairs", sample: false },
+  roomSuite: { src: "/images/room-suite.jpeg", caption: "Suite bedroom", sample: false },
+  roomSuiteLounge: { src: "/images/room-suite-lounge.jpeg", caption: "Suite sitting area", sample: false },
+  roomFamily: { src: "/images/room-family.jpeg", caption: "Family Room with a double and a single bed", sample: false },
+  roomTwin: { src: "/images/room-twin.jpeg", caption: "Guest room with twin beds", sample: false },
   pool: { src: "/images/image-23.jpeg", caption: "Rooftop swimming pool", sample: true },
   banquet: { src: "/images/image-48.jpeg", caption: "Banquet hall", sample: true },
   lounge: { src: "/images/image-51.jpeg", caption: "Dining and lounge area", sample: true },
@@ -233,7 +239,18 @@ export const DEFAULT_TEAM: TeamMember[] = [
  * The home page gallery. It stays hidden until it holds at least GALLERY_MINIMUM real photos (the research found a
  * gallery of samples repeating the facilities hurts more than it helps); add the hotel's photos here as they arrive.
  */
-export const GALLERY_IMAGES: Photo[] = [PHOTOS.exterior, PHOTOS.frontDesk];
+// Nine photos: the first is shown at double size, so the four-column grid ends on a full row (2×2 + 8).
+export const GALLERY_IMAGES: Photo[] = [
+  PHOTOS.exterior,
+  PHOTOS.frontDesk,
+  PHOTOS.lobby,
+  PHOTOS.roomDeluxe,
+  PHOTOS.roomPremium,
+  PHOTOS.roomSuite,
+  PHOTOS.roomSuiteLounge,
+  PHOTOS.roomFamily,
+  PHOTOS.roomTwin,
+];
 export const GALLERY_MINIMUM = 8;
 
 /**
