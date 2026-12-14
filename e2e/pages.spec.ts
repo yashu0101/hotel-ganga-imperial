@@ -79,7 +79,9 @@ test("guest pages don't download the staff dashboard's translations", async ({ p
   expect(loaded.filter(text => text.includes("Add booking on this day"))).toHaveLength(0);
 });
 
-test("the home page leads with where the hotel is, its rooms and prices, from approved data", async ({ page }) => {
+test("the home page leads with its rooms and prices and ends with where the hotel is, from approved data", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
   // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
@@ -94,7 +96,13 @@ test("the home page leads with where the hotel is, its rooms and prices, from ap
     .locator('section[aria-labelledby="hero-title"]')
     .evaluate(el => el.getBoundingClientRect().bottom + window.scrollY);
   expect(await partner.evaluate(top)).toBeGreaterThanOrEqual(heroBottom - 1);
-  expect(await partner.evaluate(top)).toBeLessThan(await page.locator("#location").evaluate(top));
+  // Where the hotel is: the last section, after the FAQ and just before the footer.
+  const location = page.locator("#location");
+  expect(await partner.evaluate(top)).toBeLessThan(await location.evaluate(top));
+  expect(await page.locator('section[aria-labelledby="faq-heading"]').evaluate(top)).toBeLessThan(
+    await location.evaluate(top),
+  );
+  await expect(page.locator("main > section").last()).toHaveAttribute("id", "location");
   await expect(page.getByRole("heading", { name: "Four ways to stay" })).toBeVisible();
   await expect(page.getByRole("link", { name: "a UNESCO World Heritage Site" })).toHaveAttribute(
     "href",

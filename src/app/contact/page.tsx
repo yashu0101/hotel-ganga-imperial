@@ -3,6 +3,7 @@ import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import Team from "@/components/Team";
+import Founder from "@/components/Founder";
 import { Distances } from "@/components/Location";
 import Icon, { NewTabNote } from "@/components/Icon";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,8 @@ export default async function Contact() {
           </Card>
         </Container>
       </Section>
-      <Team members={team} className="pt-0" />
+      <Founder />
+      <Team members={team} />
     </InteriorShell>
   );
 }

@@ -84,7 +84,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.noPhoto": "No photo (show initials)",
     "admin.f.activeMember": "Show this person on the website",
     "admin.f.bio": "About",
-    "admin.h.bio": "One or two sentences guests see under the name.",
+    "admin.h.bio":
+      "What guests read under the name. Leave a blank line between paragraphs; a bio of more than one paragraph gets a full-width row.",
     "admin.f.whatsapp": "Show a WhatsApp button for this number",
     "admin.addRoom": "Add room type",
     "admin.all": "All",
@@ -596,7 +597,8 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.noPhoto": "कोई फ़ोटो नहीं (पहले अक्षर दिखाएँ)",
     "admin.f.activeMember": "इस व्यक्ति को वेबसाइट पर दिखाएँ",
     "admin.f.bio": "परिचय",
-    "admin.h.bio": "एक या दो वाक्य, जो अतिथि नाम के नीचे देखते हैं।",
+    "admin.h.bio":
+      "अतिथि नाम के नीचे यही पढ़ते हैं। अनुच्छेदों के बीच एक खाली पंक्ति छोड़ें; एक से अधिक अनुच्छेद वाला परिचय पूरी चौड़ाई में दिखता है।",
     "admin.f.whatsapp": "इस नंबर के लिए WhatsApp बटन दिखाएँ",
     "admin.addRoom": "कमरे का प्रकार जोड़ें",
     "admin.all": "सभी",

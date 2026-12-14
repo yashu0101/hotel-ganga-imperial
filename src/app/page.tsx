@@ -9,6 +9,7 @@ import Events from "@/components/Events";
 import Dining from "@/components/Dining";
 import RequestSteps from "@/components/RequestSteps";
 import Team from "@/components/Team";
+import Founder from "@/components/Founder";
 import FaqTeaser from "@/components/FaqTeaser";
 import Gallery from "@/components/Gallery";
 import Footer from "@/components/Footer";
@@ -63,7 +64,7 @@ export default async function Home() {
       </a>
       <Header />
       <main id="main">
-        {/* The order guests decide in: where, what's on offer now, the rooms and prices, then everything else. */}
+        {/* What's on offer now, the rooms and prices, then everything else; where the hotel is comes last. */}
         <Hero
           rooms={rooms}
           hallCount={halls.length}
@@ -71,15 +72,16 @@ export default async function Home() {
         />
         <PartnerStrip />
         <Offers offers={offers} />
-        <Location />
         <Rooms rooms={rooms} home />
         <Facilities />
         <Events halls={halls} />
         <Dining hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
         <RequestSteps responseTime={settings.responseTime} />
+        <Founder />
         <Team members={team} band />
         {realPhotos.length >= GALLERY_MINIMUM && <Gallery photos={realPhotos} />}
         <FaqTeaser />
+        <Location />
       </main>
       <Footer />
       <MobileBar reserve={ROOM_REQUEST} />

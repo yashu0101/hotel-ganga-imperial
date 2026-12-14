@@ -1649,6 +1649,58 @@ test("stored team members without a bio or WhatsApp switch read back with the de
   assert.deepEqual([k.bio, k.whatsapp], ["", false], "a stored value, even empty, is kept");
 });
 
+test("the travel partner's founder gives way to the Managing Director once (JSON store)", async () => {
+  const md = {
+    id: "team-managing-director",
+    name: "M",
+    role: "Managing Director",
+    phone: "3",
+    bio: "One.\n\nTwo.",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 1,
+    createdAt: "2026-12-14T00:00:00.000Z",
+  };
+  const person = (id, extra = {}) => ({
+    id,
+    name: id,
+    role: "",
+    phone: "1",
+    bio: "",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 2,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    ...extra,
+  });
+  const read = async members =>
+    (
+      await jsonStore({ bookings: [], config: { rooms: [] }, teamMembers: members }, undefined, {
+        team: [person("team-gm"), md],
+      }).db.getTeamMembers()
+    ).map(m => m.id);
+  assert.deepEqual(await read([person("team-founder", { position: 1 }), person("team-gm")]), [
+    "team-managing-director",
+    "team-gm",
+  ]);
+  // Already replaced, or edited by staff since: nothing changes, and nobody removed comes back.
+  assert.deepEqual(await read([person("team-gm")]), ["team-gm"]);
+  const edited = { ...md, name: "Edited" };
+  const store = jsonStore(
+    { bookings: [], config: { rooms: [] }, teamMembers: [person("team-founder"), edited] },
+    undefined,
+    {
+      team: [md],
+    },
+  );
+  assert.deepEqual(
+    (await store.db.getTeamMembers()).map(m => [m.id, m.name]),
+    [["team-managing-director", "Edited"]],
+  );
+});
+
 test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
   const queries = [];
   const sql = (strings, ...values) => ({ query: strings.join("?"), values });
@@ -1678,6 +1730,18 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
       position: 2,
       createdAt: "2026-12-01T00:00:01.000Z",
     },
+    {
+      id: "team-managing-director",
+      name: "M",
+      role: "Managing Director",
+      phone: "+91 3",
+      bio: "It's M.\n\nTwo.",
+      whatsapp: false,
+      image: "/images/m.jpeg",
+      active: true,
+      position: 1,
+      createdAt: "2026-12-14T00:00:00.000Z",
+    },
   ];
   const db = load(
     "src/lib/db.ts",
@@ -1695,16 +1759,19 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
   const at = text => queries.indexOf(text);
   const steps = [
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS bio TEXT",
-    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' ELSE '' END WHERE bio IS NULL",
+    "UPDATE team_members SET bio = CASE id WHEN 'team-x' THEN 'It''s X.' WHEN 'team-y' THEN '' WHEN 'team-managing-director' THEN 'It''s M.\n\nTwo.' ELSE '' END WHERE bio IS NULL",
     "ALTER TABLE team_members ALTER COLUMN bio SET DEFAULT ''",
     "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS whatsapp BOOLEAN",
-    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false ELSE false END WHERE whatsapp IS NULL",
+    "UPDATE team_members SET whatsapp = CASE id WHEN 'team-x' THEN true WHEN 'team-y' THEN false WHEN 'team-managing-director' THEN false ELSE false END WHERE whatsapp IS NULL",
     "ALTER TABLE team_members ALTER COLUMN whatsapp SET DEFAULT false",
     // The Managing Director first seeded here belongs to the travel site only.
     "DELETE FROM team_members WHERE id = 'team-md'",
-    // The hotel's order (Founder, GM, front desk), applied only while staff have not reordered the seeded team.
-    "UPDATE team_members SET sort_order = CASE id WHEN 'team-founder' THEN 1 WHEN 'team-gm' THEN 2 WHEN 'team-front-desk' THEN 3 END WHERE id IN ('team-founder', 'team-gm', 'team-front-desk') AND (SELECT sort_order FROM team_members WHERE id = 'team-gm') = 1 AND (SELECT sort_order FROM team_members WHERE id = 'team-founder') = 3",
+    // The hotel's own Managing Director replaces the travel partner's founder, once: only while that card is stored.
+    "INSERT INTO team_members (id, name, role, phone, bio, whatsapp, image, active, sort_order, created_at) SELECT 'team-managing-director', 'M', 'Managing Director', '+91 3', 'It''s M.\n\nTwo.', false, '/images/m.jpeg', true, 1, '2026-12-14T00:00:00.000Z'::timestamptz WHERE EXISTS (SELECT 1 FROM team_members WHERE id = 'team-founder') ON CONFLICT (id) DO NOTHING",
+    "DELETE FROM team_members WHERE id = 'team-founder'",
   ];
+  // Only the Managing Director is added this way: the rest of the default team is never brought back.
+  assert.equal(queries.filter(q => q.startsWith("INSERT INTO team_members (id, name, role, phone, bio")).length, 1);
   for (const step of steps) assert.ok(at(step) >= 0, "missing: " + step + "\n" + queries.join("\n"));
   assert.deepEqual(
     steps.map(at),
@@ -1725,10 +1792,15 @@ test("team members are validated: optional photo from /images/, order 0–99", (
     active: true,
     position: 0,
   });
-  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(300) }).ok, true);
-  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(301) });
+  assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1500) }).ok, true);
+  const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1501) });
   assert.equal(long.ok, false);
-  assert.match(JSON.stringify(long), /bio must be 300 characters or fewer/);
+  assert.match(JSON.stringify(long), /bio must be 1500 characters or fewer/);
+  // Paragraphs (a blank line between them) are kept as typed.
+  assert.equal(
+    validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: " One.\n\nTwo. " }).data.bio,
+    "One.\n\nTwo.",
+  );
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: "yes" }).ok, false);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", whatsapp: true }).data.whatsapp, true);
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", image: "/images/team-gm.jpeg" }).ok, true);

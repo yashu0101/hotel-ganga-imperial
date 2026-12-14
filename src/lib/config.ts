@@ -145,10 +145,30 @@ export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
  * 2026). Staff choose from these in Admin → Team; a new photo is added here by a developer.
  */
 export const TEAM_PHOTOS = [
+  { src: "/images/team-managing-director.jpeg", caption: "Shubham Gupta, Managing Director" },
   { src: "/images/team-gm.jpeg", caption: "Dinesh Ji, General Manager" },
-  { src: "/images/team-founder.jpeg", caption: "Ashfaque Ahmed, Founder" },
   { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
 ] as const;
+
+/**
+ * The hotel's founder, shown above "Meet our team" on the home and Contact pages (the hotel's text and framed portrait,
+ * 14 December 2026). Not a team card: he has no phone line for guests. Ganga Steels has no year in the hotel's text.
+ */
+export const FOUNDER = {
+  name: "Mr. Dilip Gupta",
+  title: "Founder & Business Leader",
+  photo: { src: "/images/founder-dilip-gupta.jpeg", width: 1181, height: 1331 },
+  story: [
+    "With a vision built on entrepreneurship, dedication, and long-term growth, Mr. Dilip Gupta has established a business legacy spanning trading, steel, and hospitality. Beginning with Ganga Trading Company in 1998, his entrepreneurial journey reflects a commitment to business development and creating lasting value.",
+    "With Ganga Steels and the establishment of Hotel Ganga Imperial in 2026, he continues to expand this legacy into new industries, bringing together experience, ambition, and a vision for the future.",
+  ],
+  ventures: [
+    { name: "Ganga Trading Company", since: "1998" },
+    { name: "Ganga Steels", since: "" },
+    { name: "Hotel Ganga Imperial", since: "2026" },
+  ],
+  motto: "A Legacy of Trust. A Vision for Tomorrow.",
+} as const;
 
 /**
  * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Trang.
@@ -210,16 +230,23 @@ export const DEFAULT_TEAM: TeamMember[] = [
     createdAt: "2026-12-01T00:00:00.000Z",
   },
   {
-    id: "team-founder",
-    name: "Ashfaque Ahmed",
-    role: "Founder, Atlas Tour & Travels (Est. 1983)",
-    phone: "+91 9616074995",
-    bio: "Ashfaque started Atlas Tour & Travels in 1983 with one simple aim: to let every traveller feel the real Varanasi, from the ghats at sunrise to the Ganga Aarti at dusk.",
+    // Joined the site on 14 December 2026, in place of the travel partner's founder: see TEAM in db.ts.
+    // Not "team-md": that id belongs to the travel site's Managing Director, whom db.ts removes.
+    id: "team-managing-director",
+    name: "Shubham Gupta",
+    role: "Managing Director",
+    phone: "+91 96218 50291",
+    bio: [
+      "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.",
+      "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.",
+      "Driven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
+      "His philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+    ].join("\n\n"),
     whatsapp: false,
-    image: "/images/team-founder.jpeg",
+    image: "/images/team-managing-director.jpeg",
     active: true,
     position: 1,
-    createdAt: "2026-12-01T00:00:02.000Z",
+    createdAt: "2026-12-14T00:00:00.000Z",
   },
   {
     id: "team-front-desk",

@@ -155,7 +155,8 @@ export const TEAM_SCHEMA: Schema = {
   name: { type: "string", max: 80, required: true },
   role: { type: "string", max: 100 },
   phone: { type: "string", max: 25 },
-  bio: { type: "string", max: 300 },
+  // Paragraphs separated by a blank line; the Managing Director's runs to four (about 960 characters).
+  bio: { type: "string", max: 1500 },
   whatsapp: { type: "boolean", default: false },
   image: { type: "imagePath", default: "", optional: true },
   active: { type: "boolean", default: true },

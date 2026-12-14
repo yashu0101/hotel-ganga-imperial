@@ -71,8 +71,8 @@ test("the team staff manage under Admin → Team is what guests see on the Conta
   // The photo is chosen from the hotel's own pictures, with a preview.
   await page.getByRole("button", { name: "Add person" }).click();
   const drawer = page.getByRole("dialog");
-  await drawer.getByLabel("Photo").selectOption({ label: "Ashfaque Ahmed, Founder" });
-  await expect(drawer.locator(".adm-image-field img")).toHaveAttribute("src", "/images/team-founder.jpeg");
+  await drawer.getByLabel("Photo").selectOption({ label: "Shubham Gupta, Managing Director" });
+  await expect(drawer.locator(".adm-image-field img")).toHaveAttribute("src", "/images/team-managing-director.jpeg");
   await drawer.getByRole("button", { name: "Cancel" }).click();
   const discard = page.getByRole("dialog").filter({ hasText: /discard/i });
   if (await discard.count()) await discard.getByRole("button", { name: /Discard/ }).click();

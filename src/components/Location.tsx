@@ -28,12 +28,11 @@ export function Distances({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   );
 }
 
-/** Home page: where the hotel is, before anything else about it. */
+/** Home page: where the hotel is, the last section before the footer. */
 export default function Location() {
   const c = SITE_CONFIG.contact;
   return (
-    // In the dark theme the page is the hero's night colour: a rule keeps the two from running together.
-    <Section id="location" aria-labelledby="location-heading" className="theme-dark:border-t theme-dark:border-line">
+    <Section id="location" aria-labelledby="location-heading">
       <Container className="grid items-start gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
           <SectionHeader className="mb-8">
