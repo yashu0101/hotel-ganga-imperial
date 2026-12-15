@@ -349,9 +349,28 @@
    ancestor carries .is-revealed (`backwards` holds its first frame through its delay); the rest of the time the part
    simply rests in place. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Services: as a facility row rises, its icon blooms in just behind it, like a lamp being lit. */
-  .is-revealed > .facility-icon {
-    animation: m7-bloom 900ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 120ms) backwards;
+  /* Services (Facilities): the brass waterline draws across from the left (it is marked data-reveal="fade", which
+     this replaces), and each icon draws itself in, stroke by stroke, just behind the part it sits in. Every stroke has
+     pathLength="1", so one dash of length 1 is the whole stroke and its offset runs 1 → 0; a solid part (the Wi-Fi
+     dot) fades in once the lines are nearly drawn. In "Throughout your stay" the three icons follow one another. All of
+     it ends within MotionEffects' 1.8s, before the reveal class is cleared. */
+  .is-revealed.services-wave {
+    animation: m7-wave 1400ms var(--m-ease-in-out) var(--reveal-delay, 0ms) backwards;
+  }
+  .services-icon [pathLength] {
+    stroke-dasharray: 1;
+  }
+  .is-revealed .services-icon [pathLength] {
+    animation: m7-trace 1100ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 200ms + var(--m7-svc, 0ms)) backwards;
+  }
+  .is-revealed .services-icon > :not([pathLength]) {
+    animation: m-fade 400ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 800ms + var(--m7-svc, 0ms)) backwards;
+  }
+  .services-basics > :nth-child(2) {
+    --m7-svc: 120ms;
+  }
+  .services-basics > :nth-child(n + 3) {
+    --m7-svc: 240ms;
   }
   /* How a request works: each step's rule draws across from the left as the step rises. Side by side (901px up) the
      rules wait a little longer each, so they read as one line drawn across the three steps in turn. */
@@ -391,10 +410,18 @@
     --m7-i: 5;
   }
 }
-@keyframes m7-bloom {
+/* Both ends are given: a clip-path can't be blended with `none`, so with only `from` the line would appear at once. */
+@keyframes m7-wave {
   from {
-    opacity: 0;
-    transform: scale(0.6);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes m7-trace {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

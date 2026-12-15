@@ -73,7 +73,7 @@ export default async function Home() {
         <PartnerStrip />
         <Offers offers={offers} />
         <Rooms rooms={rooms} home />
-        <Facilities />
+        <Facilities halls={halls} />
         <Events halls={halls} />
         <Dining hours={{ restaurant: settings.restaurantHours }} />
         <RequestSteps responseTime={settings.responseTime} />
