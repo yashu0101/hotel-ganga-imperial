@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import { BANQUET_REQUEST } from "@/components/BookingWays";
 import { Section, Container } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ import { getBanquetPackages } from "@/lib/db";
 // Packages (Admin → Banquet Packages): static, refreshed every 5 minutes and after edits.
 export const revalidate = 300;
 export const metadata = {
-  ...canonical("/celebrations/packages"),
+  ...canonical("/banquet/packages"),
   title: "Banquet packages in Sarnath, Varanasi | Hotel Ganga Imperial",
   description:
     "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and inclusions. The hotel replies with availability and a quote.",
@@ -29,14 +29,14 @@ const packageColumns = (count: number) => (count <= 2 || count % 3 === 1 ? "lg:g
 export default async function PackagesPage() {
   const packages = (await getBanquetPackages()).filter(p => p.active);
   return (
-    <InteriorShell reserve={CELEBRATION_REQUEST} footerInvite={false}>
+    <InteriorShell reserve={BANQUET_REQUEST} footerInvite={false}>
       <BreadcrumbJsonLd
         items={[
-          { name: "Banquet", path: "/celebrations" },
-          { name: "Banquet packages", path: "/celebrations/packages" },
+          { name: "Banquet", path: "/banquet" },
+          { name: "Banquet packages", path: "/banquet/packages" },
         ]}
       />
-      <PageIntro title="Banquet packages" crumbs={[{ name: "Banquet", href: "/celebrations" }]}>
+      <PageIntro title="Banquet packages" crumbs={[{ name: "Banquet", href: "/banquet" }]}>
         <p>
           Compare what each package includes and the guest count it suits. Choose one in your request, or send your date
           and talk the options through with the hotel.
@@ -129,7 +129,7 @@ export default async function PackagesPage() {
           </div>
           <Button asChild data-reveal="right" data-reveal-delay="120">
             <Link href="/book?type=banquet" data-reserve-cta>
-              Plan your celebration
+              Plan your banquet
             </Link>
           </Button>
         </Container>

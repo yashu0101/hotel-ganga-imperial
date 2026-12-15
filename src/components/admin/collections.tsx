@@ -151,7 +151,7 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         label: t("admin.f.services"),
         kind: "list",
         full: true,
-        placeholder: "Complimentary breakfast, Late checkout",
+        placeholder: "Complimentary breakfast, Late check-out",
         group: t("admin.g.inclusions"),
       },
       { key: "hidden", label: t("admin.f.hidden"), kind: "checkbox", group: t("admin.g.visibility") },
@@ -489,7 +489,7 @@ export const COLLECTIONS = (t: T, locale: string) => ({
     intro: t("admin.teamNote"),
     empty: t("admin.emptyTeam"),
     fields: [
-      { key: "name", label: t("admin.f.name"), kind: "text", required: true, placeholder: "Dinesh Ji" },
+      { key: "name", label: t("admin.f.name"), kind: "text", required: true, placeholder: "Dinesh Singh Rathore" },
       { key: "role", label: t("admin.f.role"), kind: "text", placeholder: "General Manager" },
       { key: "phone", label: t("admin.f.phone"), kind: "text", placeholder: "+91 96218 50293" },
       { key: "whatsapp", label: t("admin.f.whatsapp"), kind: "checkbox", defaultValue: false },

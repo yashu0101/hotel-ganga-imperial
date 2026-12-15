@@ -5,7 +5,7 @@ import { getHeaderMenu } from "@/lib/navigation-data";
 type SearchParams = Record<string, string | string[] | undefined>;
 
 // The query string as the browser would send it, so the first paint (and the static-less HTML) already shows
-// the celebration or dining form a link asks for.
+// the banquet or dining form a link asks for.
 export default async function BookPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {

@@ -74,6 +74,7 @@ export function PageCrumbs({ title, crumbs, className }: { title: string; crumbs
  */
 export default function PageIntro({
   title,
+  heading = title,
   crumbs = [],
   children,
   aside,
@@ -81,6 +82,8 @@ export default function PageIntro({
   variant = "default",
 }: {
   title: string;
+  /** The h1's content, when it needs markup inside the title (the breadcrumb keeps `title`). */
+  heading?: React.ReactNode;
   /** Pages above this one, nearest last; the home page is added first. */
   crumbs?: Crumb[];
   children?: React.ReactNode;
@@ -97,7 +100,7 @@ export default function PageIntro({
         <div>
           {crumbed && <PageCrumbs title={title} crumbs={crumbs} className="m-enter-fade" />}
           <h1 className={cn("m-enter max-w-[20ch]", crumbed ? "[--enter-i:1]" : "[--enter-i:0]", pageTitleClass)}>
-            {title}
+            {heading}
           </h1>
           {children && (
             // Lede: its blocks (a paragraph, then hours or actions) sit 24px apart. The spacing is a zero-specificity

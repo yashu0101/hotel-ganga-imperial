@@ -83,7 +83,10 @@ test("a room's one rate is charged whatever the party size", async ({ page }) =>
   await page.getByLabel("Rooms", { exact: true }).fill("2");
   await guests.fill("3");
   await expect(estimate).toContainText("₹5,000 × 2 × 3 nights");
-  await expect(estimate).toContainText("₹30,000");
+  // Before GST, the 5% GST on rooms up to ₹7,500 a night, and the total with it.
+  await expect(estimate).toContainText("₹30,000 + ₹1,500 GST (5%)");
+  await expect(estimate).toContainText("₹31,500");
+  await expect(estimate).toContainText("Indicative, including GST.");
   await page.getByRole("radio", { name: /Family Room/ }).check();
   await expect(estimate).toContainText("₹6,000 × 2 × 3 nights");
 });
@@ -174,7 +177,7 @@ test("check-out cannot be the arrival day", async ({ page }) => {
   await expect(page.locator("#departure")).toHaveAttribute("min", hotelDate(61));
 
   await page.goto("/book?type=banquet");
-  await expect(page.getByRole("heading", { level: 1, name: "Plan your celebration" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Plan your banquet" })).toBeVisible();
   await page.locator("#arrival").fill(hotelDate(60));
   await expect(page.locator("#departure")).toHaveAttribute("min", hotelDate(61));
 });
@@ -196,12 +199,12 @@ test("an invalid offer code is shown once", async ({ page }) => {
   await expect(page.getByText(/not valid or has expired/)).toHaveCount(0);
 });
 
-test("banquet link opens the celebration form before scripts run", async ({ browser }) => {
+test("banquet link opens the banquet form before scripts run", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/book?type=banquet");
-  await expect(page.getByRole("heading", { level: 1, name: "Plan your celebration" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /A celebration/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { level: 1, name: "Plan your banquet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /A banquet/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('input[name="packageChoice"][value="Banquet hall"]')).toBeChecked();
   await context.close();
 });
@@ -210,6 +213,9 @@ test("dining request is sent", async ({ page }) => {
   await page.goto("/book?type=dining");
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
   await expect(page.getByText("A table or a group meal (up to 20 guests)")).toBeVisible();
+  // A meal is on one day: one "Date", no end date.
+  await expect(page.getByLabel("Date", { exact: true })).toBeVisible();
+  await expect(page.locator("#departure")).toHaveCount(0);
   await page.locator("#arrival").fill(hotelDate(60));
   await page.locator("#name").fill(uniqueGuest("E2E Dining"));
   await page.locator("#mobile").fill("+91 98765 43210");
@@ -340,7 +346,7 @@ test("on a phone, a summary bar keeps the stay and the send button in reach", as
   await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}&room=deluxe-room`);
   const bar = page.locator(".book-summary-bar");
   await expect(bar.getByRole("button", { name: "Send request" })).toBeEnabled();
-  await expect(bar).toContainText(/^2 nights, ₹[\d,]+ before GST/);
+  await expect(bar).toContainText("2 nights, ₹8,400 with GST"); // Deluxe: ₹4,000 × 2 + 5%
   // It stays on screen while the guest is still near the top of the form.
   await expect(bar).toBeInViewport();
   await context.close();

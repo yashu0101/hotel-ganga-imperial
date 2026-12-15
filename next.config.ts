@@ -36,19 +36,26 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // End-to-end tests run their own dev server in a separate folder, so they can run beside `npm run dev`.
+  // End-to-end tests run their own dev server in a separate folder, so they can run beside `npm run dev`, with a
+  // tsconfig Next.js leaves alone (tsconfig.e2e.json), so their folder isn't added to tsconfig.json.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
+  ...(process.env.NEXT_TSCONFIG_PATH ? { typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH } } : {}),
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
   // Ship the local content file with every server function, so the JSON fallback can still
   // serve rooms and packages (read-only) on a serverless host without DATABASE_URL.
   outputFileTracingIncludes: { "/**": ["./data/db.json"] },
   async redirects() {
-    return IMAGE_REDIRECTS.map(([from, to]) => ({
-      source: "/images/" + from,
-      destination: "/images/" + to,
-      permanent: true,
-    }));
+    return [
+      ...IMAGE_REDIRECTS.map(([from, to]) => ({
+        source: "/images/" + from,
+        destination: "/images/" + to,
+        permanent: true,
+      })),
+      // The banquet pages lived under /celebrations until the hotel renamed the section Banquet (December 2026).
+      { source: "/celebrations", destination: "/banquet", permanent: true },
+      { source: "/celebrations/:path+", destination: "/banquet/:path+", permanent: true },
+    ];
   },
   async headers() {
     return [

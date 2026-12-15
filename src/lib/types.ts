@@ -160,7 +160,7 @@ export interface TeamMember {
 export interface Hall {
   id: string;
   name: string;
-  /** Its address: /celebrations/halls/<slug>. Unique. */
+  /** Its address: /banquet/halls/<slug>. Unique. */
   slug: string;
   /** "" = not approved yet; guests never see empty facts. */
   location: string;

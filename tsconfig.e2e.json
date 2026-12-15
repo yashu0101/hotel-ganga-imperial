@@ -1,0 +1,6 @@
+// The tsconfig of the e2e test servers (playwright.config.ts sets NEXT_TSCONFIG_PATH). `next dev` adds its build
+// folder's types to the tsconfig it uses, but never edits one that extends another, so test runs leave tsconfig.json
+// alone and their build folders (.next-e2e/<port>) never reach `tsc --noEmit`.
+{
+  "extends": "./tsconfig.json"
+}

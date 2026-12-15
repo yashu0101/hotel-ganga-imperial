@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { ILLUSTRATION_IMAGES } from "@/lib/config";
-import { rateParts } from "@/lib/reservation";
+import { rateParts, roomGstLabel } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,7 @@ function factChips(room: Room) {
 }
 
 /**
- * A room's rate block: each rate on its own line, then "per night + GST" (or "Sample rate" until approved).
+ * A room's rate block: each rate on its own line, then "per night + 5% GST" (and "Sample rate" until approved).
  * `className` styles the block; the price takes its font size (default text-lg, e.g. "text-xl" for a room page).
  * `level` (room cards) keeps two lines for the price from 601px up, so cards side by side have their rate and the
  * line above it at the same height whether a room has one rate or two. `room-rate` stays as a test hook.
@@ -43,14 +43,14 @@ export function RoomRate({ room, className, level = false }: { room: Room; class
             ))}
           </p>
           {/* min-h-6: the "Sample rate" badge doesn't make this line taller than in the next card. In a card
-              narrower than "per night + GST  Sample rate" (~195px) the badge wraps, so every card keeps two lines. */}
+              narrower than "per night + 5% GST  Sample rate" (~215px) the badge wraps, so every card keeps two lines. */}
           <small
             className={cn(
               "flex min-h-6 flex-wrap content-start items-center gap-x-2 gap-y-1 text-xs text-muted-foreground",
-              level && "sm:@max-[13rem]:min-h-12",
+              level && "sm:@max-[13.5rem]:min-h-12",
             )}
           >
-            {REQUEST_COPY.perNight}
+            {REQUEST_COPY.perNight(roomGstLabel(room))}
             {room.sampleRate && <Badge variant="sample">Sample rate</Badge>}
           </small>
         </>

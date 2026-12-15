@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
 import BookingWays, { DINING_REQUEST } from "@/components/BookingWays";
-import { openingHours } from "@/components/Dining";
+import { DiningTitle, openingHours } from "@/components/Dining";
 import { Section, Container, SectionHeader } from "@/components/ui/section";
 import { Card, CardAction, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +54,7 @@ export default async function Page() {
     >
       <PageIntro
         title={DINING_TITLE}
+        heading={<DiningTitle />}
         aside={
           // The photo's own size (380px) at most: beside the heading from 601px (240px on tablets), above it on phones.
           <figure className="relative w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95 [&_img]:h-auto [&_img]:w-full">
@@ -73,9 +74,7 @@ export default async function Page() {
           </figure>
         }
       >
-        <p>
-          {RESTAURANT_FULL_NAME} serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs.
-        </p>
+        <p>Our restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs.</p>
         {hours.length > 0 && (
           <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4 text-base">
             {hours.map(([label, value]) => (
@@ -156,7 +155,7 @@ export default async function Page() {
         ]}
         request={{
           ...DINING_REQUEST,
-          text: "Share your date, how many are coming and the time you'd like. The hotel replies by phone or email.",
+          text: "Share your date, how many are coming and the time you'd like. The hotel replies by phone, WhatsApp or email.",
         }}
         whatsappText={`Hello, I'd like to book a table at ${RESTAURANT_NAME}, Hotel Ganga Imperial.`}
       />

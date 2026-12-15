@@ -1,8 +1,11 @@
+import Icon, { NewTabNote } from "@/components/Icon";
 import { Container } from "@/components/ui/section";
+import { TRAVEL_PARTNER_URL } from "@/lib/config";
 
 /**
- * Home page, straight after the hero: the hotel's travel partner, as the hotel asked (14 December 2026). Plain text,
- * with no link until the hotel gives Atlas Tour & Travels' web address.
+ * Home page, straight after the hero: the hotel's travel partner, as the hotel asked (14 December 2026). The name links
+ * to Atlas Tour & Travels' own site in a new tab. `rel` leaves out `noreferrer` on purpose, so Atlas's visitor stats can
+ * show that people came from the hotel (the referrer policy sends only the hotel's origin).
  */
 export default function PartnerStrip() {
   return (
@@ -18,7 +21,16 @@ export default function PartnerStrip() {
           </span>{" "}
           {/* The delay keeps the name after the label even where it sits higher on the line (baseline alignment). */}
           <span data-reveal="up" data-reveal-delay="180">
-            <span className="font-heading text-lg">Atlas Tour &amp; Travels</span>, since 1983
+            <a href={TRAVEL_PARTNER_URL} target="_blank" rel="noopener" className="font-heading text-lg">
+              Atlas Tour &amp;{" "}
+              {/* The last word and the icon never part, so the icon can't wrap onto a line of its own. */}
+              <span className="whitespace-nowrap">
+                Travels
+                <Icon name="external" className="ml-1 size-[0.8em]" />
+              </span>
+              <NewTabNote />
+            </a>
+            , <span className="whitespace-nowrap">founded in 1983</span>
           </span>
         </p>
       </Container>

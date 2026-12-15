@@ -19,7 +19,7 @@ async function checkTeam(page: import("@playwright/test").Page) {
   // Managing Director, General Manager, front desk. The travel partner's founder is no longer listed.
   await expect(team.getByRole("heading", { level: 3 })).toHaveText([
     "Shubham Gupta",
-    "Dinesh Ji",
+    "Dinesh Singh Rathore",
     "Our front desk team",
   ]);
   await expect(page.getByText("Ashfaque")).toHaveCount(0);
@@ -56,8 +56,8 @@ async function checkTeam(page: import("@playwright/test").Page) {
   );
 
   // General Manager: Call only.
-  const gm = team.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Dinesh Ji" }) });
-  await expect(gm.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+916388360881");
+  const gm = team.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Dinesh Singh Rathore" }) });
+  await expect(gm.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+917268895995");
   await expect(gm.getByRole("link", { name: /WhatsApp/ })).toHaveCount(0);
 }
 

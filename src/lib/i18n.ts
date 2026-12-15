@@ -62,7 +62,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.f.activeHall": "Show this hall on the website",
     "admin.g.hallUse": "Uses and features",
     "admin.h.hallSlug":
-      "The hall's page is /celebrations/halls/ followed by this. Leave it blank to make it from the name (or keep the current one).",
+      "The hall's page is /banquet/halls/ followed by this. Leave it blank to make it from the name (or keep the current one).",
     "admin.h.hallFacts": "Leave it empty until the hotel confirms it; guests never see empty facts.",
     "admin.h.hallSample":
       "Guests see a short “representative photo” label until you replace it with a real photo of this hall.",
@@ -575,7 +575,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.f.activeHall": "इस हॉल को वेबसाइट पर दिखाएँ",
     "admin.g.hallUse": "उपयोग और विशेषताएँ",
     "admin.h.hallSlug":
-      "हॉल का पेज /celebrations/halls/ के बाद यह होता है। नाम से बनाने के लिए (या मौजूदा रखने के लिए) खाली छोड़ें।",
+      "हॉल का पेज /banquet/halls/ के बाद यह होता है। नाम से बनाने के लिए (या मौजूदा रखने के लिए) खाली छोड़ें।",
     "admin.h.hallFacts": "होटल की पुष्टि तक खाली रखें; खाली जानकारी अतिथियों को नहीं दिखती।",
     "admin.h.hallSample": "इस हॉल की असली फ़ोटो लगाने तक अतिथियों को एक छोटा “प्रतिनिधि फ़ोटो” लेबल दिखता है।",
     "admin.check.hallPhoto": "{name}: असली फ़ोटो (अभी प्रतिनिधि चित्र है)",

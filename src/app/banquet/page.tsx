@@ -3,7 +3,7 @@ import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
-import BookingWays, { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import BookingWays, { BANQUET_REQUEST } from "@/components/BookingWays";
 import { Section, Container, SectionHeader } from "@/components/ui/section";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,7 @@ export const revalidate = 300;
 
 // Title and description fit a search result (about 60 and 160 characters); each hall's capacity is on its own page.
 export const metadata = {
-  ...canonical("/celebrations"),
+  ...canonical("/banquet"),
   title: "Wedding and banquet halls in Sarnath | Hotel Ganga Imperial",
   description:
     "Banquet and marriage halls in Sarnath, Varanasi for weddings, receptions, corporate events and family functions. Compare halls and packages.",
@@ -41,14 +41,14 @@ const STEPS = [
 
 const photo = PHOTOS.banquet;
 
-export default async function CelebrationsPage() {
+export default async function BanquetPage() {
   const [allHalls, allPackages] = await Promise.all([getHalls(), getBanquetPackages()]);
   const halls = allHalls.filter(h => h.active),
     packages = allPackages.filter(p => p.active);
   return (
     <InteriorShell
-      reserve={CELEBRATION_REQUEST}
-      whatsappText="Hello, I'd like to ask about a celebration at Hotel Ganga Imperial."
+      reserve={BANQUET_REQUEST}
+      whatsappText="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
       footerInvite={false}
     >
       <PageIntro
@@ -80,8 +80,8 @@ export default async function CelebrationsPage() {
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-base">
           <Button asChild>
-            <Link href={CELEBRATION_REQUEST.href} data-reserve-cta>
-              {CELEBRATION_REQUEST.label}
+            <Link href={BANQUET_REQUEST.href} data-reserve-cta>
+              {BANQUET_REQUEST.label}
             </Link>
           </Button>
           <Button asChild variant="link">
@@ -130,7 +130,7 @@ export default async function CelebrationsPage() {
                           </Link>
                         </Button>
                         <Button asChild variant="link">
-                          <Link href={"/celebrations/halls/" + hall.slug}>
+                          <Link href={"/banquet/halls/" + hall.slug}>
                             Hall details<span className="sr-only"> for {hall.name}</span>
                           </Link>
                         </Button>
@@ -170,7 +170,7 @@ export default async function CelebrationsPage() {
               Indicative prices, before GST. The hotel confirms them when it replies.
             </p>
             <Button asChild variant="link" data-reveal="fade">
-              <Link href="/celebrations/packages">Compare all packages</Link>
+              <Link href="/banquet/packages">Compare all packages</Link>
             </Button>
           </Container>
         </Section>
@@ -179,7 +179,7 @@ export default async function CelebrationsPage() {
       <Section aria-labelledby="steps-heading">
         <Container>
           <SectionHeader>
-            <h2 id="steps-heading">How a celebration request works</h2>
+            <h2 id="steps-heading">How a banquet request works</h2>
           </SectionHeader>
           {/* A real sequence, so it is numbered. Each step is a three-row subgrid (number, title, text), so the
               texts start level even when one title wraps. Motion: the steps rise in order, spaced wider than a
@@ -200,7 +200,7 @@ export default async function CelebrationsPage() {
       </Section>
 
       <BookingWays
-        heading="Book your celebration"
+        heading="Book your banquet"
         lead="Choose whichever way suits you. The hotel checks your date and replies with availability and a quote. Nothing is reserved until you agree the details, and nothing is paid online."
         ready={[
           "The date of your event",
@@ -209,10 +209,10 @@ export default async function CelebrationsPage() {
           "A hall or package, if you have one in mind",
         ]}
         request={{
-          ...CELEBRATION_REQUEST,
-          text: "Choose a hall or package and share your date. The hotel replies by phone or email.",
+          ...BANQUET_REQUEST,
+          text: "Choose a hall or package and share your date. The hotel replies by phone, WhatsApp or email.",
         }}
-        whatsappText="Hello, I'd like to ask about a celebration at Hotel Ganga Imperial."
+        whatsappText="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
       />
     </InteriorShell>
   );

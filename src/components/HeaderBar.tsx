@@ -124,8 +124,8 @@ export default function HeaderBar({
               const panel =
                 link.href === "/rooms" && menu?.rooms.length ? (
                   <RoomsPanel rooms={menu.rooms} />
-                ) : link.href === "/celebrations" && menu?.halls.length ? (
-                  <CelebrationsPanel halls={menu.halls} />
+                ) : link.href === "/banquet" && menu?.halls.length ? (
+                  <BanquetPanel halls={menu.halls} />
                 ) : null;
               return (
                 <NavigationMenuItem key={link.href}>
@@ -195,10 +195,12 @@ export default function HeaderBar({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink @min-[76rem]:hidden"
+                className="min-h-11 gap-2.5 border-night-line px-3 text-night-ink @max-[22.5rem]:min-w-11 @min-[76rem]:hidden"
               >
                 <span aria-hidden="true" className="h-2.5 w-[18px] border-y-2 border-current" />
-                Menu
+                {/* On a bar under 22.5rem (360px) the brand and the word don't both fit: the icon stays, the word is
+                    still read out as the button's name. */}
+                <span className="@max-[22.5rem]:sr-only">Menu</span>
               </Button>
             </SheetTrigger>
             <PhoneMenu
@@ -305,7 +307,7 @@ function PhoneMenu({
               onClick={close}
               className={bigLink}
             >
-              Policies &amp; FAQs
+              Policies and FAQs
             </Link>
           </li>
         </ul>
@@ -362,7 +364,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
             className="absolute inset-0 bg-linear-to-t from-night-deep via-night-deep/70 to-transparent"
           />
           <span className="relative font-heading text-lg leading-tight">All rooms &amp; rates</span>{" "}
-          <span className="relative text-xs text-night-muted">Compare the facts and rates of every room type.</span>
+          <span className="relative text-xs text-night-muted">Every room type, what it includes and its rate.</span>
         </Link>
       </NavigationMenuLink>
       <div className="flex min-w-0 flex-col">
@@ -401,14 +403,14 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
  * Banquet: the overview, each hall in use with its capacity (when approved), then the packages. The overview card
  * answers hover and focus with a brass hairline drawn along its foot (m-rule), echoing its brass top edge.
  */
-function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
+function BanquetPanel({ halls }: { halls: MenuHall[] }) {
   return (
     <div className="grid w-[min(600px,calc(100vw-2*var(--gutter)))] grid-cols-[220px_minmax(0,1fr)] gap-2 p-2">
       <NavigationMenuLink
         asChild
         className="group m-rule relative justify-end border-t-2 border-brass bg-night-deep p-5 hover:bg-night-deep focus:bg-night-deep"
       >
-        <Link href="/celebrations" className="min-h-48">
+        <Link href="/banquet" className="min-h-48">
           <span className="font-heading text-lg leading-tight">Banquet</span>{" "}
           <span className="text-xs text-muted-foreground">Halls for weddings, receptions and family functions.</span>
         </Link>
@@ -417,7 +419,7 @@ function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
         {halls.map(hall => (
           <li key={hall.slug}>
             <NavigationMenuLink asChild className={PANEL_ROW}>
-              <Link href={`/celebrations/halls/${hall.slug}`}>
+              <Link href={`/banquet/halls/${hall.slug}`}>
                 <span className={cn("font-heading text-base", PANEL_TEXT)}>{hall.name}</span>{" "}
                 {hall.capacity && (
                   <span className={cn("text-xs text-muted-foreground", PANEL_TEXT)}>{hall.capacity}</span>
@@ -428,8 +430,8 @@ function CelebrationsPanel({ halls }: { halls: MenuHall[] }) {
         ))}
         <li>
           <NavigationMenuLink asChild className={PANEL_ROW}>
-            <Link href="/celebrations/packages">
-              <span className={cn("font-heading text-base", PANEL_TEXT)}>Celebration packages</span>
+            <Link href="/banquet/packages">
+              <span className={cn("font-heading text-base", PANEL_TEXT)}>Banquet packages</span>
             </Link>
           </NavigationMenuLink>
         </li>

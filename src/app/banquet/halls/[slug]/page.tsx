@@ -12,7 +12,7 @@ import { Container } from "@/components/ui/section";
 import { getHallBySlug, getHalls } from "@/lib/db";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref } from "@/lib/contact";
-import { hallFacts } from "@/lib/hotel-content";
+import { hallFacts, hallTitle } from "@/lib/hotel-content";
 
 // Built for the halls on the website at build time; a hall staff add later is rendered on its first visit.
 export const revalidate = 300;
@@ -25,13 +25,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const hall = await getHallBySlug(slug);
-  const facts = hall ? [hall.location, hall.capacity].map(f => f.trim()).filter(Boolean) : [];
+  // Not found here too, so the 404 page's own title and description are used instead of a placeholder.
+  if (!hall) notFound();
+  const facts = [hall.location, hall.capacity].map(f => f.trim()).filter(Boolean);
   return {
-    title: (hall?.name || "Banquet hall") + ", Sarnath | Hotel Ganga Imperial",
-    description: hall
-      ? `${hall.name} at Hotel Ganga Imperial, Sarnath${facts.length ? ": " + facts.join(", ") : ""}. Send your date and guest count for availability and a quote.`
-      : undefined,
-    ...canonical("/celebrations/halls/" + slug),
+    title: hallTitle(hall.name) + ", Sarnath | Hotel Ganga Imperial",
+    // "Trisul banquet hall at Hotel Ganga Imperial, Sarnath. Fourth floor. Up to 300 guests. Send your date …"
+    description:
+      [`${hallTitle(hall.name)} at Hotel Ganga Imperial, Sarnath`, ...facts].join(". ") +
+      ". Send your date and guest count for availability and a quote.",
+    ...canonical("/banquet/halls/" + slug),
   };
 }
 
@@ -63,15 +66,18 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
   ).filter(([, items]) => items.length);
 
   return (
-    <InteriorShell reserve={reserve} whatsappText={`Hello, I'd like to ask about the ${hall.name}.`}>
+    <InteriorShell
+      reserve={reserve}
+      whatsappText={`Hello, I'd like to ask about the ${hallTitle(hall.name)} at Hotel Ganga Imperial.`}
+    >
       <BreadcrumbJsonLd
         items={[
-          { name: "Banquet", path: "/celebrations" },
-          { name: hall.name, path: "/celebrations/halls/" + hall.slug },
+          { name: "Banquet", path: "/banquet" },
+          { name: hall.name, path: "/banquet/halls/" + hall.slug },
         ]}
       />
       <IntroFrame>
-        <PageCrumbs title={hall.name} crumbs={[{ name: "Banquet", href: "/celebrations" }]} className="m-enter-fade" />
+        <PageCrumbs title={hall.name} crumbs={[{ name: "Banquet", href: "/banquet" }]} className="m-enter-fade" />
 
         {/* Motion: the summary rises in reading order as the page opens while the photo unveils beside it. */}
         <div className="grid items-start gap-8 sm:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
@@ -114,7 +120,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
           <figure className="m-enter-unveil relative m-0 w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95">
             <Image
               src={hall.image}
-              alt={hall.sample ? "Representative imagery for the " + hall.name : hall.name}
+              alt={hall.sample ? "Representative imagery for the " + hallTitle(hall.name) : hallTitle(hall.name)}
               width={380}
               height={285}
               sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"
@@ -163,7 +169,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
               {others.map(h => (
                 <li key={h.id} className="group">
                   <Link
-                    href={"/celebrations/halls/" + h.slug}
+                    href={"/banquet/halls/" + h.slug}
                     className="m-rule relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
                   >
                     <span className="m-sweep font-heading text-xl leading-[1.2]">{h.name}</span>
@@ -174,7 +180,7 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
             </ul>
           )}
           <Button asChild variant="link" data-reveal="up">
-            <Link href="/celebrations/packages">Compare banquet packages</Link>
+            <Link href="/banquet/packages">Compare banquet packages</Link>
           </Button>
         </section>
       </Container>

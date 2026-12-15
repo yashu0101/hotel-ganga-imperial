@@ -7,14 +7,11 @@ import { telHref, whatsappHref } from "@/lib/contact";
 import type { TeamMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** "Dinesh Ji" → "DJ", shown when a team member has no photo. */
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word[0].toUpperCase())
-    .join("");
+/** "Dinesh Singh Rathore" → "DR" (first and last name), shown when a team member has no photo. */
+const initials = (name: string) => {
+  const words = name.split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? [words[0], words[words.length - 1]] : words).map(word => word[0].toUpperCase()).join("");
+};
 
 const WHATSAPP_GREETING = "Hello, I found you on the Hotel Ganga Imperial website.";
 
@@ -30,8 +27,9 @@ const paragraphs = (bio: string | undefined) =>
  * on, WhatsApp. Shows the members it is given, so callers pass the active ones. `band` puts it on the band colour;
  * `className` is merged into the section, e.g. "pt-0" after another section on the same background.
  *
- * Every photo sits in the same arched frame ("jharokha", the window arch of Varanasi's old houses) with a brass inner
- * line, at one size per screen width, answering the founder's gilt-framed portrait above it. Up to 1100px each person
+ * Every photo sits in the same arched frame ("jharokha", the window arch of Varanasi's old houses): a thin mat with a
+ * brass line around the photo's edge, never over the photo (a head near the top of a tight crop would be crossed by
+ * it), at one size per screen width, answering the founder's gilt-framed portrait above it. Up to 1100px each person
  * is a row (portrait beside the text); from 1101px they stand side by side, portrait above the text, with the
  * Call/WhatsApp links at the foot so they line up across the row. A bio of several paragraphs shows the first and folds
  * the rest under "More about <first name>" (native <details>: no script, and the text stays in the page), so a long
@@ -72,35 +70,39 @@ export default function Team({
             return (
               <li
                 key={m.id}
-                className="team-card group grid max-w-180 grid-cols-[112px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 lg:flex lg:max-w-none lg:flex-col lg:items-stretch lg:gap-0"
+                className="team-card group grid max-w-180 grid-cols-[112px_minmax(0,1fr)] items-start gap-5 max-[22.5rem]:grid-cols-1 max-[22.5rem]:gap-4 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 lg:flex lg:max-w-none lg:flex-col lg:items-stretch lg:gap-0"
               >
                 <div
                   className={cn(
-                    // The arch: the top corners are quarter-ellipses meeting at the crown.
-                    "team-arch relative aspect-square w-full overflow-hidden bg-card [border-radius:50%_50%_0_0/34%_34%_0_0]",
+                    // The arch: the top corners are quarter-ellipses meeting at the crown. Its mat (--mat wide, the card
+                    // colour) holds the photo, which has the same arch shape at its own size.
+                    // Under 22.5rem (360px) the text goes below the portrait: beside it, it would have 156px.
+                    "team-arch relative aspect-square w-full max-[22.5rem]:w-28 bg-card p-(--mat) [--mat:5px] [border-radius:50%_50%_0_0/34%_34%_0_0] sm:[--mat:7px] lg:[--mat:9px]",
                     // Grounded by a soft shadow only at full size: under a small portrait it reads as a smudge.
                     "lg:mb-7 lg:max-w-88 lg:shadow-[0_22px_40px_-26px_rgb(16_23_42/0.55)]",
-                    // The brass line inside the frame, following the same arch.
-                    "after:pointer-events-none after:absolute after:inset-1.5 after:border after:border-brass after:[border-radius:inherit] sm:after:inset-2",
+                    // The brass line, just outside the photo's edge and following its arch.
+                    "after:pointer-events-none after:absolute after:inset-[calc(var(--mat)-1px)] after:border after:border-brass after:[border-radius:inherit]",
                   )}
                 >
-                  {m.image ? (
-                    <Image
-                      src={m.image}
-                      alt={m.name + (m.role ? ", " + m.role : "")}
-                      width={704}
-                      height={704}
-                      sizes="(max-width:600px) 112px, (max-width:1100px) 168px, 352px"
-                      className="m-zoom size-full object-cover"
-                    />
-                  ) : (
-                    <span
-                      className="m-zoom grid size-full place-items-center pt-[12%] font-heading text-2xl text-brand lg:text-5xl"
-                      aria-hidden="true"
-                    >
-                      {initials(m.name)}
-                    </span>
-                  )}
+                  <div className="size-full overflow-hidden [border-radius:inherit]">
+                    {m.image ? (
+                      <Image
+                        src={m.image}
+                        alt={m.name + (m.role ? ", " + m.role : "")}
+                        width={704}
+                        height={704}
+                        sizes="(max-width:600px) 112px, (max-width:1100px) 168px, 352px"
+                        className="m-zoom size-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        className="m-zoom grid size-full place-items-center pt-[12%] font-heading text-2xl text-brand lg:text-5xl"
+                        aria-hidden="true"
+                      >
+                        {initials(m.name)}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="flex min-w-0 flex-col lg:flex-1">
                   <h3 className="text-xl">{m.name}</h3>

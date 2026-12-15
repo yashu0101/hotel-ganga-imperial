@@ -58,10 +58,13 @@ test("hotel policies saved in Settings appear on the guest information page", as
 test("the team staff manage under Admin → Team is what guests see on the Contact page", async ({ page }) => {
   const team = page.getByRole("region", { name: "Meet our team" });
   await page.goto("/contact");
-  await expect(team.getByRole("heading", { name: "Dinesh Ji" })).toBeVisible();
-  await expect(team.getByRole("img", { name: "Dinesh Ji, General Manager" })).toBeVisible();
+  await expect(team.getByRole("heading", { name: "Dinesh Singh Rathore" })).toBeVisible();
+  await expect(team.getByRole("img", { name: "Dinesh Singh Rathore, General Manager" })).toBeVisible();
   await expect(team.getByRole("heading", { name: "Our front desk team" })).toBeVisible();
-  await expect(team.getByRole("link", { name: "+91 6388360881" }).first()).toHaveAttribute("href", "tel:+916388360881");
+  await expect(team.getByRole("link", { name: "+91 72688 95995" }).first()).toHaveAttribute(
+    "href",
+    "tel:+917268895995",
+  );
 
   await signIn(page);
   await page
@@ -78,15 +81,18 @@ test("the team staff manage under Admin → Team is what guests see on the Conta
   if (await discard.count()) await discard.getByRole("button", { name: /Discard/ }).click();
 
   // Hidden in the admin: gone from the Contact page; shown again: back.
-  const toggle = page.getByRole("switch", { name: "On website: Dinesh Ji" });
+  const toggle = page.getByRole("switch", { name: "On website: Dinesh Singh Rathore" });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await page.goto("/contact");
   await expect(team.getByRole("heading", { name: "Our front desk team" })).toBeVisible();
-  await expect(team.getByRole("heading", { name: "Dinesh Ji" })).toHaveCount(0);
+  await expect(team.getByRole("heading", { name: "Dinesh Singh Rathore" })).toHaveCount(0);
   await page.goto("/admin#team");
-  await page.getByRole("switch", { name: "On website: Dinesh Ji" }).click();
-  await expect(page.getByRole("switch", { name: "On website: Dinesh Ji" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("switch", { name: "On website: Dinesh Singh Rathore" }).click();
+  await expect(page.getByRole("switch", { name: "On website: Dinesh Singh Rathore" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
 });
 
 test("both default halls are listed under Admin → Halls, and switching one off hides it from guests", async ({

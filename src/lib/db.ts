@@ -100,6 +100,18 @@ function readDB(): DB {
     const kept = data.teamMembers.filter(m => m.id !== REPLACED_TEAM_ID);
     data.teamMembers = [...kept, ...JOINED_TEAM.filter(j => !kept.some(m => m.id === j.id)).map(m => ({ ...m }))];
   }
+  if (UPDATED_GM) {
+    const gm = UPDATED_GM;
+    data.teamMembers = data.teamMembers.map(m =>
+      m.id !== gm.id
+        ? m
+        : {
+            ...m,
+            name: m.name === OLD_GM.name ? gm.name : m.name,
+            phone: (m.phone ?? "").replace(/\D/g, "") === OLD_GM.phoneDigits ? gm.phone : m.phone,
+          },
+    );
+  }
   // Stores from before the halls start with the default halls; an existing list, even an empty one, is kept.
   data.halls ??= DEFAULT_HALLS.map(h => ({ ...h }));
   data.bookings = data.bookings.map(withCouponFields);
@@ -243,6 +255,12 @@ const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
  */
 const REPLACED_TEAM_ID = "team-founder";
 const JOINED_TEAM = DEFAULT_TEAM.filter(m => m.id === "team-managing-director");
+/**
+ * 15 December 2026: the hotel gave its General Manager's full name and new number (his card in `DEFAULT_TEAM`). A
+ * stored card takes them once, field by field, only while it still holds the old value, so whatever staff set stands.
+ */
+const UPDATED_GM = DEFAULT_TEAM.find(m => m.id === "team-gm");
+const OLD_GM = { name: "Dinesh Ji", phoneDigits: "916388360881" };
 const TEAM: CollectionDef = {
   table: "team_members",
   jsonKey: "teamMembers",
@@ -293,6 +311,13 @@ const TEAM: CollectionDef = {
         `INSERT INTO team_members (id, name, role, phone, bio, whatsapp, image, active, sort_order, created_at) SELECT ${[m.id, m.name, m.role, m.phone, m.bio ?? ""].map(sqlText).join(", ")}, ${!!m.whatsapp}, ${sqlText(m.image)}, ${m.active}, ${m.position}, ${sqlText(m.createdAt)}::timestamptz WHERE EXISTS (SELECT 1 FROM team_members WHERE id = ${sqlText(REPLACED_TEAM_ID)}) ON CONFLICT (id) DO NOTHING`,
     ),
     `DELETE FROM team_members WHERE id = ${sqlText(REPLACED_TEAM_ID)}`,
+    // The General Manager's full name and new number (see UPDATED_GM), each only while the old one is stored.
+    ...(UPDATED_GM
+      ? [
+          `UPDATE team_members SET name = ${sqlText(UPDATED_GM.name)} WHERE id = ${sqlText(UPDATED_GM.id)} AND name = ${sqlText(OLD_GM.name)}`,
+          `UPDATE team_members SET phone = ${sqlText(UPDATED_GM.phone)} WHERE id = ${sqlText(UPDATED_GM.id)} AND regexp_replace(phone, '[^0-9]', '', 'g') = ${sqlText(OLD_GM.phoneDigits)}`,
+        ]
+      : []),
   ],
 };
 
@@ -524,7 +549,7 @@ export const getTeamMembers = async () =>
 /** Thrown when another hall already uses the address: two halls cannot share a page. */
 export class HallSlugTakenError extends ConflictError {
   constructor(slug: string, name: string, message?: string) {
-    super(message ?? `The address "/celebrations/halls/${slug}" is already used by “${name}”. Choose a different one.`);
+    super(message ?? `The address "/banquet/halls/${slug}" is already used by “${name}”. Choose a different one.`);
     this.name = "HallSlugTakenError";
   }
 }

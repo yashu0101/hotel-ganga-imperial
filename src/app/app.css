@@ -40,6 +40,17 @@
   }
 }
 
+/* The home hero's scrolling walk (Hero.tsx; motion.css section 6 animates it): only where scroll-driven animations
+   work, on screen (never in print), motion is allowed and the window is at least 600px tall. Anywhere else the hero
+   stays still. */
+@custom-variant walk {
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   /* Only the system's breakpoints. */
   --breakpoint-*: initial;

@@ -31,10 +31,12 @@ async function roomFor(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { room } = await roomFor(slug);
+  // Not found here too, so the 404 page's own title and description are used instead of a placeholder.
+  if (!room) notFound();
   return {
-    title: (room?.name || "Room") + " in Sarnath, Varanasi | Hotel Ganga Imperial",
-    description: room?.text,
-    ...canonical("/rooms/" + (room?.slug || slug)),
+    title: room.name + " in Sarnath, Varanasi | Hotel Ganga Imperial",
+    description: room.text,
+    ...canonical("/rooms/" + room.slug),
   };
 }
 
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const listed = (items: readonly string[]) =>
   items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 
-// Section headings, ruled bullet lists and label/value rows. The hall pages (celebrations/halls/[slug]) use the
+// Section headings, ruled bullet lists and label/value rows. The hall pages (banquet/halls/[slug]) use the
 // same heading and bullet classes: keep them in step.
 const sectionHeading = "mb-4 text-2xl";
 /** An item of a ruled bullet list: a line under each, the text hanging beside a small diamond. */
@@ -195,7 +197,8 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             Around the hotel
           </h2>
           <p className="mb-0">
-            The hotel has a {listed(FACILITIES.map(f => f.label[0].toLowerCase() + f.label.slice(1)))}.{" "}
+            {/* A list, not "The hotel has a …": the items mix a pool with Wi-Fi and banquet halls. */}
+            Also at the hotel: {listed(FACILITIES.map(f => f.label[0].toLowerCase() + f.label.slice(1)))}.{" "}
             <Link href="/#services">See the services</Link>
           </p>
         </section>

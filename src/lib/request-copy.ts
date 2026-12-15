@@ -8,12 +8,13 @@ export const REQUEST_COPY = {
   notHeld: "Nothing is charged and no room is held until the hotel confirms.",
   /** Shortest form, for footers and small notes. */
   noPayment: "No payment is taken on this website.",
-  /** Under room rates. */
-  ratesNote: "Indicative rates per night, before GST. The hotel confirms your rate and room when it replies.",
-  /** Beside a room's rate. */
-  perNight: "per night + GST",
+  /** Under room rates. GST on rooms: `roomGstPercent()` in reservation.ts. */
+  ratesNote:
+    "Indicative rates per night, before GST (5% on rooms up to ₹7,500 a night, 18% above). The hotel confirms your rate and room when it replies.",
+  /** Beside a room's rate, with its GST from `roomGstLabel()`: "per night + 5% GST". */
+  perNight: (gst: string) => "per night + " + gst,
   /** Under the /book estimate. */
-  estimateNote: "Indicative, before GST. The hotel confirms the final rate.",
+  estimateNote: "Indicative, including GST. The hotel confirms the final rate.",
   /** Promises beside the request form's submit button. */
   promises: [
     "No payment is taken on this website",

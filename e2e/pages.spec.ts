@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 for (const [path, title] of [
   ["/rooms", "Rooms and suites in Sarnath"],
-  ["/dining", "Triveni restaurant"],
-  ["/celebrations", "Weddings and banquets in Sarnath, Varanasi"],
+  ["/dining", "Triveni Multi-Cuisine Restaurant"],
+  ["/banquet", "Weddings and banquets in Sarnath, Varanasi"],
   ["/guest-information", "Policies and FAQs"],
   ["/contact", "Contact and directions"],
   ["/privacy", "Privacy notice"],
@@ -31,10 +31,10 @@ test("every page's title and description fit in a search result", async ({ reque
     "/rooms/deluxe-room",
     "/rooms/family-room",
     "/dining",
-    "/celebrations",
-    "/celebrations/halls/trisul",
-    "/celebrations/halls/trang",
-    "/celebrations/packages",
+    "/banquet",
+    "/banquet/halls/trisul",
+    "/banquet/halls/trang",
+    "/banquet/packages",
     "/contact",
     "/guest-information",
     "/privacy",
@@ -85,12 +85,17 @@ test("the home page leads with its rooms and prices and ends with where the hote
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
   // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
-  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + GST");
-  // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026). Plain text: no link.
+  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + 5% GST");
+  // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026), linked to its own site.
   const partner = page.getByRole("complementary", { name: "Our travel partner" });
   await expect(partner).toContainText("Atlas Tour & Travels");
-  await expect(partner).toContainText("since 1983");
-  await expect(partner.getByRole("link")).toHaveCount(0);
+  await expect(partner).toContainText("founded in 1983");
+  const atlas = partner.getByRole("link", { name: "Atlas Tour & Travels (opens in a new tab)", exact: true });
+  await expect(atlas).toHaveAttribute("href", "https://atlastravelvns.com");
+  await expect(atlas).toHaveAttribute("target", "_blank");
+  // Not noreferrer: Atlas's visitor stats can show that people came from the hotel.
+  await expect(atlas).toHaveAttribute("rel", "noopener");
+  await expect(partner.getByRole("link")).toHaveCount(1);
   const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
   const heroBottom = await page
     .locator('section[aria-labelledby="hero-title"]')
@@ -127,13 +132,146 @@ test("the dates bar opens the request form with the dates and guests filled in",
   await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=3$/);
 });
 
+/** The home hero, and the box of a part of it (its photo area is `.hero-canvas`). */
+const hero = (page: Page) => page.locator('section[aria-labelledby="hero-title"]');
+const boxOf = async (page: Page, selector: string) => {
+  const box = await hero(page).locator(selector).first().boundingBox({ timeout: 5_000 });
+  expect(box, selector).not.toBeNull();
+  return box!;
+};
+/** Scrolls to a point of the hero's walk: 0 as the photo area pins under the navbar, 1 as it lets go. */
+const walkTo = (page: Page, progress: number) =>
+  page.evaluate(p => {
+    const track = document.querySelector<HTMLElement>(".hero-track")!;
+    const css = getComputedStyle(document.documentElement);
+    const header = parseFloat(css.getPropertyValue("--header-h")) || 0;
+    const bar = parseFloat(css.getPropertyValue("--bar-h")) || 0;
+    const top = track.getBoundingClientRect().top + window.scrollY - header;
+    // Instant: the site scrolls smoothly, and a check could otherwise pass on a frame along the way.
+    window.scrollTo({ top: top + p * (track.offsetHeight - (window.innerHeight - header - bar)), behavior: "instant" });
+  }, progress);
+const OPEN = /^inset\(0(px|%)?\)$/;
+
+test("with reduced motion the hero is still: the welcome, the hotel's own photos, then the dates bar", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(hero(page).getByRole("img", { name: /^Hotel Ganga Imperial at night/ })).toBeVisible();
+  // Each print's caption is in view and on top: what is drawn at its centre is the caption itself.
+  for (const caption of [
+    "Hotel Ganga Imperial at night",
+    "Lobby lounge",
+    "Suite sitting area",
+    "Our front desk team",
+  ]) {
+    const figcaption = hero(page).locator("figcaption", { hasText: caption });
+    await expect(figcaption).toBeVisible();
+    expect(
+      await figcaption.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2));
+      }),
+      caption,
+    ).toBe(true);
+  }
+  // No scrolling walk: the hero is about one screen of photos, then the dates bar after them.
+  expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
+  const photos = await boxOf(page, ".hero-canvas");
+  const form = page.getByRole("form", { name: "Your dates" });
+  expect((await form.boundingBox())!.y).toBeGreaterThanOrEqual(photos.y + photos.height);
+  await form.scrollIntoViewIfNeeded();
+  await expect(form).toBeInViewport();
+  await expect(hero(page).getByRole("link", { name: "See the rooms" })).toBeVisible();
+  // The walk's lobby caption only appears while walking.
+  await expect(hero(page).locator(".hero-inside")).toBeHidden();
+});
+
+test("printing the home page prints the hero still, without the walk's empty pages", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await page.goto("/");
+  expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
+});
+
+test("the hero walks from the photo collage through the doors to the dates bar as you scroll", async ({ page }) => {
+  await page.goto("/");
+  // A walk of two screens of scrolling (the track's height beyond the pinned photo area), opening on the facade as a
+  // print (clipped to its rectangle).
+  const walk = (await boxOf(page, ".hero-track")).height - (await boxOf(page, ".hero-stage")).height;
+  expect(walk / page.viewportSize()!.height).toBeCloseTo(2, 1);
+  const form = page.getByRole("form", { name: "Your dates" });
+  const room = hero(page).locator(".hero-room");
+  const facade = hero(page).locator(".hero-face-window");
+  await expect(form).not.toBeInViewport();
+  await expect(room).toHaveCSS("opacity", "0");
+  await expect(facade).toHaveCSS("clip-path", /^inset\(\S+ \S+ \S+ \S+\)$/);
+  await expect(facade).not.toHaveCSS("clip-path", OPEN);
+  // Halfway, the photo area is pinned under the navbar and the facade has opened to fill it.
+  await walkTo(page, 0.5);
+  await expect(facade).toHaveCSS("clip-path", OPEN);
+  expect((await boxOf(page, ".hero-stage")).y).toBeCloseTo(72, 0);
+  // The room comes in over the lobby, never through it to the facade behind.
+  await walkTo(page, 0.74);
+  await expect(hero(page).locator(".hero-lobby")).toHaveCSS("opacity", "1");
+  // Reaching the dates bar ends the walk in the room.
+  await form.scrollIntoViewIfNeeded();
+  await expect(form).toBeInViewport();
+  await expect(room).toHaveCSS("opacity", "1");
+  // Over the photo, the room types and their "from" price are in the night panel's main ink, not its muted one.
+  await expect(
+    hero(page)
+      .locator(".hero-end")
+      .getByText(/^Deluxe Room/),
+  ).toHaveCSS("color", "rgb(239, 232, 220)");
+});
+
+test("tabbing to the hero's dates bar brings it into view at the end of the walk", async ({ page }) => {
+  await page.goto("/");
+  const checkin = page.getByRole("form", { name: "Your dates" }).getByLabel("Check-in");
+  await checkin.focus();
+  await expect(checkin).toBeFocused();
+  await expect(checkin).toBeInViewport();
+  await expect(hero(page).locator(".hero-room")).toHaveCSS("opacity", "1");
+});
+
+test("on a short laptop window the hero's scroll hint keeps clear of the welcome", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 657 });
+  await page.goto("/");
+  const hint = (await hero(page).getByText("Scroll", { exact: true }).boundingBox())!;
+  const tagline = (await hero(page).getByText("Grandeur by the Ganges", { exact: true }).boundingBox())!;
+  expect(hint.y).toBeGreaterThanOrEqual(tagline.y + tagline.height);
+});
+
+test("with a larger browser font the hero's welcome never slides under the navbar", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  await page.addStyleTag({ content: "html { font-size: 125% }" });
+  const place = (await hero(page).getByText("Sarnath, Varanasi", { exact: true }).boundingBox())!;
+  expect(place.y).toBeGreaterThanOrEqual(72);
+});
+
+test("on phones the hero's welcome comes first, then the photos and the dates bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  const photos = await boxOf(page, ".hero-canvas");
+  expect(heading.y + heading.height).toBeLessThanOrEqual(photos.y);
+  expect(photos.height).toBeGreaterThan(300);
+  // The dates bar's band may slide over the photos' lower part while walking, never above their middle.
+  expect((await page.getByRole("form", { name: "Your dates" }).boundingBox())!.y).toBeGreaterThan(
+    photos.y + photos.height / 2,
+  );
+});
+
 test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
   await expect(deluxe.getByRole("listitem").filter({ hasText: "Complimentary breakfast" })).toBeVisible();
-  await expect(deluxe.getByRole("link", { name: /\+1 more/ })).toHaveAttribute("href", "/rooms/deluxe-room#included");
+  // Its six inclusions all fit on the card (the mini-bar went on 14 December), so there is no "+1 more" link.
+  await expect(deluxe.getByRole("listitem").filter({ hasText: "City view" })).toBeVisible();
+  await expect(deluxe.getByRole("link", { name: /more/ })).toHaveCount(0);
   await expect(deluxe.locator(".room-rate")).toContainText("₹4,000");
-  await expect(deluxe.locator(".room-rate")).toContainText("per night + GST");
+  await expect(deluxe.locator(".room-rate")).toContainText("per night + 5% GST");
   await expect(deluxe.locator(".room-rate")).not.toContainText(/single|double/);
   await expect(page.getByText("Representative photo")).toHaveCount(0);
   await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toHaveCount(0);
@@ -202,4 +340,13 @@ test("the menu's Services link lands on its section, below the sticky navbar", a
   const services = page.getByRole("heading", { level: 2, name: "Services" });
   await expect(services).toBeInViewport();
   await below(services);
+});
+
+test("a room address that doesn't exist is a 404 with its own title, not a placeholder room's", async ({ page }) => {
+  for (const path of ["/rooms/no-such-room", "/no-such-page"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page).toHaveTitle("Page not found | Hotel Ganga Imperial");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
 });

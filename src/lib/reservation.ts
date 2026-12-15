@@ -61,7 +61,7 @@ export function phoneError(value: unknown) {
   if (!text) return "Enter your phone number.";
   const digits = text.replace(/\D/g, "").length;
   if (text.length > PHONE_MAX_LENGTH || !/^\+?[0-9 ()-]+$/.test(text) || digits < 10 || digits > 15)
-    return "Enter a phone number with 10 to 15 digits, including the country code (for example +91 98765 43210).";
+    return "Enter a phone number with 10 to 15 digits, for example 98765 43210 (add the country code if it isn't an Indian number).";
   return "";
 }
 /** "Sat, 5 Dec, 2026" for an ISO date (YYYY-MM-DD); returns the input unchanged if it is not one. */
@@ -102,7 +102,7 @@ export function rateText({ rate, doubleRate = "" }: RoomRates, words = { single:
 }
 
 /**
- * A room's rates as guest pages show them, one per line and without "/night" (the page adds "per night + GST"):
+ * A room's rates as guest pages show them, one per line and without "/night" (the page adds "per night + 5% GST"):
  * ["₹5,000 single", "₹5,500 double"], or the one rate. [] when the room has none, so callers can say "On request".
  */
 export function rateParts({ rate, doubleRate = "" }: RoomRates): string[] {
@@ -113,7 +113,50 @@ export function rateParts({ rate, doubleRate = "" }: RoomRates): string[] {
   return [`${single} single`, `${double} double`];
 }
 
+/**
+ * GST on a room night, at the Government of India's rates for hotel accommodation (from 22 September 2025; the GST
+ * Council's October 2026 meeting left them unchanged): 5% when the room's tariff is ₹7,500 a night or less, 18% above
+ * it. The tariff is what is charged for the room per night (an extra bed counts), so the hotel confirms the rate.
+ */
+export const ROOM_GST_LIMIT = 7500;
+export const roomGstPercent = (nightly: number) => (nightly <= ROOM_GST_LIMIT ? 5 : 18);
+
+/**
+ * How a room's rates are taxed, for "per night + 5% GST": "5% GST" when every rate it shows falls in one slab,
+ * otherwise (rates on both sides of ₹7,500, or a rate that can't be read) just "GST".
+ */
+export function roomGstLabel({ rate, doubleRate = "" }: RoomRates): string {
+  const rates = [rate, doubleRate].filter(value => value.trim()).map(nightlyRate);
+  if (!rates.length || rates.includes(null)) return "GST";
+  const slabs = new Set(rates.map(value => roomGstPercent(value as number)));
+  return slabs.size === 1 ? `${[...slabs][0]}% GST` : "GST";
+}
+
+/** The one label shared by several rooms (a table column, "from ₹4,000 a night + 5% GST"), or "GST" if they differ. */
+export function roomsGstLabel(rooms: RoomRates[]): string {
+  const labels = new Set(rooms.map(roomGstLabel));
+  return labels.size === 1 ? [...labels][0] : "GST";
+}
+
+/**
+ * The most guests a hall or package takes, read from its capacity text ("Up to 300 guests", "150 pax",
+ * "100–150 guests" → the largest number); null when the text gives none.
+ */
+export function capacityGuests(capacity: string): number | null {
+  const counts = (capacity.match(/\d[\d,]*/g) ?? []).map(n => Number(n.replaceAll(",", ""))).filter(n => n > 0);
+  return counts.length ? Math.max(...counts) : null;
+}
+
 export type RateLine = { count: number; rate: number; occupancy?: "single" | "double" };
+
+/** GST on one night of an estimate (each line at its own rate's slab), and the percentage when only one applies. */
+export function nightlyGst(lines: RateLine[]): { amount: number; percent: number | null } {
+  const percents = new Set(lines.map(line => roomGstPercent(line.rate)));
+  return {
+    amount: lines.reduce((sum, line) => sum + (line.count * line.rate * roomGstPercent(line.rate)) / 100, 0),
+    percent: percents.size === 1 ? [...percents][0] : null,
+  };
+}
 /**
  * The indicative nightly price for `rooms` rooms shared by `guests` guests. With a double rate, each room holds one
  * or two guests: as many rooms as the party allows are double, the rest single. Without one, every room is charged

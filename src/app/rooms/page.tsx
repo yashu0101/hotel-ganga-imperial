@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getRooms } from "@/lib/db";
-import { rateParts } from "@/lib/reservation";
+import { rateParts, roomsGstLabel } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
 
@@ -28,8 +28,6 @@ const COMPARE_COLUMNS = [
   ["occupancy", "Occupancy"],
 ] as const;
 
-const RATE_HEADING = "Per night + GST";
-
 /** A room's rates, one per line, and its "Sample rate" label until the hotel approves the rate. */
 function CompareRate({ room }: { room: Room }) {
   const rates = rateParts(room);
@@ -44,6 +42,8 @@ function CompareRate({ room }: { room: Room }) {
 export default async function RoomsPage() {
   const rooms = (await getRooms()).filter(r => !r.hidden);
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
+  // "Per night + 5% GST" while every room is in the same GST slab, "Per night + GST" otherwise.
+  const rateHeading = "Per night + " + roomsGstLabel(rooms);
   return (
     <InteriorShell>
       <PageIntro title="Rooms and suites in Sarnath">
@@ -83,7 +83,7 @@ export default async function RoomsPage() {
                       </TableHead>
                     ))}
                     <TableHead scope="col" className="h-auto px-4 py-3 text-xs font-bold text-muted-foreground">
-                      {RATE_HEADING}
+                      {rateHeading}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -143,7 +143,7 @@ export default async function RoomsPage() {
                         <dd>{r[key]?.trim() || "Ask the hotel"}</dd>
                       </Fragment>
                     ))}
-                    <dt className="font-bold text-muted-foreground">{RATE_HEADING}</dt>
+                    <dt className="font-bold text-muted-foreground">{rateHeading}</dt>
                     <dd className="num">
                       <CompareRate room={r} />
                     </dd>

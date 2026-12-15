@@ -8,6 +8,22 @@ import { DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
 
 const photo = PHOTOS.lounge;
 
+/**
+ * The restaurant's full name as a heading, with "Multi-Cuisine" kept on one line: a heading never breaks at the
+ * hyphen ("Triveni Multi-" / "Cuisine Restaurant").
+ */
+export function DiningTitle() {
+  return DINING_TITLE.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Opening hours from Admin → Settings as [label, value]; empty ones are left out. */
 export function openingHours(hours: { restaurant: string }) {
   return ([[RESTAURANT_NAME + " restaurant", hours.restaurant]] as const).filter(([, value]) => value.trim());
@@ -26,10 +42,12 @@ export default function Dining({ hours }: { hours: { restaurant: string } }) {
       <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>
           <SectionHeader className="mb-8">
-            <h2 id="dining-heading">{DINING_TITLE}</h2>
+            <h2 id="dining-heading">
+              <DiningTitle />
+            </h2>
             <p>
-              Our multi-cuisine restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own
-              chefs. Book a table, or ask about a group meal.
+              Everything from breakfast to dinner, prepared by the hotel&apos;s own chefs. Book a table, or ask about a
+              group meal.
             </p>
           </SectionHeader>
           {opening.length > 0 && (
