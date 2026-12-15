@@ -295,3 +295,6 @@ export const LANDMARKS = [
 
 /** The UNESCO decision inscribing the "Ancient Buddhist Site, Sarnath, Varanasi" (25 July 2026). */
 export const UNESCO_SARNATH_URL = "https://whc.unesco.org/en/decisions/9171";
+
+/** The site of the hotel's travel partner, Atlas Tour & Travels (live since 27 November 2026). */
+export const TRAVEL_PARTNER_URL = "https://atlastravelvns.com";
