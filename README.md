@@ -37,8 +37,9 @@ npm test
 npm run build
 ```
 
-End-to-end tests (Playwright, Chromium) start their own `next dev` on port 3100 with a throwaway copy of
-`data/db.json` (`e2e/.data/`), so they can run beside `npm run dev` and never write guest data to the committed file:
+End-to-end tests (Playwright, Chromium) start their own `next dev` on the first free port from 3100 with a throwaway
+copy of `data/db.json` (`e2e/.data/`), so they can run beside `npm run dev`, and beside each other, and never write guest
+data to the committed file. Each run keeps its build in `.next-e2e/<port>` and its results in `test-results/<port>`:
 
 ```sh
 npx playwright install chromium   # once

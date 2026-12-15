@@ -16,9 +16,10 @@ npx tsc --noEmit            # type check (not part of lint/build scripts)
 npm run format              # prettier (120 columns); format:check verifies
 npm test                    # node --test tests/*.test.mjs
 node --test --test-name-pattern="single-day event" tests/reservation.test.mjs   # one test
-npm run test:e2e            # Playwright (Chromium) against its own next dev on :3100
+npm run test:e2e            # Playwright (Chromium) against its own next dev on the first free port from :3100
 ```
 
+Several e2e runs can go at once (e.g. from parallel sessions in this folder): `e2e/run.ts` gives each run its own port (3100–3103, claimed with a lock in `e2e/.data`), store (`e2e/.data/db-<port>.json`), build folder (`.next-e2e/<port>`, outside `.next`, so a build can't delete it) and results (`test-results/<port>`). Test servers use `tsconfig.e2e.json`, which Next.js never edits, so they leave `tsconfig.json` alone. A private Playwright config should spread `playwright.config.ts`, and any extra `next dev` or `next build` with its own `NEXT_DIST_DIR` should also set `NEXT_TSCONFIG_PATH=tsconfig.e2e.json`.
 
 Before calling work done, run all of these: lint, `tsc --noEmit`, `format:check`, tests, then build. Run `test:e2e` too when you change `/book`, `/login`, the admin dashboard or the public pages it visits.
 
