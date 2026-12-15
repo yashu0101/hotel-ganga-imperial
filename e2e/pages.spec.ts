@@ -195,8 +195,10 @@ test("printing the home page prints the hero still, without the walk's empty pag
 
 test("the hero walks from the photo collage through the doors to the dates bar as you scroll", async ({ page }) => {
   await page.goto("/");
-  // A walk of about two and a half screens, opening on the facade as a print (clipped to its rectangle).
-  expect((await boxOf(page, ":scope")).height).toBeGreaterThan(page.viewportSize()!.height * 2.5);
+  // A walk of two screens of scrolling (the track's height beyond the pinned photo area), opening on the facade as a
+  // print (clipped to its rectangle).
+  const walk = (await boxOf(page, ".hero-track")).height - (await boxOf(page, ".hero-stage")).height;
+  expect(walk / page.viewportSize()!.height).toBeCloseTo(2, 1);
   const form = page.getByRole("form", { name: "Your dates" });
   const room = hero(page).locator(".hero-room");
   const facade = hero(page).locator(".hero-face-window");

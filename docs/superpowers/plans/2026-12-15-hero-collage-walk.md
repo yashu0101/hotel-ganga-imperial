@@ -71,7 +71,7 @@ stacked, 12/14/18/55 side; `--hero-k0` start scale; section var `--hero-stage`.
       `.hero-room` opacity is 0; after `scrollIntoViewIfNeeded()` on the form it is in the viewport and `.hero-room`
       has opacity 1.
 - [ ] **Step 2:** run; expect FAIL.
-- [ ] **Step 3: Implement.** Track `walk:` height `--hero-stage + 260vh`, `view-timeline: --hero-walk block`, inset
+- [ ] **Step 3: Implement.** Track `walk:` height `--hero-stage + 260vh` (200vh since 16 December), `view-timeline: --hero-walk block`, inset
       `header-h bar-h`; stage sticky at the header. Ranges (`contain` %): hint 0–6 fade; prints 0–18 drift out
       (1: up 40cqh, 2: −12cqw 30cqh, 3: 12cqw 34cqh; fade); face grow 4–24 (clips → `inset(0)`, fit → `none`,
       rotate → 0); shadow and caption fade 4–12; door zoom 26–50 (scale 4.2 about 54% 80%, ease-in); lobby 44–78

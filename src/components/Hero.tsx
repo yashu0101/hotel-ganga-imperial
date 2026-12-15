@@ -159,7 +159,7 @@ export default function Hero({
 
       {/* Walking, the track is the photo area plus about 2.6 screens of scrolling, and the area stays pinned under
           the navbar while it passes (motion.css animates on the track's view timeline). */}
-      <div className="hero-track relative walk:h-[calc(var(--hero-stage)+260vh)]">
+      <div className="hero-track relative walk:h-[calc(var(--hero-stage)+200vh)]">
         <div className="hero-stage relative z-1 h-(--hero-stage) walk:sticky walk:top-(--header-h)">
           <div
             className={cn(

@@ -23,7 +23,7 @@ little faster scrolling.
    (`StayBar`) and "See the rooms". On desktop this rises over the room photo (shaded from the left) as the walk
    ends; on phones it is a night band that slides up over the photo's lower edge.
 
-Speed: about 260vh of scrolling for the whole walk (the faster mockup), about 30% less than the first version.
+Speed: about 200vh of scrolling for the whole walk. It was 260vh (the faster mockup, about 30% less than the first version), then about a quarter faster again on 16 December 2026, at the user's request.
 
 **Phones and upright screens** (≤900px, or any portrait window): the welcome comes first in the normal flow, then
 the pinned photo area with the prints stacked around the facade, then the same walk.
