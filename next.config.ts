@@ -44,11 +44,16 @@ const nextConfig: NextConfig = {
   // serve rooms and packages (read-only) on a serverless host without DATABASE_URL.
   outputFileTracingIncludes: { "/**": ["./data/db.json"] },
   async redirects() {
-    return IMAGE_REDIRECTS.map(([from, to]) => ({
-      source: "/images/" + from,
-      destination: "/images/" + to,
-      permanent: true,
-    }));
+    return [
+      ...IMAGE_REDIRECTS.map(([from, to]) => ({
+        source: "/images/" + from,
+        destination: "/images/" + to,
+        permanent: true,
+      })),
+      // The banquet pages lived under /celebrations until the hotel renamed the section Banquet (December 2026).
+      { source: "/celebrations", destination: "/banquet", permanent: true },
+      { source: "/celebrations/:path+", destination: "/banquet/:path+", permanent: true },
+    ];
   },
   async headers() {
     return [

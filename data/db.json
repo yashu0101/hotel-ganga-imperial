@@ -227,7 +227,7 @@
         "id": "suite",
         "slug": "suite",
         "name": "Suite",
-        "text": "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
+        "text": "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late check-out.",
         "image": "/images/room-suite.jpeg",
         "rate": "₹7,500/night",
         "doubleRate": "",
@@ -246,7 +246,7 @@
         "services": [
           "Butler service",
           "Welcome drink",
-          "Late checkout"
+          "Late check-out"
         ],
         "sampleRate": false
       },
@@ -270,7 +270,7 @@
           "Extra bedding"
         ],
         "services": [
-          "Kids’ welcome kit",
+          "Kids' welcome kit",
           "Family breakfast"
         ],
         "sampleRate": false,
@@ -283,9 +283,9 @@
   "teamMembers": [
     {
       "id": "team-gm",
-      "name": "Dinesh Ji",
+      "name": "Dinesh Singh Rathore",
       "role": "General Manager",
-      "phone": "+91 6388360881",
+      "phone": "+91 72688 95995",
       "bio": "Dinesh makes sure your stay at Hotel Ganga Imperial is comfortable and easy, from the moment you arrive until you leave.",
       "whatsapp": false,
       "image": "/images/team-gm.jpeg",

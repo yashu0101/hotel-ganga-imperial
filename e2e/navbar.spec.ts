@@ -20,9 +20,9 @@ test("every guest page shows the same navbar", async ({ page }) => {
     "/rooms",
     "/rooms/deluxe-room",
     "/dining",
-    "/celebrations",
-    "/celebrations/halls/trisul",
-    "/celebrations/packages",
+    "/banquet",
+    "/banquet/halls/trisul",
+    "/banquet/packages",
     "/guest-information",
     "/contact",
     "/privacy",
@@ -38,9 +38,9 @@ test("every guest page shows the same navbar", async ({ page }) => {
 test("the bar runs edge to edge: brand far left, request button far right, links midway between", async ({ page }) => {
   for (const [width, path, label] of [
     [1440, "/", "Request a stay"],
-    [1280, "/celebrations", "Plan your celebration"],
-    [1216, "/celebrations", "Plan your celebration"],
-    [1216, "/celebrations/halls/trisul", "Enquire about this hall"],
+    [1280, "/banquet", "Plan your banquet"],
+    [1216, "/banquet", "Plan your banquet"],
+    [1216, "/banquet/halls/trisul", "Enquire about this hall"],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
@@ -68,7 +68,7 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
   await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
   await expect(deluxe).toContainText("from ₹4,000");
   await expect(menu(page)).toContainText(
-    "Indicative rates per night, before GST. The hotel confirms your rate and room when it replies.",
+    "Indicative rates per night, before GST (5% on rooms up to ₹7,500 a night, 18% above). The hotel confirms your rate and room when it replies.",
   );
 });
 
@@ -76,10 +76,10 @@ test("the Banquet dropdown lists the halls, packages and the overview", async ({
   await page.goto("/");
   await menu(page).getByRole("button", { name: "Banquet" }).click();
   const hall = menu(page).getByRole("link", { name: /Trisul/ });
-  await expect(hall).toHaveAttribute("href", "/celebrations/halls/trisul");
+  await expect(hall).toHaveAttribute("href", "/banquet/halls/trisul");
   await expect(hall).toContainText("Up to 300 guests");
-  await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/celebrations/packages");
-  await expect(menu(page).getByRole("link", { name: /^Banquet/ })).toHaveAttribute("href", "/celebrations");
+  await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/banquet/packages");
+  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toHaveAttribute("href", "/banquet");
 });
 
 test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
@@ -106,10 +106,10 @@ test("a dropdown stays open when the mouse rests on it and then clicks", async (
 test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
   for (const width of [1216, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/celebrations");
+    await page.goto("/banquet");
     // The browser's "Large" font setting: everything sized in rem grows by a quarter.
     await page.evaluate(() => (document.documentElement.style.fontSize = "20px"));
-    const cta = page.getByRole("banner").getByRole("link", { name: "Plan your celebration", exact: true });
+    const cta = page.getByRole("banner").getByRole("link", { name: "Plan your banquet", exact: true });
     const box = (await cta.boundingBox())!;
     expect(box.x + box.width, `${width}px: button inside the screen`).toBeLessThanOrEqual(width - 20);
     await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
@@ -117,7 +117,7 @@ test("with a larger browser font the links fold before the request button runs o
 });
 
 test("the links mark the current section, and the number is one tap away", async ({ page }) => {
-  await page.goto("/celebrations/packages");
+  await page.goto("/banquet/packages");
   await expect(menu(page).getByRole("button", { name: "Banquet" })).toHaveAttribute("aria-current", "page");
   await expect(menu(page).getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
   await expect(menu(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
@@ -133,26 +133,26 @@ test.describe("between 901 and 1215px", () => {
   for (const width of [901, 1024, 1100, 1215]) {
     test(`at ${width}px the links fold into the Menu and every control stays on screen`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto("/celebrations");
+      await page.goto("/banquet");
       const open = page.getByRole("button", { name: "Menu" });
       await expect(open).toBeVisible();
       await expect(items(page).first()).toBeHidden();
-      const cta = page.getByRole("banner").getByRole("link", { name: "Plan your celebration", exact: true });
+      const cta = page.getByRole("banner").getByRole("link", { name: "Plan your banquet", exact: true });
       const box = (await cta.boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(width - 20);
       await open.click();
       const panel = page.getByRole("dialog", { name: "Menu" }).getByRole("navigation", { name: "Main menu" });
-      await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies & FAQs"]);
+      await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies and FAQs"]);
     });
   }
 });
 
-test("the reservation button follows the page: a stay, a celebration, a meal, or this room", async ({ page }) => {
+test("the reservation button follows the page: a stay, a banquet, a meal, or this room", async ({ page }) => {
   const button = (name: string) => page.getByRole("banner").getByRole("link", { name, exact: true });
   await page.goto("/");
   await expect(button("Request a stay")).toHaveAttribute("href", "/book");
-  await page.goto("/celebrations");
-  await expect(button("Plan your celebration")).toHaveAttribute("href", "/book?type=banquet");
+  await page.goto("/banquet");
+  await expect(button("Plan your banquet")).toHaveAttribute("href", "/book?type=banquet");
   await page.goto("/dining");
   await expect(button("Plan a meal with us")).toHaveAttribute("href", "/book?type=dining");
   await page.goto("/rooms/deluxe-room");
@@ -192,7 +192,7 @@ test.describe("on a phone", () => {
     await open.click();
     const dialog = page.getByRole("dialog", { name: "Menu" });
     const panel = dialog.getByRole("navigation", { name: "Main menu" });
-    await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies & FAQs"]);
+    await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies and FAQs"]);
     // Focus starts at the top of the menu, not on its last button.
     await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toBeFocused();
     await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toHaveAttribute("aria-current", "page");
@@ -227,7 +227,7 @@ test.describe("on a phone", () => {
     await seeRates.scrollIntoViewIfNeeded();
     await expect(seeRates).toBeInViewport();
     await expect(barRequest).toHaveCount(0);
-    const plan = page.getByRole("main").getByRole("link", { name: "Plan your celebration" });
+    const plan = page.getByRole("main").getByRole("link", { name: "Plan your banquet" });
     await plan.scrollIntoViewIfNeeded();
     await expect(plan).toBeInViewport();
     await expect(barRequest).toHaveCount(0);

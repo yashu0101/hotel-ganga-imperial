@@ -159,7 +159,7 @@ export default function RequestReceipt({
           className="grid gap-2 sm:grid-cols-[repeat(2,max-content)] sm:gap-3"
         />
         <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <Link href="/guest-information">Hotel policies and FAQs</Link>
+          <Link href="/guest-information">Policies and FAQs</Link>
           <Link href="/">Back to the home page</Link>
         </p>
       </Card>

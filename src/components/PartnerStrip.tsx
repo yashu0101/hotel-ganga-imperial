@@ -18,7 +18,7 @@ export default function PartnerStrip() {
           </span>{" "}
           {/* The delay keeps the name after the label even where it sits higher on the line (baseline alignment). */}
           <span data-reveal="up" data-reveal-delay="180">
-            <span className="font-heading text-lg">Atlas Tour &amp; Travels</span>, since 1983
+            <span className="font-heading text-lg">Atlas Tour &amp; Travels</span>, founded in 1983
           </span>
         </p>
       </Container>

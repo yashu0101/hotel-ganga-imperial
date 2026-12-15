@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/Icon";
-import { CELEBRATION_REQUEST } from "@/components/BookingWays";
+import { BANQUET_REQUEST } from "@/components/BookingWays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
@@ -48,11 +48,11 @@ export default function Events({ halls }: { halls: Hall[] }) {
                 return (
                   <li key={hall.id} className="group">
                     <Link
-                      href={"/celebrations/halls/" + hall.slug}
+                      href={"/banquet/halls/" + hall.slug}
                       className="m-rule relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b py-4 text-foreground no-underline"
                     >
                       <span className="m-sweep font-heading text-xl leading-[1.2]">{hall.name}</span>
-                      {facts.length > 0 && <span className="text-sm text-muted-foreground">{facts.join(", ")}</span>}
+                      {facts.length > 0 && <span className="text-sm text-muted-foreground">{facts.join(" · ")}</span>}
                     </Link>
                   </li>
                 );
@@ -61,8 +61,8 @@ export default function Events({ halls }: { halls: Hall[] }) {
           )}
           <div data-reveal="up" className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild>
-              <Link href={CELEBRATION_REQUEST.href} data-reserve-cta>
-                {CELEBRATION_REQUEST.label}
+              <Link href={BANQUET_REQUEST.href} data-reserve-cta>
+                {BANQUET_REQUEST.label}
               </Link>
             </Button>
             {whatsapp && (
@@ -75,7 +75,7 @@ export default function Events({ halls }: { halls: Hall[] }) {
               </Button>
             )}
             <Button asChild variant="link">
-              <Link href="/celebrations">Halls and packages</Link>
+              <Link href="/banquet">Halls and packages</Link>
             </Button>
           </div>
         </div>

@@ -36,7 +36,7 @@ export default async function Privacy() {
         >
           <p>
             This notice explains how {business} handles the personal details you share through this website. It applies
-            to reservation, celebration and dining requests and to request tracking.
+            to reservation, banquet and dining requests and to request tracking.
           </p>
 
           <h2>What we collect</h2>

@@ -9,13 +9,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/rooms",
     "/dining",
-    "/celebrations",
-    "/celebrations/packages",
+    "/banquet",
+    "/banquet/packages",
     "/guest-information",
     "/contact",
     "/track",
     "/privacy",
     ...rooms.filter(r => !r.hidden).map(r => "/rooms/" + r.slug),
-    ...halls.filter(h => h.active).map(h => "/celebrations/halls/" + h.slug),
+    ...halls.filter(h => h.active).map(h => "/banquet/halls/" + h.slug),
   ].map(route => ({ url: new URL(route, site).href }));
 }

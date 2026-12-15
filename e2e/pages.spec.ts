@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 for (const [path, title] of [
   ["/rooms", "Rooms and suites in Sarnath"],
-  ["/dining", "Triveni restaurant"],
-  ["/celebrations", "Weddings and banquets in Sarnath, Varanasi"],
+  ["/dining", "Triveni Multi-Cuisine Restaurant"],
+  ["/banquet", "Weddings and banquets in Sarnath, Varanasi"],
   ["/guest-information", "Policies and FAQs"],
   ["/contact", "Contact and directions"],
   ["/privacy", "Privacy notice"],
@@ -31,10 +31,10 @@ test("every page's title and description fit in a search result", async ({ reque
     "/rooms/deluxe-room",
     "/rooms/family-room",
     "/dining",
-    "/celebrations",
-    "/celebrations/halls/trisul",
-    "/celebrations/halls/trang",
-    "/celebrations/packages",
+    "/banquet",
+    "/banquet/halls/trisul",
+    "/banquet/halls/trang",
+    "/banquet/packages",
     "/contact",
     "/guest-information",
     "/privacy",
@@ -85,11 +85,11 @@ test("the home page leads with its rooms and prices and ends with where the hote
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
   // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
-  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + GST");
+  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + 5% GST");
   // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026). Plain text: no link.
   const partner = page.getByRole("complementary", { name: "Our travel partner" });
   await expect(partner).toContainText("Atlas Tour & Travels");
-  await expect(partner).toContainText("since 1983");
+  await expect(partner).toContainText("founded in 1983");
   await expect(partner.getByRole("link")).toHaveCount(0);
   const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
   const heroBottom = await page
@@ -131,9 +131,11 @@ test("room cards show each room's inclusions and its one rate, with the hotel's 
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
   await expect(deluxe.getByRole("listitem").filter({ hasText: "Complimentary breakfast" })).toBeVisible();
-  await expect(deluxe.getByRole("link", { name: /\+1 more/ })).toHaveAttribute("href", "/rooms/deluxe-room#included");
+  // Its six inclusions all fit on the card (the mini-bar went on 14 December), so there is no "+1 more" link.
+  await expect(deluxe.getByRole("listitem").filter({ hasText: "City view" })).toBeVisible();
+  await expect(deluxe.getByRole("link", { name: /more/ })).toHaveCount(0);
   await expect(deluxe.locator(".room-rate")).toContainText("₹4,000");
-  await expect(deluxe.locator(".room-rate")).toContainText("per night + GST");
+  await expect(deluxe.locator(".room-rate")).toContainText("per night + 5% GST");
   await expect(deluxe.locator(".room-rate")).not.toContainText(/single|double/);
   await expect(page.getByText("Representative photo")).toHaveCount(0);
   await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toHaveCount(0);
@@ -202,4 +204,13 @@ test("the menu's Services link lands on its section, below the sticky navbar", a
   const services = page.getByRole("heading", { level: 2, name: "Services" });
   await expect(services).toBeInViewport();
   await below(services);
+});
+
+test("a room address that doesn't exist is a 404 with its own title, not a placeholder room's", async ({ page }) => {
+  for (const path of ["/rooms/no-such-room", "/no-such-page"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page).toHaveTitle("Page not found | Hotel Ganga Imperial");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
 });

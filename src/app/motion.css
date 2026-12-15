@@ -331,13 +331,16 @@
   }
 }
 
-/* Offers: the lift warms a card's borders to brass; its saffron top edge stays saffron. */
-.group:is(:focus-visible, :has(:focus-visible)) .m-lift.offer-card {
-  border-top-color: var(--cta);
+/* Offers: a voucher's notches are cut through its border, so their rims warm to brass with it (.m-lift). */
+.offer-notch {
+  transition: border-color var(--m-hover) var(--m-ease);
+}
+.group:is(:focus-visible, :has(:focus-visible)) .offer-notch {
+  border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
 }
 @media (hover: hover) {
-  .group:hover .m-lift.offer-card {
-    border-top-color: var(--cta);
+  .group:hover .offer-notch {
+    border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
   }
 }
 
@@ -483,8 +486,8 @@
     animation: m-team-line 1100ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 550ms) backwards;
   }
 }
-/* Hover or keyboard focus anywhere on a person: the photo comes closer (.m-zoom) while the brass line doubles, glows
-   and draws in a little, so the window tightens around it. */
+/* Hover or keyboard focus anywhere on a person: the photo comes closer (.m-zoom, inside its own arch) while the brass
+   line around it doubles, glows and opens out a little into the mat, never onto the photo. */
 .team-arch::after {
   transition:
     box-shadow var(--m-hover) var(--m-ease),
@@ -504,12 +507,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .team-card:has(:focus-visible) .team-arch::after {
-    scale: 0.975;
+    scale: 1.012;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .team-card:hover .team-arch::after {
-    scale: 0.975;
+    scale: 1.012;
   }
 }
 
@@ -653,7 +656,7 @@
   }
 }
 
-/* ========== 10. Interior: rooms, dining and celebrations pages ========== */
+/* ========== 10. Interior: rooms, dining and banquet pages ========== */
 
 /* ========== 11. Interior: contact, guest information, privacy, book, receipt, track, error pages ========== */
 /* .m-tick: a check mark drawn from left to right as it appears (the /book choice cards' check, the receipt's copy

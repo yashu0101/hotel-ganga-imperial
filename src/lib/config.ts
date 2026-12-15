@@ -15,12 +15,13 @@ export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 
 /**
  * The hotel's multi-cuisine restaurant, as the hotel named it on 14 December 2026: the short name, used as
- * "the Triveni restaurant", and the full name. The hotel has no bar (14 December 2026), so the site names none.
+ * "the Triveni restaurant", and the full name. The hotel has no bar (confirmed 15 December 2026), so the site names
+ * none.
  */
 export const RESTAURANT_NAME = "Triveni";
 export const RESTAURANT_FULL_NAME = "Triveni Multi-Cuisine Restaurant";
-/** How headings, page titles and links name the restaurant. */
-export const DINING_TITLE = `${RESTAURANT_NAME} restaurant`;
+/** How the dining page and the home page's dining section are headed, and the dining page's title: the full name. */
+export const DINING_TITLE = RESTAURANT_FULL_NAME;
 
 /** The hotel's postal address in parts, for search engines (the hotel's checklist answers, December 2026). */
 export const POSTAL_ADDRESS = {
@@ -83,13 +84,13 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "suite",
       name: "Suite",
-      text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
+      text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late check-out.",
       image: "/images/room-suite.jpeg",
       rate: "\u20B97,500/night",
       sample: false,
       ...unknownFacts(),
       inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
-      services: ["Butler service", "Welcome drink", "Late checkout"],
+      services: ["Butler service", "Welcome drink", "Late check-out"],
     },
     {
       slug: "family-room",
@@ -101,7 +102,7 @@ export const SITE_CONFIG: SiteConfig = {
       sample: false,
       ...unknownFacts(),
       inRoom: ["A double and a single bed", "Extra floor space", "Extra bedding"],
-      services: ["Kids\u2019 welcome kit", "Family breakfast"],
+      services: ["Kids' welcome kit", "Family breakfast"],
     },
   ],
 };
@@ -144,7 +145,7 @@ export const ILLUSTRATION_IMAGES: readonly string[] = ["/images/image-40.jpeg"];
  */
 export const TEAM_PHOTOS = [
   { src: "/images/team-managing-director.jpeg", caption: "Shubham Gupta, Managing Director" },
-  { src: "/images/team-gm.jpeg", caption: "Dinesh Ji, General Manager" },
+  { src: "/images/team-gm.jpeg", caption: "Dinesh Singh Rathore, General Manager" },
   { src: "/images/team-front-desk.jpeg", caption: "Front desk team" },
 ] as const;
 
@@ -217,9 +218,9 @@ export const DEFAULT_HALLS: Hall[] = [
 export const DEFAULT_TEAM: TeamMember[] = [
   {
     id: "team-gm",
-    name: "Dinesh Ji",
+    name: "Dinesh Singh Rathore",
     role: "General Manager",
-    phone: "+91 6388360881",
+    phone: "+91 72688 95995",
     bio: "Dinesh makes sure your stay at Hotel Ganga Imperial is comfortable and easy, from the moment you arrive until you leave.",
     whatsapp: false,
     image: "/images/team-gm.jpeg",

@@ -6,36 +6,33 @@ const HALLS = [
   { name: "Trang", slug: "trang", capacity: "Up to 150 guests" },
 ];
 
-test("celebrations lists both halls with their capacity and links to their pages and the packages", async ({
+test("the Banquet page lists both halls with their capacity and links to their pages and the packages", async ({
   page,
 }) => {
-  await page.goto("/celebrations");
+  await page.goto("/banquet");
   const halls = page.getByRole("region", { name: "Our banquet halls" });
   for (const hall of HALLS) {
     const card = halls.getByRole("article", { name: hall.name });
     await expect(card).toContainText(hall.capacity);
     await expect(card.getByRole("link", { name: "Hall details for " + hall.name })).toHaveAttribute(
       "href",
-      "/celebrations/halls/" + hall.slug,
+      "/banquet/halls/" + hall.slug,
     );
     await expect(card.getByRole("link", { name: /^Enquire about this hall/ })).toHaveAttribute(
       "href",
       "/book?type=banquet&hall=" + hall.slug,
     );
   }
-  await expect(page.getByRole("link", { name: "Compare all packages" })).toHaveAttribute(
-    "href",
-    "/celebrations/packages",
-  );
-  await expect(page.getByRole("heading", { name: "How a celebration request works" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Compare all packages" })).toHaveAttribute("href", "/banquet/packages");
+  await expect(page.getByRole("heading", { name: "How a banquet request works" })).toBeVisible();
   // The halls share one sample photo: it is shown once, labelled, rather than repeated on every card.
   await expect(page.getByText("Representative photo", { exact: true })).toHaveCount(1);
 });
 
 test("a hall page shows the hall's details and leaves out facts the hotel hasn't given", async ({ page }) => {
-  await page.goto("/celebrations/halls/trisul");
+  await page.goto("/banquet/halls/trisul");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trisul");
-  await expect(page).toHaveTitle("Trisul, Sarnath | Hotel Ganga Imperial");
+  await expect(page).toHaveTitle("Trisul banquet hall, Sarnath | Hotel Ganga Imperial");
   const facts = page.getByRole("definition");
   await expect(page.getByRole("term").filter({ hasText: "Location" })).toBeVisible();
   await expect(facts.filter({ hasText: "Fourth floor" })).toBeVisible();
@@ -54,20 +51,17 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
   await expect(page.getByRole("heading", { name: /Seating/ })).toHaveCount(0);
   await expect(page.getByRole("term").filter({ hasText: "Area" })).toHaveCount(0);
   // Links on to the other hall and to the packages.
-  await expect(page.getByRole("link", { name: /Trang/ })).toHaveAttribute(
-    "href",
-    "/celebrations/halls/trang",
-  );
+  await expect(page.getByRole("link", { name: /Trang/ })).toHaveAttribute("href", "/banquet/halls/trang");
   await expect(page.getByRole("link", { name: /Compare banquet packages/ }).first()).toHaveAttribute(
     "href",
-    "/celebrations/packages",
+    "/banquet/packages",
   );
 });
 
 test("enquiring about a hall opens the request form with that hall chosen, and the receipt names it", async ({
   page,
 }) => {
-  await page.goto("/celebrations/halls/trisul");
+  await page.goto("/banquet/halls/trisul");
   await page.getByRole("main").getByRole("link", { name: "Enquire about this hall" }).click();
   await expect(page).toHaveURL(/\/book\?type=banquet&hall=trisul$/);
   await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
@@ -97,7 +91,7 @@ test("a link to a hall that is no longer offered falls back to 'Not sure yet'", 
 });
 
 test("the packages page shows every active package with its own enquiry button", async ({ page }) => {
-  await page.goto("/celebrations/packages");
+  await page.goto("/banquet/packages");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const packages = [
     { name: "Silver Package", price: "₹75,000", capacity: "Up to 100 guests", item: "Sound system" },
@@ -128,12 +122,51 @@ test("the packages page shows every active package with its own enquiry button",
   await expect(unsure.getByRole("link")).toHaveAttribute("href", "/book?type=banquet");
 });
 
-test("an unknown hall address is a 404", async ({ page }) => {
-  const response = await page.goto("/celebrations/halls/no-such-hall");
-  expect(response?.status()).toBe(404);
+test("old /celebrations links land on the same Banquet page", async ({ page }) => {
+  for (const [from, to] of [
+    ["/celebrations", "/banquet"],
+    ["/celebrations/packages", "/banquet/packages"],
+    ["/celebrations/halls/trisul", "/banquet/halls/trisul"],
+  ]) {
+    const response = await page.request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(response.headers().location, from).toBe(to);
+  }
+  await page.goto("/celebrations/halls/trang");
+  await expect(page).toHaveURL(/\/banquet\/halls\/trang$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Trang" })).toBeVisible();
 });
 
-test("a hall staff add after the build gets its own page and appears on Celebrations", async ({ page }) => {
+test("an unknown hall address is a 404", async ({ page }) => {
+  const response = await page.goto("/banquet/halls/no-such-hall");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page not found | Hotel Ganga Imperial");
+});
+
+test("the party size comes before the halls, and a hall or package too small for it is flagged", async ({ page }) => {
+  await page.goto("/book?type=banquet&hall=trang");
+  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  const guests = page.getByLabel("Guests in your party", { exact: true });
+  const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
+  // Choosing a hall doesn't set the party size, so the guest count is asked first.
+  const [field, list] = await Promise.all([guests.boundingBox(), group.boundingBox()]);
+  expect(field!.y).toBeLessThan(list!.y);
+  await expect(group.getByRole("radio", { name: /Silver Package/ })).toHaveAccessibleName(/\(sample price\)/);
+
+  await guests.fill("300");
+  const trang = group.getByRole("radio", { name: /Trang/ });
+  await expect(trang).toBeChecked();
+  await expect(trang).toHaveAccessibleDescription("Fewer than your 300 guests");
+  await expect(group.getByRole("radio", { name: /Trisul/ })).not.toHaveAccessibleDescription(/Fewer/);
+  await expect(page.getByText("Trang takes up to 150 guests and your party is 300.")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Your request" })).toContainText("300");
+
+  // A hall that fits clears the note; the request can be sent either way.
+  await group.getByRole("radio", { name: /Trisul/ }).check();
+  await expect(page.getByText(/takes up to .* guests and your party is/)).toHaveCount(0);
+});
+
+test("a hall staff add after the build gets its own page and appears on the Banquet page", async ({ page }) => {
   await signIn(page);
   const name = uniqueGuest("E2E Garden hall");
   const added = await page.request.post("/api/halls", {
@@ -142,10 +175,10 @@ test("a hall staff add after the build gets its own page and appears on Celebrat
   expect(added.status(), await added.text()).toBe(201);
   const hall = ((await added.json()) as { item: { id: string; slug: string } }).item;
   try {
-    const response = await page.goto("/celebrations/halls/" + hall.slug);
+    const response = await page.goto("/banquet/halls/" + hall.slug);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-    await page.goto("/celebrations");
+    await page.goto("/banquet");
     await expect(page.getByRole("region", { name: "Our banquet halls" }).getByRole("article", { name })).toContainText(
       "Up to 80 guests",
     );

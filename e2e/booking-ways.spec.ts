@@ -1,20 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test("the menu opens the Weddings and Dining pages", async ({ page }) => {
+test("the menu opens the Banquet and Dining pages", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main" });
 
   // Banquet opens a dropdown; its overview card leads to the page.
   await menu.getByRole("button", { name: "Banquet" }).click();
-  await menu.getByRole("link", { name: /^Banquet/ }).click();
-  await expect(page).toHaveURL(/\/celebrations$/);
+  await menu.getByRole("link", { name: /^Banquet Halls for/ }).click();
+  await expect(page).toHaveURL(/\/banquet$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Weddings and banquets in Sarnath, Varanasi" }),
   ).toBeVisible();
 
   await menu.getByRole("link", { name: "Dining" }).click();
   await expect(page).toHaveURL(/\/dining$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Triveni restaurant" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Triveni Multi-Cuisine Restaurant" })).toBeVisible();
 });
 
 /** The booking section: the request form, the front desk's phone and WhatsApp, and email. */
@@ -40,10 +40,10 @@ async function checkBookingWays(page: Page, heading: string, request: { label: s
   await expect(page).toHaveURL(/#book$/);
 }
 
-test("Celebrations shows every way to book a celebration", async ({ page }) => {
-  await page.goto("/celebrations");
-  await checkBookingWays(page, "Book your celebration", {
-    label: "Plan your celebration",
+test("the Banquet page shows every way to book a banquet", async ({ page }) => {
+  await page.goto("/banquet");
+  await checkBookingWays(page, "Book your banquet", {
+    label: "Plan your banquet",
     href: "/book?type=banquet",
   });
 });
@@ -54,7 +54,7 @@ test("Dining shows every way to book a table", async ({ page }) => {
 });
 
 test("on a hall's page the header button asks about that hall", async ({ page }) => {
-  await page.goto("/celebrations/halls/trisul");
+  await page.goto("/banquet/halls/trisul");
   await expect(page.getByRole("banner").getByRole("link", { name: "Enquire about this hall" })).toHaveAttribute(
     "href",
     "/book?type=banquet&hall=trisul",

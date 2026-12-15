@@ -34,7 +34,7 @@ function statusText(status: string, kind: Kind) {
       return kind === "room"
         ? "Completed. Thank you for staying with us."
         : kind === "event"
-          ? "Completed. Thank you for celebrating with us."
+          ? "Completed. Thank you for holding your event with us."
           : "Completed. Thank you for dining with us.";
     case "cancelled":
       return "Cancelled.";

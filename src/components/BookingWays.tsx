@@ -8,7 +8,7 @@ import { SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 
 /** The request form for each kind of booking, named as the form's own heading names it. */
-export const CELEBRATION_REQUEST: ReserveAction = { href: "/book?type=banquet", label: "Plan your celebration" };
+export const BANQUET_REQUEST: ReserveAction = { href: "/book?type=banquet", label: "Plan your banquet" };
 export const DINING_REQUEST: ReserveAction = { href: "/book?type=dining", label: "Plan a meal with us" };
 
 // One width for the three options' buttons, so their left edges line up beside the text (full width ≤900px).
@@ -18,7 +18,7 @@ const OPTION_BUTTON = "max-md:w-full md:w-64";
 const OPTION = "group group/contact m-rule relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6";
 
 /**
- * Every way to book from a page (/celebrations, /dining): the request form, then the front desk's phone and
+ * Every way to book from a page (/banquet, /dining): the request form, then the front desk's phone and
  * WhatsApp, then email. The three are alternatives, not steps. A contact detail that isn't configured is left out.
  * A night panel, so its one filled button is the page's closing action. Bookings are requests: the copy never
  * promises availability or confirmation.

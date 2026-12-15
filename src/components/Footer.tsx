@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { DINING_TITLE, SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
 import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
@@ -15,9 +15,10 @@ const NAME = "Ganga Imperial";
 
 const STAY = [
   { href: "/rooms", label: "Rooms and suites" },
-  { href: "/dining", label: DINING_TITLE },
-  { href: "/celebrations", label: "Banquet halls" },
-  { href: "/celebrations/packages", label: "Banquet packages" },
+  // The short name: the full one, "Triveni Multi-Cuisine Restaurant", heads the page itself.
+  { href: "/dining", label: RESTAURANT_NAME + " restaurant" },
+  { href: "/banquet", label: "Banquet halls" },
+  { href: "/banquet/packages", label: "Banquet packages" },
 ];
 const HELP = [
   { href: "/guest-information", label: "Policies and FAQs" },
@@ -96,7 +97,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
           >
             <h2 className="text-3xl md:col-span-2">A stay to look forward to.</h2>
             <p className="m-0 text-base text-muted-foreground">
-              Share your dates or celebration plans and the hotel replies with availability and a price.{" "}
+              Share your dates or banquet plans and the hotel replies with availability and a price.{" "}
               {REQUEST_COPY.noPayment}
             </p>
             <Button asChild className="justify-self-start">

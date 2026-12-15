@@ -9,7 +9,7 @@ with the guest. Pending requests never hold a room.
 
 ## Pages
 
-- Public: `/`, `/rooms`, `/rooms/[slug]`, `/dining`, `/celebrations`, `/guest-information`, `/contact`, `/book`,
+- Public: `/`, `/rooms`, `/rooms/[slug]`, `/dining`, `/banquet`, `/guest-information`, `/contact`, `/book`,
   `/track` (guests check a request's status with its reference and email), `/privacy`.
 - Staff: `/login` and `/admin` (requests, enquiries, rooms, offers, banquet packages, dining, reviews, analytics,
   notification status and a launch checklist of missing details).

@@ -10,11 +10,11 @@ export const NAV_LINKS = [
   // The hotel's order (14 December 2026): Services sits before Dining and jumps to the home page's section.
   { href: "/#services", label: "Services" },
   { href: "/dining", label: "Dining" },
-  { href: "/celebrations", label: "Banquet" },
+  { href: "/banquet", label: "Banquet" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** What the navbar's button and the phone bar open on pages that aren't about dining or a celebration. */
+/** What the navbar's button and the phone bar open on pages that aren't about dining or a banquet. */
 export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a stay" };
 
 /** A room in the navbar's Rooms dropdown. `fromRate` is the single-occupancy rate without "/night" ("" = none). */

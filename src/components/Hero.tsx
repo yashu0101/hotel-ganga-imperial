@@ -4,18 +4,23 @@ import StayBar from "@/components/StayBar";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
-import { nightlyRate } from "@/lib/reservation";
+import { nightlyRate, roomGstPercent } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 
 const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
-/** Lowest approved nightly rate among the rooms ("" when none): sample rates are never quoted as a "from" price. */
-export function lowestRate(rooms: Room[]): string {
+/**
+ * The "from" price: the lowest approved nightly rate with its GST, "₹4,000 a night + 5% GST" ("" when there is none).
+ * Sample rates are never quoted as a "from" price.
+ */
+function fromPrice(rooms: Room[]): string {
   const rates = rooms
     .filter(room => !room.sampleRate)
     .map(room => nightlyRate(room.rate))
     .filter((rate): rate is number => rate !== null);
-  return rates.length ? `₹${Math.min(...rates).toLocaleString("en-IN")}` : "";
+  if (!rates.length) return "";
+  const lowest = Math.min(...rates);
+  return `₹${lowest.toLocaleString("en-IN")} a night + ${roomGstPercent(lowest)}% GST`;
 }
 
 /** "A, B and C". */
@@ -35,11 +40,11 @@ export default function Hero({
   hallCount: number;
   times: { checkIn: string; checkOut: string; restaurant: string };
 }) {
-  const from = lowestRate(rooms);
+  const from = fromPrice(rooms);
   const count = COUNTS[rooms.length] ?? String(rooms.length);
   const offer = [
     rooms.length
-      ? `${count} room type${rooms.length === 1 ? "" : "s"}${from ? ` from ${from} a night + GST` : ""}`
+      ? `${count} room type${rooms.length === 1 ? "" : "s"}${from ? ` from ${from}` : ""}`
       : "Comfortable rooms",
     "a rooftop swimming pool",
     `the ${RESTAURANT_NAME} restaurant`,

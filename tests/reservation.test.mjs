@@ -928,7 +928,7 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.rateText({ rate: "", doubleRate: "₹7,500 per night" }), "₹7,500 double");
   assert.equal(dates.rateText({ rate: "" }), "", "callers say On request");
 
-  // The guest pages show each rate on its own line, without "/night" (the page says "per night + GST").
+  // The guest pages show each rate on its own line, without "/night" (the page says "per night + 5% GST").
   assert.deepEqual(dates.rateParts(deluxe), ["₹5,000 single", "₹5,500 double"]);
   assert.deepEqual(dates.rateParts({ rate: "₹5,500/night" }), ["₹5,500"]);
   assert.deepEqual(dates.rateParts({ rate: "₹5,500 per night", doubleRate: "₹5,500/night" }), ["₹5,500"]);
@@ -957,6 +957,49 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.stayRates({ rate: "₹4,000/night", doubleRate: "ask us" }, 1, 2).perNight, 4000);
   assert.equal(dates.stayRates({ rate: "", doubleRate: "₹7,500/night" }, 1, 1).perNight, 7500);
   assert.equal(dates.stayRates({ rate: "On request" }, 1, 2), null);
+});
+
+test("room GST is 5% up to ₹7,500 a night and 18% above, per room and per estimate line", () => {
+  assert.equal(dates.roomGstPercent(4000), 5);
+  assert.equal(dates.roomGstPercent(7500), 5, "₹7,500 itself is in the 5% slab");
+  assert.equal(dates.roomGstPercent(7501), 18);
+  // The hotel's four rooms (14 December 2026) are all in the 5% slab.
+  for (const rate of ["₹4,000/night", "₹5,000/night", "₹7,500/night", "₹6,000/night"])
+    assert.equal(dates.roomGstLabel({ rate }), "5% GST", rate);
+  assert.equal(dates.roomGstLabel({ rate: "₹9,000/night" }), "18% GST");
+  assert.equal(dates.roomGstLabel({ rate: "₹7,000/night", doubleRate: "₹8,000/night" }), "GST", "rates in two slabs");
+  assert.equal(dates.roomGstLabel({ rate: "Rate on request" }), "GST", "a rate that can't be read");
+  assert.equal(dates.roomGstLabel({ rate: " " }), "GST");
+  assert.equal(dates.roomsGstLabel([{ rate: "₹4,000/night" }, { rate: "₹7,500/night" }]), "5% GST");
+  assert.equal(dates.roomsGstLabel([{ rate: "₹4,000/night" }, { rate: "₹9,000/night" }]), "GST");
+
+  assert.deepEqual(dates.nightlyGst([{ count: 2, rate: 5000 }]), { amount: 500, percent: 5 });
+  assert.deepEqual(
+    dates.nightlyGst([
+      { count: 1, rate: 7000, occupancy: "single" },
+      { count: 1, rate: 8000, occupancy: "double" },
+    ]),
+    { amount: 350 + 1440, percent: null },
+    "each line at its own slab",
+  );
+});
+
+test("a hall or package's capacity text gives its largest guest count, or none", () => {
+  assert.equal(dates.capacityGuests("Up to 300 guests"), 300);
+  assert.equal(dates.capacityGuests("150–300 guests"), 300, "a range counts by its top");
+  assert.equal(dates.capacityGuests("Up to 1,200 guests"), 1200, "Indian digit grouping");
+  assert.equal(dates.capacityGuests("Large gatherings"), null);
+  assert.equal(dates.capacityGuests(""), null);
+});
+
+test("a hall's page title names it a banquet hall unless its name already says hall", () => {
+  assert.equal(hotelContent.hallTitle("Trisul"), "Trisul banquet hall");
+  assert.equal(hotelContent.hallTitle("Grand Hall"), "Grand Hall");
+  assert.equal(
+    hotelContent.hallTitle("Hallmark"),
+    "Hallmark banquet hall",
+    "only the word hall, not a name containing it",
+  );
 });
 
 test("special requests are optional, trimmed, capped and persisted with the request", async () => {
@@ -1264,12 +1307,18 @@ test("the restaurant is Triveni and the site names no bar (the hotel has none)",
   const config = load("src/lib/config.ts", {}, {});
   assert.equal(config.RESTAURANT_NAME, "Triveni");
   assert.equal(config.RESTAURANT_FULL_NAME, "Triveni Multi-Cuisine Restaurant");
-  assert.equal(config.DINING_TITLE, "Triveni restaurant");
+  assert.equal(config.DINING_TITLE, "Triveni Multi-Cuisine Restaurant", "the dining page is headed by the full name");
   assert.equal(config.BAR_NAME, undefined);
   const { NAV_LINKS } = load("src/lib/navigation.ts");
   assert.deepEqual(
-    NAV_LINKS.map(link => link.label),
-    ["Rooms", "Services", "Dining", "Banquet", "Contact"],
+    NAV_LINKS.map(link => [link.label, link.href]),
+    [
+      ["Rooms", "/rooms"],
+      ["Services", "/#services"],
+      ["Dining", "/dining"],
+      ["Banquet", "/banquet"],
+      ["Contact", "/contact"],
+    ],
   );
   assert.equal(hotelContent.DEFAULT_SETTINGS.barHours, undefined);
 });
@@ -1708,6 +1757,63 @@ test("the travel partner's founder gives way to the Managing Director once (JSON
   );
 });
 
+test("the General Manager's card takes his full name and new number once, keeping what staff set", async () => {
+  const gm = {
+    id: "team-gm",
+    name: "Dinesh Singh Rathore",
+    role: "General Manager",
+    phone: "+91 72688 95995",
+    bio: "",
+    whatsapp: false,
+    image: "",
+    active: true,
+    position: 2,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  };
+  const read = async stored =>
+    (
+      await jsonStore({ bookings: [], config: { rooms: [] }, teamMembers: [stored] }, undefined, {
+        team: [gm],
+      }).db.getTeamMembers()
+    ).map(m => [m.name, m.phone]);
+  const updated = [["Dinesh Singh Rathore", "+91 72688 95995"]];
+  assert.deepEqual(await read({ ...gm, name: "Dinesh Ji", phone: "+91 6388360881" }), updated);
+  assert.deepEqual(await read({ ...gm, name: "Dinesh Ji", phone: "+91 63883 60881" }), updated, "either spacing");
+  assert.deepEqual(
+    await read({ ...gm, name: "D. S. Rathore", phone: "+91 99999 99999" }),
+    [["D. S. Rathore", "+91 99999 99999"]],
+    "values staff set stand",
+  );
+  assert.deepEqual(
+    await read({ ...gm, name: "Dinesh Ji", phone: "+91 99999 99999" }),
+    [["Dinesh Singh Rathore", "+91 99999 99999"]],
+    "field by field",
+  );
+
+  // Postgres: the same two changes, each guarded by the old value.
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: [gm], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  await db.getTeamMembers();
+  for (const step of [
+    "UPDATE team_members SET name = 'Dinesh Singh Rathore' WHERE id = 'team-gm' AND name = 'Dinesh Ji'",
+    "UPDATE team_members SET phone = '+91 72688 95995' WHERE id = 'team-gm' AND regexp_replace(phone, '[^0-9]', '', 'g') = '916388360881'",
+  ])
+    assert.ok(queries.includes(step), "missing: " + step + "\n" + queries.join("\n"));
+});
+
 test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
   const queries = [];
   const sql = (strings, ...values) => ({ query: strings.join("?"), values });
@@ -1788,9 +1894,9 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
 });
 
 test("team members are validated: optional photo from /images/, order 0–99", () => {
-  const ok = validation.parseInput(validation.TEAM_SCHEMA, { name: "Dinesh Ji" });
+  const ok = validation.parseInput(validation.TEAM_SCHEMA, { name: "Dinesh Singh Rathore" });
   assert.deepEqual(ok.data, {
-    name: "Dinesh Ji",
+    name: "Dinesh Singh Rathore",
     role: "",
     phone: "",
     bio: "",
@@ -1921,8 +2027,7 @@ test("a hall's address comes from its name, is unique, and a blank one on edit k
     store.db.addHall(hallInput("Another", "grand-hall")),
     e =>
       e.name === "HallSlugTakenError" &&
-      e.message ===
-        'The address "/celebrations/halls/grand-hall" is already used by “Grand Hall”. Choose a different one.',
+      e.message === 'The address "/banquet/halls/grand-hall" is already used by “Grand Hall”. Choose a different one.',
   );
   const small = await store.db.addHall(hallInput("Small Hall", "small"));
   await assert.rejects(store.db.updateHall(small.id, { slug: "grand-hall" }), e => e.name === "HallSlugTakenError");
@@ -1988,7 +2093,7 @@ test("halls are validated, and an address clash reaches staff as 409", async () 
     "halls",
     {
       addHall: async d => {
-        throw new HallSlugTakenError(`The address "/celebrations/halls/${d.slug}" is already used.`);
+        throw new HallSlugTakenError(`The address "/banquet/halls/${d.slug}" is already used.`);
       },
     },
     true,
@@ -3046,9 +3151,9 @@ test("the sitemap lists the packages page and every active hall page", async () 
     { process: { env: { NEXT_PUBLIC_SITE_URL: "https://hotel.example" } } },
   );
   const urls = (await sitemap.default()).map(entry => entry.url);
-  assert.ok(urls.includes("https://hotel.example/celebrations"));
-  assert.ok(urls.includes("https://hotel.example/celebrations/packages"));
-  assert.ok(urls.includes("https://hotel.example/celebrations/halls/fourth-floor-hall"));
+  assert.ok(urls.includes("https://hotel.example/banquet"));
+  assert.ok(urls.includes("https://hotel.example/banquet/packages"));
+  assert.ok(urls.includes("https://hotel.example/banquet/halls/fourth-floor-hall"));
   assert.ok(!urls.some(url => url.includes("lower-level-hall")), "a hall switched off has no page");
   assert.ok(urls.includes("https://hotel.example/rooms/deluxe-room"));
 });

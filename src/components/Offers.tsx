@@ -1,6 +1,5 @@
-import { Badge } from "@/components/ui/badge";
+import { CalendarClock, CalendarDays, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
 import type { Offer } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -8,14 +7,7 @@ import { cn } from "@/lib/utils";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-
-/** The offer's conditions in words, e.g. ["Arrive at least 30 days after booking", "Stay at least 2 nights"]. */
-export function offerConditions(o: Pick<Offer, "minAdvanceDays" | "minNights">) {
-  return [
-    o.minAdvanceDays ? `Arrive at least ${o.minAdvanceDays} days after booking` : "",
-    o.minNights ? `Stay at least ${o.minNights} nights` : "",
-  ].filter(Boolean);
-}
+const counted = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Offers that are switched on and valid today in hotel time. */
 export function currentOffers(offers: Offer[]) {
@@ -30,62 +22,105 @@ function validity(o: Offer) {
   return "";
 }
 
+/** The offer's dates and conditions in words, each with the icon of its kind: when, how far ahead, how long. */
+function conditions(o: Offer) {
+  return [
+    { Icon: CalendarDays, text: validity(o) },
+    {
+      Icon: CalendarClock,
+      text: o.minAdvanceDays ? `Arrive at least ${counted(o.minAdvanceDays, "day")} after booking` : "",
+    },
+    { Icon: Moon, text: o.minNights ? `Stay at least ${counted(o.minNights, "night")}` : "" },
+  ].filter(c => c.text);
+}
+
+/** A short figure ("20%", "₹500") is set large on the stub; a phrase ("Complimentary extras") at heading size. */
+const isFigure = (discount: string) => discount.trim().length <= 6;
+
 /**
- * Home page, second section, only while an offer is current. Each card states its validity and conditions; the
- * hotel checks them and applies the offer when it confirms the rate, so nothing here promises the discount.
+ * Home page, second section, only while an offer is current. Each offer is a voucher: a night stub with the discount
+ * and the code (the code is what the guest brings to the hotel), torn along a perforated brass-dotted edge from the
+ * details: title, description, its dates and conditions, and the request link. The hotel checks the conditions and
+ * applies the offer when it confirms the rate, so nothing here promises the discount.
  *
- * Cards are a third of the page wide from 1101px (half from 601px), so one offer never stretches across the page,
- * and no card is left alone on the last row: four offers make two rows of two, and an odd last card spans both
- * columns at 601–1100px.
+ * One offer is one wide voucher; two or four sit two to a row from 1101px; three or more, three to a row. Below
+ * 1101px they stack. Each voucher lays itself out by its own width (a container query; Tailwind only builds classes
+ * written out in full, hence the repeated "@min-[34rem]:"): from 34rem the stub sits beside the details, narrower it
+ * sits on top (three to a row, and phones).
  */
 export default function Offers({ offers }: { offers: Offer[] }) {
   const visible = currentOffers(offers);
   if (visible.length === 0) return null;
   const n = visible.length;
-  const spanLast = n > 1 && n % 2 === 1;
   return (
-    <Section
-      id="offers"
-      aria-labelledby="offers-heading"
-      // Location follows on the same background, so this section leaves the space between them to it. In the dark
-      // theme the page is the hero's night colour: a rule keeps the two apart, and each side keeps its padding.
-      className="pb-0 theme-dark:border-t theme-dark:border-line theme-dark:pb-section"
-    >
+    // Between two band-coloured sections (the partner strip and the rooms), on the page colour: the standard section
+    // padding on both sides, so the vouchers never sit on the change of colour below them.
+    <Section id="offers" aria-labelledby="offers-heading">
       <Container>
         <SectionHeader>
           <h2 id="offers-heading">Current offers</h2>
           <p>The hotel checks each offer&apos;s dates and conditions and applies it when it confirms your rate.</p>
         </SectionHeader>
-        {/* Cards drift up in reading order. Hover or keyboard focus lifts a card, warms its borders to brass (the
-            saffron top edge stays: offer-card, motion.css section 6) and draws a brass line along its foot. */}
-        <ul data-reveal-group="up" className={cn("grid list-none gap-6 sm:grid-cols-2", n !== 4 && "lg:grid-cols-3")}>
-          {visible.map((o, i) => {
-            const conditions = [validity(o), ...offerConditions(o)].filter(Boolean);
-            return (
-              <li key={o.id} className={cn("group flex", spanLast && i === n - 1 && "sm:max-lg:col-span-2")}>
-                <Card className="offer-card m-lift m-rule relative flex-1 gap-4 border-t-2 border-t-primary">
-                  <CardHeader>
-                    <p className="m-0 font-heading text-2xl leading-none text-brand">{o.discount}</p>
-                    <h3 className="text-lg">{o.title}</h3>
-                  </CardHeader>
-                  <CardContent className="grid gap-3">
-                    <p className="m-0">{o.description}</p>
-                    {conditions.length > 0 && (
-                      <ul className="flex list-none flex-wrap gap-2">
-                        {conditions.map(c => (
-                          <Badge asChild variant="fact" key={c} className="whitespace-normal text-muted-foreground">
-                            <li>{c}</li>
-                          </Badge>
-                        ))}
-                      </ul>
+        {/* Vouchers drift up in reading order. Hover or keyboard focus lifts one and draws a brass line along its
+            foot (motion.css section 6). */}
+        <ul
+          data-reveal-group="up"
+          className={cn(
+            "grid list-none gap-6 md:gap-8", // the room cards' spacing below
+            n === 1 ? "max-w-3xl" : n % 2 === 0 ? "lg:grid-cols-2" : "lg:grid-cols-3",
+          )}
+        >
+          {visible.map(o => (
+            <li key={o.id} className="group @container flex">
+              <article
+                className={cn(
+                  "offer-ticket m-lift m-rule relative flex flex-1 flex-col rounded-sm border border-border bg-card",
+                  "@min-[34rem]:flex-row",
+                )}
+              >
+                <div
+                  className={cn(
+                    "offer-stub relative flex flex-col items-center justify-center gap-5 rounded-t-[inherit] bg-night px-6 py-9 text-center text-night-ink theme-dark:bg-night-deep",
+                    // Three to a row, the stubs share one height, so a two-line discount doesn't push its title down.
+                    "lg:min-h-52",
+                    "@min-[34rem]:w-[36%] @min-[34rem]:shrink-0 @min-[34rem]:rounded-tr-none @min-[34rem]:rounded-bl-[inherit]",
+                    // The perforation: holes the colour of the page, punched along the edge it is torn from.
+                    "before:pointer-events-none before:absolute before:right-4 before:-bottom-[3px] before:left-4 before:h-1.5 before:bg-[radial-gradient(circle,var(--bg)_1.6px,transparent_2.2px)] before:bg-size-[11px_6px] before:bg-repeat-x",
+                    "@min-[34rem]:before:top-4 @min-[34rem]:before:-right-[3px] @min-[34rem]:before:bottom-4 @min-[34rem]:before:left-auto @min-[34rem]:before:h-auto @min-[34rem]:before:w-1.5 @min-[34rem]:before:bg-size-[6px_11px] @min-[34rem]:before:bg-repeat-y",
+                  )}
+                >
+                  <p
+                    className={cn(
+                      "m-0 font-heading leading-none text-marigold tabular-nums lining-nums",
+                      isFigure(o.discount) ? "text-5xl" : "text-2xl",
                     )}
-                    {o.code && (
-                      <p className="m-0">
-                        Code <strong className="num">{o.code}</strong>
-                      </p>
-                    )}
-                  </CardContent>
-                  <CardFooter className="mt-auto">
+                  >
+                    {o.discount}
+                  </p>
+                  {o.code && (
+                    <p className="m-0 inline-flex items-baseline gap-2 rounded-sm border border-brass/70 px-3 py-1.5 text-sm">
+                      <span className="text-night-muted">Code</span>
+                      <strong className="num tracking-[0.12em] text-night-ink">{o.code}</strong>
+                    </p>
+                  )}
+                  {/* The two notches where the stub tears off: half-discs of the page colour cut into the edges. */}
+                  <span aria-hidden="true" className={cn(NOTCH, NOTCH_START)} />
+                  <span aria-hidden="true" className={cn(NOTCH, NOTCH_END)} />
+                </div>
+                <div className="flex flex-1 flex-col gap-4 p-6 max-sm:p-4">
+                  <h3 className="text-xl">{o.title}</h3>
+                  {o.description && <p className="m-0">{o.description}</p>}
+                  {conditions(o).length > 0 && (
+                    <ul className="grid list-none gap-2 text-sm text-muted-foreground">
+                      {conditions(o).map(({ Icon, text }) => (
+                        <li key={text} className="flex items-start gap-2.5">
+                          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brass" />
+                          {text}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-auto pt-2">
                     <Button asChild variant="outline">
                       <a
                         href={
@@ -97,13 +132,29 @@ export default function Offers({ offers }: { offers: Offer[] }) {
                         Request this offer<span className="sr-only">: {o.title}</span>
                       </a>
                     </Button>
-                  </CardFooter>
-                </Card>
-              </li>
-            );
-          })}
+                  </div>
+                </div>
+              </article>
+            </li>
+          ))}
         </ul>
       </Container>
     </Section>
   );
 }
+
+/**
+ * A notch: a half-disc of the page colour at each end of the stub's torn edge, laid over the card's border (hence the
+ * 1px) and drawn wholly inside the card, so it never widens the page. Its outline, open on the card's edge, is the
+ * notch's rim. Narrow vouchers tear across the foot of the stub (notches left and right); wide ones down its right side
+ * (notches top and bottom).
+ */
+const NOTCH = "offer-notch pointer-events-none absolute z-1 border border-border bg-background";
+const NOTCH_START = cn(
+  "bottom-0 -left-px h-5 w-2.5 translate-y-1/2 rounded-r-full border-l-0",
+  "@min-[34rem]:-top-px @min-[34rem]:right-0 @min-[34rem]:bottom-auto @min-[34rem]:left-auto @min-[34rem]:h-2.5 @min-[34rem]:w-5 @min-[34rem]:translate-x-1/2 @min-[34rem]:translate-y-0 @min-[34rem]:rounded-tr-none @min-[34rem]:rounded-b-full @min-[34rem]:border-t-0 @min-[34rem]:border-l",
+);
+const NOTCH_END = cn(
+  "-right-px bottom-0 h-5 w-2.5 translate-y-1/2 rounded-l-full border-r-0",
+  "@min-[34rem]:right-0 @min-[34rem]:-bottom-px @min-[34rem]:h-2.5 @min-[34rem]:w-5 @min-[34rem]:translate-x-1/2 @min-[34rem]:translate-y-0 @min-[34rem]:rounded-bl-none @min-[34rem]:rounded-t-full @min-[34rem]:border-r @min-[34rem]:border-b-0",
+);

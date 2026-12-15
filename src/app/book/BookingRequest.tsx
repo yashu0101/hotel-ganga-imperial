@@ -29,6 +29,7 @@ import { findRoom } from "@/lib/hotel-content";
 import {
   addDaysISO,
   ANY_ROOM,
+  capacityGuests,
   displayDate,
   hotelToday,
   dateError,
@@ -36,10 +37,12 @@ import {
   HALL_PREFIX,
   MAX_DAYS_AHEAD,
   MAX_NIGHTS,
+  nightlyGst,
   phoneError,
   PHONE_MAX_LENGTH,
   prefillFromLink,
   rateParts,
+  roomGstLabel,
   stayRates,
   type RateLine,
 } from "@/lib/reservation";
@@ -49,7 +52,7 @@ import Icon from "@/components/Icon";
 
 const KINDS: { value: Kind; label: string; hint: string }[] = [
   { value: "room", label: "A room", hint: "Stay one night or more" },
-  { value: "banquet", label: "A celebration", hint: "Weddings, parties and gatherings" },
+  { value: "banquet", label: "A banquet", hint: "Weddings, parties and gatherings" },
   { value: "dining", label: "Dining", hint: "A table or a group meal (up to 20 guests)" },
 ];
 const KIND_PHOTO = { room: PHOTOS.exterior, banquet: PHOTOS.banquet, dining: PHOTOS.lounge } satisfies Record<
@@ -302,10 +305,11 @@ export default function BookingRequest({
     halls,
   );
   const [datesPicked, setDates] = useState<{ checkin: string; checkout: string } | null>(null);
+  // A meal is on one day: dining has no end date (one picked for a stay or a banquet comes back on switching).
   const checkin = datesPicked?.checkin ?? link.checkin,
-    checkout = datesPicked?.checkout ?? link.checkout;
+    checkout = type === "dining" ? "" : (datesPicked?.checkout ?? link.checkout);
   const [guestsPicked, setGuests] = useState<number | null>(null);
-  // A party size from the dates bar applies to rooms and dining (up to 20); a celebration starts at 50.
+  // A party size from the dates bar applies to rooms and dining (up to 20); a banquet starts at 50.
   const guests = guestsPicked ?? (type === "banquet" ? 50 : (link.guests ?? 2));
   const [roomsPicked, setRoomsRequested] = useState<number | null>(null);
   const roomsRequested = roomsPicked ?? link.rooms ?? 1;
@@ -350,6 +354,32 @@ export default function BookingRequest({
   }, [loadOptions]);
 
   const room = type === "room" ? rooms.find(r => r.slug === choice) : undefined;
+  // The banquet choices, each checked against the party size: a hall or package that takes fewer guests says so.
+  const banquetChoices = [
+    {
+      value: "Banquet hall",
+      id: "any",
+      name: "Not sure yet",
+      detail: "Talk through options with the hotel",
+      capacity: null,
+    },
+    ...halls.map(h => ({
+      value: HALL_PREFIX + h.name,
+      id: "hall-" + h.slug,
+      name: h.name,
+      detail: [h.capacity, h.location].filter(Boolean).join(" · "),
+      capacity: capacityGuests(h.capacity),
+    })),
+    ...packages.map(p => ({
+      value: "Banquet - " + p.name,
+      id: "package-" + p.id,
+      name: p.name,
+      // A sample price says so here too, as it does on the packages page.
+      detail: [p.capacity, p.price && (p.sample ? p.price + " (sample price)" : p.price)].filter(Boolean).join(" · "),
+      capacity: capacityGuests(p.capacity),
+    })),
+  ].map(c => ({ ...c, tooSmall: c.capacity !== null && guests > c.capacity }));
+  const chosenTooSmall = type === "banquet" ? banquetChoices.find(c => c.value === choice && c.tooSmall) : undefined;
   const hall = type === "banquet" ? halls.find(h => HALL_PREFIX + h.name === choice) : undefined;
   // Single or double occupancy follows the party size: guests beyond one per room fill rooms as doubles.
   const estimate = room ? stayRates(room, roomsRequested, guests) : null;
@@ -374,7 +404,9 @@ export default function BookingRequest({
           ? "Any room type"
           : choice.replace(/^Banquet - /, "");
   const dateText = !checkin
-    ? "Choose your dates"
+    ? type === "room"
+      ? "Choose your dates"
+      : "Choose a date"
     : whenText(type, checkin, checkout) + (type === "room" && !checkout ? ", check-out to choose" : "");
   const specialLeft = SPECIAL_REQUESTS_MAX - specialRequests.length;
   // "Sat, 20 Dec to Mon, 22 Dec, 2 nights" under the dates, so the guest can check the days of the week.
@@ -383,7 +415,12 @@ export default function BookingRequest({
       (checkout ? " to " + displayDate(checkout, false) : "") +
       (type === "room" && nights > 0 ? `, ${nights} night${nights === 1 ? "" : "s"}` : "")
     : "";
-  const total = estimate ? estimate.perNight * (nights > 0 ? nights : 1) : 0;
+  // The estimate before GST, the GST on it (each room at its own rate's slab) and the total a guest would pay.
+  const estimateNights = nights > 0 ? nights : 1;
+  const subtotal = estimate ? estimate.perNight * estimateNights : 0;
+  const gst = estimate ? nightlyGst(estimate.lines) : { amount: 0, percent: null };
+  const gstAmount = Math.round(gst.amount * estimateNights); // whole rupees, so the two lines add up
+  const total = subtotal + gstAmount;
   // The phone summary bar: what the guest has chosen so far, then the button.
   const summary = [
     type === "room" && nights > 0
@@ -391,7 +428,7 @@ export default function BookingRequest({
       : checkin
         ? displayDate(checkin, false)
         : "",
-    estimate && nights > 0 ? inr(total) + " before GST" : `${guests} guest${guests === 1 ? "" : "s"}`,
+    estimate && nights > 0 ? inr(total) + " with GST" : `${guests} guest${guests === 1 ? "" : "s"}`,
   ].filter(Boolean);
 
   function choose(next: string) {
@@ -525,7 +562,7 @@ export default function BookingRequest({
               {/* Keyed by the request type, so a new title fades in when the guest switches. */}
               <span key={type} className={FADE_IN}>
                 {type === "banquet"
-                  ? "Plan your celebration"
+                  ? "Plan your banquet"
                   : type === "dining"
                     ? "Plan a meal with us"
                     : "Plan your stay"}
@@ -568,7 +605,9 @@ export default function BookingRequest({
                 <div className="grid gap-2">
                   <div className={FIELD_ROW}>
                     <div className={FIELD}>
-                      <Label htmlFor="arrival">{type === "room" ? "Check-in" : "Event date"}</Label>
+                      <Label htmlFor="arrival">
+                        {type === "room" ? "Check-in" : type === "dining" ? "Date" : "Event date"}
+                      </Label>
                       <Input
                         id="arrival"
                         type="date"
@@ -587,20 +626,22 @@ export default function BookingRequest({
                         }}
                       />
                     </div>
-                    <div className={FIELD}>
-                      <Label htmlFor="departure">{type === "room" ? "Check-out" : "End date (optional)"}</Label>
-                      <Input
-                        id="departure"
-                        type="date"
-                        min={addDaysISO(checkin || hotelToday(), 1)}
-                        max={addDaysISO(checkin || hotelToday(), MAX_NIGHTS)}
-                        required={type === "room"}
-                        aria-invalid={Boolean(dateProblem) || undefined}
-                        aria-describedby={dateProblem ? "date-error" : undefined}
-                        value={checkout}
-                        onChange={e => changeDates(checkin, e.target.value)}
-                      />
-                    </div>
+                    {type !== "dining" && (
+                      <div className={FIELD}>
+                        <Label htmlFor="departure">{type === "room" ? "Check-out" : "End date (optional)"}</Label>
+                        <Input
+                          id="departure"
+                          type="date"
+                          min={addDaysISO(checkin || hotelToday(), 1)}
+                          max={addDaysISO(checkin || hotelToday(), MAX_NIGHTS)}
+                          required={type === "room"}
+                          aria-invalid={Boolean(dateProblem) || undefined}
+                          aria-describedby={dateProblem ? "date-error" : undefined}
+                          value={checkout}
+                          onChange={e => changeDates(checkin, e.target.value)}
+                        />
+                      </div>
+                    )}
                   </div>
                   {datesLine && !dateProblem && (
                     <p
@@ -618,6 +659,28 @@ export default function BookingRequest({
                       {dateProblem}
                     </FieldError>
                   )}
+                </div>
+
+                {/* How many come, before which room, hall or package: the choices below are checked against it. */}
+                <div className={FIELD_ROW}>
+                  {type === "room" && (
+                    <Stepper
+                      id="rooms-requested"
+                      label="Rooms"
+                      value={roomsRequested}
+                      min={1}
+                      max={10}
+                      onChange={setRoomsRequested}
+                    />
+                  )}
+                  <Stepper
+                    id="guests"
+                    label="Guests in your party"
+                    value={guests}
+                    min={1}
+                    max={type === "banquet" ? 300 : 20}
+                    onChange={setGuests}
+                  />
                 </div>
 
                 {type === "room" && (
@@ -669,7 +732,10 @@ export default function BookingRequest({
                           <span className="grid min-w-0 gap-1">
                             <strong className="text-sm">{r.name}</strong>
                             <small className="num text-xs font-normal text-muted-foreground">
-                              {rateParts(r).join(", ") || "Rate on request"}
+                              {/* "₹4,000 per night + 5% GST", as the room cards say it. */}
+                              {rateParts(r).length
+                                ? rateParts(r).join(", ") + " " + REQUEST_COPY.perNight(roomGstLabel(r))
+                                : "Rate on request"}
                             </small>
                           </span>
                           <CheckMark />
@@ -688,60 +754,43 @@ export default function BookingRequest({
                       Hall or package preference
                     </p>
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                      {[{ value: "Banquet hall", name: "Not sure yet", detail: "Talk through options with the hotel" }]
-                        .concat(
-                          halls.map(h => ({
-                            value: HALL_PREFIX + h.name,
-                            name: h.name,
-                            detail: [h.capacity, h.location].filter(Boolean).join(", "),
-                          })),
-                          packages.map(p => ({
-                            value: "Banquet - " + p.name,
-                            name: p.name,
-                            detail: [p.capacity, p.price].filter(Boolean).join(", "),
-                          })),
-                        )
-                        .map(p => (
-                          <label key={p.value} className={CHOICE_CARD}>
-                            <input
-                              type="radio"
-                              name="packageChoice"
-                              value={p.value}
-                              checked={choice === p.value}
-                              onChange={() => choose(p.value)}
-                              className={CHOICE_RADIO}
-                            />
-                            <span className="grid min-w-0 gap-1">
-                              <strong className="text-sm">{p.name}</strong>
-                              {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
-                            </span>
-                            <CheckMark />
-                          </label>
-                        ))}
+                      {banquetChoices.map(p => (
+                        <label key={p.value} className={CHOICE_CARD}>
+                          <input
+                            type="radio"
+                            name="packageChoice"
+                            value={p.value}
+                            checked={choice === p.value}
+                            onChange={() => choose(p.value)}
+                            aria-describedby={p.tooSmall ? "too-small-" + p.id : undefined}
+                            className={CHOICE_RADIO}
+                          />
+                          <span className="grid min-w-0 gap-1">
+                            <strong className="text-sm">{p.name}</strong>
+                            {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
+                            {p.tooSmall && (
+                              <small id={"too-small-" + p.id} className={cn("text-xs font-bold text-warning", FADE_IN)}>
+                                Fewer than your {guests} guests
+                              </small>
+                            )}
+                          </span>
+                          <CheckMark />
+                        </label>
+                      ))}
+                    </div>
+                    {/* Not an error: the request can still be sent, and the hotel suggests what fits. The live
+                        region stays in the page so screen readers announce the note when it appears; while
+                        empty it cancels the grid gap. */}
+                    <div aria-live="polite" className="empty:-mt-2">
+                      {chosenTooSmall && (
+                        <p className={cn(FIELD_HELP, "m-0", FADE_IN)}>
+                          {chosenTooSmall.name} takes up to {chosenTooSmall.capacity} guests and your party is {guests}.
+                          Choose another, or send the request and the hotel will suggest what fits.
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
-
-                <div className={FIELD_ROW}>
-                  {type === "room" && (
-                    <Stepper
-                      id="rooms-requested"
-                      label="Rooms"
-                      value={roomsRequested}
-                      min={1}
-                      max={10}
-                      onChange={setRoomsRequested}
-                    />
-                  )}
-                  <Stepper
-                    id="guests"
-                    label="Guests in your party"
-                    value={guests}
-                    min={1}
-                    max={type === "banquet" ? 300 : 20}
-                    onChange={setGuests}
-                  />
-                </div>
               </fieldset>
 
               <fieldset className={FIELDSET}>
@@ -838,7 +887,7 @@ export default function BookingRequest({
                         ? "Early arrival, a quiet room, an extra bed or accessibility needs"
                         : type === "banquet"
                           ? "The occasion, seating, décor or dietary needs"
-                          : "The time you’d like, the occasion, seating or dietary needs"
+                          : "The time you'd like, the occasion, seating or dietary needs"
                     }
                   />
                   <div className="flex justify-between gap-4">
@@ -990,6 +1039,13 @@ export default function BookingRequest({
                     >
                       {rateLines(estimate.lines) +
                         (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
+                    </span>
+                    {/* "₹12,000 + ₹600 GST (5%)": the room charge and the GST on it, then the total with GST. */}
+                    <span
+                      key={"gst " + subtotal + " " + gstAmount}
+                      className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
+                    >
+                      {inr(subtotal) + " + " + inr(gstAmount) + " GST" + (gst.percent ? ` (${gst.percent}%)` : "")}
                     </span>
                     <strong key={"total " + total} className={cn("num text-2xl", CHANGED)}>
                       {inr(total)}
