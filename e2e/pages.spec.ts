@@ -308,7 +308,7 @@ test("dining labels sample prices and shows the opening hours", async ({ page })
   await expect(page.getByRole("term").filter({ hasText: "Triveni restaurant" }).first()).toBeVisible();
 });
 
-test("contact lists each number as its own call link, and the WhatsApp number says so", async ({ page }) => {
+test("contact lists each number with what it is for, then the address", async ({ page }) => {
   await page.goto("/contact");
   const lines = page.locator(".contact-lines");
   for (const [shown, href] of [
@@ -317,8 +317,70 @@ test("contact lists each number as its own call link, and the WhatsApp number sa
     ["+91 96218 50292", "tel:+919621850292"],
   ])
     await expect(lines.getByRole("link", { name: shown })).toHaveAttribute("href", href);
-  await expect(lines.getByRole("listitem").filter({ hasText: "+91 96218 50293" })).toContainText("Calls and WhatsApp");
-  await expect(lines.getByRole("listitem").filter({ hasText: "+91 96218 50294" })).not.toContainText("WhatsApp");
+  const line = (number: string) => lines.getByRole("listitem").filter({ hasText: number });
+  await expect(line("+91 96218 50293")).toContainText("Front desk · calls and WhatsApp");
+  await expect(line("+91 96218 50294")).toContainText("Reservations · calls");
+  await expect(line("+91 96218 50292")).toContainText("Reservations · calls");
+  await expect(line("+91 96218 50294")).not.toContainText("WhatsApp");
+  const box = page.getByRole("region", { name: "Call, write or visit us" });
+  await expect(box.getByText(/Ledhupur, Near Power House, Sarnath/)).toBeVisible();
+  await expect(box.getByRole("link", { name: /Get directions/ })).toHaveAttribute("href", /google\.com\/maps/);
+
+  // The people come first, so the intro links down to the boxes, which land just below the sticky navbar. Reduced
+  // motion makes the jump instant, so the position is final when it is measured.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("link", { name: "Phone numbers and directions" }).click();
+  await expect(page).toHaveURL(/#contact-details$/);
+  const bar = (await page.getByRole("banner").boundingBox())!;
+  const landed = (await page.locator("#contact-details").boundingBox())!.y;
+  expect(landed).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  expect(landed).toBeLessThanOrEqual(bar.y + bar.height + 24);
+});
+
+test("contact shows one filled button at a time, even with the footer's invitation in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact");
+  // The boxes' request button near the top of the screen, so the footer's invitation below it is in view too.
+  const request = page.locator("#contact-details").getByRole("link", { name: "Request a stay" });
+  await request.evaluate(el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120));
+  // The navbar's request button is always there; the page itself shows one filled button.
+  const filledInView = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('[data-variant="default"], [data-variant="cta"]')].filter(el => {
+        const r = el.getBoundingClientRect();
+        return !el.closest("header") && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+      }).length,
+  );
+  expect(filledInView).toBe(1);
+});
+
+test("contact numbers never break inside, however narrow the two boxes get", async ({ page }) => {
+  // 901px: the narrowest two-column layout, where "Front desk · calls and WhatsApp" leaves the least room.
+  for (const width of [901, 960, 1101]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/contact");
+    // One rectangle per line of the number's text.
+    const lines = await page.locator(".contact-lines .num").evaluateAll(nums =>
+      nums.map(n => {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        return [n.textContent, range.getClientRects().length];
+      }),
+    );
+    for (const [number, rects] of lines) expect(rects, `${number} at ${width}px`).toBe(1);
+  }
+});
+
+test("the founder panel right after the contact intro has even padding and a single edge", async ({ page }) => {
+  await page.goto("/contact");
+  const founder = page.getByRole("region", { name: "Mr. Dilip Gupta" });
+  const [top, bottom, introRule] = await founder.evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.paddingTop, s.paddingBottom, getComputedStyle(el.previousElementSibling!).borderBottomWidth];
+  });
+  expect(top).toBe(bottom);
+  // The colour change (or, in the dark theme, the panel's own rule) is the edge: no second rule above it.
+  expect(introRule).toBe("0px");
 });
 
 test("the privacy notice only mentions the theme choice as stored in the browser", async ({ page }) => {

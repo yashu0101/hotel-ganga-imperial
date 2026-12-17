@@ -1104,6 +1104,18 @@ test("hotel contact links are only built from usable numbers", () => {
   assert.equal(contact.sameNumber("12", "12"), false, "too short to be a number");
 });
 
+test("each contact number says what it is for, and whether it takes WhatsApp", () => {
+  const contact = load("src/lib/contact.ts");
+  const { PHONE_PURPOSES } = load("src/lib/config.ts", {}, { process: { env: {} } });
+  assert.equal(contact.phoneNote("+91 96218 50293", "919621850293", PHONE_PURPOSES), "Front desk · calls and WhatsApp");
+  assert.equal(contact.phoneNote("+91 96218 50294", "919621850293", PHONE_PURPOSES), "Reservations · calls");
+  assert.equal(contact.phoneNote("+91 96218 50292", "919621850293", PHONE_PURPOSES), "Reservations · calls");
+  // A number with no known purpose (set by an env var) says only how to use it.
+  assert.equal(contact.phoneNote("+91 11111 22222", "919621850293", PHONE_PURPOSES), "Calls");
+  assert.equal(contact.phoneNote("+91 11111 22222", "911111122222", PHONE_PURPOSES), "Calls and WhatsApp");
+  assert.equal(contact.phoneNote("+91 96218 50293", "", PHONE_PURPOSES), "Front desk · calls");
+});
+
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {
   const content = load("src/lib/hotel-content.ts");
   assert.deepEqual(content.roomFacts({ size: "", bed: "King bed", occupancy: "", bathroom: "" }), [

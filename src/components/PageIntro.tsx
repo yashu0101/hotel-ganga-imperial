@@ -13,8 +13,10 @@ import {
 export type Crumb = { name: string; href: string };
 
 const FRAME = {
-  // The first section after an intro starts 48px below its rule, not a full section's padding.
-  default: "border-b pt-12 pb-8 max-md:pt-8 max-md:pb-6 [&+section]:pt-12",
+  // The first section after an intro starts 48px below its rule, not a full section's padding. A night panel there
+  // (the founder on /contact) keeps its even padding, and its colour change is the edge, so the intro drops its rule.
+  default:
+    "border-b pt-12 pb-8 max-md:pt-8 max-md:pb-6 [&+section:not(.night)]:pt-12 [&:has(+section.night)]:border-b-0",
   // A page that is only a message (404): more air, no rule.
   message: "min-h-[52vh] py-16 max-md:py-12",
 };

@@ -23,3 +23,13 @@ export function sameNumber(a: string, b: string) {
     y = digits(b).slice(-10);
   return x.length >= 6 && x === y;
 }
+
+/**
+ * The note beside a phone number: what it is for, when known, and how to use it ("Front desk · calls and WhatsApp",
+ * "Reservations · calls", or just "Calls"). `whatsapp` is the configured WhatsApp number ("" when there is none).
+ */
+export function phoneNote(phone: string, whatsapp: string, purposes: readonly { number: string; purpose: string }[]) {
+  const channels = sameNumber(phone, whatsapp) ? "calls and WhatsApp" : "calls";
+  const purpose = purposes.find(p => sameNumber(p.number, phone))?.purpose;
+  return purpose ? `${purpose} · ${channels}` : channels[0].toUpperCase() + channels.slice(1);
+}
