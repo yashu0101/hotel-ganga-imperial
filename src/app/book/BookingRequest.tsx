@@ -37,12 +37,10 @@ import {
   HALL_PREFIX,
   MAX_DAYS_AHEAD,
   MAX_NIGHTS,
-  nightlyGst,
   phoneError,
   PHONE_MAX_LENGTH,
   prefillFromLink,
   rateParts,
-  roomGstLabel,
   stayRates,
   type RateLine,
 } from "@/lib/reservation";
@@ -415,12 +413,10 @@ export default function BookingRequest({
       (checkout ? " to " + displayDate(checkout, false) : "") +
       (type === "room" && nights > 0 ? `, ${nights} night${nights === 1 ? "" : "s"}` : "")
     : "";
-  // The estimate before GST, the GST on it (each room at its own rate's slab) and the total a guest would pay.
+  // The estimate for the stay, before GST: the page says "+ GST" beside it and never works the GST out (the hotel
+  // asked, 17 December 2026, for no GST rate or amount on the site).
   const estimateNights = nights > 0 ? nights : 1;
   const subtotal = estimate ? estimate.perNight * estimateNights : 0;
-  const gst = estimate ? nightlyGst(estimate.lines) : { amount: 0, percent: null };
-  const gstAmount = Math.round(gst.amount * estimateNights); // whole rupees, so the two lines add up
-  const total = subtotal + gstAmount;
   // The phone summary bar: what the guest has chosen so far, then the button.
   const summary = [
     type === "room" && nights > 0
@@ -428,7 +424,7 @@ export default function BookingRequest({
       : checkin
         ? displayDate(checkin, false)
         : "",
-    estimate && nights > 0 ? inr(total) + " with GST" : `${guests} guest${guests === 1 ? "" : "s"}`,
+    estimate && nights > 0 ? inr(subtotal) + " " + REQUEST_COPY.plusGst : `${guests} guest${guests === 1 ? "" : "s"}`,
   ].filter(Boolean);
 
   function choose(next: string) {
@@ -732,9 +728,9 @@ export default function BookingRequest({
                           <span className="grid min-w-0 gap-1">
                             <strong className="text-sm">{r.name}</strong>
                             <small className="num text-xs font-normal text-muted-foreground">
-                              {/* "₹4,000 per night + 5% GST", as the room cards say it. */}
+                              {/* "₹4,000 per night + GST", as the room cards say it. */}
                               {rateParts(r).length
-                                ? rateParts(r).join(", ") + " " + REQUEST_COPY.perNight(roomGstLabel(r))
+                                ? rateParts(r).join(", ") + " " + REQUEST_COPY.perNight
                                 : "Rate on request"}
                             </small>
                           </span>
@@ -1032,7 +1028,7 @@ export default function BookingRequest({
                 />
                 {type === "room" && estimate && (
                   <div className={cn("slip-estimate grid gap-1", APPEAR)}>
-                    {/* The rate line and the total are keyed by their text: an updated estimate rises into place. */}
+                    {/* The rate line and the amount are keyed by their text: an updated estimate rises into place. */}
                     <span
                       key={"rate " + rateLines(estimate.lines) + nights}
                       className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
@@ -1040,15 +1036,10 @@ export default function BookingRequest({
                       {rateLines(estimate.lines) +
                         (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
                     </span>
-                    {/* "₹12,000 + ₹600 GST (5%)": the room charge and the GST on it, then the total with GST. */}
-                    <span
-                      key={"gst " + subtotal + " " + gstAmount}
-                      className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
-                    >
-                      {inr(subtotal) + " + " + inr(gstAmount) + " GST" + (gst.percent ? ` (${gst.percent}%)` : "")}
-                    </span>
-                    <strong key={"total " + total} className={cn("num text-2xl", CHANGED)}>
-                      {inr(total)}
+                    {/* "₹12,000 + GST": the room charge only. The GST is never worked out on the site. */}
+                    <strong key={"amount " + subtotal} className={cn("num text-2xl", CHANGED)}>
+                      {inr(subtotal)}{" "}
+                      <span className="text-sm font-normal text-muted-foreground">{REQUEST_COPY.plusGst}</span>
                     </strong>
                     <small className="text-xs text-muted-foreground">{REQUEST_COPY.estimateNote}</small>
                     {guests > 2 * roomsRequested && (

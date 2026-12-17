@@ -66,7 +66,7 @@ export default async function PackagesPage() {
                       <strong className="num text-xl">{p.price || "Price on request"}</strong>
                       {p.price && (
                         <small className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          Indicative, before GST
+                          + GST, indicative
                           {p.sample && <Badge variant="sample">Sample price</Badge>}
                         </small>
                       )}

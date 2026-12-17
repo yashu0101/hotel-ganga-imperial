@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getRooms } from "@/lib/db";
-import { rateParts, roomsGstLabel } from "@/lib/reservation";
+import { rateParts } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
 
@@ -42,8 +42,7 @@ function CompareRate({ room }: { room: Room }) {
 export default async function RoomsPage() {
   const rooms = (await getRooms()).filter(r => !r.hidden);
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
-  // "Per night + 5% GST" while every room is in the same GST slab, "Per night + GST" otherwise.
-  const rateHeading = "Per night + " + roomsGstLabel(rooms);
+  const rateHeading = "Per night + GST";
   return (
     <InteriorShell>
       <PageIntro title="Rooms and suites in Sarnath">

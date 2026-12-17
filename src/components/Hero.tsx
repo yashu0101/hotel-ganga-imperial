@@ -4,14 +4,14 @@ import StayBar from "@/components/StayBar";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_NAME, type Photo } from "@/lib/config";
-import { nightlyRate, roomGstPercent } from "@/lib/reservation";
+import { nightlyRate } from "@/lib/reservation";
 import type { Room } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /**
- * The "from" price: the lowest approved nightly rate with its GST, "₹4,000 a night + 5% GST" ("" when there is none).
+ * The "from" price: the lowest approved nightly rate, "₹4,000 per night + GST" ("" when there is none).
  * Sample rates are never quoted as a "from" price.
  */
 function fromPrice(rooms: Room[]): string {
@@ -21,7 +21,7 @@ function fromPrice(rooms: Room[]): string {
     .filter((rate): rate is number => rate !== null);
   if (!rates.length) return "";
   const lowest = Math.min(...rates);
-  return `₹${lowest.toLocaleString("en-IN")} a night + ${roomGstPercent(lowest)}% GST`;
+  return `₹${lowest.toLocaleString("en-IN")} per night + GST`;
 }
 
 /** "A, B and C". */

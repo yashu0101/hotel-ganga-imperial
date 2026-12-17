@@ -928,7 +928,7 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.rateText({ rate: "", doubleRate: "₹7,500 per night" }), "₹7,500 double");
   assert.equal(dates.rateText({ rate: "" }), "", "callers say On request");
 
-  // The guest pages show each rate on its own line, without "/night" (the page says "per night + 5% GST").
+  // The guest pages show each rate on its own line, without "/night" (the page says "per night + GST").
   assert.deepEqual(dates.rateParts(deluxe), ["₹5,000 single", "₹5,500 double"]);
   assert.deepEqual(dates.rateParts({ rate: "₹5,500/night" }), ["₹5,500"]);
   assert.deepEqual(dates.rateParts({ rate: "₹5,500 per night", doubleRate: "₹5,500/night" }), ["₹5,500"]);
@@ -959,29 +959,23 @@ test("rooms show single and double rates, and the estimate charges double only f
   assert.equal(dates.stayRates({ rate: "On request" }, 1, 2), null);
 });
 
-test("room GST is 5% up to ₹7,500 a night and 18% above, per room and per estimate line", () => {
-  assert.equal(dates.roomGstPercent(4000), 5);
-  assert.equal(dates.roomGstPercent(7500), 5, "₹7,500 itself is in the 5% slab");
-  assert.equal(dates.roomGstPercent(7501), 18);
-  // The hotel's four rooms (14 December 2026) are all in the 5% slab.
-  for (const rate of ["₹4,000/night", "₹5,000/night", "₹7,500/night", "₹6,000/night"])
-    assert.equal(dates.roomGstLabel({ rate }), "5% GST", rate);
-  assert.equal(dates.roomGstLabel({ rate: "₹9,000/night" }), "18% GST");
-  assert.equal(dates.roomGstLabel({ rate: "₹7,000/night", doubleRate: "₹8,000/night" }), "GST", "rates in two slabs");
-  assert.equal(dates.roomGstLabel({ rate: "Rate on request" }), "GST", "a rate that can't be read");
-  assert.equal(dates.roomGstLabel({ rate: " " }), "GST");
-  assert.equal(dates.roomsGstLabel([{ rate: "₹4,000/night" }, { rate: "₹7,500/night" }]), "5% GST");
-  assert.equal(dates.roomsGstLabel([{ rate: "₹4,000/night" }, { rate: "₹9,000/night" }]), "GST");
-
-  assert.deepEqual(dates.nightlyGst([{ count: 2, rate: 5000 }]), { amount: 500, percent: 5 });
-  assert.deepEqual(
-    dates.nightlyGst([
-      { count: 1, rate: 7000, occupancy: "single" },
-      { count: 1, rate: 8000, occupancy: "double" },
-    ]),
-    { amount: 350 + 1440, percent: null },
-    "each line at its own slab",
-  );
+test("prices only say '+ GST': no GST rate or GST amount anywhere in the guest copy", () => {
+  // The hotel's request, 17 December 2026: show the price and "+ GST", never a percentage or a worked-out GST.
+  const { REQUEST_COPY } = load("src/lib/request-copy.ts");
+  assert.equal(REQUEST_COPY.perNight, "per night + GST");
+  assert.equal(REQUEST_COPY.plusGst, "+ GST");
+  for (const name of ["roomGstPercent", "roomGstLabel", "roomsGstLabel", "nightlyGst", "ROOM_GST_LIMIT"])
+    assert.equal(dates[name], undefined, name + " is gone");
+  const guestCopy = [
+    REQUEST_COPY.ratesNote,
+    REQUEST_COPY.estimateNote,
+    ...hotelContent.GUEST_FAQS.map(faq => faq.answer),
+    ...Object.values(hotelContent.DEFAULT_SETTINGS).filter(value => typeof value === "string"),
+  ];
+  for (const text of guestCopy) {
+    assert.ok(!/\d\s*%/.test(text), "no percentage: " + text);
+    assert.ok(!/including GST|with GST|GST \(/i.test(text), "no GST total: " + text);
+  }
 });
 
 test("a hall or package's capacity text gives its largest guest count, or none", () => {
