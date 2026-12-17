@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, FormEvent } from "react";
+import { choiceText } from "@/components/RequestReceipt";
 import SummaryList from "@/components/SummaryList";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,25 +26,25 @@ type Kind = Result["kind"];
 function statusText(status: string, kind: Kind) {
   switch (status) {
     case "pending":
-      return "Received, not yet confirmed. The hotel will contact you about availability and the rate.";
+      return "Received, not yet confirmed. We'll contact you about availability and the price.";
     case "confirmed":
-      return "Confirmed by the hotel.";
+      return "Confirmed. We look forward to welcoming you.";
     case "checked-in":
-      return kind === "room" ? "Checked in." : "Under way.";
+      return kind === "room" ? "Checked in." : "In progress.";
     case "checked-out":
       return kind === "room"
         ? "Completed. Thank you for staying with us."
         : kind === "event"
-          ? "Completed. Thank you for holding your event with us."
+          ? "Completed. Thank you for choosing us for your event."
           : "Completed. Thank you for dining with us.";
     case "cancelled":
-      return "Cancelled.";
+      return "Cancelled. If you have any questions, please call or WhatsApp us.";
     default:
       return status;
   }
 }
 
-const CHOICE: Record<Kind, string> = { room: "Room", event: "Hall or package", dining: "Enquiry" };
+const CHOICE: Record<Kind, string> = { room: "Room", event: "Hall or package", dining: "Dining" };
 
 export default function TrackRequest() {
   const [result, setResult] = useState<Result | null>(null);
@@ -69,16 +70,19 @@ export default function TrackRequest() {
     const values = new FormData(e.currentTarget);
     setBusy(true);
     try {
+      // A dropped connection rejects with the browser's own words ("Failed to fetch"): say it plainly instead.
       const res = await fetch("/api/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reference: values.get("reference"), email: values.get("email") }),
+      }).catch(() => {
+        throw Error("We couldn't connect. Please check your internet connection and try again.");
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw Error(data.error || "Please try again.");
+      if (!res.ok) throw Error(data.error || "Something went wrong. Please try again.");
       setResult(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Please try again.");
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -142,7 +146,7 @@ export default function TrackRequest() {
               {
                 label: CHOICE[result.kind] ?? "Preference",
                 value:
-                  result.roomType +
+                  choiceText(result.roomType) +
                   (result.kind === "room" && result.roomsRequested > 1 ? " × " + result.roomsRequested : ""),
               },
               { label: result.kind === "room" ? "Stay" : "Date", value: dates(result) },

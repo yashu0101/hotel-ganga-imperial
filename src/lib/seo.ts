@@ -1,18 +1,11 @@
 // schema.org Hotel structured data for the homepage. Only facts the site actually knows are
 // included: unset contact details and unapproved times are omitted, never guessed.
-import { HOTEL_TAGLINE, POSTAL_ADDRESS, RESTAURANT_FULL_NAME, RESTAURANT_NAME, SITE_CONFIG } from "@/lib/config";
+import { HOTEL_TAGLINE, POSTAL_ADDRESS, RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
 
-const AMENITIES = [
-  "Rooftop swimming pool",
-  "Banquet halls",
-  "Spa",
-  "Gym",
-  "Table tennis",
-  "24/7 security",
-  "Power backup",
-  "High-speed Wi-Fi",
-];
+// The Services section's list (Facilities.tsx), named as guests see it. The pool, spa, gym and table tennis the first
+// site listed stay out until the hotel confirms them (17 December 2026).
+const AMENITIES = ["Banquet halls", "Event catering", "Wi-Fi", "Power backup", "24/7 security"];
 const rupees = (n: number) => "₹" + n.toLocaleString("en-IN");
 const twoDigits = (n: number) => String(n).padStart(2, "0");
 
@@ -81,7 +74,7 @@ export function hotelJsonLd({
     "@type": "Hotel",
     name: "Hotel Ganga Imperial",
     slogan: HOTEL_TAGLINE,
-    description: `Rooms and suites, a rooftop swimming pool, the ${RESTAURANT_NAME} restaurant and banquet halls for weddings and events in Sarnath, Varanasi.`,
+    description: `Rooms and a suite, the ${RESTAURANT_FULL_NAME} and banquet halls for weddings and events in Sarnath, Varanasi.`,
     ...(site ? { url: site, image: site + "/images/image-43.jpeg" } : {}),
     ...(contact.phone ? { telephone: contact.phone } : {}),
     ...(contact.email ? { email: contact.email } : {}),

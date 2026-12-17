@@ -1,7 +1,7 @@
 // Input validation for admin edits. Every writable field is declared here with its type and
 // limits; anything else in a request body is rejected, so the admin API cannot write
 // arbitrary fields (ids, timestamps, unknown keys) into storage.
-export type Rule =
+export type Rule = (
   | { type: "string"; max: number; required?: boolean; default?: string; email?: boolean }
   | { type: "boolean"; default: boolean }
   | { type: "int"; min: number; max: number; default: number }
@@ -10,11 +10,81 @@ export type Rule =
   | { type: "list"; maxItems: number; itemMax: number }
   | { type: "imagePath"; default: string; /** "" is allowed (no photo). */ optional?: boolean }
   /** A web-address segment. Input is normalised ("Deluxe King" → "deluxe-king"); "" means "choose one for me". */
-  | { type: "slug"; max: number };
+  | { type: "slug"; max: number }
+) & {
+  /** The field as staff know it from the form, for error messages. Defaults to FIELD_LABELS[key]. */
+  label?: string;
+};
 export type Schema = Record<string, Rule>;
 export type Parsed = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Field names in error messages, as the dashboard's English form labels show them: staff read these messages
+ * word for word, so they never see a raw key such as "privacyContactEmail".
+ */
+const FIELD_LABELS: Record<string, string> = {
+  name: "Name",
+  slug: "Web address",
+  title: "Title",
+  description: "Description",
+  text: "Description",
+  image: "Photo path",
+  sample: "Sample content",
+  active: "Show on website",
+  hidden: "Hide from the website",
+  location: "Location in the hotel",
+  capacity: "Capacity",
+  price: "Price",
+  position: "Order",
+  rate: "Nightly rate (single)",
+  doubleRate: "Nightly rate (double)",
+  sampleRate: "Sample rate",
+  size: "Room size",
+  bed: "Bed configuration",
+  occupancy: "Maximum occupancy",
+  bathroom: "Bathroom",
+  view: "View",
+  inRoom: "In the room",
+  services: "Services and extras",
+  discount: "Badge text",
+  code: "Offer code",
+  validFrom: "Valid from",
+  validTo: "Valid until",
+  minAdvanceDays: "Days' notice needed",
+  minNights: "Minimum nights",
+  includes: "What's included",
+  category: "Category",
+  area: "Area",
+  idealFor: "Ideal for",
+  seating: "Seating styles",
+  features: "Features",
+  role: "Role",
+  phone: "Phone",
+  bio: "The “About” text",
+  whatsapp: "WhatsApp button",
+  rating: "Rating",
+  city: "City",
+  checkIn: "Check-in time",
+  checkOut: "Check-out time",
+  restaurantHours: "Restaurant hours",
+  cancellation: "Cancellation",
+  deposits: "Deposits and payments",
+  children: "Children and extra beds",
+  identification: "Identification",
+  accessibility: "Accessibility",
+  responseTime: "Typical response time",
+  legalEntity: "Legal business name",
+  privacyContactName: "Privacy contact (grievance officer)",
+  privacyContactEmail: "Privacy email",
+  retentionMonths: "Keep requests for (months)",
+  providers: "Services that receive guest details",
+  privacyLastUpdated: "Last reviewed",
+  bookingStatus: "Status",
+  status: "Status",
+};
+const labelFor = (key: string, rule: Rule) => rule.label ?? FIELD_LABELS[key] ?? key;
 
 /** Lower-case words joined by hyphens, as used in web addresses: "Deluxe Room" → "deluxe-room". */
 export const slugify = (text: string) =>
@@ -24,48 +94,52 @@ export const slugify = (text: string) =>
     .replace(/^-|-$/g, "");
 
 function check(key: string, rule: Rule, value: unknown): { value: unknown } | { error: string } {
+  const label = labelFor(key, rule);
   switch (rule.type) {
     case "string": {
-      if (typeof value !== "string") return { error: `${key} must be text` };
+      if (typeof value !== "string") return { error: `${label} must be text.` };
       const v = value.trim();
-      if (rule.required && !v) return { error: `${key} is required` };
-      if (rule.email && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: `${key} must be an email address` };
-      return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
+      if (rule.required && !v) return { error: `${label} is required.` };
+      if (rule.email && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+        return { error: `${label} must be an email address, for example name@example.com.` };
+      return v.length > rule.max ? { error: `${label} must be ${rule.max} characters or fewer.` } : { value: v };
     }
     case "boolean":
-      return typeof value === "boolean" ? { value } : { error: `${key} must be true or false` };
+      return typeof value === "boolean" ? { value } : { error: `${label} must be on or off.` };
     case "int":
       return Number.isInteger(value) && (value as number) >= rule.min && (value as number) <= rule.max
         ? { value }
-        : { error: `${key} must be a whole number from ${rule.min} to ${rule.max}` };
+        : { error: `${label} must be a whole number from ${rule.min} to ${rule.max}.` };
     case "date":
       return value === "" || (typeof value === "string" && DATE.test(value) && !isNaN(Date.parse(value)))
         ? { value }
-        : { error: `${key} must be a date (YYYY-MM-DD) or empty` };
+        : { error: `${label} must be a date or left empty.` };
     case "enum":
       return typeof value === "string" && rule.values.includes(value)
         ? { value }
-        : { error: `${key} must be one of: ${rule.values.join(", ")}` };
+        : { error: `${label} must be one of the listed options.` };
     case "list": {
       if (
         !Array.isArray(value) ||
         value.length > rule.maxItems ||
         value.some(i => typeof i !== "string" || i.trim().length > rule.itemMax)
       )
-        return { error: `${key} must be a list of up to ${rule.maxItems} short items` };
+        return {
+          error: `${label} must be a list of up to ${rule.maxItems} items, each ${rule.itemMax} characters or fewer.`,
+        };
       return { value: value.map((i: string) => i.trim()).filter(Boolean) };
     }
     case "slug": {
-      if (typeof value !== "string") return { error: `${key} must be text` };
+      if (typeof value !== "string") return { error: `${label} must be text.` };
       const v = slugify(value.trim());
-      if (value.trim() && !v) return { error: `${key} must contain letters or numbers` };
-      return v.length > rule.max ? { error: `${key} must be ${rule.max} characters or fewer` } : { value: v };
+      if (value.trim() && !v) return { error: `${label} must contain letters or numbers.` };
+      return v.length > rule.max ? { error: `${label} must be ${rule.max} characters or fewer.` } : { value: v };
     }
     case "imagePath":
       if (rule.optional && value === "") return { value };
       return typeof value === "string" && /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i.test(value)
         ? { value }
-        : { error: `${key} must be an image in /images/` };
+        : { error: `${label} must be a photo in /images/, for example /images/image-49.jpeg.` };
   }
 }
 
@@ -87,7 +161,7 @@ export function parseInput(schema: Schema, body: unknown, { partial = false } = 
   for (const [key, rule] of Object.entries(schema)) {
     if (!(key in input) || input[key] === undefined) {
       if (partial) continue;
-      if (rule.type === "string" && rule.required) return { ok: false, error: `${key} is required` };
+      if (rule.type === "string" && rule.required) return { ok: false, error: `${labelFor(key, rule)} is required.` };
       data[key] = fallback(rule);
       continue;
     }
@@ -109,7 +183,7 @@ export const ROOM_SCHEMA: Schema = {
   doubleRate: { type: "string", max: 40 },
   /** The rates are sample content (listed in the launch checklist until staff untick it). */
   sampleRate: { type: "boolean", default: false },
-  sample: { type: "boolean", default: false },
+  sample: { type: "boolean", default: false, label: "Representative photo" },
   hidden: { type: "boolean", default: false },
   size: { type: "string", max: 80 },
   bed: { type: "string", max: 80 },
@@ -158,7 +232,7 @@ export const TEAM_SCHEMA: Schema = {
   // Paragraphs separated by a blank line; the Managing Director's runs to four (about 960 characters).
   bio: { type: "string", max: 1500 },
   whatsapp: { type: "boolean", default: false },
-  image: { type: "imagePath", default: "", optional: true },
+  image: { type: "imagePath", default: "", optional: true, label: "Photo" },
   active: { type: "boolean", default: true },
   position: { type: "int", min: 0, max: 99, default: 0 },
 };
@@ -176,7 +250,7 @@ export const HALL_SCHEMA: Schema = {
   features: { type: "list", maxItems: 20, itemMax: 80 },
   image: { type: "imagePath", default: "/images/image-48.jpeg" },
   // Staff can only pick the representative photos, so a new hall is flagged until they untick it.
-  sample: { type: "boolean", default: true },
+  sample: { type: "boolean", default: true, label: "Representative photo" },
   active: { type: "boolean", default: true },
   position: { type: "int", min: 0, max: 99, default: 0 },
 };
@@ -199,11 +273,11 @@ export const SETTINGS_SCHEMA: Schema = {
   privacyLastUpdated: { type: "string", max: 40 },
 };
 export const REVIEW_SCHEMA: Schema = {
-  name: { type: "string", max: 80, required: true },
+  name: { type: "string", max: 80, required: true, label: "Guest name" },
   rating: { type: "int", min: 1, max: 5, default: 5 },
-  text: { type: "string", max: 800 },
+  text: { type: "string", max: 800, label: "Review" },
   city: { type: "string", max: 60 },
-  active: { type: "boolean", default: true },
+  active: { type: "boolean", default: true, label: "Approved" },
 };
 export const BOOKING_STATUSES = ["pending", "confirmed", "checked-in", "checked-out", "cancelled"] as const;
 export const BOOKING_UPDATE_SCHEMA: Schema = {

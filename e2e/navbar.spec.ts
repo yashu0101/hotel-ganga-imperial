@@ -63,12 +63,12 @@ test("the bar runs edge to edge: brand far left, request button far right, links
 test("the Rooms dropdown lists each room with its rate, and all rooms", async ({ page }) => {
   await page.goto("/");
   await menu(page).getByRole("button", { name: "Rooms" }).click();
-  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveAttribute("href", "/rooms");
+  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toHaveAttribute("href", "/rooms");
   const deluxe = menu(page).getByRole("link", { name: /Deluxe Room/ });
   await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
   await expect(deluxe).toContainText("from ₹4,000");
   await expect(menu(page)).toContainText(
-    "Indicative rates per night, plus GST. The hotel confirms your rate and room when it replies.",
+    "Rates are indicative, per night, plus GST. We confirm your room and rate when we reply.",
   );
 });
 
@@ -87,9 +87,9 @@ test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
   const trigger = menu(page).getByRole("button", { name: "Rooms" });
   await trigger.focus();
   await page.keyboard.press("Enter");
-  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toBeVisible();
+  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toHaveCount(0);
+  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
 
@@ -100,7 +100,7 @@ test("a dropdown stays open when the mouse rests on it and then clicks", async (
   await page.waitForTimeout(500);
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(menu(page).getByRole("link", { name: /All rooms & rates/ })).toBeVisible();
+  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toBeVisible();
 });
 
 test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
@@ -219,7 +219,7 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await page.goto("/");
-    const barRequest = page.getByRole("navigation", { name: "Contact the hotel" }).getByRole("link", {
+    const barRequest = page.getByRole("navigation", { name: "Contact us" }).getByRole("link", {
       name: "Request a stay",
     });
     await expect(barRequest).toBeVisible();
@@ -235,7 +235,7 @@ test.describe("on a phone", () => {
 
   test("the phone bar offers Call, WhatsApp and the page's reservation button, but not on /book", async ({ page }) => {
     await page.goto("/dining");
-    const bar = page.getByRole("navigation", { name: "Contact the hotel" });
+    const bar = page.getByRole("navigation", { name: "Contact us" });
     await expect(bar.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850293");
     await expect(bar.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
       "href",
@@ -248,6 +248,6 @@ test.describe("on a phone", () => {
     await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.5));
     await expect(barRequest).toHaveAttribute("href", "/book?type=dining");
     await page.goto("/book");
-    await expect(page.getByRole("navigation", { name: "Contact the hotel" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Contact us" })).toHaveCount(0);
   });
 });

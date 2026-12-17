@@ -15,9 +15,9 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <HeaderBar />
       {/* A small entrance (motion.css .m-enter): the message, then the ways forward, rise in turn. */}
       <main id="main" className="wrap page-intro message-page">
-        <h1 className="m-enter">This page didn&apos;t load.</h1>
+        <h1 className="m-enter">Sorry, this page didn&apos;t load</h1>
         <p className="lede m-enter [--enter-i:1]">
-          The connection or the hotel&apos;s website may be briefly unavailable. Try again, or reach the hotel directly.
+          There may be a brief problem with your connection or our website. Please try again, or contact us directly.
         </p>
         <div className="actions m-enter [--enter-i:2]">
           <button className="btn btn-solid" type="button" onClick={reset} data-reserve-cta>

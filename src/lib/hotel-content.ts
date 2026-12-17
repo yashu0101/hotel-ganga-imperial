@@ -7,17 +7,16 @@ import type { Hall, HotelSettings, RoomSpecification } from "./types";
  */
 export const DEFAULT_SETTINGS: HotelSettings = {
   // Check-out and the extra-bed price are from the hotel's printed tariff card (November 2026). The
-  // hotel confirmed (10 December 2026) check-in at noon and the restaurant open 6:00 am – 10:30 pm; the card's
+  // hotel confirmed (10 December 2026) check-in at noon and the restaurant open 6 am – 10:30 pm; the card's
   // 1:00 pm check-in and 7:30 am opening are out of date.
-  checkIn: "12:00 noon",
-  checkOut: "11:00 am",
-  restaurantHours: "6:00 am – 10:30 pm",
-  cancellation: "Cancellation terms are included in your individual quote.",
-  deposits: "Deposit and payment terms are included in your individual quote.",
-  children: "An extra bed is ₹1,200 + GST. Child rates are confirmed with your quote.",
-  identification: "The hotel will let you know which identification to bring before you arrive.",
-  accessibility:
-    "Please contact the hotel to confirm step-free access and accessible room features before making travel arrangements.",
+  checkIn: "12 noon",
+  checkOut: "11 am",
+  restaurantHours: "6 am – 10:30 pm",
+  cancellation: "We share the cancellation terms for your dates with your quote.",
+  deposits: "Any deposit and payment terms are set out in your quote. No payment is taken on this website.",
+  children: "An extra bed is ₹1,200 + GST. Rates for children are confirmed in your quote.",
+  identification: "We will let you know which identification to bring before you arrive.",
+  accessibility: "Please contact us before you travel to confirm step-free access and accessible room features.",
   responseTime: "",
   // The registered business name and the privacy email, as the hotel gave them in its checklist answers
   // (10 December 2026).
@@ -167,7 +166,7 @@ const CONTACT_LABELS: Partial<Record<LaunchItem["key"], string>> = {
   address: "Hotel address",
   map: "Map / directions link",
 };
-/** A checklist item in English, e.g. "Deluxe Room: sample rate, confirm or change it (admin → Room Types)". */
+/** A checklist item in English, for example “Deluxe Room: sample rate, confirm or change it (admin → Room types)”. */
 export function launchItemText(item: LaunchItem): string {
   const settings = " (admin → Settings)";
   switch (item.key) {
@@ -185,16 +184,16 @@ export function launchItemText(item: LaunchItem): string {
       return "Privacy notice: last-reviewed date" + settings;
     case "roomFacts": {
       const labels = ROOM_FACT_LABELS.filter(([key]) => item.facts?.includes(key)).map(([, l]) => l.toLowerCase());
-      return `${item.name}: ${labels.join(", ")} (admin → Room Types)`;
+      return `${item.name}: ${labels.join(", ")} (admin → Room types)`;
     }
     case "roomPhoto":
       return `${item.name}: real photography (currently a representative image)`;
     case "roomRate":
-      return `${item.name}: sample rate, confirm or change it (admin → Room Types)`;
+      return `${item.name}: sample rate, confirm or change it (admin → Room types)`;
     case "offer":
       return `Offer “${item.name}”: sample offer, approve or remove it (admin → Offers)`;
     case "package":
-      return `${item.name}: sample price and details (admin → Banquet Packages)`;
+      return `${item.name}: sample price and details (admin → Banquet packages)`;
     case "hallPhoto":
       return `${item.name}: real photography (currently a representative image) (admin → Halls)`;
     case "dining":
@@ -210,33 +209,31 @@ export function missingLaunchDetails(input: LaunchInput): string[] {
 
 export const GUEST_FAQS = [
   {
-    question: "Is my reservation confirmed when I submit the form?",
+    question: "Is my reservation confirmed when I send a request?",
     answer:
-      "No. Your submission is a request. The hotel must confirm availability, the final price and applicable terms before your stay or event is reserved.",
+      "No. Your request tells us what you need. We then confirm availability, the final price and the terms with you, and only then is your stay or event reserved.",
   },
   {
     question: "Will I be charged on this website?",
-    answer:
-      "No payment is collected on this website. Any deposit and payment arrangements will be explained in your quote.",
+    answer: "No. Nothing is charged on this website. Any deposit or payment terms are set out in your quote.",
   },
   {
-    question: "Are the displayed rates final?",
-    answer:
-      "Rates are indicative, plus GST. Dates, room allocation, inclusions and any offers are subject to hotel confirmation.",
+    question: "Are the rates on the website final?",
+    answer: "No. They are indicative, plus GST. We confirm your rate, room, inclusions and any offer when we reply.",
   },
   {
     question: "Can I request several rooms?",
     answer:
-      "Yes. Select the number of rooms and your total party size on the reservation form. The hotel will confirm suitable room allocation and occupancy.",
+      "Yes, up to 10 rooms in one request. Choose the number of rooms and the total number of guests on the request form, and we will suggest a suitable room arrangement.",
   },
   {
-    question: "Can I plan an event or ask about dining?",
+    question: "Can I enquire about a banquet or a meal at the restaurant?",
     answer:
-      "Choose “A banquet” or “Dining” on the reservation form, share your date and guest count, and send a request for the hotel to review.",
+      "Yes. On the request form, choose “A banquet” or “Dining”, add your date and number of guests, and send it. Dining requests are for up to 20 guests. We reply with availability and a quote.",
   },
   {
     question: "How can I ask about accessibility or special arrangements?",
     answer:
-      "Add them to the special requests box on the reservation form, or call or message the hotel. Confirm any essential accessibility arrangements with the hotel before booking.",
+      "Add them to the “Special requests” box on the request form, or call or WhatsApp us. If an arrangement is essential to your stay, please confirm it with us before you travel.",
   },
 ];

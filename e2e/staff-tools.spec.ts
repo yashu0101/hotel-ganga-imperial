@@ -45,14 +45,17 @@ test("hotel policies saved in Settings appear on the guest information page", as
     .getByRole("link", { name: /^Settings\b/ })
     .click();
   await page.getByLabel("Check-in time").fill(checkIn);
-  await page.getByLabel("Check-out time").fill("11:00 am");
+  // A time is saved, and shown back, in the house style whatever staff type (18 December 2026).
+  await page.getByLabel("Check-out time").fill("11:00 AM");
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Settings saved" })).toBeVisible();
+  await expect(page.getByLabel("Check-out time")).toHaveValue("11 am");
 
   await page.goto("/guest-information");
   await expect(page.getByRole("main").getByText(checkIn)).toBeVisible();
-  // The footer on every page shows the same time.
+  // The footer on every page shows the same times.
   await expect(page.getByRole("contentinfo").getByText(checkIn)).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByText("11 am", { exact: true })).toBeVisible();
 });
 
 test("the team staff manage under Admin → Team is what guests see on the Contact page", async ({ page }) => {
@@ -187,16 +190,16 @@ test("a room staff mark as sample shows guests its disclosures: card, room page,
     await page.goto("/rooms");
     const card = page.getByRole("article", { name: "Disclosure Test Room" });
     await expect(card.getByText("Representative photo")).toBeVisible();
-    await expect(card.getByText("Sample rate")).toBeVisible();
+    await expect(card.getByText("Example rate")).toBeVisible();
 
     await page.goto(`/rooms/${item.slug}`);
     await expect(page.getByText("Representative photo").first()).toBeVisible();
 
     await page.goto(`/book?room=${item.slug}`);
-    await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
     const slip = page.getByRole("complementary", { name: "Your request" });
     await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
-    await expect(page.getByText("Room pictures are representative.")).toBeVisible();
+    await expect(page.getByText("Some room photos are representative.")).toBeVisible();
   } finally {
     expect((await page.request.delete(`/api/rooms?id=${encodeURIComponent(item.id)}`)).ok()).toBe(true);
   }

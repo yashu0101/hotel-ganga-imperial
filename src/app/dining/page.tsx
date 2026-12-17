@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import InteriorShell from "@/components/InteriorShell";
 import PageIntro from "@/components/PageIntro";
+import RestaurantPlaceholder from "@/components/RestaurantPlaceholder";
 import BookingWays, { DINING_REQUEST } from "@/components/BookingWays";
 import { DiningTitle, openingHours } from "@/components/Dining";
 import { Section, Container, SectionHeader } from "@/components/ui/section";
@@ -11,7 +11,7 @@ import { Card, CardAction, CardContent, CardFooter, CardHeader } from "@/compone
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDiningOptions, getSettings } from "@/lib/db";
-import { DINING_TITLE, PHOTOS, RESTAURANT_FULL_NAME, RESTAURANT_NAME } from "@/lib/config";
+import { DINING_TITLE, RESTAURANT_FULL_NAME, RESTAURANT_NAME } from "@/lib/config";
 import type { DiningOption } from "@/lib/types";
 
 // Menu options (Admin → Dining) and opening hours (Admin → Settings): static, refreshed every 5 minutes and after edits.
@@ -19,7 +19,7 @@ export const revalidate = 300;
 export const metadata = {
   ...canonical("/dining"),
   title: `${DINING_TITLE} | Hotel Ganga Imperial`,
-  description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial in Sarnath, Varanasi: breakfast to dinner from in-house chefs, and event catering.`,
+  description: `${RESTAURANT_FULL_NAME} at Hotel Ganga Imperial, Sarnath, Varanasi: breakfast, lunch and dinner by our own chefs, and catering for weddings and events.`,
 };
 
 const CATEGORY_NAMES: Record<DiningOption["category"], string> = {
@@ -40,8 +40,6 @@ function menuColumns(count: number) {
   return "lg:grid-cols-2";
 }
 
-const photo = PHOTOS.lounge;
-
 export default async function Page() {
   const [options, settings] = await Promise.all([getDiningOptions(), getSettings()]);
   const menu = options.filter(o => o.active);
@@ -49,32 +47,19 @@ export default async function Page() {
   return (
     <InteriorShell
       reserve={DINING_REQUEST}
-      whatsappText={`Hello, I'd like to book a table at ${RESTAURANT_NAME}.`}
+      whatsappText={`Hello, I'd like to request a table at ${RESTAURANT_NAME}.`}
       footerInvite={false}
     >
       <PageIntro
         title={DINING_TITLE}
         heading={<DiningTitle />}
         aside={
-          // The photo's own size (380px) at most: beside the heading from 601px (240px on tablets), above it on phones.
-          <figure className="relative w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95 [&_img]:h-auto [&_img]:w-full">
-            <Image
-              src={photo.src}
-              alt={photo.caption}
-              width={380}
-              height={290}
-              sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"
-              preload
-            />
-            {photo.sample && (
-              <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
-                Representative photo
-              </Badge>
-            )}
-          </figure>
+          // Until the hotel sends a photo of the restaurant: 380px at most, beside the heading from 601px (240px on
+          // tablets), above it on phones.
+          <RestaurantPlaceholder className="max-w-95 overflow-hidden rounded-sm sm:w-60 md:w-95" />
         }
       >
-        <p>Our restaurant serves everything from breakfast to dinner, prepared by the hotel&apos;s own chefs.</p>
+        <p>Breakfast, lunch and dinner at Triveni, freshly prepared by our own chefs.</p>
         {hours.length > 0 && (
           <dl className="mb-8 flex flex-wrap gap-x-12 gap-y-4 text-base">
             {hours.map(([label, value]) => (
@@ -102,7 +87,7 @@ export default async function Page() {
           <Container>
             <SectionHeader>
               <h2 id="menu-heading">Menu and prices</h2>
-              <p>Indicative prices, before GST. The hotel confirms them when it replies.</p>
+              <p>Indicative prices, before GST. We confirm the final price when we reply to your request.</p>
             </SectionHeader>
             {/* Each card is a three-row subgrid (heading, description, price), so a row of cards lines up its
                 titles, descriptions and prices whatever their lengths. Motion: the cards rise in turn; they are not
@@ -124,7 +109,7 @@ export default async function Page() {
                       </p>
                       {o.sample && (
                         <CardAction className="row-span-1 self-center">
-                          <Badge variant="sample">Sample price</Badge>
+                          <Badge variant="sample">Example price</Badge>
                         </CardAction>
                       )}
                       <h3 className="col-span-full">{o.name}</h3>
@@ -146,18 +131,18 @@ export default async function Page() {
       )}
 
       <BookingWays
-        heading="Book a table"
-        lead="Choose whichever way suits you. The hotel checks the date and replies. Nothing is reserved until the hotel confirms, and nothing is paid online."
+        heading="Request a table"
+        lead="Choose whichever way suits you. We check the date and reply. Nothing is reserved until we confirm, and nothing is paid online."
         ready={[
           "The date, and the time you'd like",
-          "How many guests are coming (up to 20)",
+          "The number of guests (up to 20 online; please call for larger groups)",
           "Any occasion or dietary needs",
         ]}
         request={{
           ...DINING_REQUEST,
-          text: "Share your date, how many are coming and the time you'd like. The hotel replies by phone, WhatsApp or email.",
+          text: "Share your date, the number of guests and the time you'd like. We reply by phone, WhatsApp or email.",
         }}
-        whatsappText={`Hello, I'd like to book a table at ${RESTAURANT_NAME}, Hotel Ganga Imperial.`}
+        whatsappText={`Hello, I'd like to request a table at ${RESTAURANT_NAME}, Hotel Ganga Imperial.`}
       />
     </InteriorShell>
   );

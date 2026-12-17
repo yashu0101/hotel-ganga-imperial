@@ -17,7 +17,7 @@ import { phoneNote, telHref, whatsappHref } from "@/lib/contact";
 
 export const metadata = {
   ...canonical("/contact"),
-  title: "Contact and directions | Hotel Ganga Imperial, Sarnath",
+  title: "Contact and directions | Hotel Ganga Imperial",
   description:
     "Call, WhatsApp or email Hotel Ganga Imperial, Sarnath, Varanasi: our team's numbers, the address and road distances to Dhamek Stupa, the ghats and the airport.",
 };
@@ -43,7 +43,7 @@ const lineNoteClass = "text-xs text-muted-foreground sm:text-right";
 export default async function Contact() {
   const team = (await getTeamMembers()).filter(m => m.active);
   const c = SITE_CONFIG.contact;
-  const whatsapp = whatsappHref(c.whatsapp, "Hello, I found you on the Hotel Ganga Imperial website.");
+  const whatsapp = whatsappHref(c.whatsapp, "Hello, I have a question for Hotel Ganga Imperial.");
   const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
   return (
     <InteriorShell>

@@ -25,7 +25,7 @@ function factChips(room: Room) {
 }
 
 /**
- * A room's rate block: each rate on its own line, then "per night + GST" (and "Sample rate" until approved).
+ * A room's rate block: each rate on its own line, then "per night + GST" (and "Example rate" until approved).
  * `className` styles the block; the price takes its font size (default text-lg, e.g. "text-xl" for a room page).
  * `level` (room cards) keeps two lines for the price from 601px up, so cards side by side have their rate and the
  * line above it at the same height whether a room has one rate or two. `room-rate` stays as a test hook.
@@ -42,8 +42,8 @@ export function RoomRate({ room, className, level = false }: { room: Room; class
               <span key={part}>{part}</span>
             ))}
           </p>
-          {/* min-h-6: the "Sample rate" badge doesn't make this line taller than in the next card. In a card
-              13.5rem wide or less, "per night + GST  Sample rate" can wrap, so every card keeps room for two lines. */}
+          {/* min-h-6: the "Example rate" badge doesn't make this line taller than in the next card. In a card
+              13.5rem wide or less, "per night + GST  Example rate" can wrap, so every card keeps room for two lines. */}
           <small
             className={cn(
               "flex min-h-6 flex-wrap content-start items-center gap-x-2 gap-y-1 text-xs text-muted-foreground",
@@ -51,7 +51,7 @@ export function RoomRate({ room, className, level = false }: { room: Room; class
             )}
           >
             {REQUEST_COPY.perNight}
-            {room.sampleRate && <Badge variant="sample">Sample rate</Badge>}
+            {room.sampleRate && <Badge variant="sample">Example rate</Badge>}
           </small>
         </>
       ) : (
@@ -92,7 +92,7 @@ export function RoomCard({
         <figure className={cn("m-rule relative m-0 overflow-hidden", compact && label && "max-sm:after:hidden")}>
           <Image
             src={room.image}
-            alt={room.sample ? "Representative imagery for " + room.name : room.name}
+            alt={room.sample ? "Representative photo for the " + room.name : room.name}
             width={720}
             height={480}
             sizes={compact ? "(max-width:600px) 112px, 33vw" : "(max-width:600px) 100vw, 50vw"}

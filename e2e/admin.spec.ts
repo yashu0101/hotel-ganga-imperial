@@ -25,7 +25,7 @@ test("staff sign in, find a guest's request, and sign out", async ({ page, reque
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/login$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Admin Login" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Admin login" })).toBeVisible();
 
   // The session is over: the dashboard sends staff back to the login page.
   await page.goto("/admin");

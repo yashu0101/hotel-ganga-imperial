@@ -41,8 +41,8 @@ export default async function Privacy() {
 
           <h2>What we collect</h2>
           <p>
-            When you send a request we collect your name and phone number, your email address if you give one, the
-            dates, room or event preference, number of rooms and guests, any coupon code and any special requests you
+            When you send a request, we collect your name and phone number, your email address if you give one, the
+            dates, room or event preference, number of rooms and guests, any offer code and any special requests you
             write. We also record when the request was sent and its status.
           </p>
           <p>
@@ -71,14 +71,14 @@ export default async function Privacy() {
           <h2>How long we keep it</h2>
           <p>
             {retentionMonths > 0
-              ? `We keep reservation requests for ${retentionMonths} months from when they were sent or from the requested dates, whichever is later. They are then deleted automatically.`
-              : "We keep reservation requests only as long as we need them to respond, manage your stay or event, and meet our legal obligations."}{" "}
+              ? `We keep requests for ${retentionMonths} months from when they were sent or from the requested dates, whichever is later. They are then deleted automatically.`
+              : "We keep requests only as long as we need them to respond, manage your stay or event, and meet our legal obligations."}{" "}
             You can ask us to delete your request sooner using the contact details below.
           </p>
 
           <h2>Your rights</h2>
           <p>
-            Under India&rsquo;s Digital Personal Data Protection Act, 2023 you can ask us for a summary of the personal
+            Under India&rsquo;s Digital Personal Data Protection Act, 2023, you can ask us for a summary of the personal
             data we hold about you, ask us to correct or delete it, withdraw your consent, and raise a grievance.
             Withdrawing consent stops further use but does not affect what was done before. If you are not satisfied
             with our response, you can complain to the Data Protection Board of India.

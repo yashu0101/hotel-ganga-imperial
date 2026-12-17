@@ -18,7 +18,7 @@ export const metadata = {
   ...canonical("/rooms"),
   title: "Rooms and suites in Sarnath, Varanasi | Hotel Ganga Imperial",
   description:
-    "Compare the rooms and suites at Hotel Ganga Imperial, Sarnath, Varanasi: what each includes and indicative nightly rates. The hotel confirms room and rate.",
+    "Rooms at Hotel Ganga Imperial, Sarnath, Varanasi: what each includes, with indicative nightly rates before GST. Send a request and we confirm availability.",
 };
 
 // Comparison columns appear only once at least one room has an approved value for them.
@@ -28,13 +28,13 @@ const COMPARE_COLUMNS = [
   ["occupancy", "Occupancy"],
 ] as const;
 
-/** A room's rates, one per line, and its "Sample rate" label until the hotel approves the rate. */
+/** A room's rates, one per line, and its "Example rate" label until the hotel approves the rate. */
 function CompareRate({ room }: { room: Room }) {
   const rates = rateParts(room);
   return (
     <div className="flex flex-col items-start gap-1">
-      {rates.length ? rates.map(part => <span key={part}>{part}</span>) : "On request"}
-      {room.sampleRate && <Badge variant="sample">Sample rate</Badge>}
+      {rates.length ? rates.map(part => <span key={part}>{part}</span>) : "Rate on request"}
+      {room.sampleRate && <Badge variant="sample">Example rate</Badge>}
     </div>
   );
 }
@@ -47,8 +47,8 @@ export default async function RoomsPage() {
     <InteriorShell>
       <PageIntro title="Rooms and suites in Sarnath">
         <p>
-          What each room includes, with the rooftop pool and Triveni restaurant for every guest.{" "}
-          {REQUEST_COPY.ratesNote}
+          Every room type at a glance, with what each includes. All guests are welcome to dine at Triveni, our
+          multi-cuisine restaurant. {REQUEST_COPY.ratesNote}
         </p>
       </PageIntro>
       <Rooms rooms={rooms} />
@@ -65,7 +65,7 @@ export default async function RoomsPage() {
             <div className="rounded-sm border bg-card max-sm:hidden" data-reveal="up">
               <Table className="border-collapse">
                 <TableCaption className="sr-only">
-                  Rooms compared by approved facts and indicative nightly rate
+                  Our room types compared, with indicative rates per night before GST
                 </TableCaption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
@@ -115,7 +115,7 @@ export default async function RoomsPage() {
                         </TableHead>
                         {columns.map(([key]) => (
                           <TableCell key={key} className="px-4 py-3 whitespace-normal">
-                            {r[key]?.trim() || "Ask the hotel"}
+                            {r[key]?.trim() || "Ask us"}
                           </TableCell>
                         ))}
                         <TableCell className="num px-4 py-3">
@@ -139,7 +139,7 @@ export default async function RoomsPage() {
                     {columns.map(([key, label]) => (
                       <Fragment key={key}>
                         <dt className="font-bold text-muted-foreground">{label}</dt>
-                        <dd>{r[key]?.trim() || "Ask the hotel"}</dd>
+                        <dd>{r[key]?.trim() || "Ask us"}</dd>
                       </Fragment>
                     ))}
                     <dt className="font-bold text-muted-foreground">{rateHeading}</dt>

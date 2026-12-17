@@ -41,11 +41,13 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
   await expect(page.getByRole("heading", { name: "Ideal for" })).toBeVisible();
   for (const use of ["Weddings", "Receptions", "Corporate events", "Family functions"])
     await expect(page.getByRole("listitem").filter({ hasText: use }).first()).toBeVisible();
-  for (const feature of ["In-house catering", "AV equipment", "Dedicated event coordination"])
-    await expect(page.getByRole("listitem").filter({ hasText: feature }).first()).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "In-house catering" }).first()).toBeVisible();
+  // Equipment and coordination the hotel hasn't confirmed (17 December 2026) aren't listed.
+  for (const feature of ["AV equipment", "Dedicated event coordination"])
+    await expect(page.getByRole("listitem").filter({ hasText: feature })).toHaveCount(0);
   await expect(page.getByText("Representative photo", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Capacity, layout and availability for your date are confirmed in the hotel's reply."),
+    page.getByText("We confirm the number of guests, seating layout and availability for your date when we reply."),
   ).toBeVisible();
   // Area and seating styles aren't known yet: nothing is shown for them.
   await expect(page.getByRole("heading", { name: /Seating/ })).toHaveCount(0);
@@ -64,7 +66,7 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
   await page.goto("/banquet/halls/trisul");
   await page.getByRole("main").getByRole("link", { name: "Enquire about this hall" }).click();
   await expect(page).toHaveURL(/\/book\?type=banquet&hall=trisul$/);
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
   await expect(group.getByRole("radio", { name: /Trisul/ })).toBeChecked();
   await expect(group.getByRole("radio", { name: /Gold Package/ })).toBeVisible();
@@ -76,7 +78,7 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
   await page.locator("#arrival").fill(hotelDate(60));
   await page.locator("#name").fill(uniqueGuest("E2E Hall"));
   await page.locator("#mobile").fill("+91 98765 43210");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Request received, not yet confirmed" })).toBeVisible();
   const receipt = page.getByRole("main");
   await expect(receipt).toContainText("Trisul");
@@ -85,7 +87,7 @@ test("enquiring about a hall opens the request form with that hall chosen, and t
 
 test("a link to a hall that is no longer offered falls back to 'Not sure yet'", async ({ page }) => {
   await page.goto("/book?type=banquet&hall=no-such-hall");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
   await expect(group.getByRole("radio", { name: /Not sure yet/ })).toBeChecked();
 });
@@ -94,14 +96,10 @@ test("the packages page shows every active package with its own enquiry button",
   await page.goto("/banquet/packages");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const packages = [
-    { name: "Silver Package", price: "₹75,000", capacity: "Up to 100 guests", item: "Sound system" },
-    { name: "Gold Package", price: "₹1,50,000", capacity: "Up to 200 guests", item: "Photography" },
-    {
-      name: "Platinum Package",
-      price: "₹2,50,000",
-      capacity: "Up to 300 guests",
-      item: "Bridal suite",
-    },
+    // No package has a price the hotel has given, so each says "Price on request" (17 December 2026).
+    { name: "Silver Package", price: "Price on request", capacity: "Up to 100 guests", item: "Sound system" },
+    { name: "Gold Package", price: "Price on request", capacity: "Up to 200 guests", item: "Stage set-up" },
+    { name: "Platinum Package", price: "Price on request", capacity: "Up to 300 guests", item: "Floral decoration" },
   ];
   for (const pkg of packages) {
     const card = page.getByRole("article", { name: pkg.name });
@@ -115,9 +113,11 @@ test("the packages page shows every active package with its own enquiry button",
       "/book?type=banquet&package=" + encodeURIComponent("Banquet - " + pkg.name),
     );
   }
-  await expect(page.getByText("Prices and inclusions are confirmed by the hotel when it replies.")).toBeVisible();
-  // Sample prices say so.
-  await expect(page.getByRole("article", { name: "Gold Package" }).getByText("Sample price")).toBeVisible();
+  await expect(page.getByText("We confirm prices and inclusions in our quote.")).toBeVisible();
+  // Example packages say so, and list nothing the hotel hasn't confirmed.
+  await expect(page.getByRole("article", { name: "Gold Package" }).getByText("Example package")).toBeVisible();
+  for (const unconfirmed of ["Valet parking", "Bridal suite", "Photography"])
+    await expect(page.getByRole("listitem").filter({ hasText: unconfirmed })).toHaveCount(0);
   const unsure = page.getByRole("region", { name: "Not sure which package?" });
   await expect(unsure.getByRole("link")).toHaveAttribute("href", "/book?type=banquet");
 });
@@ -145,25 +145,25 @@ test("an unknown hall address is a 404", async ({ page }) => {
 
 test("the party size comes before the halls, and a hall or package too small for it is flagged", async ({ page }) => {
   await page.goto("/book?type=banquet&hall=trang");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
-  const guests = page.getByLabel("Guests in your party", { exact: true });
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  const guests = page.getByLabel("Number of guests", { exact: true });
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
   // Choosing a hall doesn't set the party size, so the guest count is asked first.
   const [field, list] = await Promise.all([guests.boundingBox(), group.boundingBox()]);
   expect(field!.y).toBeLessThan(list!.y);
-  await expect(group.getByRole("radio", { name: /Silver Package/ })).toHaveAccessibleName(/\(sample price\)/);
+  await expect(group.getByRole("radio", { name: /Silver Package/ })).toHaveAccessibleName(/Price on request/);
 
   await guests.fill("300");
   const trang = group.getByRole("radio", { name: /Trang/ });
   await expect(trang).toBeChecked();
-  await expect(trang).toHaveAccessibleDescription("Fewer than your 300 guests");
+  await expect(trang).toHaveAccessibleDescription("Holds fewer than 300 guests");
   await expect(group.getByRole("radio", { name: /Trisul/ })).not.toHaveAccessibleDescription(/Fewer/);
-  await expect(page.getByText("Trang takes up to 150 guests and your party is 300.")).toBeVisible();
+  await expect(page.getByText("Trang holds up to 150 guests, and you have 300.")).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Your request" })).toContainText("300");
 
   // A hall that fits clears the note; the request can be sent either way.
   await group.getByRole("radio", { name: /Trisul/ }).check();
-  await expect(page.getByText(/takes up to .* guests and your party is/)).toHaveCount(0);
+  await expect(page.getByText(/holds up to .* guests, and you have/)).toHaveCount(0);
 });
 
 test("a hall staff add after the build gets its own page and appears on the Banquet page", async ({ page }) => {

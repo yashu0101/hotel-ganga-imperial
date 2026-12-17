@@ -17,7 +17,7 @@ export const metadata = {
   ...canonical("/banquet/packages"),
   title: "Banquet packages in Sarnath, Varanasi | Hotel Ganga Imperial",
   description:
-    "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and inclusions. The hotel replies with availability and a quote.",
+    "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and inclusions. Send your date for availability and a quote.",
 };
 
 /**
@@ -38,8 +38,8 @@ export default async function PackagesPage() {
       />
       <PageIntro title="Banquet packages" crumbs={[{ name: "Banquet", href: "/banquet" }]}>
         <p>
-          Compare what each package includes and the guest count it suits. Choose one in your request, or send your date
-          and talk the options through with the hotel.
+          Compare what each package includes and the guest count it suits. Choose one when you send your request, or
+          send just your date and we will suggest the options that suit your event.
         </p>
       </PageIntro>
 
@@ -64,11 +64,18 @@ export default async function PackagesPage() {
                     {p.capacity && <p className="row-start-2 m-0 text-muted-foreground">{p.capacity}</p>}
                     <p className="row-start-3 m-0 grid gap-1">
                       <strong className="num text-xl">{p.price || "Price on request"}</strong>
-                      {p.price && (
+                      {p.price ? (
                         <small className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           + GST, indicative
-                          {p.sample && <Badge variant="sample">Sample price</Badge>}
+                          {p.sample && <Badge variant="sample">Example price</Badge>}
                         </small>
+                      ) : (
+                        // No price yet: an example package still says so, as its contents are not the hotel's.
+                        p.sample && (
+                          <small className="flex">
+                            <Badge variant="sample">Example package</Badge>
+                          </small>
+                        )
                       )}
                     </p>
                     {p.description && <p className="row-start-4 m-0">{p.description}</p>}
@@ -106,11 +113,11 @@ export default async function PackagesPage() {
             </div>
           ) : (
             <p className="text-lg leading-normal text-muted-foreground">
-              No packages are listed right now. Send your date and guest count and the hotel will reply with options.
+              No packages are listed right now. Send us your date and guest count, and we will reply with options.
             </p>
           )}
           <p className="mt-6 mb-0 text-sm text-muted-foreground" data-reveal="fade">
-            Prices and inclusions are confirmed by the hotel when it replies.
+            We confirm prices and inclusions in our quote.
           </p>
         </Container>
       </Section>
@@ -124,7 +131,7 @@ export default async function PackagesPage() {
               Not sure which package?
             </h2>
             <p className="mt-2 mb-0 text-muted-foreground">
-              Send your date and guest count without choosing one, and talk the options through with the hotel.
+              Send us your date and guest count, and we will suggest the options that suit your event.
             </p>
           </div>
           <Button asChild data-reveal="right" data-reveal-delay="120">

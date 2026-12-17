@@ -42,7 +42,7 @@ async function checkBookingWays(page: Page, heading: string, request: { label: s
 
 test("the Banquet page shows every way to book a banquet", async ({ page }) => {
   await page.goto("/banquet");
-  await checkBookingWays(page, "Book your banquet", {
+  await checkBookingWays(page, "Enquire about your event", {
     label: "Plan your banquet",
     href: "/book?type=banquet",
   });
@@ -50,7 +50,7 @@ test("the Banquet page shows every way to book a banquet", async ({ page }) => {
 
 test("Dining shows every way to book a table", async ({ page }) => {
   await page.goto("/dining");
-  await checkBookingWays(page, "Book a table", { label: "Plan a meal with us", href: "/book?type=dining" });
+  await checkBookingWays(page, "Request a table", { label: "Plan a meal with us", href: "/book?type=dining" });
 });
 
 test("on a hall's page the header button asks about that hall", async ({ page }) => {

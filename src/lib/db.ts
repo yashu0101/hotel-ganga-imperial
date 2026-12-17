@@ -17,6 +17,7 @@ import type {
 } from "./types";
 import { DEFAULT_HALLS, DEFAULT_TEAM, SITE_CONFIG } from "./config";
 import { DEFAULT_SETTINGS } from "./hotel-content";
+import { houseHours } from "./time-format";
 import { slugify } from "./validation";
 
 // Storage has two interchangeable backends with identical behaviour:
@@ -30,7 +31,10 @@ const IS_POSTGRES = !!process.env.DATABASE_URL;
 /** Thrown when the JSON file cannot be written, e.g. on a read-only serverless filesystem. */
 export class StorageUnavailableError extends Error {
   constructor() {
-    super("Storage is read-only. Set DATABASE_URL to save changes in production.");
+    // Staff read this when a save fails (the developer's fix: set DATABASE_URL in production).
+    super(
+      "Changes can't be saved right now because the website's database isn't connected. Nothing was saved. Please contact your website developer.",
+    );
     this.name = "StorageUnavailableError";
   }
 }
@@ -510,7 +514,7 @@ export async function eraseEnquiry(id: string) {
 /** Thrown when another offer already uses the code: guests could not tell which offer they were given. */
 export class OfferCodeTakenError extends ConflictError {
   constructor(code: string, title: string) {
-    super(`The code "${code}" is already used by the offer “${title}”. Choose a different code.`);
+    super(`The code “${code}” is already used by the offer “${title}”. Choose a different code.`);
     this.name = "OfferCodeTakenError";
   }
 }
@@ -549,7 +553,7 @@ export const getTeamMembers = async () =>
 /** Thrown when another hall already uses the address: two halls cannot share a page. */
 export class HallSlugTakenError extends ConflictError {
   constructor(slug: string, name: string, message?: string) {
-    super(message ?? `The address "/banquet/halls/${slug}" is already used by “${name}”. Choose a different one.`);
+    super(message ?? `The address “/banquet/halls/${slug}” is already used by “${name}”. Choose a different one.`);
     this.name = "HallSlugTakenError";
   }
 }
@@ -625,7 +629,7 @@ const encodeRoomValue = (key: string, value: unknown) => (ROOM_LISTS.has(key) ? 
 /** Thrown when a room's web address is already used by another room. */
 export class RoomAddressTakenError extends ConflictError {
   constructor(slug: string) {
-    super(`The web address "${slug}" is already used by another room. Choose a different one.`);
+    super(`The web address “${slug}” is already used by another room type. Choose a different one.`);
     this.name = "RoomAddressTakenError";
   }
 }
@@ -1408,9 +1412,20 @@ export async function bumpSessionVersion(): Promise<number> {
 // come from DEFAULT_SETTINGS, so a new default reaches sites that never changed that value.
 // ============================================================
 const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof HotelSettings)[];
+/** Settings that hold a time or a range of times, kept in the house style ("12 noon", "6 am – 10:30 pm"). */
+const TIME_SETTINGS = new Set<keyof HotelSettings>(["checkIn", "checkOut", "restaurantHours"]);
+/**
+ * The declared settings in `value`. Times are put in the house style here, on the way in and on the way out, so a
+ * value saved before the format was fixed (18 December 2026) shows the same way as a new one.
+ */
 const storedSettings = (value: unknown): Partial<HotelSettings> => {
   const record = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  return Object.fromEntries(SETTING_KEYS.filter(k => record[k] !== undefined).map(k => [k, record[k]]));
+  return Object.fromEntries(
+    SETTING_KEYS.filter(k => record[k] !== undefined).map(k => {
+      const stored = record[k];
+      return [k, TIME_SETTINGS.has(k) && typeof stored === "string" ? houseHours(stored) : stored];
+    }),
+  );
 };
 let settingsSetup: Promise<void> | undefined;
 async function prepareSettings() {

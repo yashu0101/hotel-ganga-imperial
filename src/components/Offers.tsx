@@ -28,7 +28,7 @@ function conditions(o: Offer) {
     { Icon: CalendarDays, text: validity(o) },
     {
       Icon: CalendarClock,
-      text: o.minAdvanceDays ? `Arrive at least ${counted(o.minAdvanceDays, "day")} after booking` : "",
+      text: o.minAdvanceDays ? `Send your request at least ${counted(o.minAdvanceDays, "day")} before check-in` : "",
     },
     { Icon: Moon, text: o.minNights ? `Stay at least ${counted(o.minNights, "night")}` : "" },
   ].filter(c => c.text);
@@ -59,7 +59,10 @@ export default function Offers({ offers }: { offers: Offer[] }) {
       <Container>
         <SectionHeader>
           <h2 id="offers-heading">Current offers</h2>
-          <p>The hotel checks each offer&apos;s dates and conditions and applies it when it confirms your rate.</p>
+          <p>
+            We check each offer&apos;s dates and conditions when we confirm your rate, and apply it if your stay
+            qualifies.
+          </p>
         </SectionHeader>
         {/* Vouchers drift up in reading order. Hover or keyboard focus lifts one and draws a brass line along its
             foot (motion.css section 6). */}

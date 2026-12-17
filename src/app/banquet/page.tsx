@@ -27,15 +27,15 @@ export const metadata = {
 const STEPS = [
   {
     title: "Send your date and guest count",
-    text: "Choose a hall or a package, or say you're not sure yet. Add the occasion and anything the hotel should know.",
+    text: "Choose a hall or package, or pick “Not sure yet” and we will suggest one. Add the occasion and anything else we should know.",
   },
   {
-    title: "The hotel replies with availability and a quote",
-    text: "Staff check the halls for your date and reply with what's possible, the price and what's included.",
+    title: "We check your date and send a quote",
+    text: "Our team checks which halls are free on your date and replies with the options, the price and what is included.",
   },
   {
-    title: "You confirm directly with the hotel",
-    text: "Nothing is reserved until you and the hotel agree the details. No payment is taken on this website.",
+    title: "You confirm with us directly",
+    text: "Nothing is reserved until we have agreed the details with you. No payment is taken on this website.",
   },
 ];
 
@@ -75,8 +75,8 @@ export default async function BanquetPage() {
         <p>
           Weddings, receptions, corporate events and family functions, with{" "}
           {halls.length > 1 ? "banquet and marriage halls" : "a banquet and marriage hall"}, in-house catering and rooms
-          for your guests in the same building. Send your date and guest count and the hotel replies with availability
-          and a quote.
+          for your guests in the same building. Send us your date and guest count, and we will check availability and
+          reply with a quote.
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-base">
           <Button asChild>
@@ -149,7 +149,10 @@ export default async function BanquetPage() {
           <Container>
             <SectionHeader>
               <h2 id="packages-heading">Banquet packages</h2>
-              <p>Start from a package that suits your guest count, then talk the details through.</p>
+              <p>
+                Choose a package that suits your guest count as a starting point, and we will go through the details
+                with you.
+              </p>
             </SectionHeader>
             {/* Motion: the ledger's rows drift in from the left one after another; the note and link follow. */}
             <ul className="mb-4 list-none divide-y border-y" data-reveal-group="left">
@@ -160,14 +163,14 @@ export default async function BanquetPage() {
                     {p.capacity && <small className="text-sm text-muted-foreground">{p.capacity}</small>}
                   </span>
                   <span className="flex flex-wrap items-center gap-2 text-lg">
-                    <span className="num">{p.price || "On request"}</span>
-                    {p.sample && p.price && <Badge variant="sample">Sample price</Badge>}
+                    <span className="num">{p.price || "Price on request"}</span>
+                    {p.sample && <Badge variant="sample">{p.price ? "Example price" : "Example package"}</Badge>}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="mb-4 text-sm text-muted-foreground" data-reveal="fade">
-              Indicative prices, before GST. The hotel confirms them when it replies.
+              Indicative prices, before GST. We confirm the final price in our quote.
             </p>
             <Button asChild variant="link" data-reveal="fade">
               <Link href="/banquet/packages">Compare all packages</Link>
@@ -200,17 +203,17 @@ export default async function BanquetPage() {
       </Section>
 
       <BookingWays
-        heading="Book your banquet"
-        lead="Choose whichever way suits you. The hotel checks your date and replies with availability and a quote. Nothing is reserved until you agree the details, and nothing is paid online."
+        heading="Enquire about your event"
+        lead="Choose whichever way suits you. We will check availability for your date and reply with a quote. Nothing is reserved until we have agreed the details with you, and nothing is paid online."
         ready={[
           "The date of your event",
-          "Roughly how many guests",
+          "Your approximate number of guests",
           "The occasion",
           "A hall or package, if you have one in mind",
         ]}
         request={{
           ...BANQUET_REQUEST,
-          text: "Choose a hall or package and share your date. The hotel replies by phone, WhatsApp or email.",
+          text: "Share your date and number of guests, and choose a hall or package if you have one in mind. We will reply by phone, WhatsApp or email.",
         }}
         whatsappText="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
       />

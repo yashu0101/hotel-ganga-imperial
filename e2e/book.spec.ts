@@ -19,7 +19,7 @@ async function openForm(page: Page) {
   await page.goto("/book");
   await expect(page.getByRole("heading", { level: 1, name: "Plan your stay" })).toBeVisible();
   // The submit button is enabled once the latest rooms and packages have loaded.
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
 }
 
 /** The offer code field is folded away unless a link brought a code. */
@@ -33,7 +33,7 @@ const RECEIVED = "Request received, not yet confirmed";
 async function fillValidRoomRequest(page: Page, name: string) {
   await page.getByLabel("Check-in").fill(hotelDate(60));
   await page.getByLabel("Check-out").fill(hotelDate(62));
-  await page.getByLabel("Guests in your party", { exact: true }).fill("3");
+  await page.getByLabel("Number of guests", { exact: true }).fill("3");
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Phone number").fill("+91 98765 43210");
 }
@@ -43,13 +43,13 @@ test("a guest sends a room request and gets a pending receipt with a reference",
   const name = uniqueGuest("E2E Guest");
   await fillValidRoomRequest(page, name);
   await expect(page.getByRole("complementary", { name: "Your request" })).toContainText("2 nights");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: RECEIVED })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: RECEIVED })).toBeFocused();
   const receipt = page.getByRole("main");
   await expect(receipt).toContainText(/Your reference [0-9A-F]{8}/);
-  await expect(receipt).toContainText("Nothing has been charged and no room is held yet.");
+  await expect(receipt).toContainText("Nothing has been charged, and no room, hall or table is held yet.");
   await expect(receipt).toContainText(name);
   await expect(receipt).toContainText("Any room type");
   await expect(receipt).toContainText("(2 nights)");
@@ -69,13 +69,13 @@ test("a guest sends a room request and gets a pending receipt with a reference",
 test("a room's one rate is charged whatever the party size", async ({ page }) => {
   // An old link: the Superior Room is the Premium Room again.
   await page.goto("/book?room=superior-room");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(page.getByRole("radio", { name: /Premium Room/ })).toBeChecked();
   await expect(page.locator(".room-choices")).toContainText("₹5,000");
   await page.getByLabel("Check-in").fill(hotelDate(60));
   await page.getByLabel("Check-out").fill(hotelDate(63));
   const estimate = page.getByRole("complementary", { name: "Your request" }).locator(".slip-estimate");
-  const guests = page.getByLabel("Guests in your party", { exact: true });
+  const guests = page.getByLabel("Number of guests", { exact: true });
 
   await expect(estimate).toContainText("₹5,000 × 1 × 3 nights"); // 1 room, 2 guests
   await guests.fill("1");
@@ -97,7 +97,7 @@ test("submitting with missing details shows validation errors and sends nothing"
   await openForm(page);
 
   // Nothing filled in: the browser blocks the form and marks the first required field.
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   const checkin = page.getByLabel("Check-in");
   await expect(checkin).toBeFocused();
   expect(await checkin.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
@@ -108,7 +108,7 @@ test("submitting with missing details shows validation errors and sends nothing"
   await page.getByLabel("Check-out").fill(hotelDate(62));
   await page.getByLabel("Full name").fill(uniqueGuest("E2E Invalid"));
   await page.getByLabel("Phone number").fill("12");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   const phone = page.getByLabel("Phone number");
   await expect(phone).toHaveAttribute("aria-invalid", "true");
   await expect(phone).toBeFocused();
@@ -117,7 +117,7 @@ test("submitting with missing details shows validation errors and sends nothing"
   // Check-out on the day of check-in: the browser's own check stops it on the check-out field.
   await phone.fill("+91 98765 43210");
   await page.getByLabel("Check-out").fill(hotelDate(60));
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   const checkout = page.getByLabel("Check-out");
   expect(await checkout.evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
   await expect(checkout).toBeFocused();
@@ -131,10 +131,10 @@ test("an invalid offer code is reported on the offer code field and the request 
   await fillValidRoomRequest(page, uniqueGuest("E2E Coupon"));
   const code = await offerCode(page);
   await code.fill("NOSUCHCODE123");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
 
   await expect(code).toHaveAttribute("aria-invalid", "true");
-  await expect(code).toHaveAccessibleDescription(/not valid or has expired/);
+  await expect(code).toHaveAccessibleDescription(/don't recognise this offer code/);
   await expect(code).toBeFocused();
   await expect(page.getByRole("heading", { name: RECEIVED })).toHaveCount(0);
 
@@ -148,13 +148,13 @@ test("email without a dot is flagged on the field", async ({ page }) => {
   await openForm(page);
   await fillValidRoomRequest(page, uniqueGuest("E2E Email"));
   await page.locator("#email").fill("a@b");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
 
   const email = page.locator("#email");
   await expect(email).toHaveAttribute("aria-invalid", "true");
   await expect(email).toBeFocused();
-  await expect(email).toHaveAccessibleDescription(/Enter a valid email address/);
-  await expect(page.getByText("Enter a valid email address").first()).toBeVisible();
+  await expect(email).toHaveAccessibleDescription(/Please enter a valid email address/);
+  await expect(page.getByText("Please enter a valid email address").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: RECEIVED })).toHaveCount(0);
   expect(sent).toEqual([]);
 });
@@ -163,12 +163,12 @@ test("a name of only spaces is flagged on the field", async ({ page }) => {
   const sent = countBookRequests(page);
   await openForm(page);
   await fillValidRoomRequest(page, "   ");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
 
   const name = page.locator("#name");
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
-  await expect(name).toHaveAccessibleDescription(/Enter your full name\./);
+  await expect(name).toHaveAccessibleDescription(/Please enter your full name\./);
   expect(sent).toEqual([]);
 });
 
@@ -187,17 +187,17 @@ test("an invalid offer code is shown once", async ({ page }) => {
   await openForm(page);
   await fillValidRoomRequest(page, uniqueGuest("E2E Once"));
   await (await offerCode(page)).fill("NOPE");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
 
   const code = page.getByLabel("Offer code");
   await expect(code).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByText(/not valid or has expired/)).toHaveCount(1);
+  await expect(page.getByText(/don't recognise this offer code/)).toHaveCount(1);
   await expect(page.getByRole("complementary", { name: "Your request" })).not.toContainText("offer code");
 
   // Changing a date clears the code error.
   await page.locator("#arrival").fill(hotelDate(61));
   await expect(code).not.toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByText(/not valid or has expired/)).toHaveCount(0);
+  await expect(page.getByText(/don't recognise this offer code/)).toHaveCount(0);
 });
 
 test("banquet link opens the banquet form before scripts run", async ({ browser }) => {
@@ -212,7 +212,7 @@ test("banquet link opens the banquet form before scripts run", async ({ browser 
 
 test("dining request is sent", async ({ page }) => {
   await page.goto("/book?type=dining");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(page.getByText("A table or a group meal (up to 20 guests)")).toBeVisible();
   // A meal is on one day: one "Date", no end date.
   await expect(page.getByLabel("Date", { exact: true })).toBeVisible();
@@ -220,51 +220,51 @@ test("dining request is sent", async ({ page }) => {
   await page.locator("#arrival").fill(hotelDate(60));
   await page.locator("#name").fill(uniqueGuest("E2E Dining"));
   await page.locator("#mobile").fill("+91 98765 43210");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: RECEIVED })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("Dining");
 });
 
 test("package link pre-selects the package and sends", async ({ page }) => {
   await page.goto("/book?type=banquet&package=Banquet%20-%20Gold%20Package");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(page.locator('input[name="packageChoice"][value="Banquet - Gold Package"]')).toBeChecked();
   await page.locator("#arrival").fill(hotelDate(60));
   await page.locator("#name").fill(uniqueGuest("E2E Gold"));
   await page.locator("#mobile").fill("+91 98765 43210");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: RECEIVED })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("Gold");
 });
 
-test("the estimate says it assumes two guests per room when the party is larger", async ({ page }) => {
+test("the estimate says it allows two guests per room when the party is larger", async ({ page }) => {
   await openForm(page);
   await page.getByRole("radio", { name: /Deluxe Room/ }).check();
-  await page.getByLabel("Guests in your party", { exact: true }).fill("5");
+  await page.getByLabel("Number of guests", { exact: true }).fill("5");
   await expect(page.getByRole("complementary", { name: "Your request" })).toContainText(
-    "This estimate assumes up to two guests per room.",
+    "This estimate allows up to two guests per room.",
   );
 });
 
 test("room photos are the hotel's own, and a representative hall photo is still labelled", async ({ page }) => {
   await page.goto("/book?room=family-room");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   const slip = page.getByRole("complementary", { name: "Your request" });
   await expect(slip.locator(".slip-photo img")).toHaveAttribute("src", /room-family/);
   await expect(slip.locator(".slip-photo")).not.toContainText(/Representative photo|Room illustration/);
-  await expect(page.getByText("Room pictures are representative.")).toHaveCount(0);
+  await expect(page.getByText("Some room photos are representative.")).toHaveCount(0);
 
   await page.goto("/book?type=banquet&hall=trisul");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(slip.locator(".slip-photo")).toContainText("Representative photo");
 });
 
 test("the home dates bar's link fills in the dates and party, and the hotel suggests the room", async ({ page }) => {
   await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}&guests=3`);
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(page.getByLabel("Check-in")).toHaveValue(hotelDate(60));
   await expect(page.getByLabel("Check-out")).toHaveValue(hotelDate(62));
-  await expect(page.getByLabel("Guests in your party", { exact: true })).toHaveValue("3");
+  await expect(page.getByLabel("Number of guests", { exact: true })).toHaveValue("3");
   await expect(page.getByRole("radio", { name: /Any room type/ })).toBeChecked();
   const slip = page.getByRole("complementary", { name: "Your request" });
   await expect(slip).toContainText("Any room type");
@@ -276,9 +276,9 @@ test("the home dates bar's link fills in the dates and party, and the hotel sugg
 
   // A date in the past, or a party too large for the form, is left for the guest to fill in.
   await page.goto("/book?checkin=2020-01-01&checkout=2020-01-03&guests=99");
-  await expect(page.getByRole("button", { name: "Send reservation request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   await expect(page.getByLabel("Check-in")).toHaveValue("");
-  await expect(page.getByLabel("Guests in your party", { exact: true })).toHaveValue("2");
+  await expect(page.getByLabel("Number of guests", { exact: true })).toHaveValue("2");
 });
 
 test("choosing an arrival suggests a one-night stay", async ({ page }) => {
@@ -291,7 +291,7 @@ test("a request with an email offers to track it, using the 8-character referenc
   await openForm(page);
   await fillValidRoomRequest(page, uniqueGuest("E2E Track"));
   await page.getByLabel(/^Email/).fill("e2e-track@example.com");
-  await page.getByRole("button", { name: "Send reservation request" }).click();
+  await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: RECEIVED })).toBeVisible();
   const reference = (await page.locator(".receipt-ref strong").innerText()).trim();
   expect(reference).toMatch(/^[0-9A-F]{8}$/);
@@ -347,7 +347,7 @@ test("on a phone, a summary bar keeps the stay and the send button in reach", as
   await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}&room=deluxe-room`);
   const bar = page.locator(".book-summary-bar");
   await expect(bar.getByRole("button", { name: "Send request" })).toBeEnabled();
-  await expect(bar).toContainText("2 nights, ₹8,000 + GST"); // Deluxe: ₹4,000 × 2
+  await expect(bar).toContainText("2 nights, about ₹8,000 + GST"); // Deluxe: ₹4,000 × 2
   // It stays on screen while the guest is still near the top of the form.
   await expect(bar).toBeInViewport();
   await context.close();

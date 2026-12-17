@@ -44,24 +44,24 @@ export function prefillFromLink(search: string, today: string) {
 }
 export function dateError(checkin: unknown, checkout: unknown, overnight: boolean) {
   const today = hotelToday();
-  if (!validDate(checkin) || checkin < today) return "Choose a valid arrival or event date today or later.";
+  if (!validDate(checkin) || checkin < today) return "Please choose a date from today onwards.";
   if (checkin > addDaysISO(today, MAX_DAYS_AHEAD))
     return "Requests can be made up to two years ahead. Please choose an earlier date.";
-  if (overnight && !checkout) return "Choose a check-out date.";
+  if (overnight && !checkout) return "Please choose a check-out date.";
   if (checkout && (!validDate(checkout) || checkout <= checkin))
-    return "The end date must be after the arrival or event date.";
+    return overnight ? "Check-out must be after check-in." : "The end date must be after the event date.";
   if (checkout && checkout > addDaysISO(checkin, MAX_NIGHTS))
-    return `Requests can cover up to ${MAX_NIGHTS} nights. For a longer stay, please contact the hotel.`;
+    return `A request can cover up to ${MAX_NIGHTS} nights. For a longer stay, please call or WhatsApp us.`;
   return "";
 }
 /** Same rule in the browser and on the server: 10–15 digits, with only + space ( ) - as separators. */
 export const PHONE_MAX_LENGTH = 25;
 export function phoneError(value: unknown) {
   const text = typeof value === "string" ? value.trim() : "";
-  if (!text) return "Enter your phone number.";
+  if (!text) return "Please enter your phone number.";
   const digits = text.replace(/\D/g, "").length;
   if (text.length > PHONE_MAX_LENGTH || !/^\+?[0-9 ()-]+$/.test(text) || digits < 10 || digits > 15)
-    return "Enter a phone number with 10 to 15 digits, for example 98765 43210 (add the country code if it isn't an Indian number).";
+    return "Please enter a phone number of 10 to 15 digits, for example 98765 43210. For a number outside India, add the country code.";
   return "";
 }
 /** "Sat, 5 Dec, 2026" for an ISO date (YYYY-MM-DD); returns the input unchanged if it is not one. */
@@ -167,10 +167,10 @@ const nightsBetween = (checkin: string, checkout: string) =>
 export function offerConditionError(offer: CouponOffer, stay: { checkin: string; checkout: string }, today: string) {
   const notice = offer.minAdvanceDays ?? 0;
   if (notice > 0 && stay.checkin < addDaysISO(today, notice))
-    return `The ${offer.title} offer needs your arrival to be at least ${notice} days from today.`;
+    return `The ${offer.title} needs check-in at least ${notice} ${notice === 1 ? "day" : "days"} from today.`;
   const nights = offer.minNights ?? 0;
   if (nights > 0 && (!stay.checkout || nightsBetween(stay.checkin, stay.checkout) < nights))
-    return `The ${offer.title} offer needs a stay of at least ${nights} nights.`;
+    return `The ${offer.title} needs a stay of at least ${nights} ${nights === 1 ? "night" : "nights"}.`;
   return "";
 }
 export const normalizeCoupon = (value: unknown) => cleanText(value, 30).toUpperCase();
@@ -209,13 +209,19 @@ export function resolveCoupon(
   entered: unknown,
   today = hotelToday(),
   stay?: { checkin: string; checkout: string },
-): null | { error: string } | { coupon: Coupon } {
+): null | { error: string; fix: string } | { coupon: Coupon } {
   const code = normalizeCoupon(entered);
   if (!code) return null;
   const offer = findCoupon(offers, code, today);
-  if (!offer) return { error: "That offer code is not valid or has expired." };
+  // `fix` is what a guest can do about it, which the website adds to the message.
+  if (!offer)
+    return {
+      error: "We don't recognise this offer code, or it has expired.",
+      fix: "Please check it, or clear it to send your request without it.",
+    };
   const condition = stay ? offerConditionError(offer, stay, today) : "";
-  if (condition) return { error: condition };
+  if (condition)
+    return { error: condition, fix: "Change your dates, or clear the code to send your request without it." };
   return { coupon: { code, title: offer.title, percent: couponPercent(offer) } };
 }
 
@@ -223,11 +229,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** The optional email: "" when blank or valid, otherwise the message to show. */
 export function emailError(value: unknown) {
   const email = typeof value === "string" ? value.trim() : "";
-  return email && !EMAIL.test(email) ? "Enter a valid email address, or leave it blank." : "";
+  return email && !EMAIL.test(email) ? "Please enter a valid email address, or leave this blank." : "";
 }
 /** The guest's name, phone and optional email: "" when valid, otherwise the message to show. */
 export function contactError({ name, mobile, email }: { name: string; mobile: string; email: string }) {
-  if (!name.trim()) return "Enter your full name.";
+  if (!name.trim()) return "Please enter your full name.";
   const phone = phoneError(mobile);
   if (phone) return phone;
   return emailError(email);
@@ -296,17 +302,19 @@ export function resolveStay(
   // A matched room is a room stay, whatever else the request names, so it keeps the room guest limit.
   const event = !room && !anyRoom && (roomType === "Banquet hall" || !!pkg || !!hall);
   if (!room && !anyRoom && !event && roomType !== "Dining enquiry")
-    return { error: "Please choose an available room or enquiry type." };
+    return {
+      error: "The room, hall or package you chose is no longer offered. Please refresh the page and choose again.",
+    };
   const roomStay = !!room || anyRoom;
   const roomsRequested = roomStay ? Number(b.roomsRequested ?? 1) : 0;
   if (roomStay && (!Number.isInteger(roomsRequested) || roomsRequested < 1 || roomsRequested > 10))
-    return { error: "Request between 1 and 10 rooms." };
+    return { error: "Please choose between 1 and 10 rooms." };
   const error = dateError(b.checkin, b.checkout, roomStay);
   if (error) return { error };
   const guests = Number(b.guests),
     maximum = event ? 300 : 20;
   if (!Number.isInteger(guests) || guests < 1 || guests > maximum)
-    return { error: "Enter a guest count between 1 and " + maximum + "." };
+    return { error: "Please enter between 1 and " + maximum + " guests." };
   return {
     stay: {
       roomType: room ? room.name : roomType,

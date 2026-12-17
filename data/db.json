@@ -5,7 +5,7 @@
     {
       "id": "offer-001",
       "title": "Early Bird Discount",
-      "description": "Book 30 days in advance and get 20% off on all room types.",
+      "description": "Send your request at least 30 days before you arrive. If your stay qualifies, we apply the discount when we confirm your rate.",
       "discount": "20%",
       "code": "EARLY20",
       "validFrom": "2026-10-01",
@@ -19,7 +19,7 @@
     {
       "id": "offer-002",
       "title": "Weekend Getaway",
-      "description": "Special weekend rates - stay Friday to Sunday and save.",
+      "description": "Reduced rates for a two-night weekend stay, Friday to Sunday. We confirm your rate when we reply to your request.",
       "discount": "15%",
       "code": "WEEKEND15",
       "validFrom": "2026-11-01",
@@ -33,7 +33,7 @@
     {
       "id": "offer-003",
       "title": "Honeymoon Package",
-      "description": "Suite with complimentary spa, breakfast and room decoration.",
+      "description": "A stay in our Suite, with the room decorated for the occasion.",
       "discount": "Complimentary extras",
       "code": "HONEYMOON",
       "validFrom": "2026-10-01",
@@ -49,15 +49,14 @@
     {
       "id": "banq-001",
       "name": "Silver Package",
-      "description": "Ideal for small gatherings and birthday parties. Includes basic hall decoration, sound system and standard catering.",
+      "description": "Suited to birthday parties and smaller family gatherings.",
       "capacity": "Up to 100 guests",
-      "price": "₹75,000",
+      "price": "",
       "includes": [
         "Hall rental",
-        "Basic decoration",
+        "Hall decoration",
         "Sound system",
-        "Standard catering",
-        "Valet parking"
+        "Catering"
       ],
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -66,17 +65,15 @@
     {
       "id": "banq-002",
       "name": "Gold Package",
-      "description": "Perfect for wedding receptions and corporate events. Includes premium decoration, DJ, catering and photography.",
+      "description": "Suited to wedding receptions and corporate events.",
       "capacity": "Up to 200 guests",
-      "price": "₹1,50,000",
+      "price": "",
       "includes": [
         "Hall rental",
-        "Premium decoration",
-        "DJ & sound",
-        "Premium catering",
-        "Photography",
-        "Valet parking",
-        "Stage setup"
+        "Hall decoration",
+        "Sound system",
+        "Catering",
+        "Stage set-up"
       ],
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -85,19 +82,15 @@
     {
       "id": "banq-003",
       "name": "Platinum Package",
-      "description": "The complete celebration experience. Everything in Gold plus luxury flower decoration, videography, live music and bridal suite.",
+      "description": "Everything in the Gold Package, plus floral decoration.",
       "capacity": "Up to 300 guests",
-      "price": "₹2,50,000",
+      "price": "",
       "includes": [
         "Hall rental",
-        "Luxury decoration",
-        "Live music & DJ",
-        "Gourmet catering",
-        "Photography & videography",
-        "Bridal suite",
-        "Valet parking",
-        "Stage & lighting",
-        "Welcome drinks"
+        "Floral decoration",
+        "Sound system",
+        "Catering",
+        "Stage and lighting"
       ],
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -109,7 +102,7 @@
       "id": "din-001",
       "name": "Breakfast Buffet",
       "description": "A rich spread of Indian and continental options including fresh juices, eggs, parathas, cereals and more.",
-      "price": "₹500/person",
+      "price": "₹500 per person",
       "category": "breakfast",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -119,7 +112,7 @@
       "id": "din-002",
       "name": "Lunch Thali",
       "description": "Traditional North Indian thali with dal, paneer, seasonal vegetables, rice, roti and dessert.",
-      "price": "₹600/person",
+      "price": "₹600 per person",
       "category": "lunch",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -127,9 +120,9 @@
     },
     {
       "id": "din-003",
-      "name": "Dinner - A La Carte",
-      "description": "Evening dining with seasonal menus, local specialties and international cuisine in a candle-lit restaurant.",
-      "price": "₹800–1,500/person",
+      "name": "À la carte",
+      "description": "An evening menu of Indian specialities and international dishes, ordered à la carte.",
+      "price": "₹800–₹1,500 per person",
       "category": "dinner",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -138,8 +131,8 @@
     {
       "id": "din-004",
       "name": "Room Service",
-      "description": "Full menu delivered to your room from 6:00 am to 10:30 pm. Order anything from snacks to full meals.",
-      "price": "₹300–1,200",
+      "description": "Snacks and full meals served in your room between 6 am and 10:30 pm.",
+      "price": "₹300–₹1,200",
       "category": "room-service",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -148,8 +141,8 @@
     {
       "id": "din-005",
       "name": "Event Catering",
-      "description": "Custom catering packages for banquet events, weddings and private parties. Veg and non-veg menus available.",
-      "price": "₹1,000/plate onwards",
+      "description": "Tailored catering for weddings, banquets and private parties, with vegetarian and non-vegetarian menus.",
+      "price": "From ₹1,000 per plate",
       "category": "event-catering",
       "active": true,
       "createdAt": "2026-10-01T00:00:00Z",
@@ -170,7 +163,7 @@
         "id": "deluxe-room",
         "slug": "deluxe-room",
         "name": "Deluxe Room",
-        "text": "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
+        "text": "A comfortable room with soft cove lighting, an upholstered headboard and a work desk, suited to leisure and business stays alike.",
         "image": "/images/room-deluxe.jpeg",
         "rate": "₹4,000/night",
         "doubleRate": "",
@@ -185,8 +178,7 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Work desk",
-          "City view"
+          "Work desk"
         ],
         "services": [
           "Complimentary breakfast"
@@ -200,7 +192,7 @@
           "superior-room"
         ],
         "name": "Premium Room",
-        "text": "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
+        "text": "More spacious than the Deluxe Room, with a sitting area and warm wood finishes. It includes everything in the Deluxe Room, plus premium toiletries.",
         "image": "/images/room-premium.jpeg",
         "rate": "₹5,000/night",
         "doubleRate": "",
@@ -215,7 +207,7 @@
           "Air conditioning",
           "Wi-Fi",
           "Television",
-          "Sitting & lounge area",
+          "Sitting area",
           "Premium toiletries"
         ],
         "services": [
@@ -227,7 +219,7 @@
         "id": "suite",
         "slug": "suite",
         "name": "Suite",
-        "text": "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late check-out.",
+        "text": "A suite with a separate living room beside the bedroom, giving you space to relax or work on a longer stay, with premium bath amenities and a welcome drink.",
         "image": "/images/room-suite.jpeg",
         "rate": "₹7,500/night",
         "doubleRate": "",
@@ -240,13 +232,11 @@
         "view": "",
         "inRoom": [
           "Separate living room",
-          "King bed",
           "Premium bath amenities"
         ],
         "services": [
-          "Butler service",
           "Welcome drink",
-          "Late check-out"
+          "Late check-out, subject to availability"
         ],
         "sampleRate": false
       },
@@ -254,7 +244,7 @@
         "id": "family-room",
         "slug": "family-room",
         "name": "Family Room",
-        "text": "A double and a single bed, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
+        "text": "A spacious room with a double bed, a single bed and plenty of floor space, so the family can stay together in comfort.",
         "image": "/images/room-family.jpeg",
         "rate": "₹6,000/night",
         "sample": false,
@@ -265,13 +255,12 @@
         "location": "",
         "view": "",
         "inRoom": [
-          "A double and a single bed",
+          "Double bed and single bed",
           "Extra floor space",
           "Extra bedding"
         ],
         "services": [
-          "Kids' welcome kit",
-          "Family breakfast"
+          "Complimentary breakfast"
         ],
         "sampleRate": false,
         "doubleRate": ""
@@ -310,7 +299,7 @@
       "name": "Shubham Gupta",
       "role": "Managing Director",
       "phone": "+91 96218 50291",
-      "bio": "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.\n\nHis vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.\n\nDriven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.\n\nHis philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+      "bio": "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking and a detail-oriented approach to business management.\n\nHis vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalised service, superior comfort and memorable experiences to every guest.\n\nDriven by a commitment to excellence, innovation and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.\n\nHis philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
       "whatsapp": false,
       "image": "/images/team-managing-director.jpeg",
       "active": true,
@@ -326,7 +315,7 @@
       "location": "Fourth floor",
       "capacity": "Up to 300 guests",
       "area": "",
-      "description": "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      "description": "Our larger hall, suited to weddings, receptions and other large gatherings.",
       "idealFor": [
         "Weddings",
         "Receptions",
@@ -335,9 +324,7 @@
       ],
       "seating": [],
       "features": [
-        "In-house catering",
-        "AV equipment",
-        "Dedicated event coordination"
+        "In-house catering"
       ],
       "image": "/images/image-48.jpeg",
       "sample": true,
@@ -352,7 +339,7 @@
       "location": "Lower level",
       "capacity": "Up to 150 guests",
       "area": "",
-      "description": "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
+      "description": "Our smaller hall, suited to receptions, meetings and family functions.",
       "idealFor": [
         "Weddings",
         "Receptions",
@@ -361,9 +348,7 @@
       ],
       "seating": [],
       "features": [
-        "In-house catering",
-        "AV equipment",
-        "Dedicated event coordination"
+        "In-house catering"
       ],
       "image": "/images/image-48.jpeg",
       "sample": true,

@@ -1,12 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { DINING_REQUEST } from "@/components/BookingWays";
-import { Badge } from "@/components/ui/badge";
+import RestaurantPlaceholder from "@/components/RestaurantPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
-import { DINING_TITLE, PHOTOS, RESTAURANT_NAME } from "@/lib/config";
-
-const photo = PHOTOS.lounge;
+import { DINING_TITLE } from "@/lib/config";
 
 /**
  * The restaurant's full name as a heading, with "Multi-Cuisine" kept on one line: a heading never breaks at the
@@ -26,7 +23,7 @@ export function DiningTitle() {
 
 /** Opening hours from Admin → Settings as [label, value]; empty ones are left out. */
 export function openingHours(hours: { restaurant: string }) {
-  return ([[RESTAURANT_NAME + " restaurant", hours.restaurant]] as const).filter(([, value]) => value.trim());
+  return ([["Opening hours", hours.restaurant]] as const).filter(([, value]) => value.trim());
 }
 
 /** Home page: the restaurant, with its hours. The menu lives on /dining. */
@@ -46,8 +43,8 @@ export default function Dining({ hours }: { hours: { restaurant: string } }) {
               <DiningTitle />
             </h2>
             <p>
-              Everything from breakfast to dinner, prepared by the hotel&apos;s own chefs. Book a table, or ask about a
-              group meal.
+              Breakfast, lunch and dinner, prepared by our own chefs. Request a table, or ask us about a meal for a
+              group.
             </p>
           </SectionHeader>
           {opening.length > 0 && (
@@ -70,25 +67,10 @@ export default function Dining({ hours }: { hours: { restaurant: string } }) {
             </Button>
           </div>
         </div>
-        {/* Unveiled from the waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
-        <figure
-          data-reveal="unveil"
-          className="group relative m-0 w-full max-w-95 overflow-hidden bg-band md:justify-self-end"
-        >
-          <Image
-            src={photo.src}
-            alt={photo.caption}
-            width={380}
-            height={290}
-            sizes="(max-width:900px) 100vw, 380px"
-            className="m-zoom h-auto w-full"
-          />
-          {photo.sample && (
-            <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
-              Representative photo
-            </Badge>
-          )}
-        </figure>
+        {/* No photo of the restaurant yet: a placeholder, unveiled from the waterline up as it scrolls in. */}
+        <div data-reveal="unveil" className="w-full max-w-95 md:justify-self-end">
+          <RestaurantPlaceholder />
+        </div>
       </Container>
     </Section>
   );

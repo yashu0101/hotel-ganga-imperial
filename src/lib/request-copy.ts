@@ -5,43 +5,43 @@
  */
 export const REQUEST_COPY = {
   /** The one full statement, used near the main request buttons and on the receipt. */
-  notHeld: "Nothing is charged and no room is held until the hotel confirms.",
+  notHeld: "Nothing is charged and no room is held until we confirm.",
   /** Shortest form, for footers and small notes. */
   noPayment: "No payment is taken on this website.",
   /**
    * Under room rates. Prices only say "+ GST": the hotel asked (17 December 2026) for no GST rate or GST amount
    * anywhere on the site.
    */
-  ratesNote: "Indicative rates per night, plus GST. The hotel confirms your rate and room when it replies.",
+  ratesNote: "Rates are indicative, per night, plus GST. We confirm your room and rate when we reply.",
   /** Beside a room's rate: "₹4,000 per night + GST". */
   perNight: "per night + GST",
   /** Beside the /book estimate's amount, which is before GST: "₹8,000 + GST". */
   plusGst: "+ GST",
   /** Under the /book estimate. */
-  estimateNote: "An estimate for your stay. The hotel confirms the final rate.",
+  estimateNote: "An estimate for your stay. We confirm the final rate when we reply.",
   /** Promises beside the request form's submit button. */
   promises: [
     "No payment is taken on this website",
-    "The hotel confirms availability with you",
-    "You agree the price and terms before anything is confirmed",
+    "We check availability and reply to you",
+    "You agree on the price and terms before anything is confirmed",
   ],
   /** The receipt's heading and status. */
   receivedHeading: "Request received, not yet confirmed",
-  receivedStatus: "Waiting for the hotel to reply",
-  receivedNote: "Nothing has been charged and no room is held yet.",
+  receivedStatus: "Waiting for our reply",
+  receivedNote: "Nothing has been charged, and no room, hall or table is held yet.",
   /** "How a request works", home page. */
   steps: [
     {
       title: "Share your plans",
-      text: "Choose your dates, a room and how many are coming. No payment is taken.",
+      text: "Choose your dates, a room and the number of guests. No payment is taken.",
     },
     {
       title: "Receive a personal quote",
-      text: "The hotel checks availability and replies with the price, what's included and the terms.",
+      text: "We check availability and reply with the price, what's included and the terms.",
     },
     {
-      title: "Confirm with the hotel",
-      text: "Agree the details directly with the hotel. Only then is your reservation confirmed.",
+      title: "Confirm with us",
+      text: "Agree on the details with us. Only then is your reservation confirmed.",
     },
   ],
 } as const;
@@ -61,12 +61,12 @@ export function guestReference(id: string) {
 export function receiptSummary(id: string, rows: [string, string][], responseTime: string) {
   const reply = replyPromise(responseTime);
   return [
-    "Hotel Ganga Imperial: reservation request",
+    "Hotel Ganga Imperial: your request",
     "Reference: " + guestReference(id),
     "Status: " + REQUEST_COPY.receivedHeading,
     ...rows.map(([label, value]) => label + ": " + value),
     "",
-    REQUEST_COPY.receivedNote + " The hotel agrees the availability, price and terms with you.",
+    REQUEST_COPY.receivedNote + " We will contact you about availability, the price and the terms.",
     ...(reply ? [reply + "."] : []),
   ].join("\n");
 }

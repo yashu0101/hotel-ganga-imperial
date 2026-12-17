@@ -6,6 +6,7 @@ import { Check, CircleAlert } from "lucide-react";
 import RequestReceipt, {
   CHOICE_LABEL,
   WHEN_LABEL,
+  choiceText,
   nightsBetween,
   whenText,
   type ReceiptDetails,
@@ -14,6 +15,7 @@ import RequestReceipt, {
 import HeaderBar from "@/components/HeaderBar";
 import type { HeaderMenu } from "@/lib/navigation";
 import ContactActions from "@/components/ContactActions";
+import RestaurantPlaceholder from "@/components/RestaurantPlaceholder";
 import { roomImageLabel } from "@/components/Rooms";
 import SummaryList from "@/components/SummaryList";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -53,10 +55,8 @@ const KINDS: { value: Kind; label: string; hint: string }[] = [
   { value: "banquet", label: "A banquet", hint: "Weddings, parties and gatherings" },
   { value: "dining", label: "Dining", hint: "A table or a group meal (up to 20 guests)" },
 ];
-const KIND_PHOTO = { room: PHOTOS.exterior, banquet: PHOTOS.banquet, dining: PHOTOS.lounge } satisfies Record<
-  Kind,
-  unknown
->;
+// No photo of the restaurant yet (the stock one showed a bar): dining shows a placeholder instead.
+const KIND_PHOTO = { room: PHOTOS.exterior, banquet: PHOTOS.banquet, dining: null } satisfies Record<Kind, unknown>;
 const CONTACT_MESSAGE = "Hello, I would like to ask about a reservation at Hotel Ganga Imperial.";
 const SPECIAL_REQUESTS_MAX = 500;
 const COUPON_MAX = 30;
@@ -229,7 +229,7 @@ function Stepper({
       </div>
       {outOfRange && (
         <FieldError id={id + "-error"}>
-          Enter a whole number from {min} to {max}.
+          Please enter a number from {min} to {max}.
         </FieldError>
       )}
     </div>
@@ -358,7 +358,7 @@ export default function BookingRequest({
       value: "Banquet hall",
       id: "any",
       name: "Not sure yet",
-      detail: "Talk through options with the hotel",
+      detail: "We'll help you choose a hall or package",
       capacity: null,
     },
     ...halls.map(h => ({
@@ -372,8 +372,11 @@ export default function BookingRequest({
       value: "Banquet - " + p.name,
       id: "package-" + p.id,
       name: p.name,
-      // A sample price says so here too, as it does on the packages page.
-      detail: [p.capacity, p.price && (p.sample ? p.price + " (sample price)" : p.price)].filter(Boolean).join(" · "),
+      // "+ GST", as every price on the site says it; an example price says so here too, as it does on the packages
+      // page. Without a price, "Price on request", as on the packages page.
+      detail: [p.capacity, p.price ? p.price + " + GST" + (p.sample ? " (example price)" : "") : "Price on request"]
+        .filter(Boolean)
+        .join(" · "),
       capacity: capacityGuests(p.capacity),
     })),
   ].map(c => ({ ...c, tooSmall: c.capacity !== null && guests > c.capacity }));
@@ -387,20 +390,22 @@ export default function BookingRequest({
     ? { src: room.image, alt: room.name, label: roomImageLabel(room) }
     : hall
       ? { src: hall.image, alt: hall.name, label: hall.sample ? "Representative photo" : "" }
-      : {
-          src: KIND_PHOTO[type].src,
-          alt: KIND_PHOTO[type].caption,
-          label: KIND_PHOTO[type].sample ? "Representative photo" : "",
-        };
+      : type !== "dining"
+        ? {
+            src: KIND_PHOTO[type].src,
+            alt: KIND_PHOTO[type].caption,
+            label: KIND_PHOTO[type].sample ? "Representative photo" : "",
+          }
+        : null;
   const choiceLabel = room
     ? room.name
     : hall
       ? hall.name
       : type === "dining"
-        ? "Dining at the hotel"
+        ? choiceText("Dining enquiry")
         : type === "room"
           ? "Any room type"
-          : choice.replace(/^Banquet - /, "");
+          : choiceText(choice.replace(/^Banquet - /, ""));
   const dateText = !checkin
     ? type === "room"
       ? "Choose your dates"
@@ -424,7 +429,10 @@ export default function BookingRequest({
       : checkin
         ? displayDate(checkin, false)
         : "",
-    estimate && nights > 0 ? inr(subtotal) + " " + REQUEST_COPY.plusGst : `${guests} guest${guests === 1 ? "" : "s"}`,
+    // "2 nights, about ₹8,000 + GST": the estimate is indicative.
+    estimate && nights > 0
+      ? "about " + inr(subtotal) + " " + REQUEST_COPY.plusGst
+      : `${guests} guest${guests === 1 ? "" : "s"}`,
   ].filter(Boolean);
 
   function choose(next: string) {
@@ -453,7 +461,7 @@ export default function BookingRequest({
     const guestName = String(values.get("name") || "");
     const mobile = String(values.get("mobile") || "");
     const dates = dateError(checkin, checkout, type === "room");
-    const nameIssue = guestName.trim() ? "" : "Enter your full name.";
+    const nameIssue = guestName.trim() ? "" : "Please enter your full name.";
     const phone = phoneError(mobile);
     const emailIssue = emailError(values.get("email"));
     setDateProblem(dates);
@@ -498,7 +506,7 @@ export default function BookingRequest({
       }).catch(() => null);
       if (!res) {
         setSendFailed(true);
-        throw Error("We could not reach the hotel website. Check your connection and try again.");
+        throw Error("Your request could not be sent. Please check your internet connection and try again.");
       }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -506,7 +514,7 @@ export default function BookingRequest({
         setSendFailed(res.status !== 400);
         if (res.status === 400 && data.field === "couponCode") {
           // Shown under the code field only, not as well in the side panel.
-          setCouponProblem(data.error || "Check the offer code.");
+          setCouponProblem(data.error || "Please check the offer code.");
           setCodeOpen(true);
           const field = document.getElementById("coupon-code");
           const fold = field?.closest("details");
@@ -514,7 +522,7 @@ export default function BookingRequest({
           field?.focus();
           return;
         }
-        throw Error(data.error || "Please try again.");
+        throw Error(data.error || "Sorry, your request could not be sent. Please try again.");
       }
       setReceipt({
         kind: type,
@@ -527,13 +535,13 @@ export default function BookingRequest({
         specialRequests: note,
         hasEmail: !!String(values.get("email") || "").trim(),
         coupon: data.coupon
-          ? `${data.coupon.code} — ${data.coupon.title}. The hotel checks the offer's terms and applies any discount when it confirms your rate.`
+          ? `${data.coupon.code} (${data.coupon.title}). We'll check the offer's terms when we confirm your rate.`
           : "",
       });
       setReference(data.reference);
       window.scrollTo({ top: 0 });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Please try again.");
+      setError(err instanceof Error ? err.message : "Sorry, your request could not be sent. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -565,7 +573,8 @@ export default function BookingRequest({
               </span>
             </h1>
             <p className="m-enter mb-6 max-w-measure text-base text-muted-foreground [--enter-i:1]">
-              Tell us what you have in mind. The hotel replies with availability and the price. {REQUEST_COPY.noPayment}
+              Tell us what you have in mind and we&apos;ll reply with availability and the price.{" "}
+              {REQUEST_COPY.noPayment}
             </p>
             <div
               className="mb-12 grid gap-4 max-sm:mb-8 sm:grid-cols-3"
@@ -671,7 +680,7 @@ export default function BookingRequest({
                   )}
                   <Stepper
                     id="guests"
-                    label="Guests in your party"
+                    label="Number of guests"
                     value={guests}
                     min={1}
                     max={type === "banquet" ? 300 : 20}
@@ -697,7 +706,9 @@ export default function BookingRequest({
                         />
                         <span className="grid min-w-0 gap-1">
                           <strong className="text-sm">Any room type</strong>
-                          <small className="text-xs text-muted-foreground">The hotel suggests one for your party</small>
+                          <small className="text-xs text-muted-foreground">
+                            We&apos;ll suggest the best room for your group
+                          </small>
                         </span>
                         <CheckMark />
                       </label>
@@ -740,7 +751,7 @@ export default function BookingRequest({
                     </div>
                     {/* The thumbnails are too small to carry a label each; the slip names the chosen one. */}
                     {rooms.some(r => r.sample) && (
-                      <p className={cn(FIELD_HELP, "m-0")}>Room pictures are representative.</p>
+                      <p className={cn(FIELD_HELP, "m-0")}>Some room photos are representative.</p>
                     )}
                   </div>
                 )}
@@ -766,7 +777,7 @@ export default function BookingRequest({
                             {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
                             {p.tooSmall && (
                               <small id={"too-small-" + p.id} className={cn("text-xs font-bold text-warning", FADE_IN)}>
-                                Fewer than your {guests} guests
+                                Holds fewer than {guests} guests
                               </small>
                             )}
                           </span>
@@ -780,8 +791,8 @@ export default function BookingRequest({
                     <div aria-live="polite" className="empty:-mt-2">
                       {chosenTooSmall && (
                         <p className={cn(FIELD_HELP, "m-0", FADE_IN)}>
-                          {chosenTooSmall.name} takes up to {chosenTooSmall.capacity} guests and your party is {guests}.
-                          Choose another, or send the request and the hotel will suggest what fits.
+                          {chosenTooSmall.name} holds up to {chosenTooSmall.capacity} guests, and you have {guests}.
+                          Choose another option, or send your request and we&apos;ll suggest what fits.
                         </p>
                       )}
                     </div>
@@ -801,8 +812,10 @@ export default function BookingRequest({
                     required
                     aria-invalid={Boolean(nameProblem) || undefined}
                     aria-describedby={nameProblem ? "name-error" : undefined}
-                    placeholder="As it should appear on the reservation"
-                    onChange={e => nameProblem && setNameProblem(e.target.value.trim() ? "" : "Enter your full name.")}
+                    placeholder="First and last name"
+                    onChange={e =>
+                      nameProblem && setNameProblem(e.target.value.trim() ? "" : "Please enter your full name.")
+                    }
                     // The whole hint fits a 360px screen at the smaller size.
                     className="max-xs:placeholder:text-sm"
                   />
@@ -880,7 +893,7 @@ export default function BookingRequest({
                     onChange={e => setSpecialRequests(e.target.value)}
                     placeholder={
                       type === "room"
-                        ? "Early arrival, a quiet room, an extra bed or accessibility needs"
+                        ? "Early check-in, a quiet room, an extra bed or accessibility needs"
                         : type === "banquet"
                           ? "The occasion, seating, décor or dietary needs"
                           : "The time you'd like, the occasion, seating or dietary needs"
@@ -942,7 +955,8 @@ export default function BookingRequest({
                       </FieldError>
                     )}
                     <small id="coupon-code-help" className={FIELD_HELP}>
-                      The hotel checks the offer&apos;s dates and conditions and applies it when it confirms your rate.
+                      We&apos;ll check the offer&apos;s dates and conditions when we confirm your rate, and apply it if
+                      your stay qualifies.
                     </small>
                   </div>
                 </details>
@@ -958,21 +972,27 @@ export default function BookingRequest({
               {/* Keyed by the photo, so a newly chosen room or hall is unveiled from the bottom edge up and settles. */}
               <figure
                 className="slip-photo m-enter-unveil relative m-0 aspect-3/2 overflow-hidden rounded-t-sm border border-b-0 bg-band [--enter-i:1] max-md:hidden"
-                key={photo.src}
+                key={photo?.src ?? "restaurant"}
               >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  width={420}
-                  height={280}
-                  sizes="(max-width:900px) 100vw, 420px"
-                  loading="eager"
-                  className="size-full object-cover"
-                />
-                {photo.label && (
-                  <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
-                    {photo.label}
-                  </Badge>
+                {photo ? (
+                  <>
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      width={420}
+                      height={280}
+                      sizes="(max-width:900px) 100vw, 420px"
+                      loading="eager"
+                      className="size-full object-cover"
+                    />
+                    {photo.label && (
+                      <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+                        {photo.label}
+                      </Badge>
+                    )}
+                  </>
+                ) : (
+                  <RestaurantPlaceholder className="aspect-auto size-full" />
                 )}
               </figure>
               <Card className="m-enter gap-4 p-6 [--enter-i:2] md:sticky md:top-[calc(var(--header-h)+--spacing(6))] md:rounded-t-none">
@@ -1044,7 +1064,7 @@ export default function BookingRequest({
                     <small className="text-xs text-muted-foreground">{REQUEST_COPY.estimateNote}</small>
                     {guests > 2 * roomsRequested && (
                       <small className={cn("text-xs text-muted-foreground", APPEAR)}>
-                        This estimate assumes up to two guests per room. The hotel will confirm the rooms your party
+                        This estimate allows up to two guests per room. We&apos;ll confirm how many rooms your group
                         needs.
                       </small>
                     )}
@@ -1067,9 +1087,9 @@ export default function BookingRequest({
                       <p>{error}</p>
                       {sendFailed && (
                         <>
-                          <p>You can also reach the hotel directly:</p>
+                          <p>You can also call or WhatsApp us:</p>
                           <ContactActions
-                            message="Hello, I tried to send a reservation request on your website."
+                            message="Hello, I tried to send a request on your website, but it didn't go through."
                             className="grid gap-2 justify-self-stretch"
                           />
                         </>
@@ -1081,8 +1101,8 @@ export default function BookingRequest({
                   <Alert id="submit-status" variant="destructive">
                     <AlertDescription className="gap-2">
                       <p>
-                        The latest room, hall and package options could not be loaded, so the request cannot be sent
-                        yet.
+                        We couldn&apos;t load the latest rooms, halls and packages, so your request can&apos;t be sent
+                        just now.
                       </p>
                       <p>
                         <button
@@ -1094,8 +1114,8 @@ export default function BookingRequest({
                           }}
                         >
                           Try again
-                        </button>{" "}
-                        or reach the hotel directly:
+                        </button>
+                        , or call or WhatsApp us:
                       </p>
                       <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 justify-self-stretch" />
                     </AlertDescription>
@@ -1108,27 +1128,23 @@ export default function BookingRequest({
                   aria-describedby={options === "ready" ? undefined : "submit-status"}
                   type="submit"
                 >
-                  {busy
-                    ? "Sending your request…"
-                    : options === "loading"
-                      ? "Loading options…"
-                      : "Send reservation request"}
+                  {busy ? "Sending your request…" : options === "loading" ? "Loading…" : "Send request"}
                 </Button>
                 {options === "loading" && (
                   <p id="submit-status" className="m-0 text-sm text-muted-foreground">
-                    Getting the latest room, hall and package options. This only takes a moment.
+                    Loading the latest rooms, halls and packages. This takes a moment.
                   </p>
                 )}
                 <p className="m-0 text-sm text-muted-foreground">
-                  We use your details only to reply to this request. See <Link href="/privacy">privacy</Link> and the{" "}
-                  <Link href="/guest-information">guest policies</Link>.
+                  We use your details only to handle your request. See our <Link href="/privacy">privacy notice</Link>{" "}
+                  and <Link href="/guest-information">guest policies</Link>.
                 </p>
               </Card>
             </div>
             <Card className="m-enter gap-2 p-6 [--enter-i:3]">
               <h3 className="text-lg">Prefer to talk?</h3>
-              <p className="m-0 text-sm text-muted-foreground">Call or message the hotel with your dates.</p>
-              {/* Two equal buttons side by side (16px side padding, so "Call the hotel" fits the 400px column on one
+              <p className="m-0 text-sm text-muted-foreground">Call or WhatsApp us with your dates.</p>
+              {/* Two equal buttons side by side (16px side padding, so "Call us" fits the 400px column on one
                   line); full width, stacked, on phones. */}
               <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 *:px-4 sm:grid-cols-2" />
             </Card>

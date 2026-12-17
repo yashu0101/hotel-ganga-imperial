@@ -34,9 +34,9 @@ export default function Events({ halls }: { halls: Hall[] }) {
           <SectionHeader className="mb-8">
             <h2 id="events-heading">Weddings, receptions and family functions</h2>
             <p>
-              {halls.length > 1 ? "Banquet halls" : "A banquet hall"} with in-house catering, and guest rooms for your
-              family in the same building. Share your date and guest count, and the hotel replies with what&apos;s
-              possible and a quote.
+              {halls.length > 1 ? "Our banquet halls come" : "Our banquet hall comes"} with in-house catering, and your
+              guests can stay in rooms in the same building. Share your date and guest count, and we will check
+              availability and reply with a quote.
             </p>
           </SectionHeader>
           {halls.length > 0 && (

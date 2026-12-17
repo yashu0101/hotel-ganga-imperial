@@ -28,6 +28,7 @@ function load(file, mocks = {}, runtime = {}) {
 }
 const dates = load("src/lib/reservation.ts");
 const hotelContent = load("src/lib/hotel-content.ts");
+const timeFormat = load("src/lib/time-format.ts");
 // The admin's request labels share the hall prefix with the server's request rules.
 const loadFormat = () => load("src/components/admin/format.ts", { "@/lib/reservation": dates });
 // Arrival dates must be within two years, so tests use dates a month ahead.
@@ -404,6 +405,7 @@ test("local booking and its notification event are persisted in one atomic file 
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -446,6 +448,7 @@ test("a notification that keeps failing is marked failed and can be requeued", a
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -486,6 +489,7 @@ function jsonDb(initial) {
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -760,6 +764,7 @@ test("sign-in works on a new Postgres database before /api/seed has created any 
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -788,6 +793,7 @@ test("Postgres saves the booking and event in the same transaction", async () =>
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -825,6 +831,7 @@ test("Postgres marks repeatedly failing notifications failed, requeues them and 
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1025,6 +1032,7 @@ test("Postgres stores special requests and staff notifications include them", as
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1267,7 +1275,7 @@ test("seeded sample offers ship switched off and every sample price is flagged",
     assert.equal(o.sample, true, o.title + " is flagged as a sample");
   }
   // A price the hotel has given is real; every other seeded price is still a flagged sample.
-  const confirmed = { "Event Catering": "₹1,000/plate onwards" };
+  const confirmed = { "Event Catering": "From ₹1,000 per plate" };
   for (const p of [...seeded.banquetPackages, ...seeded.diningOptions]) {
     if (confirmed[p.name]) assert.deepEqual([p.price, p.sample], [confirmed[p.name], false], p.name);
     else assert.equal(p.sample, true, p.name);
@@ -1381,7 +1389,7 @@ test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag",
   assert.equal(bare.priceRange, "₹3,000–₹7,500 per night");
   assert.equal(bare.checkinTime, undefined);
   assert.equal(bare.checkoutTime, undefined);
-  assert.ok(bare.amenityFeature.some(a => a.name === "Rooftop swimming pool"));
+  assert.ok(bare.amenityFeature.some(a => a.name === "Banquet halls"));
   const full = seo.hotelJsonLd({
     rooms: [],
     contact: {
@@ -1419,6 +1427,7 @@ test("Hotel JSON-LD uses only known facts and is safe to embed in a script tag",
   for (const [text, iso] of [
     ["11:00 am", "11:00"],
     ["12:00 noon", "12:00"],
+    ["12 noon", "12:00"],
     ["12 am", "00:00"],
     ["2 p.m.", "14:00"],
     ["7.30 AM", "07:30"],
@@ -1618,6 +1627,7 @@ function jsonStore(
       "./validation": validation,
       "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: builtInRooms } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
     },
     { process: { env, cwd: () => "/virtual" } },
   );
@@ -1808,6 +1818,7 @@ test("the General Manager's card takes his full name and new number once, keepin
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [gm], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1870,6 +1881,7 @@ test("Postgres adds the team bio and WhatsApp columns, filling the defaults once
       "./validation": validation,
       "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -1914,7 +1926,7 @@ test("team members are validated: optional photo from /images/, order 0–99", (
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1500) }).ok, true);
   const long = validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: "x".repeat(1501) });
   assert.equal(long.ok, false);
-  assert.match(JSON.stringify(long), /bio must be 1500 characters or fewer/);
+  assert.equal(long.error, "The “About” text must be 1500 characters or fewer.");
   // Paragraphs (a blank line between them) are kept as typed.
   assert.equal(
     validation.parseInput(validation.TEAM_SCHEMA, { name: "A", bio: " One.\n\nTwo. " }).data.bio,
@@ -1929,6 +1941,25 @@ test("team members are validated: optional photo from /images/, order 0–99", (
   assert.equal(validation.parseInput(validation.TEAM_SCHEMA, { name: "A", unknown: 1 }).ok, false);
   // Rooms still need a photo.
   assert.equal(validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite", image: "" }).ok, false);
+});
+
+test("validation messages name each field as the dashboard's form labels it, never by its key", () => {
+  const parse = (schema, body, partial = false) => validation.parseInput(validation[schema], body, { partial }).error;
+  assert.equal(
+    parse("SETTINGS_SCHEMA", { privacyContactEmail: "not-an-email" }, true),
+    "Privacy email must be an email address, for example name@example.com.",
+  );
+  assert.equal(
+    parse("ROOM_SCHEMA", { name: "Suite", text: "x".repeat(601) }),
+    "Description must be 600 characters or fewer.",
+  );
+  assert.equal(parse("REVIEW_SCHEMA", { name: "A", text: "x".repeat(801) }), "Review must be 800 characters or fewer.");
+  assert.equal(parse("TEAM_SCHEMA", { role: "GM" }), "Name is required.");
+  assert.equal(
+    parse("ROOM_SCHEMA", { name: "Suite", image: "photo.jpg" }),
+    "Photo path must be a photo in /images/, for example /images/image-49.jpeg.",
+  );
+  assert.equal(parse("OFFER_SCHEMA", { minNights: 31 }, true), "Minimum nights must be a whole number from 0 to 30.");
 });
 
 test("Postgres creates the team table with the default team only when it does not exist yet", async () => {
@@ -1955,6 +1986,7 @@ test("Postgres creates the team table with the default team only when it does no
       "./validation": validation,
       "./config": { DEFAULT_TEAM: team, DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2033,7 +2065,7 @@ test("a hall's address comes from its name, is unique, and a blank one on edit k
     store.db.addHall(hallInput("Another", "grand-hall")),
     e =>
       e.name === "HallSlugTakenError" &&
-      e.message === 'The address "/banquet/halls/grand-hall" is already used by “Grand Hall”. Choose a different one.',
+      e.message === "The address “/banquet/halls/grand-hall” is already used by “Grand Hall”. Choose a different one.",
   );
   const small = await store.db.addHall(hallInput("Small Hall", "small"));
   await assert.rejects(store.db.updateHall(small.id, { slug: "grand-hall" }), e => e.name === "HallSlugTakenError");
@@ -2134,6 +2166,7 @@ test("Postgres creates the halls table with the default halls only when it does 
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: halls, SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2345,6 +2378,7 @@ test("Postgres gives older rooms an address and their inclusions once, then keep
         SITE_CONFIG: { rooms: [{ name: "Suite", inRoom: ["King bed"], services: ["Butler service"] }] },
       },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2451,6 +2485,7 @@ test("Postgres collections use parameterised statements for only the changed col
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2675,12 +2710,12 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
     guests: 2,
     event: false,
   });
-  const unknown = "Please choose an available room or enquiry type.";
+  const unknown = "The room, hall or package you chose is no longer offered. Please refresh the page and choose again.";
   assert.equal(dates.resolveStay({ ...stay, roomId: "closed" }, rooms, packages).error, unknown);
   assert.equal(dates.resolveStay({ ...stay, roomType: "Banquet - Old" }, rooms, packages).error, unknown);
   assert.equal(
     dates.resolveStay({ ...stay, roomId: "deluxe-room", roomsRequested: 11 }, rooms, packages).error,
-    "Request between 1 and 10 rooms.",
+    "Please choose between 1 and 10 rooms.",
   );
   const event = dates.resolveStay({ roomType: "Banquet - Gold", checkin: future, guests: 250 }, rooms, packages);
   assert.equal(event.stay.event, true);
@@ -2691,17 +2726,17 @@ test("stay rules are shared: rooms, events, dining, counts and dates", () => {
   );
   assert.ok(dates.resolveStay({ ...stay, roomId: "deluxe-room", guests: 25 }, rooms, packages).error);
   assert.ok(dates.resolveStay({ roomId: "deluxe-room", checkin: future, guests: 2 }, rooms, packages).error);
-  assert.equal(dates.contactError({ name: "", mobile: "+919999999999", email: "" }), "Enter your full name.");
+  assert.equal(dates.contactError({ name: "", mobile: "+919999999999", email: "" }), "Please enter your full name.");
   assert.equal(dates.contactError({ name: "A", mobile: "123", email: "" }), dates.phoneError("123"));
   assert.equal(
     dates.contactError({ name: "A", mobile: "+919999999999", email: "nope" }),
-    "Enter a valid email address, or leave it blank.",
+    "Please enter a valid email address, or leave this blank.",
   );
   assert.equal(dates.contactError({ name: "A", mobile: "+919999999999", email: "" }), "");
-  assert.equal(dates.contactError({ name: "   ", mobile: "+919999999999", email: "" }), "Enter your full name.");
+  assert.equal(dates.contactError({ name: "   ", mobile: "+919999999999", email: "" }), "Please enter your full name.");
   assert.equal(
     dates.contactError({ name: "A", mobile: "+91 98765 43210", email: "a@b" }),
-    "Enter a valid email address, or leave it blank.",
+    "Please enter a valid email address, or leave this blank.",
   );
 });
 
@@ -2725,11 +2760,11 @@ test("'Any room type' is a room stay with no particular room: 1–10 rooms, a ch
   for (const roomsRequested of [0, 11, 1.5])
     assert.equal(
       dates.resolveStay({ ...stay, roomsRequested }, rooms, []).error,
-      "Request between 1 and 10 rooms.",
+      "Please choose between 1 and 10 rooms.",
       String(roomsRequested),
     );
-  assert.equal(dates.resolveStay({ ...stay, checkout: undefined }, rooms, []).error, "Choose a check-out date.");
-  assert.equal(dates.resolveStay({ ...stay, guests: 21 }, rooms, []).error, "Enter a guest count between 1 and 20.");
+  assert.equal(dates.resolveStay({ ...stay, checkout: undefined }, rooms, []).error, "Please choose a check-out date.");
+  assert.equal(dates.resolveStay({ ...stay, guests: 21 }, rooms, []).error, "Please enter between 1 and 20 guests.");
 });
 
 test("a link's dates and party size fill in /book only when they are usable", () => {
@@ -2770,7 +2805,7 @@ test("a link's dates and party size fill in /book only when they are usable", ()
 });
 
 test("emailError accepts blank or a dotted address and flags the rest", () => {
-  const message = "Enter a valid email address, or leave it blank.";
+  const message = "Please enter a valid email address, or leave this blank.";
   assert.equal(dates.emailError("a@b"), message);
   assert.equal(dates.emailError(""), "");
   assert.equal(dates.emailError(undefined), "");
@@ -2799,6 +2834,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
     },
     { process: { env: {}, cwd: () => "/virtual" } },
   );
@@ -2827,6 +2863,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2849,6 +2886,7 @@ test("staff bookings are saved with their status and source and queue no notific
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => Object.assign(() => sqlRows, { transaction: async () => [] }) },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -2917,7 +2955,7 @@ test("offer codes resolve to the matching current offer, an error, or nothing wh
   assert.deepEqual(dates.resolveCoupon(offers, "early20"), {
     coupon: { code: "EARLY20", title: "Early Bird", percent: 20 },
   });
-  assert.match(dates.resolveCoupon(offers, "OLD10").error, /not valid or has expired/);
+  assert.match(dates.resolveCoupon(offers, "OLD10").error, /don't recognise this offer code/);
 });
 
 test("two offers can never share a code, and codes are saved in capitals", async () => {
@@ -2987,6 +3025,7 @@ test("requests sent before offer codes had their own fields show the code there"
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": {
         neon: () =>
           Object.assign(
@@ -3056,8 +3095,8 @@ test("a request can name an active banquet hall, with the event guest limit", ()
   assert.equal(hall.stay.roomsRequested, 0);
   assert.equal(hall.stay.guests, 300);
   assert.equal(hall.stay.roomType, "Banquet hall - Fourth-floor banquet hall");
-  assert.equal(ask("Banquet hall - Fourth-floor banquet hall", 301).error, "Enter a guest count between 1 and 300.");
-  const unknown = "Please choose an available room or enquiry type.";
+  assert.equal(ask("Banquet hall - Fourth-floor banquet hall", 301).error, "Please enter between 1 and 300 guests.");
+  const unknown = "The room, hall or package you chose is no longer offered. Please refresh the page and choose again.";
   // Switched off, renamed or never there: the guest is asked to choose again.
   assert.equal(ask("Banquet hall - Lower-level banquet hall").error, unknown);
   assert.equal(ask("Banquet hall - No such hall").error, unknown);
@@ -3088,7 +3127,10 @@ test("the booking API accepts an active hall and refuses one that is switched of
   assert.equal(records.at(-1).roomsRequested, 0);
   const off = await booking.POST(request({ ...event, roomType: "Banquet hall - Lower-level banquet hall" }));
   assert.equal(off.status, 400);
-  assert.equal((await off.json()).error, "Please choose an available room or enquiry type.");
+  assert.equal(
+    (await off.json()).error,
+    "The room, hall or package you chose is no longer offered. Please refresh the page and choose again.",
+  );
   assert.equal(records.length, before + 1);
 });
 
@@ -3171,7 +3213,7 @@ test("a room request can't borrow the event guest limit by also naming an event"
     rooms,
     [],
   );
-  assert.equal(mixed.error, "Enter a guest count between 1 and 20.");
+  assert.equal(mixed.error, "Please enter between 1 and 20 guests.");
 });
 
 test("calendar places hidden-room stays under their room and shows every day of a multi-day event", () => {
@@ -3323,11 +3365,61 @@ test("hotel settings start from the built-in defaults and staff changes are stor
   const initial = await db.getSettings();
   assert.equal(initial.legalEntity, "Ganga Imperial Hospitality Pvt. Ltd.", "the registered name the hotel gave");
   assert.equal(initial.retentionMonths, content.DEFAULT_SETTINGS.retentionMonths);
-  const saved = await db.updateSettings({ checkIn: "2:00 pm", legalEntity: "Example Hotels LLP" });
-  assert.equal(saved.checkIn, "2:00 pm");
+  // Times are saved in the house style ("2 pm"), whatever staff typed.
+  const saved = await db.updateSettings({ checkIn: "2:00 PM", legalEntity: "Example Hotels LLP" });
+  assert.equal(saved.checkIn, "2 pm");
   assert.equal(saved.cancellation, content.DEFAULT_SETTINGS.cancellation, "unchanged fields keep their default");
-  assert.deepEqual(store.saved().settings, { checkIn: "2:00 pm", legalEntity: "Example Hotels LLP" });
+  assert.deepEqual(store.saved().settings, { checkIn: "2 pm", legalEntity: "Example Hotels LLP" });
   assert.equal((await db.getSettings()).legalEntity, "Example Hotels LLP");
+});
+
+test("times saved before the house style was fixed are shown in it, and other text is kept as written", async () => {
+  const store = jsonStore({
+    bookings: [],
+    config: { rooms: [] },
+    settings: { checkIn: "12:00 noon", checkOut: "Ask at reception", restaurantHours: "6:00 am - 10:30 pm" },
+  });
+  const settings = await store.db.getSettings();
+  assert.deepEqual(
+    [settings.checkIn, settings.checkOut, settings.restaurantHours],
+    ["12 noon", "Ask at reception", "6 am – 10:30 pm"],
+  );
+  assert.equal(settings.legalEntity, "Ganga Imperial Hospitality Pvt. Ltd.", "other settings are untouched");
+});
+
+test("times read in the house style: 11 am, 10:30 pm, 12 noon, and a range with an en dash", () => {
+  for (const [text, house] of [
+    ["11:00 am", "11 am"],
+    ["11 AM", "11 am"],
+    ["6.30 a.m.", "6:30 am"],
+    ["10:30 pm", "10:30 pm"],
+    ["14:00", "2 pm"],
+    ["23:45", "11:45 pm"],
+    ["12:00 noon", "12 noon"],
+    ["12 pm", "12 noon"],
+    ["12:00", "12 noon"],
+    ["12 am", "12 midnight"],
+    ["00:00", "12 midnight"],
+    ["12:30 am", "12:30 am"],
+    ["12:30 pm", "12:30 pm"],
+  ])
+    assert.equal(timeFormat.houseTime(text), house, text);
+  // Not exactly one time: left for houseHours to keep as written.
+  for (const text of ["12", "13 pm", "9:75 am", "1:00 noon", "1:00 pm onwards", "Ask at reception", ""])
+    assert.equal(timeFormat.houseTime(text), null, text);
+  assert.deepEqual(timeFormat.houseRange("6:00 am – 10:30 pm"), ["6 am", "10:30 pm"]);
+  assert.deepEqual(timeFormat.houseRange("7am-11pm"), ["7 am", "11 pm"]);
+  assert.deepEqual(timeFormat.houseRange("7 am to 3:30 pm"), ["7 am", "3:30 pm"]);
+  assert.equal(timeFormat.houseRange("7 am"), null);
+  assert.equal(timeFormat.houseRange("7 am – late"), null);
+  assert.equal(timeFormat.houseHours(" 6:00 am — 10:30 pm "), "6 am – 10:30 pm");
+  assert.equal(timeFormat.houseHours("11:00 am"), "11 am");
+  assert.equal(timeFormat.houseHours(" Open all day "), "Open all day");
+  // The house style still reads as times for the Hotel structured data.
+  const seo = load("src/lib/seo.ts", { "@/lib/reservation": dates, "@/lib/config": SEO_CONFIG });
+  assert.equal(seo.isoTime("11 am"), "11:00");
+  assert.equal(seo.isoTime("12 noon"), "12:00");
+  assert.equal(seo.openingHours("6 am – 10:30 pm"), "Mo-Su 06:00-22:30");
 });
 
 test("Postgres keeps hotel settings in one row, created on first use", async () => {
@@ -3348,6 +3440,7 @@ test("Postgres keeps hotel settings in one row, created on first use", async () 
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -3355,8 +3448,9 @@ test("Postgres keeps hotel settings in one row, created on first use", async () 
   assert.equal((await db.getSettings()).checkIn, hotelContent.DEFAULT_SETTINGS.checkIn, "the default until changed");
   await db.updateSettings({ checkIn: "14:00" });
   assert.ok(queries.some(q => /CREATE TABLE IF NOT EXISTS hotel_settings/.test(q)));
-  assert.equal(JSON.parse(stored).checkIn, "14:00");
-  assert.equal((await db.getSettings()).checkIn, "14:00");
+  // Stored, and read back, in the house style.
+  assert.equal(JSON.parse(stored).checkIn, "2 pm");
+  assert.equal((await db.getSettings()).checkIn, "2 pm");
 });
 
 test("settings, offers and content items accept the new fields with safe defaults", () => {
@@ -3812,6 +3906,7 @@ test("Postgres leaves notifications of deleted requests waiting and refuses thei
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -3860,6 +3955,7 @@ test("an existing Postgres database gets the seeded content flagged as samples o
         SITE_CONFIG: { rooms: [{ name: "Deluxe Room", rate: "₹5,000/night" }] },
       },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -4043,6 +4139,7 @@ test("Postgres merges a settings change into the stored settings in one statemen
       "./validation": validation,
       "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
       "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
       "@neondatabase/serverless": { neon: () => sql },
     },
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
@@ -4052,7 +4149,8 @@ test("Postgres merges a settings change into the stored settings in one statemen
     queries.at(-1),
     /DO UPDATE SET value = \(hotel_settings\.value::jsonb \|\| EXCLUDED\.value::jsonb\)::text RETURNING value/,
   );
-  assert.equal(saved.checkIn, "14:00");
+  // The merged row as Postgres returns it (here still "14:00", as saved before the house style) is shown in it.
+  assert.equal(saved.checkIn, "2 pm");
 });
 
 test("CSV cells with a semicolon are quoted, so spreadsheets that split on it can't start a formula", async () => {
@@ -4101,6 +4199,7 @@ test("admin request failures read in the admin's language; the server's own mess
   const hi = {
     "admin.networkError": "सर्वर तक नहीं पहुँच सके।",
     "admin.requestFailed": "सर्वर पर कुछ गड़बड़ हुई।",
+    "admin.storageUnavailable": "अभी बदलाव सहेजे नहीं जा सकते।",
   };
   const t = key => hi[key] ?? key;
   const api = fetchImpl => load("src/components/admin/api.ts", {}, { fetch: fetchImpl });
@@ -4117,6 +4216,14 @@ test("admin request failures read in the admin's language; the server's own mess
     refused.errorText(t, await refused.adminRequest("/api/offers").catch(e => e)),
     "The code is already used.",
   );
+  // A server fault or unwritable storage is worded by the dashboard, even when the server sends English text.
+  const fault = api(async () => Response.json({ error: "Something went wrong on the server." }, { status: 500 }));
+  assert.equal(fault.errorText(t, await fault.adminRequest("/api/offers").catch(e => e)), "सर्वर पर कुछ गड़बड़ हुई।");
+  const readOnly = api(async () => Response.json({ error: "Changes can't be saved right now." }, { status: 503 }));
+  assert.equal(
+    readOnly.errorText(t, await readOnly.adminRequest("/api/offers").catch(e => e)),
+    "अभी बदलाव सहेजे नहीं जा सकते।",
+  );
   assert.equal(offline.errorText(t, "plain"), "plain");
 });
 
@@ -4129,10 +4236,10 @@ test("the receipt shows, copies and saves the same 8-character reference, and ne
     ["Guests", "2"],
   ];
   const text = copy.receiptSummary(id, rows, "");
-  assert.match(text, /^Hotel Ganga Imperial: reservation request\nReference: 3F9A12BC\n/);
+  assert.match(text, /^Hotel Ganga Imperial: your request\nReference: 3F9A12BC\n/);
   assert.ok(!text.includes(id), "the full id is never shown to the guest");
   assert.ok(text.includes("Room: Any room type\nGuests: 2"));
-  assert.ok(text.includes("Nothing has been charged and no room is held yet."));
+  assert.ok(text.includes("Nothing has been charged, and no room, hall or table is held yet."));
   assert.ok(!/confirmed\b(?! yet)/i.test(text.replace("not yet confirmed", "")), "never says confirmed");
   assert.ok(!text.includes("Reply time"), "no reply window until the hotel sets one");
   assert.ok(copy.receiptSummary(id, rows, "within 2 hours").includes("Reply time: within 2 hours"));
