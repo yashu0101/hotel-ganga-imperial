@@ -42,10 +42,13 @@ const paragraphs = (bio: string | undefined) =>
 export default function Team({
   members,
   band = false,
+  lede = "The people who look after Hotel Ganga Imperial. Call or message them directly.",
   className,
 }: {
   members: TeamMember[];
   band?: boolean;
+  /** The line under the heading; the Contact page words it as who to call. */
+  lede?: React.ReactNode;
   className?: string;
 }) {
   if (!members.length) return null;
@@ -54,7 +57,7 @@ export default function Team({
       <Container>
         <SectionHeader>
           <h2 id="team-heading">Meet our team</h2>
-          <p>The people who look after Hotel Ganga Imperial. Call or message them directly.</p>
+          <p>{lede}</p>
         </SectionHeader>
         <ul
           data-reveal-group="up"

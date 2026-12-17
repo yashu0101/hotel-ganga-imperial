@@ -107,6 +107,19 @@ export const SITE_CONFIG: SiteConfig = {
   ],
 };
 
+/**
+ * What each of the hotel's numbers is for, shown beside it on the Contact page ("Front desk · calls and WhatsApp").
+ * Matched by number, so a number set by an environment variable that is not listed here shows only "Calls".
+ */
+export const PHONE_PURPOSES: readonly { number: string; purpose: string }[] = [
+  // The front desk's team card and the WhatsApp line use it.
+  { number: "+91 96218 50293", purpose: "Front desk" },
+  // The second mobile on the hotel's printed tariff card.
+  { number: "+91 96218 50294", purpose: "Reservations" },
+  // Given as a reservations number in the hotel's checklist answers (December 2026).
+  { number: "+91 96218 50292", purpose: "Reservations" },
+];
+
 export type Photo = { src: string; caption: string; sample: boolean };
 
 /**

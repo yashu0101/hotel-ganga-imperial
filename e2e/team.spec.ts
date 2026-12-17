@@ -66,7 +66,11 @@ test("the home page shows Meet our team with Call and WhatsApp buttons", async (
   await checkTeam(page);
 });
 
-test("the Contact page shows the same team section", async ({ page }) => {
+test("the Contact page shows the same team section, above the contact details", async ({ page }) => {
   await page.goto("/contact");
   await checkTeam(page);
+  // The people first (founder, then team), then the numbers and directions.
+  const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
+  const team = await page.getByRole("region", { name: "Meet our team" }).evaluate(top);
+  expect(team).toBeLessThan(await page.locator("#contact-details").evaluate(top));
 });
