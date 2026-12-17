@@ -3,7 +3,11 @@
 export type JsonBody = { ok: true; body: Record<string, unknown> } | { ok: false; status: 400 | 413; error: string };
 
 export async function readJsonObject(req: Request, maxBytes: number): Promise<JsonBody> {
-  const tooLarge = { ok: false, status: 413, error: "Request too large." } as const;
+  const tooLarge = {
+    ok: false,
+    status: 413,
+    error: "Something went wrong sending the form. Please refresh the page and try again.",
+  } as const;
   if (Number(req.headers.get("content-length")) > maxBytes) return tooLarge;
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -33,5 +37,9 @@ export async function readJsonObject(req: Request, maxBytes: number): Promise<Js
   } catch {
     // Not JSON: answered below like any other unusable body.
   }
-  return { ok: false, status: 400, error: "Invalid request." };
+  return {
+    ok: false,
+    status: 400,
+    error: "Something went wrong sending the form. Please refresh the page and try again.",
+  };
 }

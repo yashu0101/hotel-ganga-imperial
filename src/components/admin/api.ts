@@ -32,8 +32,16 @@ export async function adminRequest<T = unknown>(url: string, method = "GET", bod
     throw new AdminRequestError("admin.sessionExpired", "Your session has expired. Please sign in again.");
   }
   if (!res.ok) {
-    // The server's message explains a refused change (e.g. a code already in use); without one, say it failed.
     const message = (data as { error?: string }).error;
+    // A server fault, or storage that can't be written: said in the dashboard's own words, in the staff's language.
+    if (res.status === 503)
+      throw new AdminRequestError(
+        "admin.storageUnavailable",
+        message || "Changes can't be saved right now because the website's database isn't connected.",
+      );
+    if (res.status >= 500)
+      throw new AdminRequestError("admin.requestFailed", message || "Something went wrong on the server.");
+    // The server's message explains a refused change (for example a code already in use); without one, say it failed.
     if (message) throw new Error(message);
     throw new AdminRequestError("admin.requestFailed", `Request failed (${res.status}). Please try again.`);
   }

@@ -25,20 +25,23 @@ export async function POST(req: NextRequest) {
     // Limited per client address: changing the phone number does not bypass it, and nobody can
     // block a guest by submitting with the guest's number.
     if (!allowRequest("reservation:" + clientKey(req.headers), 8))
-      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+      return NextResponse.json(
+        {
+          error:
+            "We've received several requests from your connection in a short time. Please wait 10 minutes and try again, or call or WhatsApp us.",
+        },
+        { status: 429 },
+      );
 
     const [rooms, packages, halls] = await Promise.all([getRooms(), getBanquetPackages(), getHalls()]);
     const resolved = resolveStay(b, rooms, packages, halls);
     if ("error" in resolved) return NextResponse.json({ error: resolved.error }, { status: 400 });
     const { stay } = resolved;
 
-    // Coupons are optional and must suit the requested dates. The hotel applies the offer when it confirms the rate.
+    // Coupons are optional and must suit the requested dates. Staff apply the offer when they confirm the rate.
     const offer = couponCode ? resolveCoupon(await getOffers(), couponCode, undefined, stay) : null;
     if (offer && "error" in offer)
-      return NextResponse.json(
-        { error: offer.error + " Check it, or clear it to send your request without it.", field: "couponCode" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: offer.error + " " + offer.fix, field: "couponCode" }, { status: 400 });
     const coupon = offer?.coupon ?? null;
 
     // A request does not reserve inventory. Availability is confirmed by the hotel.
@@ -74,9 +77,12 @@ export async function POST(req: NextRequest) {
     logError("book.request_failed", error);
     if (error instanceof StorageUnavailableError)
       return NextResponse.json(
-        { error: "Online requests are temporarily unavailable. Please call or message the hotel." },
+        { error: "Online requests are unavailable just now. Please call or WhatsApp us." },
         { status: 503 },
       );
-    return NextResponse.json({ error: "We could not save your request. Please try again." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Sorry, we couldn't send your request. Please try again, or call or WhatsApp us." },
+      { status: 500 },
+    );
   }
 }

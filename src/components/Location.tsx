@@ -24,7 +24,7 @@ export function Distances({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
         ))}
       </dl>
       <p className="mt-4 mb-0 text-xs text-muted-foreground">
-        Estimates, not checked travel times. Ask the hotel about airport and station transfers.
+        Distances are approximate. Please ask us about getting here from the airport or railway station.
       </p>
     </div>
   );
@@ -40,8 +40,8 @@ export default function Location() {
           <SectionHeader className="mb-8">
             <h2 id="location-heading">Sarnath on your doorstep, Varanasi within reach</h2>
             <p>
-              The hotel is in Ledhupur, Sarnath, a short drive from the ancient Buddhist site where the Buddha first
-              taught, now{" "}
+              We are in Ledhupur, Sarnath, a short drive from the ancient Buddhist site where the Buddha first taught,
+              now{" "}
               <a href={UNESCO_SARNATH_URL} target="_blank" rel="noreferrer">
                 a UNESCO World Heritage Site
                 <NewTabNote />

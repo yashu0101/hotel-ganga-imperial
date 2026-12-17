@@ -8,9 +8,11 @@ import type { Hall } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
- * The hotel's facilities, in one list for the home page's Services section and the room pages (seo.ts keeps the same
- * names for the Hotel structured data). `kind` places each in the Services section: "feature" is captioned under the
- * photo, "main" sits in the row along the waterline, "basic" goes in the "Throughout your stay" line.
+ * The hotel's services, in one list for the home page's Services section and the room pages (seo.ts keeps the same
+ * names for the Hotel structured data). The hotel's confirmed services and the everyday basics: the pool, spa, gym and
+ * table tennis the first site listed were taken out on 17 December 2026 until the hotel confirms them. `kind` places each in the
+ * Services section: "main" sits in the row along the waterline, "basic" goes in the "Throughout your stay" line.
+ * `inline` is how room pages name it mid-sentence, when lower-casing the label would be wrong.
  *
  * Icons are one family of line drawings on a 32-unit grid, drawn by FacilityIcon with a 1.5 stroke and round ends.
  * Each is drawn inside 3–29 and centred on 16,16 (by its outline, so a wide icon and a tall one balance), with at
@@ -20,74 +22,32 @@ import { cn } from "@/lib/utils";
  */
 export const FACILITIES = [
   {
-    id: "pool",
-    kind: "feature",
-    // Pool ladder above two waves.
-    icon: (
-      <>
-        <path
-          pathLength={1}
-          d="M3 20c3 0 3 2 6.5 2s3.5-2 6.5-2 3 2 6.5 2 3.5-2 6.5-2M3 26c3 0 3 2 6.5 2s3.5-2 6.5-2 3 2 6.5 2 3.5-2 6.5-2"
-        />
-        <path pathLength={1} d="M10 18V6a2 2 0 0 1 4 0M18 18V6a2 2 0 0 1 4 0M10 10h8M10 14h8" />
-      </>
-    ),
-    label: "Rooftop swimming pool",
-  },
-  {
-    id: "spa",
+    id: "restaurant",
     kind: "main",
-    // Lotus: a centre petal in a bowl of two side petals.
+    // Fork (three tines over a rounded bowl, on its handle) and a knife with a curved blade.
     icon: (
       <>
-        <path
-          pathLength={1}
-          d="M16 25.5c-3.6-3.4-5-7.4-5-11.2 0-3 1.8-5.6 5-7.8 3.2 2.2 5 4.8 5 7.8 0 3.8-1.4 7.8-5 11.2z"
-        />
-        <path
-          pathLength={1}
-          d="M11.3 17.1C8.6 15.5 5.9 14.9 3.5 15c.4 5.8 5.2 10.5 12.5 10.5S28.1 20.8 28.5 15c-2.4-.1-5.1.5-7.8 2.1"
-        />
+        <path pathLength={1} d="M6 4v6.5a2.5 2.5 0 0 0 5 0V4M8.5 4v24" />
+        <path pathLength={1} d="M21.5 28V4c2.8 1.8 4.5 5.5 4.5 10.5V17h-4.5" />
       </>
     ),
-    label: "Spa",
-  },
-  {
-    id: "gym",
-    kind: "main",
-    // Dumbbell: two plates and a collar each side of the bar.
-    icon: (
-      <>
-        <rect pathLength={1} x="6.5" y="8" width="4" height="16" rx="1.5" />
-        <rect pathLength={1} x="21.5" y="8" width="4" height="16" rx="1.5" />
-        <path pathLength={1} d="M10.5 16h11" />
-        <path
-          pathLength={1}
-          d="M6.5 11.5H5A1.5 1.5 0 0 0 3.5 13v6A1.5 1.5 0 0 0 5 20.5h1.5M25.5 11.5H27a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-1.5"
-        />
-      </>
-    ),
-    label: "Gym",
-  },
-  {
-    id: "table-tennis",
-    kind: "main",
-    // Paddle (blade with the rubber's edge, flared neck, handle) and ball. Drawn upright and turned 45°, so the
-    // blade's outline is an ellipse arc rotated by 45.
-    icon: (
-      <>
-        <path
-          pathLength={1}
-          d="M10.36 14.98A8.5 8 45 1 1 16.02 20.64c-1.14-.38-2.65.1-3.35.8l-3.4 3.4a2.2 2.2 0 0 1-3.11-3.11l3.4-3.4c.7-.7 1.18-2.21.8-3.35z"
-        />
-        <path pathLength={1} d="M10.15 10.44l10.41 10.41" />
-        <circle pathLength={1} cx="23.5" cy="24.5" r="2.5" />
-      </>
-    ),
-    label: "Table tennis",
+    label: "Triveni Multi-Cuisine Restaurant",
+    inline: "the Triveni Multi-Cuisine Restaurant",
   },
   {
     id: "banquet",
+    kind: "main",
+    // A pillared hall: pediment, four columns, and a stepped base.
+    icon: (
+      <>
+        <path pathLength={1} d="M4 11.5 16 5l12 6.5z" />
+        <path pathLength={1} d="M8 14.5v8M13.33 14.5v8M18.67 14.5v8M24 14.5v8M5.5 24.5h21M4 27h24" />
+      </>
+    ),
+    label: "Banquet halls",
+  },
+  {
+    id: "catering",
     kind: "main",
     // Serving cloche on its platter: handle, a highlight on the dome, the rim and the tray.
     icon: (
@@ -96,7 +56,7 @@ export const FACILITIES = [
         <path pathLength={1} d="M14.4 10.12V8.6a1.6 1.6 0 0 1 3.2 0v1.52M10 16.5a7.5 7.5 0 0 1 3.44-2.55" />
       </>
     ),
-    label: "Banquet halls",
+    label: "Event catering",
   },
   {
     id: "wifi",
@@ -111,7 +71,7 @@ export const FACILITIES = [
         <circle cx="16" cy="23.5" r="1.6" fill="currentColor" stroke="none" />
       </>
     ),
-    label: "High-speed Wi-Fi",
+    label: "Wi-Fi",
   },
   {
     id: "power",
@@ -172,21 +132,47 @@ const liftBy = {
   small: "motion-safe:group-hover:-translate-y-0.5",
 };
 
-const pool = PHOTOS.pool;
+const lobby = PHOTOS.lobby;
 /** "Trisul and Trang". */
 const hallList = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 /**
- * Home page, under the name the hotel chose for it, "Services" (14 December 2026; the menu links here). The pool leads
- * with its photo. A brass waterline (a nod to the pool and to the Ganga) then runs across the section, with the spa,
- * gym, table tennis and banquet halls along it, and the things every stay has go in a quiet line at the end: guests
- * expect them rather than come for them. Hours stay out until the hotel confirms them.
+ * Home page, under the name the hotel chose for it, "Services" (14 December 2026; the menu links here). The hotel's own
+ * lobby photo leads. A brass waterline (a nod to the Ganga) then runs across the section, with the restaurant, the
+ * banquet halls and event catering along it, and the things every stay has go in a quiet line at the end: guests
+ * expect them rather than come for them.
  *
  * Motion (motion.css block 7): the waterline draws across from the left and each icon draws itself in as its part is
  * revealed; on hover or keyboard focus a facility's icon lifts and a brass hairline draws under it.
  */
 export default function Facilities({ halls = [] }: { halls?: Hall[] }) {
-  const [feature] = ofKind("feature");
+  /** The line under each service in the row. */
+  const details: Record<string, React.ReactNode> = {
+    restaurant: (
+      <>
+        Breakfast, lunch and dinner.{" "}
+        <Link href="/dining" className="whitespace-nowrap">
+          See dining
+        </Link>
+      </>
+    ),
+    banquet: (
+      <>
+        {halls.length > 0 && <>{hallList.format(halls.map(h => h.name))}. </>}
+        <Link href="/banquet" className="whitespace-nowrap">
+          See the halls
+        </Link>
+      </>
+    ),
+    catering: (
+      <>
+        Vegetarian and non-vegetarian menus for weddings and functions.{" "}
+        <Link href="/dining" className="whitespace-nowrap">
+          See prices
+        </Link>
+      </>
+    ),
+  };
   return (
     <Section id="services" aria-labelledby="services-heading">
       <Container>
@@ -194,32 +180,31 @@ export default function Facilities({ halls = [] }: { halls?: Hall[] }) {
           <SectionHeader className="mb-0 max-sm:mb-0">
             <h2 id="services-heading">Services</h2>
             <p>
-              A pool on the roof, a spa, a gym and table tennis, with banquet halls for your functions. Ask the hotel
-              about opening times when you plan your stay.
+              Breakfast to dinner at Triveni, our multi-cuisine restaurant, and two banquet halls with catering for
+              weddings and family functions.
             </p>
           </SectionHeader>
           {/* Photo first on wide screens; on phones it follows the heading. */}
           <figure className="md:order-first">
-            {/* A small sample photo: shown at its own proportions, never cropped or stretched. Unveiled from the
-                waterline up as it scrolls in; a slow zoom on hover (the frame clips it). */}
+            {/* Shown at its own proportions, never cropped or stretched. Unveiled from the waterline up as it scrolls
+                in; a slow zoom on hover (the frame clips it). */}
             <div data-reveal="unveil" className="group relative max-w-[520px] overflow-hidden bg-band">
               <Image
-                src={pool.src}
-                alt={pool.caption}
-                width={520}
-                height={465}
+                src={lobby.src}
+                alt={`${lobby.caption} at Hotel Ganga Imperial`}
+                width={820}
+                height={720}
                 sizes="(max-width:900px) 100vw, 40vw"
                 className="m-zoom h-auto w-full"
               />
-              {pool.sample && (
+              {lobby.sample && (
                 <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
                   Representative photo
                 </Badge>
               )}
             </div>
-            <figcaption data-reveal="up" className="mt-3.5 flex items-center gap-3 font-heading text-lg leading-[1.2]">
-              <FacilityIcon facility={feature} className="size-8" />
-              {feature.label}
+            <figcaption data-reveal="up" className="mt-3.5 font-heading text-lg leading-[1.2]">
+              Our lobby lounge
             </figcaption>
           </figure>
         </div>
@@ -244,23 +229,16 @@ export default function Facilities({ halls = [] }: { halls?: Hall[] }) {
           <rect width="100%" height="100%" fill="url(#services-wave)" />
         </svg>
 
-        {/* Two by two on phones and tablets, one row from 901px, with a hairline between neighbours. */}
-        <ul data-reveal-group="up" className="m-0 grid list-none grid-cols-2 p-0 md:grid-cols-4">
+        {/* Stacked on phones, one row of three from 601px, with a hairline between neighbours. */}
+        <ul data-reveal-group="up" className="m-0 grid list-none grid-cols-1 p-0 sm:grid-cols-3">
           {ofKind("main").map(f => (
             <li
               key={f.id}
-              className="group m-rule relative pt-7 pb-6 max-md:odd:pr-5 max-md:even:border-l max-md:even:pl-5 max-md:[&:nth-child(n+3)]:border-t md:border-l md:px-7 md:pt-9 md:pb-3 md:first:border-l-0 md:first:pl-0"
+              className="group m-rule relative pt-7 pb-6 max-sm:not-first:border-t sm:border-l sm:px-6 sm:first:border-l-0 sm:first:pl-0 md:px-7 md:pt-9 md:pb-3"
             >
               <FacilityIcon facility={f} className={cn("size-11 md:size-14", iconLift, liftBy.large)} />
               <p className="m-0 mt-3.5 font-heading text-lg leading-[1.2] md:mt-5 md:text-xl">{f.label}</p>
-              {f.id === "banquet" && (
-                <p className="m-0 mt-2 text-sm text-muted-foreground">
-                  {halls.length > 0 && <>{hallList.format(halls.map(h => h.name))}. </>}
-                  <Link href="/banquet" className="whitespace-nowrap">
-                    See the halls
-                  </Link>
-                </p>
-              )}
+              {details[f.id] && <p className="m-0 mt-2 text-sm text-muted-foreground">{details[f.id]}</p>}
             </li>
           ))}
         </ul>

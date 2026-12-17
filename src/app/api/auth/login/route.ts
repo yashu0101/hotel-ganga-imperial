@@ -22,7 +22,10 @@ export async function POST(req: NextRequest) {
     }
     const address = clientKey(req.headers);
     if (!loginAllowed(address, email.trim()))
-      return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait 15 minutes and try again." },
+        { status: 429 },
+      );
 
     const admin = getAdminCredentials();
     if (!admin.email || !admin.password || !process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -49,6 +52,6 @@ export async function POST(req: NextRequest) {
     });
     return res;
   } catch {
-    return NextResponse.json({ error: "Server error." }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

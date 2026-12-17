@@ -8,14 +8,20 @@ import { readJsonObject } from "@/lib/json-body";
 export async function POST(req: NextRequest) {
   try {
     if (!allowRequest("track:" + clientKey(req.headers), 20))
-      return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
+      return NextResponse.json(
+        { error: "Too many attempts from your connection. Please wait 10 minutes and try again." },
+        { status: 429 },
+      );
     const read = await readJsonObject(req, 2000);
     if (!read.ok) return NextResponse.json({ error: read.error }, { status: read.status });
     const b = read.body;
     const reference = cleanText(b.reference, 64),
       email = cleanText(b.email, 150);
     if (reference.length < 8 || !email)
-      return NextResponse.json({ error: "Enter your request reference and the email you used." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please enter your reference and the email you used for the request." },
+        { status: 400 },
+      );
     const booking = await getBookingByIdAndEmail(reference, email);
     if (!booking)
       return NextResponse.json(
@@ -37,7 +43,10 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     logError("track.lookup_failed", error);
     if (error instanceof StorageUnavailableError)
-      return NextResponse.json({ error: "Request tracking is temporarily unavailable." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Request tracking is unavailable just now. Please try again later, or call or WhatsApp us." },
+        { status: 503 },
+      );
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

@@ -92,7 +92,7 @@ export default function MobileBar({
         "pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]",
         typing && "translate-y-[110%]",
       )}
-      aria-label="Contact the hotel"
+      aria-label="Contact us"
     >
       {tel && (
         <a className={CONTACT_LINK} href={tel}>

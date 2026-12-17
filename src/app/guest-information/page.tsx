@@ -12,7 +12,7 @@ import { REQUEST_COPY } from "@/lib/request-copy";
 
 export const metadata = {
   ...canonical("/guest-information"),
-  title: "Policies and FAQs | Hotel Ganga Imperial, Sarnath, Varanasi",
+  title: "Policies and FAQs | Hotel Ganga Imperial",
   description:
     "Check-in and check-out times, cancellation, payment, children, ID and accessibility at Hotel Ganga Imperial, Sarnath, plus how reservation requests work.",
 };
@@ -36,9 +36,7 @@ export default async function Guide() {
   return (
     <InteriorShell>
       <PageIntro title="Policies and FAQs">
-        <p>
-          Practical information for planning your stay. The exact terms for your dates come with the hotel&apos;s reply.
-        </p>
+        <p>Practical information for planning your stay. We confirm the exact terms for your dates when we reply.</p>
       </PageIntro>
 
       {/* Motion (motion.css): below the fold, the headings, the explainer and each policy row rise in as they come
@@ -54,8 +52,8 @@ export default async function Guide() {
             <div className="mb-6 border-l-3 border-brand bg-card p-6" data-reveal="up">
               <h3 className="mb-2 font-sans text-base leading-tight font-bold">Reservation requests, explained</h3>
               <p className="mb-0 text-sm text-muted-foreground">
-                Sending the form saves a request for the hotel to review. {REQUEST_COPY.notHeld} The hotel replies with
-                availability, the price and the terms.
+                When you send the form, your request comes to our reservations team. {REQUEST_COPY.notHeld} We reply
+                with availability, the price and the terms.
               </p>
             </div>
             {policies.length > 0 && (

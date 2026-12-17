@@ -88,7 +88,7 @@ export default function BookingWays({
               <li className={OPTION}>
                 <div className="grow basis-65">
                   <h3>Call the front desk</h3>
-                  <p className="mt-1 mb-0 text-sm text-muted-foreground">Talk your plans through with the team.</p>
+                  <p className="mt-1 mb-0 text-sm text-muted-foreground">Speak to our team about your plans.</p>
                 </div>
                 <Button asChild variant="outline" className={OPTION_BUTTON}>
                   <a href={tel}>
@@ -101,7 +101,7 @@ export default function BookingWays({
             {whatsapp && (
               <li className={OPTION}>
                 <div className="grow basis-65">
-                  <h3>Message on WhatsApp</h3>
+                  <h3>Message us on WhatsApp</h3>
                   <p className="mt-1 mb-0 text-sm text-muted-foreground">
                     Send your date and guest count in a message.
                   </p>

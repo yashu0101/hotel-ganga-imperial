@@ -15,8 +15,17 @@ export type RequestKind = "room" | "banquet" | "dining";
 export const CHOICE_LABEL: Record<RequestKind, string> = {
   room: "Room",
   banquet: "Hall or package",
-  dining: "Enquiry",
+  dining: "Dining",
 };
+/**
+ * A stored choice in the words the guest picked it in: "Banquet hall" (no hall chosen) is "Not sure yet" on the form,
+ * and a dining request is a table or a group meal. Display only: the stored values stay as the admin knows them.
+ */
+export function choiceText(value: string) {
+  if (value === "Banquet hall") return "Not sure yet";
+  if (value === "Dining enquiry") return "Table or group meal";
+  return value;
+}
 export const WHEN_LABEL: Record<RequestKind, string> = { room: "Stay", banquet: "Date", dining: "Date" };
 
 export function nightsBetween(checkin: string, checkout: string) {
@@ -98,7 +107,7 @@ export default function RequestReceipt({
           Your reference <strong className="num m-ref mt-1 block text-2xl tracking-[0.08em] text-brand">{ref}</strong>
         </p>
         <p className="m-enter m-0 max-w-measure text-base [--enter-i:2]">
-          {REQUEST_COPY.receivedNote} The hotel will contact you about availability and the rate.
+          {REQUEST_COPY.receivedNote} We&apos;ll contact you about availability and the price.
           {reply && " " + reply + "."}
         </p>
       </div>
@@ -117,7 +126,7 @@ export default function RequestReceipt({
               setCopied("Reference " + ref + " copied.");
               setCopyDone(true);
             } catch {
-              setCopied("Copy this reference: " + ref);
+              setCopied("We couldn't copy it automatically. Your reference is " + ref + ".");
             }
           }}
         >
@@ -144,17 +153,17 @@ export default function RequestReceipt({
         <h2 className="text-xl">While you wait</h2>
         {details.hasEmail ? (
           <>
-            <p className="m-0">Check its status any time with your reference and email.</p>
+            <p className="m-0">You can check its status at any time with your reference and email.</p>
             {/* On its own line: a 44px link inside the sentence stretched the line it sat on. */}
             <Button asChild variant="link" className="self-start">
               <Link href={"/track?ref=" + ref}>Track your request</Link>
             </Button>
           </>
         ) : (
-          <p className="m-0">To talk to the hotel before it replies, quote reference {ref}.</p>
+          <p className="m-0">If you contact us before we reply, please quote reference {ref}.</p>
         )}
         <ContactActions
-          message={"Hello, I sent reservation request " + ref + " on your website."}
+          message={"Hello, I sent a request on your website. My reference is " + ref + "."}
           // Full width and stacked on phones, like the buttons above; side by side at their own width from 601px.
           className="grid gap-2 sm:grid-cols-[repeat(2,max-content)] sm:gap-3"
         />

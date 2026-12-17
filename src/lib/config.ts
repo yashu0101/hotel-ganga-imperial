@@ -58,12 +58,12 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
-      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV and complimentary breakfast.",
+      text: "A comfortable room with soft cove lighting, an upholstered headboard and a work desk, suited to leisure and business stays alike.",
       image: "/images/room-deluxe.jpeg",
       rate: "\u20B94,000/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Work desk", "City view"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Work desk"],
       services: ["Complimentary breakfast"],
     },
     {
@@ -72,37 +72,38 @@ export const SITE_CONFIG: SiteConfig = {
       slug: "premium-room",
       previousSlugs: ["superior-room"],
       name: "Premium Room",
-      text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
+      text: "More spacious than the Deluxe Room, with a sitting area and warm wood finishes. It includes everything in the Deluxe Room, plus premium toiletries.",
       // Its own photo: the Deluxe Room's must never be shown for a second room type.
       image: "/images/room-premium.jpeg",
       rate: "\u20B95,000/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Sitting & lounge area", "Premium toiletries"],
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Sitting area", "Premium toiletries"],
       services: ["Complimentary breakfast"],
     },
     {
       slug: "suite",
       name: "Suite",
-      text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late check-out.",
+      text: "A suite with a separate living room beside the bedroom, giving you space to relax or work on a longer stay, with premium bath amenities and a welcome drink.",
       image: "/images/room-suite.jpeg",
       rate: "\u20B97,500/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
-      services: ["Butler service", "Welcome drink", "Late check-out"],
+      inRoom: ["Separate living room", "Premium bath amenities"],
+      services: ["Welcome drink", "Late check-out, subject to availability"],
     },
     {
       slug: "family-room",
       name: "Family Room",
-      // The hotel's photo of this room shows a double and a single bed (to be confirmed with the hotel).
-      text: "A double and a single bed, extra floor space and everything a family needs under one roof. Includes kids' welcome kit, extra bedding and family breakfast.",
+      // The hotel's photo of this room shows a double and a single bed (to be confirmed with the hotel). City view,
+      // king bed, butler service and the children's kit were taken out on 17 December 2026 until the hotel confirms them.
+      text: "A spacious room with a double bed, a single bed and plenty of floor space, so the family can stay together in comfort.",
       image: "/images/room-family.jpeg",
       rate: "\u20B96,000/night",
       sample: false,
       ...unknownFacts(),
-      inRoom: ["A double and a single bed", "Extra floor space", "Extra bedding"],
-      services: ["Kids' welcome kit", "Family breakfast"],
+      inRoom: ["Double bed and single bed", "Extra floor space", "Extra bedding"],
+      services: ["Complimentary breakfast"],
     },
   ],
 };
@@ -168,11 +169,11 @@ export const TEAM_PHOTOS = [
  */
 export const FOUNDER = {
   name: "Mr. Dilip Gupta",
-  title: "Founder & Business Leader",
+  title: "Founder and Business Leader",
   photo: { src: "/images/founder-dilip-gupta.jpeg", width: 1181, height: 1331 },
   story: [
-    "With a vision built on entrepreneurship, dedication, and long-term growth, Mr. Dilip Gupta has established a business legacy spanning trading, steel, and hospitality. Beginning with Ganga Trading Company in 1998, his entrepreneurial journey reflects a commitment to business development and creating lasting value.",
-    "With Ganga Steels and the establishment of Hotel Ganga Imperial in 2026, he continues to expand this legacy into new industries, bringing together experience, ambition, and a vision for the future.",
+    "With a vision built on entrepreneurship, dedication and long-term growth, Mr. Dilip Gupta has established a business legacy spanning trading, steel and hospitality. Beginning with Ganga Trading Company in 1998, his entrepreneurial journey reflects a commitment to business development and creating lasting value.",
+    "With Ganga Steels and the establishment of Hotel Ganga Imperial in 2026, he continues to expand this legacy into new industries, bringing together experience, ambition and a vision for the future.",
   ],
   ventures: [
     { name: "Ganga Trading Company", since: "1998" },
@@ -184,9 +185,9 @@ export const FOUNDER = {
 
 /**
  * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Trang.
- * Otherwise they restate only what the site already says: two halls (up to 300 and up to 150 guests), in-house
- * catering, AV equipment and event coordination. Area, seating styles and real photos are unknown, so those stay
- * empty and the photo is flagged as representative.
+ * Otherwise they restate only what the site already says: two halls (up to 300 and up to 150 guests) and in-house
+ * catering (AV equipment and event coordination were taken out on 17 December 2026 until the hotel confirms them).
+ * Area, seating styles and real photos are unknown, so those stay empty and the photo is flagged as representative.
  */
 export const DEFAULT_HALLS: Hall[] = [
   {
@@ -196,11 +197,10 @@ export const DEFAULT_HALLS: Hall[] = [
     location: "Fourth floor",
     capacity: "Up to 300 guests",
     area: "",
-    description:
-      "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+    description: "Our larger hall, suited to weddings, receptions and other large gatherings.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
-    features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+    features: ["In-house catering"],
     image: "/images/image-48.jpeg",
     sample: true,
     active: true,
@@ -214,11 +214,10 @@ export const DEFAULT_HALLS: Hall[] = [
     location: "Lower level",
     capacity: "Up to 150 guests",
     area: "",
-    description:
-      "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to 150 guests.",
+    description: "Our smaller hall, suited to receptions, meetings and family functions.",
     idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
     seating: [],
-    features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+    features: ["In-house catering"],
     image: "/images/image-48.jpeg",
     sample: true,
     active: true,
@@ -249,9 +248,9 @@ export const DEFAULT_TEAM: TeamMember[] = [
     role: "Managing Director",
     phone: "+91 96218 50291",
     bio: [
-      "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.",
-      "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.",
-      "Driven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
+      "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking and a detail-oriented approach to business management.",
+      "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalised service, superior comfort and memorable experiences to every guest.",
+      "Driven by a commitment to excellence, innovation and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
       "His philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
     ].join("\n\n"),
     whatsapp: false,

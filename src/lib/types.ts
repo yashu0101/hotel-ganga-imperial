@@ -228,7 +228,7 @@ export interface HotelSettings {
   children: string;
   identification: string;
   accessibility: string;
-  /** Restaurant opening hours, e.g. "7:30 am – 10:30 pm"; "" hides them. */
+  /** Restaurant opening hours, e.g. "6 am – 10:30 pm" (house style, `houseHours()`); "" hides them. */
   restaurantHours: string;
   /** Typical time to reply to a request, e.g. "within 4 hours". */
   responseTime: string;

@@ -283,7 +283,8 @@ export default function CollectionEditor<T extends Item>({
     const ok = await confirm({
       title: fill(t("admin.deleteTitle"), { name: config.itemName(item) }),
       body: t("admin.deleteBody"),
-      action: t("admin.delete"),
+      // Content items have no Deleted list: the button says the delete can't be undone.
+      action: t("admin.deletePermanently"),
       danger: true,
     });
     if (!ok) return;

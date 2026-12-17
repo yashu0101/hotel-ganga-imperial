@@ -14,11 +14,11 @@ export const metadata = {
 export default function NotFound() {
   return (
     <InteriorShell>
-      <PageIntro title="We couldn't find that page." variant="message">
-        <p>The address may have changed. The rooms, dining and banquet pages are a good place to start.</p>
+      <PageIntro title="Sorry, we couldn't find that page" variant="message">
+        <p>The page may have moved, or the address may be mistyped. Try the home page or see our rooms.</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button asChild variant="outline">
-            <Link href="/">Home</Link>
+            <Link href="/">Back to the home page</Link>
           </Button>
           <Button asChild variant="link">
             <Link href="/rooms">See the rooms</Link>

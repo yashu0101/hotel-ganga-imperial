@@ -140,7 +140,7 @@ export function AdminUIProvider({ children }: { children: ReactNode }) {
               {pending.body && <p>{pending.body}</p>}
               <div className="adm-confirm-actions">
                 <button type="button" className="adm-btn" onClick={() => answer(false)} autoFocus>
-                  {t("admin.cancel")}
+                  {t("admin.goBack")}
                 </button>
                 <button
                   type="button"

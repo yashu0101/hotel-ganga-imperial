@@ -33,7 +33,7 @@ export default function LoginPage() {
       if (res.ok) {
         router.push("/admin");
       } else {
-        setError(data.error || "Login failed.");
+        setError(data.error || "Sign-in failed. Please try again.");
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -50,7 +50,7 @@ export default function LoginPage() {
           <small className="block text-xs tracking-[0.08em] text-muted-foreground">Hotel</small>
           <span className="font-heading text-lg">Ganga Imperial</span>
         </div>
-        <h1 className="mb-2 text-center text-xl">Admin Login</h1>
+        <h1 className="mb-2 text-center text-xl">Admin login</h1>
         <p className="mx-auto mb-8 text-center text-sm text-muted-foreground">Sign in to manage your hotel</p>
 
         {/* Always mounted so screen readers announce wrong-password and rate-limit messages when they appear. */}
@@ -98,7 +98,7 @@ export default function LoginPage() {
             />
           </div>
           <Button className="w-full text-base" type="submit" disabled={loading}>
-            {loading ? "Signing in..." : "Sign in"}
+            {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
         <Link

@@ -3,8 +3,9 @@ import Link from "next/link";
 import StayBar from "@/components/StayBar";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
-import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_NAME, type Photo } from "@/lib/config";
+import { HOTEL_TAGLINE, PHOTOS, RESTAURANT_FULL_NAME, RESTAURANT_NAME, type Photo } from "@/lib/config";
 import { nightlyRate } from "@/lib/reservation";
+import { houseRange, houseTime } from "@/lib/time-format";
 import type { Room } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -74,29 +75,38 @@ export default function Hero({
   const from = fromPrice(rooms);
   const count = COUNTS[rooms.length] ?? String(rooms.length);
   const roomTypes = `${count} room type${rooms.length === 1 ? "" : "s"}`;
+  // The welcome names what the hotel offers; the price waits for the room stop (and /rooms), 18 December 2026.
   const offer = [
-    rooms.length ? `${roomTypes}${from ? ` from ${from}` : ""}` : "Comfortable rooms",
-    "a rooftop swimming pool",
-    `the ${RESTAURANT_NAME} restaurant`,
+    rooms.length ? roomTypes : "Comfortable rooms",
+    `the ${RESTAURANT_FULL_NAME}`,
     ...(hallCount > 1 ? ["banquet halls for weddings and events"] : hallCount === 1 ? ["a banquet hall"] : []),
   ];
   const facts = (
     [
       ["Check-in", times.checkIn],
       ["Check-out", times.checkOut],
-      [RESTAURANT_NAME + " restaurant", times.restaurant],
+      ["Restaurant", times.restaurant],
     ] as const
   ).filter(([, value]) => value.trim());
-  // The lobby stop's caption restates the times above (it is hidden from screen readers for that reason).
-  const hours = [
-    times.checkIn.trim() && times.checkOut.trim()
-      ? `Check-in from ${times.checkIn}, check-out by ${times.checkOut}.`
+  // The lobby stop's caption: the welcome at the front desk, then check-in and the restaurant's hours, each only when
+  // the setting reads as a time (it is hidden from screen readers, as the opening already gives the times).
+  const checkIn = houseTime(times.checkIn);
+  const restaurantHours = houseRange(times.restaurant);
+  const arrival = [
+    checkIn ? `Check-in is from ${checkIn}` : "",
+    restaurantHours
+      ? `${RESTAURANT_NAME}, our multi-cuisine restaurant, is open from ${restaurantHours[0]} to ${restaurantHours[1]}`
       : "",
-    times.restaurant.trim() ? `The ${RESTAURANT_NAME} restaurant is open ${times.restaurant}.` : "",
-  ]
+  ].filter(Boolean);
+  const lobbyText = ["Where our front desk team welcomes you.", arrival.length ? arrival.join(", and ") + "." : ""]
     .filter(Boolean)
-    .join(" ");
-  const roomNames = listed(rooms.map(room => room.name));
+    .join(" ")
+    // A time never breaks across lines ("10:30 pm", not "10:30" then "pm").
+    .replace(/(\d) (am|pm|noon|midnight)\b/g, "$1\u00a0$2");
+  // The room stop: "We offer the Deluxe Room, … and Family Room. Rates start at ₹4,000 per night + GST."
+  const roomText = rooms.length
+    ? `We offer the ${listed(rooms.map(room => room.name))}.${from ? ` Rates start at ${from}.` : ""}`
+    : "";
 
   // Opening sequence (motion.css section 3), CSS only so it plays on first paint: the brass rule draws and the place
   // name fades in, the heading rises at 100ms (the largest text, so it never waits longer), then the lede, the
@@ -119,17 +129,17 @@ export default function Hero({
           <div className="max-w-[560px] md:landscape:pointer-events-auto md:landscape:w-[min(44%,560px)]">
             <p className="mb-4 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-muted-foreground dark:text-brass">
               <span aria-hidden="true" className="m-enter-draw h-px w-8 bg-brass" />
-              <span className="m-enter-fade [--enter-delay:80ms]">Sarnath, Varanasi</span>
+              <span className="m-enter-fade [--enter-delay:80ms]">Varanasi, Uttar Pradesh</span>
             </p>
             <h1
               id="hero-title"
               className="m-enter text-5xl leading-[1.02] font-light tracking-[-0.02em] text-brand [--enter-i:1] md:landscape:max-w-[10ch]"
             >
-              A warmer welcome in Sarnath.
+              A warm welcome in Sarnath
             </h1>
             {/* hero-lede: e2e hook (pages.spec.ts), no styling attached. */}
             <p className="hero-lede m-enter mt-6 mb-6 text-lg leading-normal text-muted-foreground [--enter-i:2]">
-              {listed(offer)}.
+              {listed(offer)}, all under one roof.
             </p>
             {facts.length > 0 && (
               <dl className="m-enter flex flex-wrap gap-x-8 gap-y-3 border-t pt-4 [--enter-i:3]">
@@ -151,7 +161,7 @@ export default function Hero({
               className="m-enter-fade mt-6 mb-0 hidden items-center gap-2.5 text-xs tracking-[0.06em] text-muted-foreground [--enter-i:5] walk:md:landscape:flex"
             >
               <span className="h-7 w-px bg-linear-to-b from-brass to-transparent" />
-              Scroll
+              Scroll to step inside
             </p>
           </div>
         </Container>
@@ -242,10 +252,10 @@ export default function Hero({
                 <div className="max-w-[560px]">
                   <p className="mb-3 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-brass">
                     <span className="h-px w-8 bg-current" />
-                    Inside
+                    Step inside
                   </p>
-                  <p className="m-0 font-heading text-4xl leading-[1.05] tracking-[-0.02em]">Lobby lounge</p>
-                  {hours && <p className="mt-3 mb-0 text-base">{hours}</p>}
+                  <p className="m-0 font-heading text-4xl leading-[1.05] tracking-[-0.02em]">Our lobby lounge</p>
+                  <p className="mt-3 mb-0 text-base text-pretty">{lobbyText}</p>
                 </div>
               </Container>
             </div>
@@ -267,21 +277,16 @@ export default function Hero({
           <div className="max-w-[760px]">
             <p className="mb-3 flex items-center gap-3 text-sm font-bold tracking-[0.04em] text-brass">
               <span aria-hidden="true" className="h-px w-8 bg-current" />
-              Your room
+              Stay with us
             </p>
             <p className="m-0 font-heading text-4xl leading-[1.05] tracking-[-0.02em]">
-              {rooms.length ? roomTypes : "Rooms in Sarnath"}
+              {rooms.length ? "Choose your room" : "Rooms in Sarnath"}
             </p>
-            {rooms.length > 0 && (
-              <p className="mt-3 mb-6 text-base">
-                {roomNames}
-                {from ? `, from ${from}` : ""}.
-              </p>
-            )}
+            {roomText && <p className="mt-3 mb-6 text-base text-pretty">{roomText}</p>}
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
               <StayBar className="basis-full" />
               <Button asChild variant="link" className="text-foreground">
-                <Link href="/rooms">See the rooms</Link>
+                <Link href="/rooms">Compare our rooms</Link>
               </Button>
             </div>
           </div>

@@ -14,7 +14,7 @@ export const CONTACT_ICON =
   "transition-[rotate,color] duration-300 ease-(--m-ease) motion-safe:group-hover/contact:-rotate-12 motion-safe:group-focus-visible/contact:-rotate-12";
 
 /**
- * Call and WhatsApp the hotel as two outline buttons; the contact page when no number is configured.
+ * Call and WhatsApp us as two outline buttons; the contact page when no number is configured.
  * By default they sit in a row (stacked at full width on phones). `className` is merged into the wrapper, so a caller
  * can lay them out as a grid instead (e.g. "grid grid-cols-2 gap-2 max-xs:grid-cols-1"): the buttons then fill their
  * cells (and the full width of a column: `flex-col`).
@@ -27,7 +27,7 @@ export default function ContactActions({ message = "", className }: { message?: 
     return (
       <div className={wrapper}>
         <Button asChild variant="link">
-          <Link href="/contact">Hotel contact details</Link>
+          <Link href="/contact">Contact details</Link>
         </Button>
       </div>
     );
@@ -37,7 +37,7 @@ export default function ContactActions({ message = "", className }: { message?: 
         <Button asChild variant="outline" className="group/contact max-sm:w-full">
           <a href={tel}>
             <Icon name="phone" className={CONTACT_ICON} />
-            Call the hotel
+            Call us
           </a>
         </Button>
       )}

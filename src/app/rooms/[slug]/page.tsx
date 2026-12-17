@@ -96,7 +96,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-band">
               <Image
                 src={room.image}
-                alt={room.sample ? "Representative imagery for " + room.name : room.name}
+                alt={room.sample ? "Representative photo for the " + room.name : room.name}
                 width={1000}
                 height={750}
                 sizes="(max-width:900px) 100vw, 58vw"
@@ -170,7 +170,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
               ))}
             </ul>
             <p className="mt-4 mb-0 text-sm text-muted-foreground" data-reveal="fade">
-              Your quote confirms what&apos;s included for your dates and rate.
+              We confirm exactly what&apos;s included for your dates when we send your quote.
             </p>
           </section>
         )}
@@ -197,9 +197,11 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             Around the hotel
           </h2>
           <p className="mb-0">
-            {/* A list, not "The hotel has a …": the items mix a pool with Wi-Fi and banquet halls. */}
-            Also at the hotel: {listed(FACILITIES.map(f => f.label[0].toLowerCase() + f.label.slice(1)))}.{" "}
-            <Link href="/#services">See the services</Link>
+            {/* A list, not "We have a …": the items mix the restaurant with Wi-Fi and banquet halls. */}
+            Also at Hotel Ganga Imperial:{" "}
+            {listed(
+              FACILITIES.map(f => ("inline" in f ? f.inline : f.label[0].toLowerCase() + f.label.slice(1))),
+            )}. <Link href="/#services">See the services</Link>
           </p>
         </section>
 

@@ -15,8 +15,8 @@ export default function FaqTeaser() {
         <SectionHeader className="mb-0 max-sm:mb-0">
           <h2 id="faq-heading">Before you send a request</h2>
           <p>
-            Check-in times, policies and more answers are on the{" "}
-            <Link href="/guest-information">policies and FAQs</Link> page.
+            Check-in times, hotel policies and answers to other common questions are on our{" "}
+            <Link href="/guest-information">Policies and FAQs</Link> page.
           </p>
         </SectionHeader>
         {/* The questions drift up one by one (each row is revealed, so don't wrap this list in another reveal). */}

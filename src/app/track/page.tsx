@@ -8,7 +8,7 @@ import { canonical } from "@/lib/seo";
 export const metadata = {
   ...canonical("/track"),
   title: "Track your request | Hotel Ganga Imperial",
-  description: "Check the status of a reservation request sent to Hotel Ganga Imperial, Sarnath, Varanasi.",
+  description: "Check the status of a request sent to Hotel Ganga Imperial, Sarnath, Varanasi.",
 };
 
 export default function TrackPage() {
@@ -16,8 +16,8 @@ export default function TrackPage() {
     <InteriorShell>
       <PageIntro title="Track your request">
         <p>
-          Enter the reference from your receipt and the email you gave. For a request sent without an email,{" "}
-          <Link href="/contact">contact the hotel</Link>.
+          Enter the reference shown after you sent your request, and the email you gave. If you didn&apos;t give an
+          email, please <Link href="/contact">contact us</Link>.
         </p>
       </PageIntro>
       <Container className="pt-12 pb-section">

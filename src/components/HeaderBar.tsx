@@ -175,9 +175,13 @@ export default function HeaderBar({
               size="icon"
               className="group/contact size-11 rounded-full text-foreground max-md:hidden"
             >
-              <a href={whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp the hotel">
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Message us on WhatsApp (opens in a new tab)"
+              >
                 <Icon name="chat" className={CONTACT_ICON} />
-                <NewTabNote />
               </a>
             </Button>
           )}
@@ -363,7 +367,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
             aria-hidden="true"
             className="absolute inset-0 bg-linear-to-t from-night-deep via-night-deep/70 to-transparent"
           />
-          <span className="relative font-heading text-lg leading-tight">All rooms &amp; rates</span>{" "}
+          <span className="relative font-heading text-lg leading-tight">All rooms and rates</span>{" "}
           <span className="relative text-xs text-night-muted">Every room type, what it includes and its rate.</span>
         </Link>
       </NavigationMenuLink>
@@ -377,7 +381,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
                     <span className="font-heading text-base">{room.name}</span>
                     {room.sampleRate && (
                       <Badge variant="outline" className="border-night-line text-night-muted">
-                        Sample rate
+                        Example rate
                       </Badge>
                     )}
                   </span>{" "}

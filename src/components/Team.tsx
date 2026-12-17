@@ -13,7 +13,7 @@ const initials = (name: string) => {
   return (words.length > 1 ? [words[0], words[words.length - 1]] : words).map(word => word[0].toUpperCase()).join("");
 };
 
-const WHATSAPP_GREETING = "Hello, I found you on the Hotel Ganga Imperial website.";
+const WHATSAPP_GREETING = "Hello, I have a question for Hotel Ganga Imperial.";
 
 /** Staff separate a bio's paragraphs with a blank line. */
 const paragraphs = (bio: string | undefined) =>
@@ -42,7 +42,7 @@ const paragraphs = (bio: string | undefined) =>
 export default function Team({
   members,
   band = false,
-  lede = "The people who look after Hotel Ganga Imperial. Call or message them directly.",
+  lede = "The people who look after you at Hotel Ganga Imperial. You are welcome to contact them directly.",
   className,
 }: {
   members: TeamMember[];

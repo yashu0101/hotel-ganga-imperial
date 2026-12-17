@@ -28,14 +28,14 @@ const BEFORE_PAINT_SCRIPT = `(function () {
 })();`;
 
 const DESCRIPTION =
-  "Hotel Ganga Imperial in Sarnath, Varanasi: four room types with indicative rates, a rooftop pool, the Triveni restaurant and banquet halls for weddings.";
+  "Hotel Ganga Imperial in Ledhupur, Sarnath, Varanasi: rooms and a suite, the Triveni Multi-Cuisine Restaurant and banquet halls for weddings and events.";
 
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
   robots: { index: process.env.SITE_READY_FOR_INDEXING === "true", follow: true },
   openGraph: {
     title: "Hotel Ganga Imperial, Sarnath, Varanasi",
-    description: HOTEL_TAGLINE + ". Rooms, a rooftop pool, dining and banquet halls in Sarnath.",
+    description: HOTEL_TAGLINE + ". Rooms, dining and banquet halls in Sarnath, Varanasi.",
     ...(process.env.NEXT_PUBLIC_SITE_URL
       ? {
           images: [
@@ -47,10 +47,10 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hotel Ganga Imperial, Sarnath, Varanasi",
-    description: HOTEL_TAGLINE + ". Rooms, a rooftop pool, dining and banquet halls in Sarnath.",
+    description: HOTEL_TAGLINE + ". Rooms, dining and banquet halls in Sarnath, Varanasi.",
     ...(process.env.NEXT_PUBLIC_SITE_URL ? { images: ["/images/og-image.jpg"] } : {}),
   },
-  title: "Hotel Ganga Imperial | Rooms & banquets in Sarnath, Varanasi",
+  title: "Hotel Ganga Imperial | Rooms, dining and banquets in Sarnath",
   description: DESCRIPTION,
 };
 

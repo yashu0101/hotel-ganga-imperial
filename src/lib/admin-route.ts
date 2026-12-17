@@ -59,8 +59,9 @@ export function serverError(error: unknown) {
   // A conflict staff can fix in the form, not a server fault.
   if (error instanceof ConflictError) return json({ error: error.message }, 409);
   logError("admin.request_failed", error);
+  // The dashboard shows its own translated wording for these two (src/components/admin/api.ts).
   if (error instanceof StorageUnavailableError) return json({ error: error.message }, 503);
-  return json({ error: "Server error" }, 500);
+  return json({ error: "Something went wrong on the server. Please try again in a moment." }, 500);
 }
 export const refreshPublicPages = () => revalidatePath("/", "layout");
 

@@ -107,20 +107,20 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
                 <Button asChild variant="outline">
                   <a href={tel}>
                     <Icon name="phone" />
-                    Call the hotel
+                    Call the front desk
                   </a>
                 </Button>
               )}
             </div>
             <p className="m-enter-fade m-0 text-sm text-muted-foreground [--enter-i:5]">
-              Capacity, layout and availability for your date are confirmed in the hotel&apos;s reply.
+              We confirm the number of guests, seating layout and availability for your date when we reply.
             </p>
           </div>
           {/* The photo's own size (380px) at most: beside the summary from 601px (240px on tablets), above it on phones. */}
           <figure className="m-enter-unveil relative m-0 w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95">
             <Image
               src={hall.image}
-              alt={hall.sample ? "Representative imagery for the " + hallTitle(hall.name) : hallTitle(hall.name)}
+              alt={hall.sample ? "Representative photo of a banquet hall laid for dinner" : hallTitle(hall.name)}
               width={380}
               height={285}
               sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"

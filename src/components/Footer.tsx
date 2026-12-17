@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { SITE_CONFIG, RESTAURANT_NAME } from "@/lib/config";
+import { RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
 import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
@@ -15,14 +15,13 @@ const NAME = "Ganga Imperial";
 
 const STAY = [
   { href: "/rooms", label: "Rooms and suites" },
-  // The short name: the full one, "Triveni Multi-Cuisine Restaurant", heads the page itself.
-  { href: "/dining", label: RESTAURANT_NAME + " restaurant" },
+  { href: "/dining", label: RESTAURANT_FULL_NAME },
   { href: "/banquet", label: "Banquet halls" },
   { href: "/banquet/packages", label: "Banquet packages" },
 ];
 const HELP = [
   { href: "/guest-information", label: "Policies and FAQs" },
-  { href: "/track", label: "Track a request" },
+  { href: "/track", label: "Track your request" },
   { href: "/contact", label: "Contact and directions" },
   { href: "/privacy", label: "Privacy notice" },
 ];
@@ -74,7 +73,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
     [
       ["Check-in", settings.checkIn],
       ["Check-out", settings.checkOut],
-      [RESTAURANT_NAME + " restaurant", settings.restaurantHours],
+      ["Restaurant", settings.restaurantHours],
     ] as const
   ).filter(([, value]) => value.trim());
   return (
@@ -95,9 +94,9 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             data-reveal-group="up"
             className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]"
           >
-            <h2 className="text-3xl md:col-span-2">A stay to look forward to.</h2>
+            <h2 className="text-3xl md:col-span-2">A stay to look forward to</h2>
             <p className="m-0 text-base text-muted-foreground">
-              Share your dates or banquet plans and the hotel replies with availability and a price.{" "}
+              Send us your dates or banquet plans and we will reply with availability and a quote.{" "}
               {REQUEST_COPY.noPayment}
             </p>
             <Button asChild className="justify-self-start">
@@ -146,7 +145,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
                   {/* The number never breaks inside; the note goes on its own line under it. */}
                   <span className={cn("num whitespace-nowrap", SWEEP)}>{phone}</span>
                   {whatsapp && sameNumber(phone, c.whatsapp) && (
-                    <span className="col-start-2 text-xs text-muted-foreground"> calls and WhatsApp</span>
+                    <span className="col-start-2 text-xs text-muted-foreground"> Calls and WhatsApp</span>
                   )}
                 </a>
               </li>
@@ -226,7 +225,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
           © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
         </p>
         <p>
-          Rates are indicative and before GST. Cancellation and payment terms come with the hotel&apos;s reply to your
+          Rates are indicative and before GST. Cancellation and payment terms are confirmed in our reply to your
           request.
         </p>
       </Container>

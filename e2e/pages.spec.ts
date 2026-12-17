@@ -16,6 +16,10 @@ for (const [path, title] of [
   });
 }
 
+/** The hero's opening line: what the hotel offers, all under one roof (18 December 2026). */
+const HERO_LEDE =
+  "Four room types, the Triveni Multi-Cuisine Restaurant and banquet halls for weddings and events, all under one roof.";
+
 const decode = (text: string) =>
   text
     .replace(/&amp;/g, "&")
@@ -64,7 +68,7 @@ test("a guest's visit stores nothing in the browser until they choose a theme", 
 test("the footer promises a reply, not a confirmation", async ({ page }) => {
   await page.goto("/rooms");
   const footer = page.getByRole("contentinfo");
-  await expect(footer).toContainText("the hotel replies with availability and a price");
+  await expect(footer).toContainText("we will reply with availability and a quote");
   await expect(footer).not.toContainText("confirm the details");
 });
 
@@ -79,13 +83,14 @@ test("guest pages don't download the staff dashboard's translations", async ({ p
   expect(loaded.filter(text => text.includes("Add booking on this day"))).toHaveLength(0);
 });
 
-test("the home page leads with its rooms and prices and ends with where the hotel is, from approved data", async ({
+test("the home page leads with what the hotel offers and ends with where it is, from approved data", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
-  // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
-  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 per night + GST");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warm welcome in Sarnath");
+  // What the hotel offers, without a price: that waits for the walk's room stop and /rooms (18 December 2026).
+  await expect(page.locator(".hero-lede")).toHaveText(HERO_LEDE);
+  await expect(page.locator(".hero-lede")).not.toContainText("₹");
   // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026), linked to its own site.
   const partner = page.getByRole("complementary", { name: "Our travel partner" });
   await expect(partner).toContainText("Atlas Tour & Travels");
@@ -114,8 +119,12 @@ test("the home page leads with its rooms and prices and ends with where the hote
     "https://whc.unesco.org/en/decisions/9171",
   );
   await expect(page.getByText("Approximate distances by road")).toBeVisible();
-  // No invented policy about who may use the facilities (banquet guests aren't hotel guests).
-  await expect(page.getByText("Ask the hotel about opening times when you plan your stay.")).toBeVisible();
+  // Services lists only what the hotel has confirmed (17 December 2026): no pool, spa, gym or table tennis.
+  const services = page.locator("#services");
+  for (const service of ["Triveni Multi-Cuisine Restaurant", "Banquet halls", "Event catering"])
+    await expect(services.getByText(service, { exact: true })).toBeVisible();
+  for (const unconfirmed of [/pool/i, /\bspa\b/i, /\bgym\b/i, /table tennis/i])
+    await expect(services).not.toContainText(unconfirmed);
   await expect(page.getByText("Everything here is for hotel guests")).toHaveCount(0);
   // Sections with nothing approved to show are left out rather than shown empty: no offer is switched on in the
   // seeded data. The gallery shows the hotel's own photos, none of them representative.
@@ -182,7 +191,7 @@ test("with reduced motion the hero is still: the welcome, the hotel's own photos
   expect((await form.boundingBox())!.y).toBeGreaterThanOrEqual(photos.y + photos.height);
   await form.scrollIntoViewIfNeeded();
   await expect(form).toBeInViewport();
-  await expect(hero(page).getByRole("link", { name: "See the rooms" })).toBeVisible();
+  await expect(hero(page).getByRole("link", { name: "Compare our rooms" })).toBeVisible();
   // The walk's lobby caption only appears while walking.
   await expect(hero(page).locator(".hero-inside")).toBeHidden();
 });
@@ -217,13 +226,61 @@ test("the hero walks from the photo collage through the doors to the dates bar a
   await form.scrollIntoViewIfNeeded();
   await expect(form).toBeInViewport();
   await expect(room).toHaveCSS("opacity", "1");
-  // Over the photo, the room types and their "from" price are in the night panel's main ink, not its muted one.
+  // Over the photo, the room types and their starting rate are in the night panel's main ink, not its muted one.
   await expect(
     hero(page)
       .locator(".hero-end")
-      .getByText(/^Deluxe Room/),
+      .getByText(/^We offer the Deluxe Room/),
   ).toHaveCSS("color", "rgb(239, 232, 220)");
 });
+
+// The same words at every stop of the walk on a laptop and on a phone (18 December 2026), with times in the house style.
+for (const [device, viewport] of [
+  ["a laptop", { width: 1440, height: 900 }],
+  ["a phone", { width: 390, height: 844 }],
+] as const) {
+  test(`on ${device}, each stop of the hero walk says what it should`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    // 1. The welcome: the region (not "Sarnath" twice), what the hotel offers, the times, the tagline.
+    await expect(hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warm welcome in Sarnath");
+    await expect(page.locator(".hero-lede")).toHaveText(HERO_LEDE);
+    await expect(hero(page).locator("dl").first().locator("dd")).toHaveText(["12 noon", "11 am", "6 am – 10:30 pm"]);
+    await expect(hero(page).getByText("Grandeur by the Ganges", { exact: true })).toBeVisible();
+    // Side by side, a cue invites the walk; stacked on a phone, the photos below the welcome do that.
+    const cue = hero(page).getByText("Scroll to step inside", { exact: true });
+    if (viewport.width > 900) await expect(cue).toBeVisible();
+    else await expect(cue).toBeHidden();
+    // 2. The facade print opens to fill the photo area, with no words over it.
+    await walkTo(page, 0.3);
+    await expect(hero(page).locator(".hero-face-window")).toHaveCSS("clip-path", OPEN);
+    await expect(hero(page).locator(".hero-inside")).toHaveCSS("opacity", "0");
+    // 3. The lobby: the welcome at the front desk, then check-in and the restaurant's hours.
+    await walkTo(page, 0.61);
+    const lobby = hero(page).locator(".hero-inside");
+    await expect(lobby).toHaveCSS("opacity", "1");
+    await expect(lobby.locator("p")).toHaveText([
+      "Step inside",
+      "Our lobby lounge",
+      "Where our front desk team welcomes you. Check-in is from 12 noon, and Triveni, our multi-cuisine restaurant, is open from 6 am to 10:30 pm.",
+    ]);
+    // 4. The room: the rooms and their starting rate, the dates bar and the link to compare them.
+    const form = page.getByRole("form", { name: "Your dates" });
+    await form.scrollIntoViewIfNeeded();
+    await expect(form).toBeInViewport();
+    const end = hero(page).locator(".hero-end");
+    await expect(end.locator("p")).toHaveText([
+      "Stay with us",
+      "Choose your room",
+      "We offer the Deluxe Room, Premium Room, Suite and Family Room. Rates start at ₹4,000 per night + GST.",
+    ]);
+    await expect(form.getByRole("button", { name: "See rates" })).toBeVisible();
+    await expect(end.getByRole("link", { name: "Compare our rooms" })).toHaveAttribute("href", "/rooms");
+    // The footer gives the same times in the same style.
+    await expect(page.getByRole("contentinfo")).toContainText("6 am – 10:30 pm");
+  });
+}
 
 test("tabbing to the hero's dates bar brings it into view at the end of the walk", async ({ page }) => {
   await page.goto("/");
@@ -237,7 +294,7 @@ test("tabbing to the hero's dates bar brings it into view at the end of the walk
 test("on a short laptop window the hero's scroll hint keeps clear of the welcome", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 657 });
   await page.goto("/");
-  const hint = (await hero(page).getByText("Scroll", { exact: true }).boundingBox())!;
+  const hint = (await hero(page).getByText("Scroll to step inside", { exact: true }).boundingBox())!;
   const tagline = (await hero(page).getByText("Grandeur by the Ganges", { exact: true }).boundingBox())!;
   expect(hint.y).toBeGreaterThanOrEqual(tagline.y + tagline.height);
 });
@@ -246,7 +303,7 @@ test("with a larger browser font the hero's welcome never slides under the navba
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");
   await page.addStyleTag({ content: "html { font-size: 125% }" });
-  const place = (await hero(page).getByText("Sarnath, Varanasi", { exact: true }).boundingBox())!;
+  const place = (await hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true }).boundingBox())!;
   expect(place.y).toBeGreaterThanOrEqual(72);
 });
 
@@ -267,18 +324,21 @@ test("room cards show each room's inclusions and its one rate, with the hotel's 
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
   await expect(deluxe.getByRole("listitem").filter({ hasText: "Complimentary breakfast" })).toBeVisible();
-  // Its six inclusions all fit on the card (the mini-bar went on 14 December), so there is no "+1 more" link.
-  await expect(deluxe.getByRole("listitem").filter({ hasText: "City view" })).toBeVisible();
+  // Its five inclusions all fit on the card (the city view went on 17 December 2026, unconfirmed), so there is no
+  // "+1 more" link.
+  await expect(deluxe.getByRole("listitem").filter({ hasText: "Work desk" })).toBeVisible();
+  await expect(deluxe.getByRole("listitem").filter({ hasText: "City view" })).toHaveCount(0);
   await expect(deluxe.getByRole("link", { name: /more/ })).toHaveCount(0);
   await expect(deluxe.locator(".room-rate")).toContainText("₹4,000");
   await expect(deluxe.locator(".room-rate")).toContainText("per night + GST");
   await expect(deluxe.locator(".room-rate")).not.toContainText("%"); // no GST rate, as the hotel asked
   await expect(deluxe.locator(".room-rate")).not.toContainText(/single|double/);
   await expect(page.getByText("Representative photo")).toHaveCount(0);
-  await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toHaveCount(0);
-  await expect(
-    page.getByRole("article", { name: "Suite" }).getByRole("listitem").filter({ hasText: "Butler service" }),
-  ).toBeVisible();
+  await expect(page.getByRole("article", { name: "Family Room" }).getByText("Example rate")).toHaveCount(0);
+  // The Suite's own inclusions, without the butler service the hotel hasn't confirmed (17 December 2026).
+  const suite = page.getByRole("article", { name: "Suite" });
+  await expect(suite.getByRole("listitem").filter({ hasText: "Welcome drink" })).toBeVisible();
+  await expect(suite.getByRole("listitem").filter({ hasText: "Butler service" })).toHaveCount(0);
   // No room has an approved size, bed or occupancy yet, so there is nothing to compare beyond the rate.
   await expect(page.getByRole("table")).toHaveCount(0);
 });
@@ -300,12 +360,12 @@ test("a room page has its facts, inclusions and other rooms, and no unapproved f
   await expect(page).toHaveURL(/\/rooms\/premium-room$/);
 });
 
-test("dining labels sample prices and shows the opening hours", async ({ page }) => {
+test("dining labels example prices and shows the opening hours", async ({ page }) => {
   await page.goto("/dining");
   await expect(page.getByRole("heading", { name: "Menu and prices" })).toBeVisible();
   const breakfast = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Breakfast Buffet" }) });
-  await expect(breakfast.getByText("Sample price")).toBeVisible();
-  await expect(page.getByRole("term").filter({ hasText: "Triveni restaurant" }).first()).toBeVisible();
+  await expect(breakfast.getByText("Example price")).toBeVisible();
+  await expect(page.getByRole("term").filter({ hasText: "Opening hours" }).first()).toBeVisible();
 });
 
 test("contact lists each number with what it is for, then the address", async ({ page }) => {

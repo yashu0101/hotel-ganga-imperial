@@ -4,7 +4,7 @@ async function checkTeam(page: import("@playwright/test").Page) {
   // The founder, just above the team: portrait, title, the businesses he founded in order, motto. Not a team card.
   const founder = page.getByRole("region", { name: "Mr. Dilip Gupta" });
   await expect(founder.getByRole("img", { name: "Mr. Dilip Gupta, founder of Hotel Ganga Imperial" })).toBeVisible();
-  await expect(founder.getByText("Founder & Business Leader")).toBeVisible();
+  await expect(founder.getByText("Founder and Business Leader")).toBeVisible();
   await expect(founder.getByRole("list", { name: "Businesses he founded" }).getByRole("listitem")).toHaveText([
     /^Ganga Trading Company\s*Est\. 1998$/,
     /^Ganga Steels$/,
