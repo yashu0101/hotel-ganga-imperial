@@ -85,7 +85,7 @@ test("the home page leads with its rooms and prices and ends with where the hote
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warmer welcome in Sarnath.");
   // The lowest approved rate (Deluxe, ₹4,000). A sample rate would never be quoted; no room has one now.
-  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 a night + 5% GST");
+  await expect(page.locator(".hero-lede")).toContainText("Four room types from ₹4,000 per night + GST");
   // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026), linked to its own site.
   const partner = page.getByRole("complementary", { name: "Our travel partner" });
   await expect(partner).toContainText("Atlas Tour & Travels");
@@ -271,7 +271,8 @@ test("room cards show each room's inclusions and its one rate, with the hotel's 
   await expect(deluxe.getByRole("listitem").filter({ hasText: "City view" })).toBeVisible();
   await expect(deluxe.getByRole("link", { name: /more/ })).toHaveCount(0);
   await expect(deluxe.locator(".room-rate")).toContainText("₹4,000");
-  await expect(deluxe.locator(".room-rate")).toContainText("per night + 5% GST");
+  await expect(deluxe.locator(".room-rate")).toContainText("per night + GST");
+  await expect(deluxe.locator(".room-rate")).not.toContainText("%"); // no GST rate, as the hotel asked
   await expect(deluxe.locator(".room-rate")).not.toContainText(/single|double/);
   await expect(page.getByText("Representative photo")).toHaveCount(0);
   await expect(page.getByRole("article", { name: "Family Room" }).getByText("Sample rate")).toHaveCount(0);

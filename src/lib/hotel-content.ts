@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS: HotelSettings = {
   restaurantHours: "6:00 am – 10:30 pm",
   cancellation: "Cancellation terms are included in your individual quote.",
   deposits: "Deposit and payment terms are included in your individual quote.",
-  children: "An extra bed is ₹1,200, before GST. Child rates are confirmed with your quote.",
+  children: "An extra bed is ₹1,200 + GST. Child rates are confirmed with your quote.",
   identification: "The hotel will let you know which identification to bring before you arrive.",
   accessibility:
     "Please contact the hotel to confirm step-free access and accessible room features before making travel arrangements.",
@@ -222,7 +222,7 @@ export const GUEST_FAQS = [
   {
     question: "Are the displayed rates final?",
     answer:
-      "Rates are indicative and before GST, which is 5% on a room up to ₹7,500 a night and 18% above. Dates, room allocation, inclusions and any offers are subject to hotel confirmation.",
+      "Rates are indicative, plus GST. Dates, room allocation, inclusions and any offers are subject to hotel confirmation.",
   },
   {
     question: "Can I request several rooms?",

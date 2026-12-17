@@ -83,10 +83,11 @@ test("a room's one rate is charged whatever the party size", async ({ page }) =>
   await page.getByLabel("Rooms", { exact: true }).fill("2");
   await guests.fill("3");
   await expect(estimate).toContainText("₹5,000 × 2 × 3 nights");
-  // Before GST, the 5% GST on rooms up to ₹7,500 a night, and the total with it.
-  await expect(estimate).toContainText("₹30,000 + ₹1,500 GST (5%)");
-  await expect(estimate).toContainText("₹31,500");
-  await expect(estimate).toContainText("Indicative, including GST.");
+  // The room charge and "+ GST": the hotel asked for no GST rate or GST amount on the site.
+  await expect(estimate).toContainText("₹30,000 + GST");
+  await expect(estimate).not.toContainText("%");
+  await expect(estimate).not.toContainText("₹31,500");
+  await expect(estimate).toContainText("An estimate for your stay.");
   await page.getByRole("radio", { name: /Family Room/ }).check();
   await expect(estimate).toContainText("₹6,000 × 2 × 3 nights");
 });
@@ -346,7 +347,7 @@ test("on a phone, a summary bar keeps the stay and the send button in reach", as
   await page.goto(`/book?checkin=${hotelDate(60)}&checkout=${hotelDate(62)}&room=deluxe-room`);
   const bar = page.locator(".book-summary-bar");
   await expect(bar.getByRole("button", { name: "Send request" })).toBeEnabled();
-  await expect(bar).toContainText("2 nights, ₹8,400 with GST"); // Deluxe: ₹4,000 × 2 + 5%
+  await expect(bar).toContainText("2 nights, ₹8,000 + GST"); // Deluxe: ₹4,000 × 2
   // It stays on screen while the guest is still near the top of the form.
   await expect(bar).toBeInViewport();
   await context.close();

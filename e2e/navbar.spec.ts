@@ -68,7 +68,7 @@ test("the Rooms dropdown lists each room with its rate, and all rooms", async ({
   await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
   await expect(deluxe).toContainText("from ₹4,000");
   await expect(menu(page)).toContainText(
-    "Indicative rates per night, before GST (5% on rooms up to ₹7,500 a night, 18% above). The hotel confirms your rate and room when it replies.",
+    "Indicative rates per night, plus GST. The hotel confirms your rate and room when it replies.",
   );
 });
 
