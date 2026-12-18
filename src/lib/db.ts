@@ -118,6 +118,9 @@ function readDB(): DB {
   }
   // Stores from before the halls start with the default halls; an existing list, even an empty one, is kept.
   data.halls ??= DEFAULT_HALLS.map(h => ({ ...h }));
+  // Content first stored takes today's values once, field by field (see ContentUpdate; rooms in normalizeRooms).
+  for (const def of [OFFERS, BANQUET, DINING, TEAM, HALLS])
+    if (def.content) updateContent(data[def.jsonKey] as unknown as Values[], def.content, item => item.id);
   data.bookings = data.bookings.map(withCouponFields);
   return normalizeRooms(data);
 }
@@ -154,6 +157,8 @@ interface CollectionDef {
   fields: Field[];
   /** Idempotent Postgres migrations run once per process before first use (columns added after launch). */
   migrations?: string[];
+  /** Content first stored, brought up to date once in both stores (see `ContentUpdate`). */
+  content?: ContentUpdate;
 }
 const f = (key: string, column = key, codec: Partial<Pick<Field, "encode" | "decode">> = {}): Field => ({
   key,
@@ -163,6 +168,322 @@ const f = (key: string, column = key, codec: Partial<Pick<Field, "encode" | "dec
 const jsonList = {
   encode: (v: unknown) => JSON.stringify(v ?? []),
   decode: (v: unknown) => JSON.parse((v as string) || "[]"),
+};
+const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
+
+// ============================================================
+// Content first stored, brought up to date once (18 December 2026)
+// ============================================================
+/**
+ * Rooms, halls, banquet packages, dining options and offers are stored, so changes to the built-in content (config.ts,
+ * data/db.json, /api/seed) reach only stores made after them. Production still held what /api/seed stored on 24
+ * October 2026, with the room photos the 28 November upgrade chose (representative pictures), and the halls as first
+ * created. Each record lists those stored values (`was`); a field takes today's value once, only while it still holds
+ * the stored one, so whatever staff change stands.
+ */
+type Values = Record<string, unknown>;
+interface ContentUpdate {
+  /** `key` is the record's id (a room's name). `now` is undefined when the built-in content no longer has it. */
+  records: { key: string; was: Values; now: Values | undefined }[];
+  /** A field that changes only while another already holds today's value: a sample flag follows its photo or price. */
+  follows?: Record<string, string>;
+  /** Fields no two records share, ignoring case: today's value is not taken from another record. */
+  unique?: string[];
+}
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const sqlValue = (value: unknown) =>
+  typeof value === "boolean" || typeof value === "number"
+    ? String(value)
+    : sqlText(typeof value === "string" ? value : JSON.stringify(value));
+/**
+ * The changed fields of each record, in the order `was` lists them, with today's values and the field each follows.
+ * A field whose new value, or whose followed field's, the built-in content doesn't give is left as it is.
+ */
+const contentChanges = (update: ContentUpdate) =>
+  update.records.flatMap(({ key, was, now }) =>
+    now
+      ? Object.entries(was)
+          .map(([field, old]) => ({ key, field, old, now, follows: update.follows?.[field] }))
+          .filter(
+            ({ field, old, follows }) =>
+              now[field] != null && !sameValue(old, now[field]) && (!follows || now[follows] != null),
+          )
+      : [],
+  );
+/** Postgres: one statement per changed field, guarded by the stored value (and by the field it follows). */
+function contentStatements(update: ContentUpdate, table: string, keyColumn: string, column: (field: string) => string) {
+  return contentChanges(update).map(({ key, field, old, now, follows }) => {
+    const name = column(field),
+      value = sqlValue(now[field]);
+    return (
+      `UPDATE ${table} SET ${name} = ${value} WHERE ${keyColumn} = ${sqlText(key)} AND ${name} = ${sqlValue(old)}` +
+      (follows ? ` AND ${column(follows)} = ${sqlValue(now[follows])}` : "") +
+      (update.unique?.includes(field)
+        ? ` AND NOT EXISTS (SELECT 1 FROM ${table} WHERE lower(${name}) = lower(${value}))`
+        : "")
+    );
+  });
+}
+/** JSON: the same changes, made in place on the records `keyOf` finds. */
+function updateContent(items: Values[], update: ContentUpdate, keyOf: (item: Values) => unknown) {
+  for (const { key, field, old, now, follows } of contentChanges(update)) {
+    const item = items.find(i => keyOf(i) === key);
+    const taken = (value: unknown) =>
+      items.some(other => other !== item && String(other[field]).toLowerCase() === String(value).toLowerCase());
+    if (
+      item &&
+      sameValue(item[field], old) &&
+      (!follows || sameValue(item[follows], now[follows])) &&
+      !(update.unique?.includes(field) && taken(now[field]))
+    )
+      item[field] = now[field];
+  }
+}
+
+const builtInRoom = (name: string): Values | undefined => {
+  const room = SITE_CONFIG.rooms.find(r => r.name === name);
+  return room && { ...room, sampleRate: room.sampleRate ?? false, previousSlugs: room.previousSlugs ?? [] };
+};
+const STORED_ROOMS: ContentUpdate = {
+  follows: { sample: "image", sampleRate: "rate" },
+  records: [
+    {
+      key: "Deluxe Room",
+      now: builtInRoom("Deluxe Room"),
+      was: {
+        text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
+        image: "/images/image-49.jpeg",
+        rate: "₹3,000/night",
+        sample: true,
+        sampleRate: true,
+        inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
+      },
+    },
+    {
+      key: "Premium Room",
+      now: builtInRoom("Premium Room"),
+      was: {
+        text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
+        // The 28 November upgrade gave it the Deluxe Room's sample photo.
+        image: "/images/image-49.jpeg",
+        rate: "₹4,500/night",
+        sample: true,
+        sampleRate: true,
+        inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
+        previousSlugs: [],
+      },
+    },
+    {
+      key: "Suite",
+      now: builtInRoom("Suite"),
+      was: {
+        text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
+        image: "/images/image-17.jpeg",
+        rate: "₹8,000/night",
+        sample: true,
+        sampleRate: true,
+        inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
+        services: ["Butler service", "Welcome drink", "Late checkout"],
+      },
+    },
+    {
+      key: "Family Room",
+      now: builtInRoom("Family Room"),
+      was: {
+        text: "Twin beds, extra floor space and everything a family needs under one roof. Includes kids welcome kit, extra bedding and family breakfast.",
+        image: "/images/image-40.jpeg",
+        rate: "₹5,500/night",
+        sample: true,
+        sampleRate: true,
+        inRoom: ["Twin beds", "Extra floor space", "Extra bedding"],
+        services: ["Kids’ welcome kit", "Family breakfast"],
+      },
+    },
+  ],
+};
+const STORED_HALLS: ContentUpdate = {
+  unique: ["name", "slug"],
+  records: (
+    [
+      [
+        "hall-fourth-floor",
+        "Fourth-floor banquet hall",
+        "fourth-floor-hall",
+        "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      ],
+      [
+        "hall-lower-level",
+        "Lower-level banquet hall",
+        "lower-level-hall",
+        "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+      ],
+    ] as const
+  ).map(([key, name, slug, description]) => ({
+    key,
+    now: DEFAULT_HALLS.find(h => h.id === key) as Values | undefined,
+    was: { name, slug, description, features: ["In-house catering", "AV equipment", "Dedicated event coordination"] },
+  })),
+};
+// Banquet packages have no price until the hotel gives one ("Price on request").
+const STORED_PACKAGES: ContentUpdate = {
+  records: [
+    {
+      key: "banq-001",
+      was: {
+        description:
+          "Ideal for small gatherings and birthday parties. Includes basic hall decoration, sound system and standard catering.",
+        price: "₹75,000",
+        includes: ["Hall rental", "Basic decoration", "Sound system", "Standard catering", "Valet parking"],
+      },
+      now: {
+        description: "Suited to birthday parties and smaller family gatherings.",
+        price: "",
+        includes: ["Hall rental", "Hall decoration", "Sound system", "Catering"],
+      },
+    },
+    {
+      key: "banq-002",
+      was: {
+        description:
+          "Perfect for wedding receptions and corporate events. Includes premium decoration, DJ, catering and photography.",
+        price: "₹1,50,000",
+        includes: [
+          "Hall rental",
+          "Premium decoration",
+          "DJ & sound",
+          "Premium catering",
+          "Photography",
+          "Valet parking",
+          "Stage setup",
+        ],
+      },
+      now: {
+        description: "Suited to wedding receptions and corporate events.",
+        price: "",
+        includes: ["Hall rental", "Hall decoration", "Sound system", "Catering", "Stage set-up"],
+      },
+    },
+    {
+      key: "banq-003",
+      was: {
+        description:
+          "The complete celebration experience. Everything in Gold plus luxury flower decoration, videography, live music and bridal suite.",
+        price: "₹2,50,000",
+        includes: [
+          "Hall rental",
+          "Luxury decoration",
+          "Live music & DJ",
+          "Gourmet catering",
+          "Photography & videography",
+          "Bridal suite",
+          "Valet parking",
+          "Stage & lighting",
+          "Welcome drinks",
+        ],
+      },
+      now: {
+        description: "Everything in the Gold Package, plus floral decoration.",
+        price: "",
+        includes: ["Hall rental", "Floral decoration", "Sound system", "Catering", "Stage and lighting"],
+      },
+    },
+  ],
+};
+// Event catering's price is the hotel's own (December 2026), so it is no longer a sample once it shows that price.
+const STORED_DINING: ContentUpdate = {
+  follows: { sample: "price" },
+  records: [
+    { key: "din-001", was: { price: "₹500/person" }, now: { price: "₹500 per person" } },
+    { key: "din-002", was: { price: "₹600/person" }, now: { price: "₹600 per person" } },
+    {
+      key: "din-003",
+      was: {
+        name: "Dinner - A La Carte",
+        description:
+          "Evening dining with seasonal menus, local specialties and international cuisine in a candle-lit restaurant.",
+        price: "₹800–1,500/person",
+      },
+      now: {
+        name: "À la carte",
+        description: "An evening menu of Indian specialities and international dishes, ordered à la carte.",
+        price: "₹800–₹1,500 per person",
+      },
+    },
+    {
+      key: "din-004",
+      was: {
+        description: "Full menu delivered to your room 24 hours a day. Order anything from snacks to full meals.",
+        price: "₹300–1,200",
+      },
+      now: {
+        description: "Snacks and full meals served in your room between 6 am and 10:30 pm.",
+        price: "₹300–₹1,200",
+      },
+    },
+    {
+      key: "din-005",
+      was: {
+        description:
+          "Custom catering packages for banquet events, weddings and private parties. Veg and non-veg menus available.",
+        price: "₹800/plate onwards",
+        sample: true,
+      },
+      now: {
+        description:
+          "Tailored catering for weddings, banquets and private parties, with vegetarian and non-vegetarian menus.",
+        price: "From ₹1,000 per plate",
+        sample: false,
+      },
+    },
+  ],
+};
+// The sample offers are switched off (the hotel runs offers "as per need"); one staff approved (sample unticked) stays on.
+const STORED_OFFERS: ContentUpdate = {
+  follows: { active: "sample" },
+  records: [
+    {
+      key: "offer-001",
+      was: { description: "Book 30 days in advance and get 20% off on all room types.", active: true },
+      now: {
+        description:
+          "Send your request at least 30 days before you arrive. If your stay qualifies, we apply the discount when we confirm your rate.",
+        active: false,
+        sample: true,
+      },
+    },
+    {
+      key: "offer-002",
+      was: { description: "Special weekend rates - stay Friday to Sunday and save.", active: true },
+      now: {
+        description:
+          "Reduced rates for a two-night weekend stay, Friday to Sunday. We confirm your rate when we reply to your request.",
+        active: false,
+        sample: true,
+      },
+    },
+    {
+      key: "offer-003",
+      was: { description: "Suite with complimentary spa, breakfast and room decoration." },
+      now: { description: "A stay in our Suite, with the room decorated for the occasion." },
+    },
+  ],
+};
+// The Managing Director's bio as first stored (14 December 2026), before its grammar edit.
+const STORED_TEAM: ContentUpdate = {
+  records: [
+    {
+      key: "team-managing-director",
+      now: DEFAULT_TEAM.find(m => m.id === "team-managing-director") as Values | undefined,
+      was: {
+        bio: [
+          "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.",
+          "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.",
+          "Driven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
+          "His philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+        ].join("\n\n"),
+      },
+    },
+  ],
 };
 
 const ENQUIRIES: CollectionDef = {
@@ -178,6 +499,7 @@ const ENQUIRIES: CollectionDef = {
 const OFFERS: CollectionDef = {
   table: "offers",
   jsonKey: "offers",
+  content: STORED_OFFERS,
   newestFirst: true,
   fields: [
     f("title"),
@@ -209,6 +531,7 @@ const OFFERS: CollectionDef = {
 const BANQUET: CollectionDef = {
   table: "banquet_packages",
   jsonKey: "banquetPackages",
+  content: STORED_PACKAGES,
   newestFirst: false,
   fields: [
     f("name"),
@@ -229,6 +552,7 @@ const BANQUET: CollectionDef = {
 const DINING: CollectionDef = {
   table: "dining_options",
   jsonKey: "diningOptions",
+  content: STORED_DINING,
   newestFirst: false,
   fields: [
     f("name"),
@@ -251,7 +575,6 @@ const REVIEWS: CollectionDef = {
   newestFirst: true,
   fields: [f("name"), f("rating"), f("text"), f("city"), f("active")],
 };
-const sqlText = (value: string) => "'" + value.replaceAll("'", "''") + "'";
 /**
  * 14 December 2026: the hotel replaced the card of its travel partner's founder (`team-founder`) with its Managing
  * Director's (`JOINED_TEAM`). Done once in both stores: only while that card is still stored, so whatever staff do
@@ -268,6 +591,7 @@ const OLD_GM = { name: "Dinesh Ji", phoneDigits: "916388360881" };
 const TEAM: CollectionDef = {
   table: "team_members",
   jsonKey: "teamMembers",
+  content: STORED_TEAM,
   newestFirst: false,
   fields: [
     f("name"),
@@ -328,6 +652,7 @@ const TEAM: CollectionDef = {
 const HALLS: CollectionDef = {
   table: "banquet_halls",
   jsonKey: "halls",
+  content: STORED_HALLS,
   newestFirst: false,
   fields: [
     f("name"),
@@ -394,10 +719,15 @@ const byCreated = (newestFirst: boolean) => (a: Item, b: Item) =>
 function collection<T extends Item>(def: CollectionDef) {
   const order = `ORDER BY created_at ${def.newestFirst ? "DESC" : "ASC"}`;
   let migrated: Promise<void> | undefined;
+  const column = (key: string) => def.fields.find(x => x.key === key)?.column ?? key;
+  const migrations = [
+    ...(def.migrations ?? []),
+    ...(def.content ? contentStatements(def.content, def.table, "id", column) : []),
+  ];
   const sql = () => {
-    if (def.migrations?.length)
+    if (migrations.length)
       migrated ??= (async () => {
-        for (const statement of def.migrations!) await getSQL().query(statement);
+        for (const statement of migrations) await getSQL().query(statement);
       })().catch(error => {
         migrated = undefined;
         throw error;
@@ -700,6 +1030,7 @@ function normalizeRooms(data: DB): DB {
     room.slug = room.slug && !slugs.has(room.slug) ? room.slug : freeSlug(slugify(room.name), slugs);
     slugs.add(room.slug);
   }
+  updateContent(data.config.rooms as unknown as Values[], STORED_ROOMS, room => room.name);
   return data;
 }
 
@@ -762,6 +1093,8 @@ async function prepareRooms() {
           [...Object.values(changes), r.idx],
         );
     }
+    // Rooms first stored take today's content once, field by field (see STORED_ROOMS).
+    for (const statement of contentStatements(STORED_ROOMS, "rooms", "name", roomColumn)) await sql.query(statement);
     await sql.query("CREATE UNIQUE INDEX IF NOT EXISTS rooms_slug_key ON rooms (slug)");
   })().catch(error => {
     roomSetup = undefined;
