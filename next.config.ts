@@ -55,6 +55,10 @@ const nextConfig: NextConfig = {
       // The banquet pages lived under /celebrations until the hotel renamed the section Banquet (December 2026).
       { source: "/celebrations", destination: "/banquet", permanent: true },
       { source: "/celebrations/:path+", destination: "/banquet/:path+", permanent: true },
+      // The halls' first addresses, which the live site used until their stored content took the hotel's names
+      // (18 December 2026, see STORED_HALLS in db.ts).
+      { source: "/banquet/halls/fourth-floor-hall", destination: "/banquet/halls/trisul", permanent: true },
+      { source: "/banquet/halls/lower-level-hall", destination: "/banquet/halls/trang", permanent: true },
     ];
   },
   async headers() {

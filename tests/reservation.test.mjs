@@ -1831,6 +1831,452 @@ test("the General Manager's card takes his full name and new number once, keepin
     assert.ok(queries.includes(step), "missing: " + step + "\n" + queries.join("\n"));
 });
 
+// Production's content on 18 December 2026, as its public pages and /api/rooms, /api/halls and /api/banquet showed
+// it: the rooms, packages, dining options and offers /api/seed stored on 24 October 2026 (the rooms with the photos
+// the 28 November upgrade chose), and the halls as first created.
+const PRODUCTION_CONTENT = {
+  rooms: [
+    {
+      slug: "deluxe-room",
+      previousSlugs: [],
+      name: "Deluxe Room",
+      text: "A warm, cove-lit room with an upholstered headboard, work desk and city view. Includes AC, Wi-Fi, TV, mini-bar and complimentary breakfast.",
+      image: "/images/image-49.jpeg",
+      rate: "₹3,000/night",
+      doubleRate: "",
+      sampleRate: true,
+      sample: true,
+      hidden: false,
+      size: "",
+      bed: "",
+      occupancy: "",
+      bathroom: "",
+      location: "",
+      view: "",
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Work desk", "City view"],
+      services: ["Complimentary breakfast"],
+    },
+    {
+      slug: "premium-room",
+      previousSlugs: [],
+      name: "Premium Room",
+      text: "Extra space, brass accents and a sitting area for a more relaxed stay. Includes all Deluxe amenities plus a lounge area and premium toiletries.",
+      image: "/images/image-49.jpeg",
+      rate: "₹4,500/night",
+      doubleRate: "",
+      sampleRate: true,
+      sample: true,
+      hidden: false,
+      size: "",
+      bed: "",
+      occupancy: "",
+      bathroom: "",
+      location: "",
+      view: "",
+      inRoom: ["Air conditioning", "Wi-Fi", "Television", "Mini-bar", "Sitting & lounge area", "Premium toiletries"],
+      services: ["Complimentary breakfast"],
+    },
+    {
+      slug: "suite",
+      previousSlugs: [],
+      name: "Suite",
+      text: "A separate living room, king bed and premium bath amenities for longer visits. Includes butler service, welcome drink and late checkout.",
+      image: "/images/image-17.jpeg",
+      rate: "₹8,000/night",
+      doubleRate: "",
+      sampleRate: true,
+      sample: true,
+      hidden: false,
+      size: "",
+      bed: "",
+      occupancy: "",
+      bathroom: "",
+      location: "",
+      view: "",
+      inRoom: ["Separate living room", "King bed", "Premium bath amenities"],
+      services: ["Butler service", "Welcome drink", "Late checkout"],
+    },
+    {
+      slug: "family-room",
+      previousSlugs: [],
+      name: "Family Room",
+      text: "Twin beds, extra floor space and everything a family needs under one roof. Includes kids welcome kit, extra bedding and family breakfast.",
+      image: "/images/image-40.jpeg",
+      rate: "₹5,500/night",
+      doubleRate: "",
+      sampleRate: true,
+      sample: true,
+      hidden: false,
+      size: "",
+      bed: "",
+      occupancy: "",
+      bathroom: "",
+      location: "",
+      view: "",
+      inRoom: ["Twin beds", "Extra floor space", "Extra bedding"],
+      services: ["Kids’ welcome kit", "Family breakfast"],
+    },
+  ],
+  halls: [
+    {
+      id: "hall-fourth-floor",
+      createdAt: "2026-12-12T00:00:00.000Z",
+      name: "Fourth-floor banquet hall",
+      slug: "fourth-floor-hall",
+      location: "Fourth floor",
+      capacity: "Up to 300 guests",
+      area: "",
+      description:
+        "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+      idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
+      seating: [],
+      features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+      image: "/images/image-48.jpeg",
+      sample: true,
+      active: true,
+      position: 1,
+    },
+    {
+      id: "hall-lower-level",
+      createdAt: "2026-12-12T00:00:00.000Z",
+      name: "Lower-level banquet hall",
+      slug: "lower-level-hall",
+      location: "Lower level",
+      capacity: "Up to 150 guests",
+      area: "",
+      description:
+        "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+      idealFor: ["Weddings", "Receptions", "Corporate events", "Family functions"],
+      seating: [],
+      features: ["In-house catering", "AV equipment", "Dedicated event coordination"],
+      image: "/images/image-48.jpeg",
+      sample: true,
+      active: true,
+      position: 2,
+    },
+  ],
+  banquetPackages: [
+    {
+      id: "banq-001",
+      createdAt: "2026-10-24T10:46:19.735Z",
+      name: "Silver Package",
+      description:
+        "Ideal for small gatherings and birthday parties. Includes basic hall decoration, sound system and standard catering.",
+      capacity: "Up to 100 guests",
+      price: "₹75,000",
+      includes: ["Hall rental", "Basic decoration", "Sound system", "Standard catering", "Valet parking"],
+      active: true,
+      sample: true,
+    },
+    {
+      id: "banq-002",
+      createdAt: "2026-10-24T10:46:19.735Z",
+      name: "Gold Package",
+      description:
+        "Perfect for wedding receptions and corporate events. Includes premium decoration, DJ, catering and photography.",
+      capacity: "Up to 200 guests",
+      price: "₹1,50,000",
+      includes: [
+        "Hall rental",
+        "Premium decoration",
+        "DJ & sound",
+        "Premium catering",
+        "Photography",
+        "Valet parking",
+        "Stage setup",
+      ],
+      active: true,
+      sample: true,
+    },
+    {
+      id: "banq-003",
+      createdAt: "2026-10-24T10:46:19.735Z",
+      name: "Platinum Package",
+      description:
+        "The complete celebration experience. Everything in Gold plus luxury flower decoration, videography, live music and bridal suite.",
+      capacity: "Up to 300 guests",
+      price: "₹2,50,000",
+      includes: [
+        "Hall rental",
+        "Luxury decoration",
+        "Live music & DJ",
+        "Gourmet catering",
+        "Photography & videography",
+        "Bridal suite",
+        "Valet parking",
+        "Stage & lighting",
+        "Welcome drinks",
+      ],
+      active: true,
+      sample: true,
+    },
+  ],
+  diningOptions: [
+    {
+      id: "din-001",
+      name: "Breakfast Buffet",
+      description:
+        "A rich spread of Indian and continental options including fresh juices, eggs, parathas, cereals and more.",
+      price: "₹500/person",
+      category: "breakfast",
+      active: true,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "din-002",
+      name: "Lunch Thali",
+      description: "Traditional North Indian thali with dal, paneer, seasonal vegetables, rice, roti and dessert.",
+      price: "₹600/person",
+      category: "lunch",
+      active: true,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "din-003",
+      name: "Dinner - A La Carte",
+      description:
+        "Evening dining with seasonal menus, local specialties and international cuisine in a candle-lit restaurant.",
+      price: "₹800–1,500/person",
+      category: "dinner",
+      active: true,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "din-004",
+      name: "Room Service",
+      description: "Full menu delivered to your room 24 hours a day. Order anything from snacks to full meals.",
+      price: "₹300–1,200",
+      category: "room-service",
+      active: true,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "din-005",
+      name: "Event Catering",
+      description:
+        "Custom catering packages for banquet events, weddings and private parties. Veg and non-veg menus available.",
+      price: "₹800/plate onwards",
+      category: "event-catering",
+      active: true,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+  ],
+  offers: [
+    {
+      id: "offer-001",
+      title: "Early Bird Discount",
+      description: "Book 30 days in advance and get 20% off on all room types.",
+      discount: "20%",
+      code: "EARLY20",
+      validFrom: "2026-10-01",
+      validTo: "2027-03-31",
+      active: true,
+      minAdvanceDays: 30,
+      minNights: 0,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "offer-002",
+      title: "Weekend Getaway",
+      description: "Special weekend rates - stay Friday to Sunday and save.",
+      discount: "15%",
+      code: "WEEKEND15",
+      validFrom: "2026-11-01",
+      validTo: "2027-02-28",
+      active: true,
+      minAdvanceDays: 0,
+      minNights: 2,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+    {
+      id: "offer-003",
+      title: "Honeymoon Package",
+      description: "Suite with complimentary spa, breakfast and room decoration.",
+      discount: "Complimentary extras",
+      code: "HONEYMOON",
+      validFrom: "2026-10-01",
+      validTo: "2027-12-31",
+      active: false,
+      minAdvanceDays: 0,
+      minNights: 0,
+      sample: true,
+      createdAt: "2026-10-24T10:46:19.735Z",
+    },
+  ],
+};
+const SEEDED_MD_BIO = [
+  "Shubham Gupta, Managing Director of Hotel Ganga Imperial, brings a vision of refined hospitality, exceptional guest experiences, and contemporary luxury. With an academic background in Chartered Accountancy, he combines financial insight, strategic thinking, and a detail-oriented approach to business management.",
+  "His vision is to establish Hotel Ganga Imperial as a distinguished hospitality destination in Varanasi, where timeless Indian traditions meet modern elegance. Under his leadership, the hotel is committed to delivering personalized service, superior comfort, and memorable experiences to every guest.",
+  "Driven by a commitment to excellence, innovation, and guest satisfaction, Shubham Gupta aims to create a hospitality experience that reflects the cultural richness of Varanasi while embracing the standards of modern luxury.",
+  "His philosophy: “Excellence in every detail, warmth in every welcome, and an unforgettable experience in every stay.”",
+].join("\n\n");
+const builtInContent = () => load("src/lib/config.ts", {}, { process: { env: {} } });
+/** A JSON store holding production's content (after `edit`), with the real built-in content. */
+function productionStore(edit = () => {}) {
+  const config = builtInContent();
+  const content = structuredClone(PRODUCTION_CONTENT);
+  const initial = {
+    bookings: [],
+    config: { rooms: content.rooms },
+    halls: content.halls,
+    banquetPackages: content.banquetPackages,
+    diningOptions: content.diningOptions,
+    offers: content.offers,
+    teamMembers: config.DEFAULT_TEAM.map(m => ({
+      ...m,
+      bio: m.id === "team-managing-director" ? SEEDED_MD_BIO : m.bio,
+    })),
+  };
+  edit(initial);
+  return jsonStore(initial, config.SITE_CONFIG.rooms, { team: config.DEFAULT_TEAM, halls: config.DEFAULT_HALLS }).db;
+}
+/** The named fields of each item, ordered by id. */
+const fieldsOf = (list, keys) =>
+  [...list].sort((a, b) => a.id.localeCompare(b.id)).map(x => Object.fromEntries(keys.map(k => [k, x[k]])));
+
+test("a store still holding production's first content takes today's content (18 December 2026)", async () => {
+  const today = JSON.parse(fs.readFileSync("data/db.json", "utf8"));
+  const db = productionStore();
+  const ROOM = ["name", "text", "image", "rate", "doubleRate", "sample", "sampleRate", "inRoom", "services"];
+  assert.deepEqual(fieldsOf(await db.getRooms(), ROOM), fieldsOf(today.config.rooms, ROOM));
+  assert.deepEqual(
+    (await db.getRooms()).find(r => r.name === "Premium Room").previousSlugs,
+    ["superior-room"],
+    "/rooms/superior-room reaches it, as it does from the built-in rooms",
+  );
+  const HALL = [
+    "name",
+    "slug",
+    "location",
+    "capacity",
+    "area",
+    "description",
+    "idealFor",
+    "features",
+    "image",
+    "sample",
+  ];
+  assert.deepEqual(fieldsOf(await db.getHalls(), HALL), fieldsOf(today.halls, HALL));
+  const PACKAGE = ["name", "description", "capacity", "price", "includes", "active", "sample"];
+  assert.deepEqual(fieldsOf(await db.getBanquetPackages(), PACKAGE), fieldsOf(today.banquetPackages, PACKAGE));
+  const DISH = ["name", "description", "price", "category", "active", "sample"];
+  assert.deepEqual(fieldsOf(await db.getDiningOptions(), DISH), fieldsOf(today.diningOptions, DISH));
+  const OFFER = ["title", "description", "discount", "code", "validFrom", "validTo", "active", "sample"];
+  assert.deepEqual(fieldsOf(await db.getOffers(), OFFER), fieldsOf(today.offers, OFFER));
+  assert.deepEqual(fieldsOf(await db.getTeamMembers(), ["bio"]), fieldsOf(today.teamMembers, ["bio"]));
+});
+
+test("the 18 December update keeps whatever staff changed, field by field", async () => {
+  const db = productionStore(store => {
+    const room = name => store.config.rooms.find(r => r.name === name);
+    room("Deluxe Room").rate = "₹4,200/night";
+    room("Suite").image = "/images/lobby.jpeg";
+    store.halls.push({ ...store.halls[1], id: "hall-staff", name: "TRISUL", slug: "trisul", position: 3 });
+    store.offers.find(o => o.id === "offer-001").sample = false;
+    store.diningOptions.find(d => d.id === "din-005").price = "₹900 per plate";
+    store.banquetPackages.find(p => p.id === "banq-001").price = "₹80,000";
+  });
+  const rooms = await db.getRooms();
+  const deluxe = rooms.find(r => r.name === "Deluxe Room");
+  assert.deepEqual(
+    [deluxe.rate, deluxe.sampleRate, deluxe.image, deluxe.sample],
+    ["₹4,200/night", true, "/images/room-deluxe.jpeg", false],
+    "a rate staff set stays as it is, flagged until they untick it",
+  );
+  const suite = rooms.find(r => r.name === "Suite");
+  assert.deepEqual(
+    [suite.image, suite.sample, suite.rate, suite.sampleRate],
+    ["/images/lobby.jpeg", true, "₹7,500/night", false],
+    "a photo staff chose keeps its representative-photo flag",
+  );
+  const halls = await db.getHalls();
+  const fourth = halls.find(h => h.id === "hall-fourth-floor");
+  assert.deepEqual(
+    [fourth.name, fourth.slug, fourth.description],
+    [
+      "Fourth-floor banquet hall",
+      "fourth-floor-hall",
+      "Our larger hall, suited to weddings, receptions and other large gatherings.",
+    ],
+    "a name or address another hall has is not taken",
+  );
+  assert.deepEqual(
+    halls.filter(h => h.id !== "hall-fourth-floor").map(h => [h.name, h.slug]),
+    [
+      ["Trang", "trang"],
+      ["TRISUL", "trisul"],
+    ],
+  );
+  const offers = await db.getOffers();
+  assert.equal(offers.find(o => o.id === "offer-001").active, true, "an offer staff approved stays on");
+  assert.equal(offers.find(o => o.id === "offer-002").active, false, "a sample offer is switched off");
+  const catering = (await db.getDiningOptions()).find(d => d.id === "din-005");
+  assert.deepEqual([catering.price, catering.sample], ["₹900 per plate", true]);
+  const silver = (await db.getBanquetPackages()).find(p => p.id === "banq-001");
+  assert.deepEqual(
+    [silver.price, silver.description],
+    ["₹80,000", "Suited to birthday parties and smaller family gatherings."],
+  );
+});
+
+test("Postgres makes the 18 December update with one statement per field, each guarded by the old value", async () => {
+  const queries = [];
+  const sql = (strings, ...values) => ({ query: strings.join("?"), values });
+  sql.query = async text => (queries.push(text), []);
+  const config = builtInContent();
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": config,
+      "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  for (const read of ["getRooms", "getHalls", "getBanquetPackages", "getDiningOptions", "getOffers", "getTeamMembers"])
+    await db[read]();
+  const text = value => "'" + value.replaceAll("'", "''") + "'";
+  const md = config.DEFAULT_TEAM.find(m => m.id === "team-managing-director");
+  const steps = [
+    "UPDATE rooms SET image = '/images/room-deluxe.jpeg' WHERE name = 'Deluxe Room' AND image = '/images/image-49.jpeg'",
+    "UPDATE rooms SET rate = '₹4,000/night' WHERE name = 'Deluxe Room' AND rate = '₹3,000/night'",
+    "UPDATE rooms SET sample = false WHERE name = 'Deluxe Room' AND sample = true AND image = '/images/room-deluxe.jpeg'",
+    "UPDATE rooms SET sample_rate = false WHERE name = 'Deluxe Room' AND sample_rate = true AND rate = '₹4,000/night'",
+    `UPDATE rooms SET in_room = '["Air conditioning","Wi-Fi","Television","Work desk"]' WHERE name = 'Deluxe Room' AND in_room = '["Air conditioning","Wi-Fi","Television","Mini-bar","Work desk","City view"]'`,
+    `UPDATE rooms SET previous_slugs = '["superior-room"]' WHERE name = 'Premium Room' AND previous_slugs = '[]'`,
+    "UPDATE banquet_halls SET name = 'Trisul' WHERE id = 'hall-fourth-floor' AND name = 'Fourth-floor banquet hall' AND NOT EXISTS (SELECT 1 FROM banquet_halls WHERE lower(name) = lower('Trisul'))",
+    "UPDATE banquet_halls SET slug = 'trisul' WHERE id = 'hall-fourth-floor' AND slug = 'fourth-floor-hall' AND NOT EXISTS (SELECT 1 FROM banquet_halls WHERE lower(slug) = lower('trisul'))",
+    "UPDATE banquet_packages SET price = '' WHERE id = 'banq-001' AND price = '₹75,000'",
+    "UPDATE dining_options SET sample = false WHERE id = 'din-005' AND sample = true AND price = 'From ₹1,000 per plate'",
+    "UPDATE offers SET active = false WHERE id = 'offer-001' AND active = true AND sample = true",
+    `UPDATE team_members SET bio = ${text(md.bio)} WHERE id = 'team-managing-director' AND bio = ${text(SEEDED_MD_BIO)}`,
+  ];
+  for (const step of steps) assert.ok(queries.includes(step), "missing: " + step + "\n" + queries.join("\n"));
+  // After the setup that adds the columns they change.
+  const at = q => queries.indexOf(q);
+  assert.ok(at(steps[0]) > at("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS sample_rate BOOLEAN"));
+  assert.ok(at(steps[8]) > at("ALTER TABLE banquet_packages ALTER COLUMN sample SET DEFAULT false"));
+  // Every change names the value it replaces, so nothing staff set is overwritten.
+  const updates = queries.filter(q =>
+    /^UPDATE (rooms|banquet_halls|banquet_packages|dining_options|offers) SET (?!sample = \(|min_|sample_rate = \(\()/.test(
+      q,
+    ),
+  );
+  assert.ok(updates.length >= 40, "the update covers every changed field: " + updates.length);
+  for (const q of updates) assert.match(q, / WHERE (name|id) = '[^']+' AND \w+ = /, q);
+});
+
 test("Postgres adds the team bio and WhatsApp columns, filling the defaults once", async () => {
   const queries = [];
   const sql = (strings, ...values) => ({ query: strings.join("?"), values });
@@ -2384,8 +2830,9 @@ test("Postgres gives older rooms an address and their inclusions once, then keep
     { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
   );
   await db.getRooms();
-  // The one-time room upgrade (slug, inclusions, photo), not the sample_rate backfill.
-  const upgrades = queries.filter(q => q.text.startsWith("UPDATE rooms SET") && !q.text.includes("sample_rate"));
+  // The one-time room upgrade of each older row (slug, inclusions, photo), not the sample_rate backfill or the
+  // 18 December content update (guarded by name and old value).
+  const upgrades = queries.filter(q => /^UPDATE rooms SET .* WHERE idx = \$\d+$/.test(q.text));
   const upgrade = upgrades[0];
   assert.match(
     upgrade.text,
