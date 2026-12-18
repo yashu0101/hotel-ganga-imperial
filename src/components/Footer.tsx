@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
-import { sameNumber, telHref, whatsappHref } from "@/lib/contact";
-import { getSettings } from "@/lib/db";
+import { PHONE_PURPOSES, RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
+import { phonePurpose, sameNumber, telHref, whatsappHref } from "@/lib/contact";
+import { getSettings, getTeamMembers } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/Icon";
 import { CONTACT_ICON } from "@/components/ContactActions";
@@ -39,10 +39,34 @@ const SWEEP = "m-sweep justify-self-start";
 /** A link list: 4px apart on desktop; on touch screens the 44px rows already space them. */
 const LIST = "grid list-none gap-1 max-md:gap-0";
 /**
- * A "Reach us" link: the icon in its own column, so a second line (the "calls and WhatsApp" note) lines up with the
- * text rather than running under the icon.
+ * A "Reach us" link: the icon in its own column, so a phone's label (the line above its number) lines up with the
+ * text rather than running over the icon.
  */
 const REACH_LINK = cn(LINK, "inline-grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-2");
+
+type FooterPhone = { phone: string; label: string };
+
+/**
+ * The numbers in "Reach us", each once, with who answers it: the hotel's own lines first, labelled from PHONE_PURPOSES
+ * like the Contact page ("Front desk · calls and WhatsApp", "Reservations"), then everyone on the team shown on the
+ * site with a number of their own, labelled with their role ("General Manager"), in the team's order. Staff take a
+ * person out of the footer by hiding their card or clearing its number (Admin → Team).
+ */
+function footerPhones(
+  hotel: string[],
+  whatsapp: string,
+  team: { active: boolean; phone: string; role: string; whatsapp: boolean }[],
+): FooterPhone[] {
+  const note = (purpose: string, chat: boolean) =>
+    chat ? (purpose ? `${purpose} · calls and WhatsApp` : "Calls and WhatsApp") : purpose;
+  const listed: FooterPhone[] = [];
+  const add = (phone: string, label: string) => {
+    if (telHref(phone) && !listed.some(p => sameNumber(p.phone, phone))) listed.push({ phone, label });
+  };
+  for (const phone of hotel) add(phone, note(phonePurpose(phone, PHONE_PURPOSES), sameNumber(phone, whatsapp)));
+  for (const m of team) if (m.active) add(m.phone, note(m.role.trim(), m.whatsapp));
+  return listed;
+}
 
 // The hotel's name rendered letter by letter so it can ripple like the river on hover.
 function Letters() {
@@ -64,11 +88,10 @@ const MARK =
  * request button) is left out on pages that already end with their own night request panel.
  */
 export default async function Footer({ invite = true }: { invite?: boolean }) {
-  const settings = await getSettings();
+  const [settings, team] = await Promise.all([getSettings(), getTeamMembers()]);
   const c = SITE_CONFIG.contact;
   const whatsapp = whatsappHref(c.whatsapp);
-  // The main number first (calls and WhatsApp), then the other reservations numbers, each once.
-  const phones = [...new Set([c.phone, c.phone2, c.phone3])].filter(phone => telHref(phone));
+  const phones = footerPhones([c.phone, c.phone2, c.phone3], whatsapp ? c.whatsapp : "", team);
   const hours = (
     [
       ["Check-in", settings.checkIn],
@@ -138,15 +161,17 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
           <h3 className={HEADING}>Reach us</h3>
           {c.address && <address className="mb-3 leading-normal text-muted-foreground">{c.address}</address>}
           <ul className={LIST}>
-            {phones.map(phone => (
+            {phones.map(({ phone, label }) => (
               <li key={phone}>
-                <a className={REACH_LINK} href={telHref(phone)}>
-                  <Icon name="phone" className={CONTACT_ICON} />
-                  {/* The number never breaks inside; the note goes on its own line under it. */}
-                  <span className={cn("num whitespace-nowrap", SWEEP)}>{phone}</span>
-                  {whatsapp && sameNumber(phone, c.whatsapp) && (
-                    <span className="col-start-2 text-xs text-muted-foreground"> Calls and WhatsApp</span>
-                  )}
+                {/* A little room above and below, so each label reads with the number under it, not the one above. */}
+                <a className={cn(REACH_LINK, label && "py-1")} href={telHref(phone)}>
+                  {/* Who answers, on its own line above the number and read before it ("Front desk", then the
+                      number); the icon sits beside the number. The trailing space keeps the two apart in the
+                      link's name. */}
+                  {label && <span className="col-start-2 text-xs text-muted-foreground">{label} </span>}
+                  <Icon name="phone" className={cn(CONTACT_ICON, label && "row-start-2")} />
+                  {/* The number never breaks inside. */}
+                  <span className={cn("num whitespace-nowrap", SWEEP, label && "row-start-2")}>{phone}</span>
                 </a>
               </li>
             ))}
