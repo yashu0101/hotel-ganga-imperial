@@ -17,7 +17,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
 import { HOTEL_TAGLINE, PHOTOS, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
@@ -229,7 +229,7 @@ export default function HeaderBar({
                 />
               </button>
             </SheetTrigger>
-            <PhoneMenu
+            <SiteMenu
               menu={menu}
               reserve={reserve}
               current={current}
@@ -245,8 +245,19 @@ export default function HeaderBar({
   );
 }
 
-/** The phone menu: the same items in the display face, the room names under Rooms, then every way to reach the hotel. */
-function PhoneMenu({
+/** "4 room types", "1 hall"; "" when there are none. */
+function menuCount(n: number, one: string, many: string): string {
+  return n ? `${n} ${n === 1 ? one : many}` : "";
+}
+
+/**
+ * The full-screen menu (phones, and wider bars once the links fold): the night palette over the whole screen. It
+ * wipes down from the top as it opens and back up as it closes (`m-menu-panel`, motion.css block 9) while its rows
+ * rise into place one after another (`m-menu-item`). The links in the display face, Rooms and Banquet with how many
+ * there are beside them, then the request button, every way to reach the hotel and the light/dark switch. Above
+ * 900px the links and the rest stand in two columns.
+ */
+function SiteMenu({
   menu,
   reserve,
   current,
@@ -265,32 +276,52 @@ function PhoneMenu({
 }) {
   const firstLink = useRef<HTMLAnchorElement>(null);
   const bigLink = cn(
-    "flex min-h-14 items-center font-heading text-2xl text-night-ink no-underline aria-[current=page]:text-marigold",
+    "flex min-h-14 flex-1 items-center font-heading text-xl font-light text-night-ink no-underline aria-[current=page]:text-marigold",
     MENU_LINK_MOTION,
   );
-  // As the panel slides in, its items (`m-menu-item`, motion.css block 9) drift up into place one after another.
+  // As the panel wipes down, its rows (`m-menu-item`, motion.css block 9) rise into place one after another.
   const step = (i: number) => ({ "--enter-i": i }) as CSSProperties;
+  const counts: Record<string, string> = {
+    "/rooms": menuCount(menu?.rooms.length ?? 0, "room type", "room types"),
+    "/banquet": menuCount(menu?.halls.length ?? 0, "hall", "halls"),
+  };
+  const links = [...NAV_LINKS, { href: "/guest-information", label: "Policies and FAQs" }];
   return (
     // Portalled out of the header, so it carries the night palette itself.
     <SheetContent
-      side="right"
+      side="top"
+      showCloseButton={false}
       aria-describedby={undefined}
       // Radix would focus the first button (it skips links): start at the top of the menu instead.
       onOpenAutoFocus={event => {
         event.preventDefault();
         firstLink.current?.focus();
       }}
-      className="night w-full gap-0 overflow-y-auto border-l border-night-line sm:max-w-[420px]"
+      className="night m-menu-panel inset-0 h-dvh max-h-none w-full content-start gap-x-12 gap-y-0 overflow-y-auto border-0 bg-night px-gutter pb-[calc(2rem+env(safe-area-inset-bottom,0px))] md:grid md:grid-cols-[minmax(0,560px)_minmax(0,360px)] md:justify-between"
     >
-      <div className="flex h-header shrink-0 items-center gap-3 px-gutter">
-        <SheetTitle className="font-heading text-lg font-normal">Menu</SheetTitle>
+      <div className="flex h-header-top shrink-0 items-center justify-between md:col-span-2">
+        <span aria-hidden="true">
+          <Wordmark compact />
+        </span>
+        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <SheetClose
+          aria-label="Close menu"
+          className="relative grid size-11 cursor-pointer place-items-center text-night-ink"
+        >
+          <span aria-hidden="true" className="absolute h-px w-5 rotate-45 bg-current" />
+          <span aria-hidden="true" className="absolute h-px w-5 -rotate-45 bg-current" />
+        </SheetClose>
       </div>
-      <nav aria-label="Main menu" className="px-gutter">
+      <nav aria-label="Main menu" className="min-w-0">
         <ul className="list-none">
-          {NAV_LINKS.map((link, i) => (
-            <li key={link.href} className="m-menu-item border-b border-night-line" style={step(i)}>
+          {links.map((link, i) => (
+            <li
+              key={link.href}
+              className="m-menu-item flex items-center justify-between gap-4 border-b border-night-line"
+              style={step(i)}
+            >
               <Link
-                ref={link.href === NAV_LINKS[0].href ? firstLink : undefined}
+                ref={i === 0 ? firstLink : undefined}
                 href={link.href}
                 aria-current={current(link.href) ? "page" : undefined}
                 onClick={close}
@@ -298,46 +329,28 @@ function PhoneMenu({
               >
                 {link.label}
               </Link>
-              {link.href === "/rooms" && menu?.rooms.length ? (
-                <ul className="-mt-1 grid list-none pb-3">
-                  {menu.rooms.map(room => (
-                    <li key={room.slug}>
-                      <Link
-                        href={`/rooms/${room.slug}`}
-                        aria-current={current(`/rooms/${room.slug}`) ? "page" : undefined}
-                        onClick={close}
-                        className="flex min-h-11 items-center text-sm text-night-muted no-underline transition-[color,translate] duration-200 ease-out hover:text-night-ink aria-[current=page]:text-marigold motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1"
-                      >
-                        {room.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {counts[link.href] && (
+                <span className="shrink-0 text-[0.625rem] font-bold tracking-[0.2em] text-night-muted uppercase">
+                  {counts[link.href]}
+                </span>
+              )}
             </li>
           ))}
-          <li className="m-menu-item border-b border-night-line" style={step(NAV_LINKS.length)}>
-            <Link
-              href="/guest-information"
-              aria-current={current("/guest-information") ? "page" : undefined}
-              onClick={close}
-              className={bigLink}
-            >
-              Policies and FAQs
-            </Link>
-          </li>
         </ul>
       </nav>
-      <div
-        className="m-menu-item grid max-w-[420px] gap-3 px-gutter pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]"
-        style={step(NAV_LINKS.length + 1)}
-      >
+      <div className="m-menu-item grid max-w-[420px] gap-3 pt-6 md:self-end md:pt-0" style={step(links.length)}>
         {reserve && (
-          <Button asChild variant="cta" className="w-full">
-            <Link href={reserve.href} onClick={close}>
-              {reserve.label}
-            </Link>
-          </Button>
+          <Link
+            href={reserve.href}
+            onClick={close}
+            className={cn(
+              REQUEST_LINK,
+              "justify-center border-brass/80 text-night-ink hover:border-brass hover:bg-brass hover:text-night focus-visible:border-brass focus-visible:bg-brass focus-visible:text-night",
+            )}
+          >
+            {reserve.label}
+            <Icon name="arrow-right" className={REQUEST_ARROW} />
+          </Link>
         )}
         {tel && (
           <Button asChild variant="outline" className="group/contact w-full">

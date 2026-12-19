@@ -12,7 +12,7 @@
   Rules that keep it consistent:
     - Only the values in the scales below. Breakpoints: 1100 / 900 / 600 / 360, nothing else.
     - Element styles sit inside :where() so any class (and admin.css's resets) wins over them.
-    - Night panels (.night) look the same in both themes: hero, header, footer, request slip, CTA bands.
+    - Night panels (.night) look the same in both themes: hero, the navbar's menu, footer, request slip, CTA bands.
     - Prices, times and counts use Mulish lining tabular figures (.num): Fraunces is for words.
 */
 

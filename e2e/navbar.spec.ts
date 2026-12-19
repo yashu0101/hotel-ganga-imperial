@@ -152,8 +152,15 @@ test.describe("between 901 and 1215px", () => {
       const box = (await cta.boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(width - 20);
       await open.click();
-      const panel = page.getByRole("dialog", { name: "Menu" }).getByRole("navigation", { name: "Main menu" });
+      const dialog = page.getByRole("dialog", { name: "Menu" });
+      const panel = dialog.getByRole("navigation", { name: "Main menu" });
       await expect(panel.locator(":scope > ul > li > a")).toHaveText([...LINKS, "Policies and FAQs"]);
+      if (width === 1024) {
+        // Wide enough for two columns: the links on the left, the ways to reach us on the right.
+        const links = (await panel.boundingBox())!;
+        const call = (await dialog.getByRole("link", { name: /Call/ }).boundingBox())!;
+        expect(call.x).toBeGreaterThan(links.x + links.width);
+      }
     });
   }
 });
@@ -271,7 +278,7 @@ test.describe("on a phone", () => {
     expect(name).toContain(shown);
   });
 
-  test("the menu slides in, keeps focus inside, locks the page and closes with Escape", async ({ page }) => {
+  test("the full-screen menu opens, keeps focus inside, locks the page and closes with Escape", async ({ page }) => {
     await page.goto("/rooms");
     const open = page.getByRole("button", { name: "Menu" });
     await open.click();
@@ -281,7 +288,10 @@ test.describe("on a phone", () => {
     // Focus starts at the top of the menu, not on its last button.
     await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toBeFocused();
     await expect(panel.getByRole("link", { name: "Rooms", exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(panel.getByRole("link", { name: "Deluxe Room" })).toHaveAttribute("href", "/rooms/deluxe-room");
+    // The whole screen, the room types counted beside Rooms, and the light/dark switch at its foot.
+    expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(dialog.getByText(/^\d+ room types?$/)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /Use (dark|light) theme/ })).toBeVisible();
     await expect(dialog.getByRole("link", { name: /Call/ })).toHaveAttribute("href", "tel:+919621850293");
     for (let i = 0; i < 25; i++) await page.keyboard.press("Tab");
     expect(await dialog.evaluate(d => d.contains(document.activeElement))).toBe(true);
@@ -289,6 +299,29 @@ test.describe("on a phone", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(open).toBeFocused();
+  });
+
+  test("the menu's close button closes it and gives focus back", async ({ page }) => {
+    await page.goto("/rooms");
+    const open = page.getByRole("button", { name: "Menu" });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await dialog.getByRole("button", { name: "Close menu" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
+  test("with reduced motion the menu opens and closes without animating", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/rooms");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await expect(dialog).toBeVisible();
+    // The site's reduced-motion rule zeroes every duration: the panel is simply there.
+    const seconds = await dialog.evaluate(el => parseFloat(getComputedStyle(el).animationDuration));
+    expect(seconds).toBeLessThan(0.01);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden({ timeout: 100 });
   });
 
   test("the menu closes when the window grows past 1215px", async ({ page }) => {

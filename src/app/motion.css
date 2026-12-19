@@ -885,13 +885,20 @@
    system's slower pace because nothing waits on them). Most of it is Tailwind in the components; only what needs
    keyframes or a selector Tailwind can't write lives here. */
 
-/* The phone menu (HeaderBar's Sheet): as the panel slides in, its items drift up 12px into place one after another,
-   35ms apart (`--enter-i` is set inline). Short, so the menu is ready almost as soon as the panel lands; focus is in
-   the menu from the start. */
+/* The full-screen menu (HeaderBar's SiteMenu): the panel wipes down from the top as it opens and back up, faster, as
+   it closes (CSS animations on Radix's data-state, so Radix keeps the panel until the closing one ends; this layer
+   wins over the Sheet's own slide). As the wipe passes, its rows drift up 12px into place one after another, 35ms
+   apart (`--enter-i` is set inline); focus is in the menu from the start. */
 @media (prefers-reduced-motion: no-preference) {
+  .m-menu-panel[data-state="open"] {
+    animation: m-wipe-down 600ms var(--m-ease) both;
+  }
+  .m-menu-panel[data-state="closed"] {
+    animation: m-wipe-up 350ms ease-in both;
+  }
   .m-menu-item {
     --m-rise: 12px;
-    animation: m-rise 420ms var(--m-ease) calc(120ms + var(--enter-i, 0) * 35ms) backwards;
+    animation: m-rise 420ms var(--m-ease) calc(240ms + var(--enter-i, 0) * 35ms) backwards;
   }
 }
 
@@ -954,6 +961,22 @@
 }
 
 /* ========== 12. Keyframes ========== */
+@keyframes m-wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes m-wipe-up {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
 @keyframes m-rise {
   from {
     opacity: 0;
