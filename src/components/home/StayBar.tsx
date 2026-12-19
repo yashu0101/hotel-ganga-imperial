@@ -39,7 +39,7 @@ function Field({
         className,
       )}
     >
-      <Icon name={icon} className="row-span-2 size-5 text-bronze dark:text-brass" />
+      <Icon name={icon} className="row-span-2 size-5 text-champagne-deep dark:text-champagne" />
       <Label htmlFor={id} className="eyebrow text-muted-foreground">
         {label}
       </Label>
@@ -66,7 +66,7 @@ export default function StayBar({ className }: { className?: string }) {
   return (
     <form
       className={cn(
-        "grid grid-cols-2 gap-1 rounded-md border border-border bg-card p-2 text-foreground shadow-[0_30px_70px_-28px_rgb(11_17_32/0.75),0_2px_6px_rgb(11_17_32/0.12)] md:flex md:items-center md:gap-0 md:p-2.5",
+        "grid grid-cols-2 gap-1 rounded-md border border-border bg-card p-2 text-foreground shadow-[0_30px_70px_-28px_rgb(var(--shadow-rgb)/0.75),0_2px_6px_rgb(var(--shadow-rgb)/0.12)] md:flex md:items-center md:gap-0 md:p-2.5",
         className,
       )}
       action="/book"

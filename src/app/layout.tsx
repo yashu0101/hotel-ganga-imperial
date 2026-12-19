@@ -19,15 +19,15 @@ const body = DM_Sans({ subsets: ["latin", "latin-ext"], axes: ["opsz"], display:
 // Manrope: eyebrows, labels, booking fields, buttons, prices and other small interface text.
 const label = Manrope({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-manrope" });
 
-// Runs before first paint: shows the theme the guest chose before, else the device setting (light when the device
-// has none). Nothing is saved until the guest uses the theme switch. Plain ES5: it runs before any bundle loads.
+// Runs before first paint: shows the theme the guest chose before, else the light theme (the default on every device,
+// whatever its own setting: 19 December 2026). Nothing is saved until the guest uses the theme switch. Plain ES5: it
+// runs before any bundle loads.
 const BEFORE_PAINT_SCRIPT = `(function () {
   var root = document.documentElement, theme = null;
   try {
     theme = localStorage.getItem("theme");
   } catch (e) {}
-  if (theme !== "light" && theme !== "dark")
-    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (theme !== "light" && theme !== "dark") theme = "light";
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
 })();`;

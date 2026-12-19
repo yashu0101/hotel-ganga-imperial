@@ -250,8 +250,15 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("in the dark theme the dates panel keeps a visible edge", async ({ page }) => {
+test("the site opens in the light theme even on a device set to dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: "Use dark theme" }).first()).toBeAttached();
+});
+
+test("in the dark theme the dates panel keeps a visible edge", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/");
   const edge = await page.getByRole("form", { name: "Your dates" }).evaluate(el => getComputedStyle(el).borderTopColor);
   expect(edge).not.toBe("rgba(0, 0, 0, 0)");
@@ -264,7 +271,7 @@ const boxOf = async (page: Page, selector: string) => {
   expect(box, selector).not.toBeNull();
   return box!;
 };
-const NIGHT_INK = "rgb(239, 232, 220)";
+const NIGHT_INK = "rgb(247, 244, 238)";
 
 test("the hero opens on the hotel's night photo, the welcome on its left and the dates panel at its foot", async ({
   page,
@@ -430,8 +437,8 @@ test("printing the home page prints the welcome in dark ink, without the photo",
   await page.goto("/");
   await expect(hero(page).locator(".hero-photo")).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(0, 0, 0)");
-  // --bronze (#6a4f25), the brass that stays readable on paper.
-  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("color", "rgb(106, 79, 37)");
+  // --champagne-deep (#6f5536), the champagne that stays readable on paper.
+  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("color", "rgb(111, 85, 54)");
   expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
 });
 

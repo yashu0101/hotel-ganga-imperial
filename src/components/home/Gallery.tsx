@@ -11,7 +11,7 @@ import { Container, Section, SectionHeader } from "@/components/ui/section";
  * enough of the hotel's real photos (GALLERY_MINIMUM); every sample photo carries its disclosure.
  *
  * Motion: the photos are unveiled from the foot up in reading order, each warming as it settles (motion.css, block 8).
- * Hover or keyboard focus zooms a photo slowly in its frame and settles a brass line inside it. The viewer rises out
+ * Hover or keyboard focus zooms a photo slowly in its frame and settles a gold line inside it. The viewer rises out
  * of a fading backdrop and fades back on close; each new photo drifts in from the side it came from. With reduced
  * motion all of it is still, and the viewer opens and closes at once.
  */
@@ -46,10 +46,10 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                 // The button is the group and the focused element, so its own focus zooms the photo too.
                 className="m-zoom size-full object-cover motion-safe:group-focus-visible:scale-105"
               />
-              {/* Hover and focus: a dusk veil rises from the foot and a brass line settles inside the frame. */}
+              {/* Hover and focus: a dusk veil rises from the foot and a champagne line settles inside the frame. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-night-deep/45 via-night-deep/5 via-45% to-transparent opacity-0 transition-opacity duration-700 ease-(--m-ease) group-hover:opacity-100 group-focus-visible:opacity-100 after:absolute after:inset-2.5 after:border after:border-brass/90 after:transition-[scale] after:duration-900 after:ease-(--m-ease) motion-safe:after:scale-[1.03] motion-safe:group-hover:after:scale-100 motion-safe:group-focus-visible:after:scale-100"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-charcoal/45 via-charcoal/5 via-45% to-transparent opacity-0 transition-opacity duration-700 ease-(--m-ease) group-hover:opacity-100 group-focus-visible:opacity-100 after:absolute after:inset-2.5 after:border after:border-champagne/90 after:transition-[scale] after:duration-900 after:ease-(--m-ease) motion-safe:after:scale-[1.03] motion-safe:group-hover:after:scale-100 motion-safe:group-focus-visible:after:scale-100"
               />
               {/* Real photos (the exterior, the front desk team) carry no label; representative ones say so. */}
               {p.sample && (

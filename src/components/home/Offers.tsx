@@ -39,7 +39,7 @@ const isFigure = (discount: string) => discount.trim().length <= 6;
 
 /**
  * Home page, second section, only while an offer is current. Each offer is a voucher: a night stub with the discount
- * and the code (the code is what the guest brings to the hotel), torn along a perforated brass-dotted edge from the
+ * and the code (the code is what the guest brings to the hotel), torn along a perforated champagne-dotted edge from the
  * details: title, description, its dates and conditions, and the request link. The hotel checks the conditions and
  * applies the offer when it confirms the rate, so nothing here promises the discount.
  *
@@ -64,7 +64,7 @@ export default function Offers({ offers }: { offers: Offer[] }) {
             qualifies.
           </p>
         </SectionHeader>
-        {/* Vouchers drift up in reading order. Hover or keyboard focus lifts one and draws a brass line along its
+        {/* Vouchers drift up in reading order. Hover or keyboard focus lifts one and draws a champagne line along its
             foot (motion.css section 6). */}
         <ul
           data-reveal-group="up"
@@ -94,14 +94,14 @@ export default function Offers({ offers }: { offers: Offer[] }) {
                 >
                   <p
                     className={cn(
-                      "m-0 font-heading leading-none text-marigold tabular-nums lining-nums",
+                      "m-0 font-heading leading-none text-champagne-light tabular-nums lining-nums",
                       isFigure(o.discount) ? "text-5xl" : "text-2xl",
                     )}
                   >
                     {o.discount}
                   </p>
                   {o.code && (
-                    <p className="m-0 inline-flex items-baseline gap-2 rounded-sm border border-brass/70 px-3 py-1.5 text-sm">
+                    <p className="m-0 inline-flex items-baseline gap-2 rounded-sm border border-champagne/70 px-3 py-1.5 text-sm">
                       <span className="text-night-muted">Code</span>
                       <strong className="num tracking-[0.12em] text-night-ink">{o.code}</strong>
                     </p>
@@ -117,7 +117,7 @@ export default function Offers({ offers }: { offers: Offer[] }) {
                     <ul className="grid list-none gap-2 text-sm text-muted-foreground">
                       {conditions(o).map(({ Icon, text }) => (
                         <li key={text} className="flex items-start gap-2.5">
-                          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brass" />
+                          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-champagne" />
                           {text}
                         </li>
                       ))}

@@ -1079,10 +1079,10 @@ export default function BookingRequest({
                 )}
                 <ul className="m-0 grid list-none gap-2 p-0 text-sm">
                   {REQUEST_COPY.promises.map(promise => (
-                    // A brass dot centred on the first line.
+                    // A champagne dot centred on the first line.
                     <li
                       key={promise}
-                      className="flex gap-2 before:mt-[0.55em] before:size-2 before:shrink-0 before:rounded-full before:bg-brass before:content-['']"
+                      className="flex gap-2 before:mt-[0.55em] before:size-2 before:shrink-0 before:rounded-full before:bg-champagne before:content-['']"
                     >
                       {promise}
                     </li>
@@ -1160,7 +1160,7 @@ export default function BookingRequest({
               last thing in the page, so at the end it rests on the bottom edge. Kept under 72px: the legacy
               html:has(.book-summary-bar) scroll-padding keeps focused fields clear of it. It rises into place as the
               page opens, and each part of the summary rises in again when it changes. */}
-          <div className="book-summary-bar night m-enter [--enter-i:2] sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(0_0_0/0.35)]">
+          <div className="book-summary-bar night m-enter [--enter-i:2] sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(var(--shadow-rgb)/0.35)]">
             {/* One line each; the hidden comma keeps it a sentence for screen readers. */}
             <p className="m-0 grid min-w-0 text-sm leading-snug">
               {summary.map((part, i) => (

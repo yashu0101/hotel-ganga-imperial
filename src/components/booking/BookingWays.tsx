@@ -54,12 +54,12 @@ export default function BookingWays({
           {ready.length > 0 && (
             <div className="mt-10 grid w-full max-w-[720px] justify-items-center gap-4 border-t pt-8">
               <h3 className="eyebrow m-0 text-muted-foreground">Have these ready</h3>
-              {/* A brass diamond before each; they wrap as a centred line, not a list down the page. */}
+              {/* A champagne diamond before each; they wrap as a centred line, not a list down the page. */}
               <ul className="m-0 flex list-none flex-wrap justify-center gap-x-7 gap-y-2 p-0 text-sm">
                 {ready.map(item => (
                   <li
                     key={item}
-                    className="inline-flex items-baseline gap-2.5 before:size-[5px] before:shrink-0 before:-translate-y-[0.15em] before:rotate-45 before:bg-brass before:content-['']"
+                    className="inline-flex items-baseline gap-2.5 before:size-[5px] before:shrink-0 before:-translate-y-[0.15em] before:rotate-45 before:bg-champagne before:content-['']"
                   >
                     {item}
                   </li>

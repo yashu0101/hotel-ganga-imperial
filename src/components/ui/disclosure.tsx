@@ -13,7 +13,7 @@ function DisclosureList({ className, ...props }: React.ComponentProps<"div">) {
 
 /**
  * One question and its answer. The answer opens and closes smoothly (`m-details`, motion.css section 5). On hover or
- * keyboard focus the question takes the brand colour, a brass hairline draws under it and the chevron nudges the way
+ * keyboard focus the question takes the brand colour, a gold hairline draws under it and the chevron nudges the way
  * the row will move (down to open, up to close).
  */
 function Disclosure({

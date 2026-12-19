@@ -28,7 +28,7 @@ export default function RequestSteps({ responseTime }: { responseTime: string })
             >
               <span
                 aria-hidden="true"
-                className="step-rule absolute inset-x-0 -top-0.5 h-0.5 bg-brand transition-colors duration-(--m-hover) ease-(--m-ease) group-hover:bg-brass"
+                className="step-rule absolute inset-x-0 -top-0.5 h-0.5 bg-brand transition-colors duration-(--m-hover) ease-(--m-ease) group-hover:bg-champagne"
               />
               <h3 className="mb-2">{step.title}</h3>
               <p className="m-0 text-sm text-muted-foreground">{step.text}</p>

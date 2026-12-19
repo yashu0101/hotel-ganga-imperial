@@ -105,7 +105,7 @@ export default async function BanquetPage() {
               Choose a package that suits your guest count as a starting point, and we will go through the details with
               you.
             </EditorialHeader>
-            {/* A ledger: number, name and guests, price. Motion: the rows drift up in turn; hover draws a brass
+            {/* A ledger: number, name and guests, price. Motion: the rows drift up in turn; hover draws a champagne
                 hairline along a row's rule. */}
             <ul className="m-0 list-none border-t p-0" data-reveal-group="up">
               {packages.map((p, i) => (
@@ -115,14 +115,16 @@ export default async function BanquetPage() {
                 >
                   <span
                     aria-hidden="true"
-                    className="num font-label text-xs font-semibold tracking-[0.14em] text-bronze dark:text-brass"
+                    className="num font-label text-xs font-semibold tracking-[0.14em] text-champagne-deep dark:text-champagne"
                   >
                     {pad(i + 1)}
                   </span>
                   <span className="grid gap-1">
                     <strong className="font-heading text-3xl font-normal">{p.name}</strong>
                     {p.capacity && (
-                      <span className="font-heading text-base text-bronze italic dark:text-brass">{p.capacity}</span>
+                      <span className="font-heading text-base text-champagne-deep italic dark:text-champagne">
+                        {p.capacity}
+                      </span>
                     )}
                   </span>
                   <span className="flex flex-wrap items-center justify-end gap-2 max-sm:col-start-2 max-sm:justify-start">
@@ -167,7 +169,7 @@ export default async function BanquetPage() {
               >
                 <span
                   aria-hidden="true"
-                  className="num font-heading text-6xl leading-none font-normal text-bronze dark:text-brass"
+                  className="num font-heading text-6xl leading-none font-normal text-champagne-deep dark:text-champagne"
                 >
                   {pad(i + 1)}
                 </span>

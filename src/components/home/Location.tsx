@@ -8,7 +8,7 @@ import { Container, Section, SectionHeader } from "@/components/ui/section";
  * Approximate distances to the places guests come for, shared by the home page and /contact. Unboxed: the home page
  * puts it in a card, /contact inside its "Find the hotel" card. No reveal of its own, so either page can reveal the
  * card around it: when that card is revealed its rows follow in turn (`.distances`, motion.css block 7). On hover a
- * brass hairline draws under a row.
+ * champagne hairline draws under a row.
  */
 export function Distances({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";

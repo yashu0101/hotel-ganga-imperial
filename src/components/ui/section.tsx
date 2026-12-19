@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // Page layout primitives for the guest site. Every section and its content follow the same rhythm:
 // `py-section` (48–96px) between sections, `px-gutter` (20–40px) at the edges, 1200px of content.
 
-/** A page section. `band` gives it the sandstone band background; `night` makes it a night panel. */
+/** A page section. `band` gives it the linen band background; `night` makes it a night panel. */
 function Section({
   className,
   band = false,
@@ -45,12 +45,15 @@ function SectionHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * The small brass label above an editorial heading, after a ✦ (the rooms pages' "Stay with us"). Bronze on light
- * pages for contrast, brass on night panels and in the dark theme.
+ * The small champagne label above an editorial heading, after a ✦ (the rooms pages' "Stay with us"). Champagne-deep
+ * on light pages for contrast, champagne on night panels and in the dark theme.
  */
 function Eyebrow({ className, children, ...props }: React.ComponentProps<"p">) {
   return (
-    <p className={cn("eyebrow m-0 flex items-center gap-3 text-bronze dark:text-brass", className)} {...props}>
+    <p
+      className={cn("eyebrow m-0 flex items-center gap-3 text-champagne-deep dark:text-champagne", className)}
+      {...props}
+    >
       <span aria-hidden="true">✦</span>
       {children}
     </p>

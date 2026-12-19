@@ -40,7 +40,7 @@ export default function Events({ halls }: { halls: Hall[] }) {
             </p>
           </SectionHeader>
           {halls.length > 0 && (
-            // The halls glide in from the left one by one; on hover or keyboard focus a brass hairline draws under the
+            // The halls glide in from the left one by one; on hover or keyboard focus a gold hairline draws under the
             // row and an underline sweeps under the hall's name (the row is the group, so focus on its link counts).
             <ul data-reveal-group="left" className="mb-8 list-none border-t">
               {halls.map(hall => {

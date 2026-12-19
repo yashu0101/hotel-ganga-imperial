@@ -18,7 +18,7 @@ const SORTS: { value: RoomSort; label: string; short: string }[] = [
 
 const rupees = (n: number) => "₹" + n.toLocaleString("en-IN");
 const TRIGGER =
-  "gap-1.5 font-label text-xs font-semibold tracking-[0.06em] data-[state=open]:border-brass max-sm:gap-1 max-sm:px-3";
+  "gap-1.5 font-label text-xs font-semibold tracking-[0.06em] data-[state=open]:border-champagne max-sm:gap-1 max-sm:px-3";
 const LEGEND = "eyebrow mb-3 p-0 text-muted-foreground";
 
 /**

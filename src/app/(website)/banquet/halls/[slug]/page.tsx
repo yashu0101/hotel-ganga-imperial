@@ -203,7 +203,10 @@ export default async function HallDetail({ params }: { params: Promise<{ slug: s
                         </span>
                         {h.capacity && <span className="text-base text-muted-foreground">{h.capacity}</span>}
                       </span>
-                      <Icon name="arrow-right" className="m-nudge mt-2 size-5 text-bronze dark:text-brass" />
+                      <Icon
+                        name="arrow-right"
+                        className="m-nudge mt-2 size-5 text-champagne-deep dark:text-champagne"
+                      />
                     </span>
                   </Link>
                 </li>

@@ -70,7 +70,7 @@ export default async function PackagesPage() {
                   <div data-reveal="up" className="min-w-0">
                     <p
                       aria-hidden="true"
-                      className="num m-0 mb-4 font-label text-xs font-semibold tracking-[0.14em] text-bronze dark:text-brass"
+                      className="num m-0 mb-4 font-label text-xs font-semibold tracking-[0.14em] text-champagne-deep dark:text-champagne"
                     >
                       {pad(i + 1)} / {pad(packages.length)}
                     </p>
@@ -78,7 +78,9 @@ export default async function PackagesPage() {
                       {p.name}
                     </h2>
                     {p.capacity && (
-                      <p className="m-0 mt-2 font-heading text-lg text-bronze italic dark:text-brass">{p.capacity}</p>
+                      <p className="m-0 mt-2 font-heading text-lg text-champagne-deep italic dark:text-champagne">
+                        {p.capacity}
+                      </p>
                     )}
                     {p.description && <p className="m-0 mt-5 text-muted-foreground">{p.description}</p>}
                     <div className="mt-6 grid gap-1 border-t pt-6">

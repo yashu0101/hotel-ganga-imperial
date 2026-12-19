@@ -12,7 +12,7 @@ export default function VenueGrid({ items, label }: { items: string[]; label?: s
     <ul className="m-0 grid list-none grid-cols-2 gap-x-6 p-0 sm:grid-cols-3" aria-label={label} data-reveal-group="up">
       {items.map((item, i) => (
         <li key={i + "-" + item} className="grid content-start gap-3 border-b py-5">
-          <VenueIconGlyph name={venueIcon(item)} className="size-7 text-bronze dark:text-brass" />
+          <VenueIconGlyph name={venueIcon(item)} className="size-7 text-champagne-deep dark:text-champagne" />
           <span className="text-sm">{item}</span>
         </li>
       ))}

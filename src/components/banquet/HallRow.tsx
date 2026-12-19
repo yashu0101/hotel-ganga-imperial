@@ -63,7 +63,7 @@ export default function HallRow({ hall, index, total }: { hall: Hall; index: num
       <div data-reveal="up" className="min-w-0">
         <p
           aria-hidden="true"
-          className="num m-0 mb-4 font-label text-xs font-semibold tracking-[0.14em] text-bronze dark:text-brass"
+          className="num m-0 mb-4 font-label text-xs font-semibold tracking-[0.14em] text-champagne-deep dark:text-champagne"
         >
           {pad(index + 1)} / {pad(total)}
         </p>
@@ -76,7 +76,9 @@ export default function HallRow({ hall, index, total }: { hall: Hall; index: num
           </Link>
         </h3>
         {hall.location && (
-          <p className="m-0 mt-2 font-heading text-lg text-bronze italic dark:text-brass">{hall.location}</p>
+          <p className="m-0 mt-2 font-heading text-lg text-champagne-deep italic dark:text-champagne">
+            {hall.location}
+          </p>
         )}
         {hall.description && <p className="m-0 mt-5 text-muted-foreground">{hall.description}</p>}
         {listed.length > 0 && (
@@ -86,7 +88,7 @@ export default function HallRow({ hall, index, total }: { hall: Hall; index: num
           >
             {listed.slice(0, MAX_LISTED).map((item, i) => (
               <li key={i + "-" + item} className="inline-flex items-center gap-2">
-                <VenueIconGlyph name={venueIcon(item)} className="text-bronze dark:text-brass" />
+                <VenueIconGlyph name={venueIcon(item)} className="text-champagne-deep dark:text-champagne" />
                 {item}
               </li>
             ))}

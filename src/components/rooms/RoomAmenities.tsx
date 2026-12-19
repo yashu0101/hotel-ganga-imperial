@@ -11,7 +11,7 @@ export default function RoomAmenities({ items }: { items: string[] }) {
     <ul className="m-0 grid list-none grid-cols-2 gap-x-6 p-0 sm:grid-cols-3" data-reveal-group="up">
       {items.map((item, i) => (
         <li key={i + "-" + item} className="grid content-start gap-3 border-b py-5">
-          <AmenityIconGlyph name={amenityIcon(item)} className="size-7 text-bronze dark:text-brass" />
+          <AmenityIconGlyph name={amenityIcon(item)} className="size-7 text-champagne-deep dark:text-champagne" />
           <span className="text-sm">{item}</span>
         </li>
       ))}

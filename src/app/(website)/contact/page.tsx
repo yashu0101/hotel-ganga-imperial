@@ -26,7 +26,7 @@ export const metadata = {
 export const revalidate = 300;
 
 // One contact line: the link, then what it is for (beside it from 601px, under it on phones, and under it too when the
-// box is too narrow for both, as at 901–1000px). The number never breaks inside. On hover or keyboard focus a brass
+// box is too narrow for both, as at 901–1000px). The number never breaks inside. On hover or keyboard focus a champagne
 // hairline draws along its rule (.m-rule).
 const lineClass =
   "relative m-rule flex flex-col items-start gap-0 border-b py-2 max-sm:pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4";

@@ -21,7 +21,7 @@ export default function RestaurantPlaceholder({ className }: { className?: strin
       <svg
         viewBox="0 0 32 32"
         focusable="false"
-        className="size-12 text-brass"
+        className="size-12 text-champagne"
         fill="none"
         stroke="currentColor"
         strokeWidth={1.5}

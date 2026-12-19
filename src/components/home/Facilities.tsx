@@ -138,12 +138,12 @@ const hallList = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 /**
  * Home page, under the name the hotel chose for it, "Services" (14 December 2026; the menu links here). The hotel's own
- * lobby photo leads. A brass waterline (a nod to the Ganga) then runs across the section, with the restaurant, the
+ * lobby photo leads. A champagne waterline (a nod to the Ganga) then runs across the section, with the restaurant, the
  * banquet halls and event catering along it, and the things every stay has go in a quiet line at the end: guests
  * expect them rather than come for them.
  *
  * Motion (motion.css block 7): the waterline draws across from the left and each icon draws itself in as its part is
- * revealed; on hover or keyboard focus a facility's icon lifts and a brass hairline draws under it.
+ * revealed; on hover or keyboard focus a facility's icon lifts and a champagne hairline draws under it.
  */
 export default function Facilities({ halls = [] }: { halls?: Hall[] }) {
   /** The line under each service in the row. */
@@ -214,7 +214,7 @@ export default function Facilities({ halls = [] }: { halls?: Hall[] }) {
           data-reveal="fade"
           aria-hidden="true"
           focusable="false"
-          className="services-wave mt-10 h-3.5 w-full text-brass md:mt-16"
+          className="services-wave mt-10 h-3.5 w-full text-champagne md:mt-16"
         >
           <defs>
             <pattern id="services-wave" width="56" height="14" patternUnits="userSpaceOnUse">

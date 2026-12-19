@@ -139,7 +139,7 @@ export default function RoomRequestPanel({
       method="get"
       aria-label="Request this room"
       className={cn(
-        "grid gap-5 rounded-sm border bg-card p-6 shadow-[0_24px_60px_-34px_rgb(16_23_42/0.45)] max-sm:p-5",
+        "grid gap-5 rounded-sm border bg-card p-6 shadow-[0_24px_60px_-34px_rgb(var(--shadow-rgb)/0.45)] max-sm:p-5",
         className,
       )}
     >
@@ -244,7 +244,7 @@ export default function RoomRequestPanel({
       </Button>
 
       <p className="m-0 flex gap-2.5 text-sm text-muted-foreground">
-        <span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-brass" />
+        <span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-champagne" />
         <span>
           We check availability for your dates and reply. {REQUEST_COPY.notHeld}
           {reply && " " + reply + "."}
