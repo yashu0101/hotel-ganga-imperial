@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 for (const [path, title] of [
-  ["/rooms", "Rooms and suites in Sarnath"],
+  ["/rooms", "Spaces to unwind. Moments to remember."],
   ["/dining", "Triveni Multi-Cuisine Restaurant"],
   ["/banquet", "Weddings and banquets in Sarnath, Varanasi"],
   ["/guest-information", "Policies and FAQs"],
@@ -482,8 +482,66 @@ test("room cards show each room's inclusions and its one rate, with the hotel's 
   const suite = page.getByRole("article", { name: "Suite" });
   await expect(suite.getByRole("listitem").filter({ hasText: "Welcome drink" })).toBeVisible();
   await expect(suite.getByRole("listitem").filter({ hasText: "Butler service" })).toHaveCount(0);
+  await expect(suite.locator(".room-tagline")).toHaveText("A living room of your own");
   // No room has an approved size, bed or occupancy yet, so there is nothing to compare beyond the rate.
   await expect(page.getByRole("table")).toHaveCount(0);
+});
+
+test("the rooms page opens on the Deluxe Room photo under the clear navbar", async ({ page }) => {
+  await page.goto("/rooms");
+  const hero = page.locator(".rooms-hero");
+  await expect(hero.locator("img").first()).toHaveAttribute("src", /room-deluxe/);
+  await expect(page.locator(".site-header .header-surface")).toHaveCSS("opacity", "0");
+  expect((await hero.boundingBox())!.y).toBe(0);
+  // The opening line comes from the rooms: how many, and the most and least affordable.
+  await expect(hero).toContainText("Four room types in Sarnath, from the Deluxe Room to the Suite.");
+  await expect(hero.getByRole("link", { name: "See the rooms" })).toHaveAttribute("href", "#rooms");
+});
+
+test("rooms filters narrow and sort the list, and clear brings every room back", async ({ page }) => {
+  await page.goto("/rooms");
+  const rows = page.locator("#rooms").getByRole("article");
+  const bar = page.getByRole("region", { name: "Filter the rooms" });
+  await expect(rows).toHaveCount(4);
+  await expect(bar).toContainText("4 room types");
+
+  await bar.getByRole("button", { name: /^Includes/ }).click();
+  await page.getByRole("checkbox", { name: "Separate living room" }).check();
+  await page.keyboard.press("Escape");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAccessibleName("Suite");
+  await expect(bar).toContainText("1 of 4 room types");
+  await bar.getByRole("button", { name: "Clear" }).click();
+  await expect(rows).toHaveCount(4);
+  await expect(bar.getByRole("button", { name: "Clear" })).toHaveCount(0);
+
+  await bar.getByRole("button", { name: /^Sort/ }).click();
+  await page.getByRole("radio", { name: "Price: high to low" }).check();
+  await page.keyboard.press("Escape");
+  await expect(rows.first()).toHaveAccessibleName("Suite");
+  await expect(bar.getByRole("button", { name: /^Sort/ })).toContainText("high to low");
+
+  await bar.getByRole("button", { name: /^Price/ }).click();
+  const slider = page.getByRole("slider", { name: "Highest nightly rate" });
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAccessibleName("Deluxe Room");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: /^Price/ })).toContainText("up to ₹4,000");
+});
+
+test("with every filter ruling rooms out, the list says so and offers to clear them", async ({ page }) => {
+  await page.goto("/rooms");
+  const bar = page.getByRole("region", { name: "Filter the rooms" });
+  await bar.getByRole("button", { name: /^Includes/ }).click();
+  await page.getByRole("checkbox", { name: "Separate living room" }).check();
+  await page.getByRole("checkbox", { name: "Work desk" }).check();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "No room matches these filters" })).toBeVisible();
+  await page.locator("#rooms").getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator("#rooms").getByRole("article")).toHaveCount(4);
 });
 
 test("a room page's photo drifts as the page scrolls", async ({ page }) => {

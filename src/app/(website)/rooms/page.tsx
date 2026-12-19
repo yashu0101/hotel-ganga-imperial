@@ -3,14 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/layout/InteriorShell";
-import PageIntro from "@/components/layout/PageIntro";
-import Rooms, { roomImageLabel } from "@/components/rooms/Rooms";
+import RoomCollection from "@/components/rooms/RoomCollection";
+import { roomImageLabel } from "@/components/rooms/Rooms";
+import RoomsHero from "@/components/rooms/RoomsHero";
 import { Badge } from "@/components/ui/badge";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getRooms } from "@/lib/db";
 import { rateParts } from "@/lib/reservation";
-import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
 
 export const revalidate = 300;
@@ -44,14 +44,16 @@ export default async function RoomsPage() {
   const columns = COMPARE_COLUMNS.filter(([key]) => rooms.some(r => r[key]?.trim()));
   const rateHeading = "Per night + GST";
   return (
-    <InteriorShell>
-      <PageIntro title="Rooms and suites in Sarnath">
-        <p>
-          Every room type at a glance, with what each includes. All guests are welcome to dine at Triveni, our
-          multi-cuisine restaurant. {REQUEST_COPY.ratesNote}
-        </p>
-      </PageIntro>
-      <Rooms rooms={rooms} />
+    // The page opens on a photo, under the clear navbar (as the home page does).
+    <InteriorShell overlay>
+      <RoomsHero rooms={rooms} />
+      {/* The filter bar sticks while the list is on screen, so it sits at the top of the list's section. */}
+      <section id="rooms" aria-labelledby="rooms-heading" className="pb-section">
+        <h2 id="rooms-heading" className="sr-only">
+          Our rooms
+        </h2>
+        <RoomCollection rooms={rooms} />
+      </section>
       {/* A comparison only helps once there is something to compare beyond the rate. */}
       {columns.length > 0 && (
         <Section band aria-labelledby="compare-heading">

@@ -235,7 +235,8 @@ test.describe("the bar's two states", () => {
   });
 
   test("the dropdowns take the page's colours, their lead cards stay night", async ({ page }) => {
-    await page.goto("/rooms");
+    // A page without a photo under the bar (/rooms opens on one, under the clear overlay bar).
+    await page.goto("/guest-information");
     await menu(page).getByRole("button", { name: "Rooms" }).click();
     await expect(menu(page).getByText("Deluxe Room", { exact: true })).toHaveCSS("color", "rgb(27, 33, 52)");
     // The Banquet overview card stays a night card: its small print in the night palette's muted ink.

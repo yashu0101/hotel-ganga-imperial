@@ -18,7 +18,8 @@
   3. Page-load entrances: .m-enter* (incl. .m-enter-line, a heading line rising in its mask), .m-dusk
   4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
   5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
-  6–11. One block per area, owned by its components (add area-specific rules there only)
+  6–11. One block per area, owned by its components (add area-specific rules there only); block 10 has the rooms
+     pages' second-photo crossfade (.room-row-alt) and room gallery
   12. Keyframes
 */
 
@@ -682,6 +683,41 @@
 }
 
 /* ========== 10. Interior: rooms, dining and banquet pages ========== */
+/* /rooms (RoomsHero, RoomRow): the opening uses sections 3 and 5 (.m-dusk, .m-enter-line, .m-parallax). A row whose
+   room has a second photo crossfades to it on hover or keyboard focus, while both zoom (.m-zoom). Colour and opacity
+   only, so it also plays with reduced motion. */
+.room-row-alt {
+  transition:
+    opacity 700ms var(--m-ease),
+    scale var(--m-media) var(--m-ease),
+    filter var(--m-media) var(--m-ease);
+}
+.group:is(:focus-visible, :has(:focus-visible)) .room-row-alt {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .group:hover .room-row-alt {
+    opacity: 1;
+  }
+}
+/* Following a room from /rooms (or "Other rooms") to its page: the photo moves into the page's main photo (React's
+   <ViewTransition name="room-photo-<slug>" share="morph">, in browsers with view transitions), softened mid-flight.
+   With reduced motion the pages swap at once. */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--m-ease);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: m-morph-blur;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
 
 /* ========== 11. Interior: contact, guest information, privacy, book, receipt, track, error pages ========== */
 /* .m-tick: a check mark drawn from left to right as it appears (the /book choice cards' check, the receipt's copy
@@ -716,6 +752,11 @@
 }
 
 /* ========== 12. Keyframes ========== */
+@keyframes m-morph-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
 @keyframes m-wipe-down {
   from {
     clip-path: inset(0 0 100% 0);
