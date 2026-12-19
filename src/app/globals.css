@@ -26,6 +26,8 @@
   --night-muted: #bdb7ab;
   --night-line: #2f3a57;
   --brass: #c9a15b;
+  /* Brass darkened to pass AA as small text on sandstone (the navbar's tagline). */
+  --bronze: #7a5c2c;
   --marigold: #f0a940;
   --marigold-hover: #f6c16e;
   --marigold-ink: #1a1206;
@@ -70,7 +72,10 @@
   --z-header: 100;
   --z-overlay: 200;
   --z-dialog: 300;
+  /* The navbar: --header-h is the bar as seen once the page has scrolled (scroll padding, sticky offsets),
+     --header-top-h its box in the page's flow, which it shows in full at the top of a page (HeaderBar). */
   --header-h: 72px;
+  --header-top-h: 88px;
   --bar-h: 0px;
 
   box-sizing: border-box;

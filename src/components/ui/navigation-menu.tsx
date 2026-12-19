@@ -52,11 +52,12 @@ function NavigationMenuItem({ className, ...props }: React.ComponentProps<typeof
   );
 }
 
-// Tuned to the site: a link-like trigger with a brass underline, shown on the current section and while open. On
-// hover and keyboard focus it sweeps in from the left and, when the pointer leaves, runs on out to the right (the
-// origin flips with the state). Keyboard focus also uses the site's global :focus-visible outline (no shadcn ring).
+// Tuned to the site's navbar: small bold capitals, spaced out. On hover and keyboard focus the colour moves to the
+// brand (marigold on night), the link rises 1px and a 1px underline in its colour draws out from the centre; the
+// underline stays drawn on the current section and while a panel is open. Keyboard focus also uses the site's global
+// :focus-visible outline (no shadcn ring).
 const navigationMenuTriggerStyle = cva(
-  "group relative inline-flex min-h-11 w-max cursor-pointer items-center justify-center gap-1 bg-transparent px-3 text-sm font-semibold text-foreground no-underline transition-colors disabled:pointer-events-none disabled:opacity-50 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-right after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-(--m-ease) hover:after:origin-left hover:after:scale-x-100 focus-visible:after:origin-left focus-visible:after:scale-x-100 aria-[current=page]:after:scale-x-100 data-[state=open]:after:origin-left data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none",
+  "group relative inline-flex min-h-11 w-max cursor-pointer items-center justify-center gap-1.5 bg-transparent px-0 text-xs font-bold tracking-[0.2em] text-foreground uppercase no-underline transition-[color,translate] duration-300 ease-(--m-ease) hover:text-brand focus-visible:text-brand motion-safe:hover:-translate-y-px motion-safe:focus-visible:-translate-y-px disabled:pointer-events-none disabled:opacity-50 dark:hover:text-marigold dark:focus-visible:text-marigold after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-center after:scale-x-0 after:bg-current after:transition-transform after:duration-400 after:ease-(--m-ease) hover:after:scale-x-100 focus-visible:after:scale-x-100 aria-[current=page]:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:transition-none motion-reduce:after:transition-none",
 );
 
 function NavigationMenuTrigger({

@@ -878,7 +878,9 @@
   }
 }
 
-/* ========== 9. Chrome: navbar, footer, phone bar, page intro, booking ways (HeaderBar, Footer, MobileBar, ThemeToggle, BrandMark, PageIntro, BookingWays, ContactActions) ========== */
+/* ========== 9. Chrome: navbar, footer, phone bar, page intro, booking ways (HeaderBar, Footer, MobileBar, ThemeToggle, PageIntro, BookingWays, ContactActions) ========== */
+/* The navbar's change from clear to solid and its shrink (the background and the row rising) are Tailwind
+   transitions in HeaderBar: transforms and opacity only, so the page under it never moves. */
 /* Chrome is used all the time, so its responses are quick (150–300ms; the photo zoom and hairlines keep the
    system's slower pace because nothing waits on them). Most of it is Tailwind in the components; only what needs
    keyframes or a selector Tailwind can't write lives here. */

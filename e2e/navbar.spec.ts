@@ -1,7 +1,25 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** The one navbar: the same items, in the same order, on every guest page. */
 const LINKS = ["Rooms", "Services", "Dining", "Banquet", "Contact"];
+
+/** The wordmark: its name is the hotel, its tagline, and "home". */
+const WORDMARK = /^Hotel Ganga Imperial, Grandeur by the Ganges, home$/;
+
+/** How far the underline under a link (its `::after`) is drawn: "0" at rest, "1" when shown. */
+const scaleX = (link: Locator) => link.evaluate(el => getComputedStyle(el, "::after").scale.split(" ")[0]);
+
+/** Scrolls the page 400px at once and waits for the bar to take its scrolled state. */
+async function scrollDown(page: Page) {
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+  await expect(page.locator(".site-header")).toHaveClass(/is-scrolled/);
+}
+
+/** The bottom edge of the bar's background: what the guest sees as the bar's height. */
+async function surfaceBottom(page: Page) {
+  const box = (await page.locator(".site-header .header-surface").boundingBox())!;
+  return box.y + box.height;
+}
 
 function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });
@@ -44,18 +62,14 @@ test("the bar runs edge to edge: brand far left, request button far right, links
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path);
-    const brand = (await page.getByRole("link", { name: "Hotel Ganga Imperial, home" }).boundingBox())!;
-    const phone = (await page
-      .getByRole("banner")
-      .getByRole("link", { name: /\+91 96218 50293/ })
-      .boundingBox())!;
+    const brand = (await page.getByRole("link", { name: WORDMARK }).boundingBox())!;
     const cta = (await page.getByRole("banner").getByRole("link", { name: label, exact: true }).boundingBox())!;
     const nav = (await menu(page).getByRole("list").first().boundingBox())!;
     expect(brand.x, `${width}px: brand at the left edge`).toBeLessThanOrEqual(40);
     expect(cta.x + cta.width, `${width}px: button at the right edge`).toBeGreaterThanOrEqual(width - 40 - 1);
     expect(cta.x + cta.width, `${width}px: button inside the screen`).toBeLessThanOrEqual(width - 20);
     const before = nav.x - (brand.x + brand.width);
-    const after = phone.x - (nav.x + nav.width);
+    const after = cta.x - (nav.x + nav.width);
     expect(Math.abs(before - after), `${width}px: links midway (${before} vs ${after})`).toBeLessThanOrEqual(4);
   }
 });
@@ -116,17 +130,14 @@ test("with a larger browser font the links fold before the request button runs o
   }
 });
 
-test("the links mark the current section, and the number is one tap away", async ({ page }) => {
+test("the links mark the current section with their underline", async ({ page }) => {
   await page.goto("/banquet/packages");
   await expect(menu(page).getByRole("button", { name: "Banquet" })).toHaveAttribute("aria-current", "page");
   await expect(menu(page).getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
   await expect(menu(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
   await expect(menu(page).getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
-  // The hotel's main number is one tap away in the bar.
-  await expect(page.getByRole("banner").getByRole("link", { name: /\+91 96218 50293/ })).toHaveAttribute(
-    "href",
-    "tel:+919621850293",
-  );
+  await expect.poll(() => scaleX(menu(page).getByRole("link", { name: "Dining" }))).toMatch(/^0/);
+  expect(await scaleX(menu(page).getByRole("button", { name: "Banquet" }))).not.toMatch(/^0/);
 });
 
 test.describe("between 901 and 1215px", () => {
@@ -167,6 +178,78 @@ test("on /book the navbar has no reservation button, and the page starts below t
   expect(title!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
 });
 
+test.describe("the bar's two states", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("the bar is clear at the top, then ivory and 72px once scrolled, and the page never moves", async ({ page }) => {
+    await page.goto("/rooms");
+    const header = page.locator(".site-header");
+    const surface = header.locator(".header-surface");
+    // The page's main content, which has no entrance animation of its own: where it sits in the document.
+    const mainTop = () => page.locator("#main").evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    expect((await header.boundingBox())!.height).toBe(88);
+    await expect(surface).toHaveCSS("opacity", "0");
+    const before = await mainTop();
+    await scrollDown(page);
+    await expect(surface).toHaveCSS("opacity", "1");
+    await expect.poll(() => surfaceBottom(page)).toBe(72);
+    expect((await header.boundingBox())!.height).toBe(88);
+    expect(await mainTop()).toBe(before);
+  });
+
+  test("the scrolled bar leaves the strip under it to the page", async ({ page }) => {
+    await page.goto("/rooms");
+    await scrollDown(page);
+    await expect.poll(() => surfaceBottom(page)).toBe(72);
+    for (const x of [60, 720, 1380]) {
+      const inHeader = await page.evaluate(x => !!document.elementFromPoint(x, 80)?.closest(".site-header"), x);
+      expect(inHeader, `x=${x}, y=80 reaches the page`).toBe(false);
+    }
+  });
+
+  test("the bar holds only the name, the links and the request button", async ({ page }) => {
+    await page.goto("/");
+    const banner = page.getByRole("banner");
+    await expect(banner.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(banner.locator('a[href*="wa.me"]')).toHaveCount(0);
+    await expect(banner.getByRole("button", { name: /Use (dark|light) theme/ })).toHaveCount(0);
+    const request = banner.getByRole("link", { name: "Request a stay", exact: true });
+    await expect(request).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
+  test("opened after scrolling, a dropdown hangs from the visible bar", async ({ page }) => {
+    await page.goto("/rooms");
+    await scrollDown(page);
+    await expect.poll(() => surfaceBottom(page)).toBe(72);
+    await menu(page).getByRole("button", { name: "Rooms" }).click();
+    const panel = page.locator('[data-slot="navigation-menu-viewport"]');
+    await expect.poll(async () => (await panel.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(68);
+    expect((await panel.boundingBox())!.y).toBeLessThanOrEqual(80);
+  });
+
+  test("the dropdowns take the page's colours, their lead cards stay night", async ({ page }) => {
+    await page.goto("/rooms");
+    await menu(page).getByRole("button", { name: "Rooms" }).click();
+    await expect(menu(page).getByText("Deluxe Room", { exact: true })).toHaveCSS("color", "rgb(27, 33, 52)");
+    // The Banquet overview card stays a night card: its small print in the night palette's muted ink.
+    await menu(page).getByRole("button", { name: "Banquet" }).click();
+    await expect(
+      menu(page).getByText("Halls for weddings, receptions and family functions.", { exact: true }),
+    ).toHaveCSS("color", "rgb(189, 183, 171)");
+  });
+
+  test("moving through the bar by keyboard shows the focus and the underline", async ({ page }) => {
+    // A page outside every section, so no link's underline is already drawn.
+    await page.goto("/privacy");
+    await page.getByRole("link", { name: WORDMARK }).focus();
+    await page.keyboard.press("Tab");
+    const rooms = menu(page).getByRole("button", { name: "Rooms" });
+    await expect(rooms).toBeFocused();
+    expect(await rooms.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe("none");
+    await expect.poll(() => scaleX(rooms)).not.toMatch(/^0/);
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -181,9 +264,11 @@ test.describe("on a phone", () => {
     await expect(header).toHaveClass(/is-scrolled/);
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(64);
     // WCAG 2.5.3: a voice user says what they see.
-    const wordmark = page.getByRole("link", { name: "Hotel Ganga Imperial, home" });
-    const shown = (await wordmark.textContent())!.replace(/\s+/g, " ").trim();
-    expect("Hotel Ganga Imperial, home").toContain(shown);
+    const wordmark = page.getByRole("link", { name: WORDMARK });
+    const words = (s: string) => s.replace(/,/g, "").replace(/\s+/g, " ").trim();
+    const shown = words((await wordmark.textContent())!);
+    const name = words((await wordmark.getAttribute("aria-label"))!);
+    expect(name).toContain(shown);
   });
 
   test("the menu slides in, keeps focus inside, locks the page and closes with Escape", async ({ page }) => {
