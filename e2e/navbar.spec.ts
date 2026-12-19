@@ -25,7 +25,7 @@ function menu(page: Page) {
   return page.getByRole("banner").getByRole("navigation", { name: "Main" });
 }
 
-/** The bar's top-level items (links and dropdown buttons); dropdown panels aren't in the page while closed. */
+/** The bar's top-level items: every one a link (19 December 2026: no dropdowns). */
 function items(page: Page) {
   return menu(page)
     .locator("li")
@@ -85,35 +85,17 @@ test("Rooms in the navbar goes straight to the list of rooms, with no dropdown",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Spaces to unwind. Moments to remember.");
 });
 
-test("the Banquet dropdown lists the halls, packages and the overview", async ({ page }) => {
+test("Banquet in the navbar goes straight to the Banquet page, with no dropdown", async ({ page }) => {
+  // The user's call (19 December 2026), as for Rooms: Banquet opens /banquet itself, not a menu of halls.
   await page.goto("/");
-  await menu(page).getByRole("button", { name: "Banquet" }).click();
-  const hall = menu(page).getByRole("link", { name: /Trisul/ });
-  await expect(hall).toHaveAttribute("href", "/banquet/halls/trisul");
-  await expect(hall).toContainText("Up to 300 guests");
-  await expect(menu(page).getByRole("link", { name: /packages/i })).toHaveAttribute("href", "/banquet/packages");
-  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toHaveAttribute("href", "/banquet");
-});
-
-test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
-  await page.goto("/");
-  const trigger = menu(page).getByRole("button", { name: "Banquet" });
-  await trigger.focus();
-  await page.keyboard.press("Enter");
-  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toHaveCount(0);
-  await expect(trigger).toBeFocused();
-});
-
-test("a dropdown stays open when the mouse rests on it and then clicks", async ({ page }) => {
-  await page.goto("/");
-  const trigger = menu(page).getByRole("button", { name: "Banquet" });
-  await trigger.hover();
-  await page.waitForTimeout(500);
-  await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Banquet" })).toHaveCount(0);
+  const banquet = menu(page).getByRole("link", { name: "Banquet", exact: true });
+  await expect(banquet).toHaveAttribute("href", "/banquet");
+  await banquet.click();
+  await expect(page).toHaveURL(/\/banquet$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Weddings and banquets in Sarnath, Varanasi");
+  // The links have no dropdowns left at all.
+  await expect(menu(page).locator("[aria-haspopup], [aria-expanded]")).toHaveCount(0);
 });
 
 test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
@@ -131,12 +113,12 @@ test("with a larger browser font the links fold before the request button runs o
 
 test("the links mark the current section with their underline", async ({ page }) => {
   await page.goto("/banquet/packages");
-  await expect(menu(page).getByRole("button", { name: "Banquet" })).toHaveAttribute("aria-current", "page");
+  await expect(menu(page).getByRole("link", { name: "Banquet", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(menu(page).getByRole("link", { name: "Dining" })).toHaveAttribute("href", "/dining");
   await expect(menu(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
   await expect(menu(page).getByRole("link", { name: "Dining" })).not.toHaveAttribute("aria-current", /.*/);
   await expect.poll(() => scaleX(menu(page).getByRole("link", { name: "Dining" }))).toMatch(/^0/);
-  expect(await scaleX(menu(page).getByRole("button", { name: "Banquet" }))).not.toMatch(/^0/);
+  expect(await scaleX(menu(page).getByRole("link", { name: "Banquet", exact: true }))).not.toMatch(/^0/);
 });
 
 test.describe("between 901 and 1215px", () => {
@@ -221,27 +203,6 @@ test.describe("the bar's two states", () => {
     await expect(banner.getByRole("button", { name: /Use (dark|light) theme/ })).toHaveCount(0);
     const request = banner.getByRole("link", { name: "Request a stay", exact: true });
     await expect(request).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  });
-
-  test("opened after scrolling, a dropdown hangs from the visible bar", async ({ page }) => {
-    await page.goto("/rooms");
-    await scrollDown(page);
-    await expect.poll(() => surfaceBottom(page)).toBe(72);
-    await menu(page).getByRole("button", { name: "Banquet" }).click();
-    const panel = page.locator('[data-slot="navigation-menu-viewport"]');
-    await expect.poll(async () => (await panel.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(68);
-    expect((await panel.boundingBox())!.y).toBeLessThanOrEqual(80);
-  });
-
-  test("the dropdowns take the page's colours, their lead cards stay night", async ({ page }) => {
-    // A page without a photo under the bar (/rooms opens on one, under the clear overlay bar).
-    await page.goto("/guest-information");
-    await menu(page).getByRole("button", { name: "Banquet" }).click();
-    await expect(menu(page).getByText("Trisul", { exact: true })).toHaveCSS("color", "rgb(27, 33, 52)");
-    // The Banquet overview card stays a night card: its small print in the night palette's muted ink.
-    await expect(
-      menu(page).getByText("Halls for weddings, receptions and family functions.", { exact: true }),
-    ).toHaveCSS("color", "rgb(189, 183, 171)");
   });
 
   test("over the home photo, the name and tagline change colour with the bar's background, not before it", async ({
@@ -430,12 +391,14 @@ test.describe("on a phone", () => {
       "href",
       /^https:\/\/wa\.me\/919621850293/,
     );
-    // One filled button in view: while the page's own request button is on screen, the bar's steps aside.
+    // The page opens on its night panel, with no request button of its own: the bar's is there.
     const barRequest = bar.getByRole("link", { name: "Plan a meal with us" });
-    await expect(page.getByRole("main").getByRole("link", { name: "Plan a meal with us" }).first()).toBeInViewport();
-    await expect(barRequest).toHaveCount(0);
-    await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.5));
     await expect(barRequest).toHaveAttribute("href", "/book?type=dining");
+    // One filled button in view: while the table request panel's button is on screen, the bar's steps aside.
+    const panelRequest = page.getByRole("main").getByRole("button", { name: "Request a table" });
+    await panelRequest.scrollIntoViewIfNeeded();
+    await expect(panelRequest).toBeInViewport();
+    await expect(barRequest).toHaveCount(0);
     await page.goto("/book");
     await expect(page.getByRole("navigation", { name: "Contact us" })).toHaveCount(0);
   });

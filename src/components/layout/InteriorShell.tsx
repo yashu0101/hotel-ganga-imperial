@@ -8,8 +8,9 @@ import type { ReserveAction } from "@/lib/types";
 /**
  * Every guest page but /book: the navbar, the page, the footer and the phone bar. `reserve` is what the navbar's
  * button and the phone bar open (a room request unless the page is about something else). Pages that end with their
- * own night request panel pass `footerInvite={false}`, so the footer doesn't add a second one. A page that opens on a
- * photo edge to edge under the navbar (/rooms) passes `overlay`, as the home page does to `Header`.
+ * own night request panel pass `footerInvite={false}`, so the footer doesn't add a second one. A page that opens edge
+ * to edge under the navbar, on a photo (/rooms) or a night panel (NightOpening: /dining, the banquet pages), passes
+ * `overlay`, as the home page does to `Header`.
  */
 export default function InteriorShell({
   children,

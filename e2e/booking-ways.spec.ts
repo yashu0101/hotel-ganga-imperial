@@ -4,9 +4,8 @@ test("the menu opens the Banquet and Dining pages", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main" });
 
-  // Banquet opens a dropdown; its overview card leads to the page.
-  await menu.getByRole("button", { name: "Banquet" }).click();
-  await menu.getByRole("link", { name: /^Banquet Halls for/ }).click();
+  // Banquet goes straight to its page (no dropdown).
+  await menu.getByRole("link", { name: "Banquet", exact: true }).click();
   await expect(page).toHaveURL(/\/banquet$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Weddings and banquets in Sarnath, Varanasi" }),
@@ -50,7 +49,10 @@ test("the Banquet page shows every way to book a banquet", async ({ page }) => {
 
 test("Dining shows every way to book a table", async ({ page }) => {
   await page.goto("/dining");
-  await checkBookingWays(page, "Request a table", { label: "Plan a meal with us", href: "/book?type=dining" });
+  await checkBookingWays(page, "Tell us your date. We'll reply about your table.", {
+    label: "Plan a meal with us",
+    href: "/book?type=dining",
+  });
 });
 
 test("on a hall's page the header button asks about that hall", async ({ page }) => {

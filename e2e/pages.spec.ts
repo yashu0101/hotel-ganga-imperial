@@ -706,6 +706,31 @@ test("dining labels example prices and shows the opening hours", async ({ page }
   await expect(page.getByRole("term").filter({ hasText: "Opening hours" }).first()).toBeVisible();
 });
 
+test("dining opens on the restaurant's name and its hours, and the table panel hands the date and guests to /book", async ({
+  page,
+}) => {
+  await page.goto("/dining");
+  const opening = page.getByRole("region", { name: "Triveni Multi-Cuisine Restaurant" });
+  await expect(opening.getByRole("term")).toHaveText("Opening hours");
+  await expect(opening.getByRole("definition")).toHaveText("6 am – 10:30 pm");
+  const panel = page.getByRole("form", { name: "Request a table" });
+  await panel.getByLabel("Date").fill(hotelDate(30));
+  await panel.getByRole("button", { name: "More guests" }).click();
+  await expect(panel.locator('input[name="guests"]')).toHaveValue("3");
+  await panel.getByRole("button", { name: "Request a table" }).click();
+  await expect(page).toHaveURL(new RegExp(`/book\\?type=dining&checkin=${hotelDate(30)}&guests=3$`));
+  await expect(page.locator("#arrival")).toHaveValue(hotelDate(30));
+  await expect(page.getByLabel("Number of guests", { exact: true })).toHaveValue("3");
+});
+
+test("a date in the past holds the table request back", async ({ page }) => {
+  await page.goto("/dining");
+  const panel = page.getByRole("form", { name: "Request a table" });
+  await panel.getByLabel("Date").fill(hotelDate(-2));
+  await expect(panel).toContainText("Please choose a date from today onwards.");
+  await expect(panel.getByRole("button", { name: "Request a table" })).toBeDisabled();
+});
+
 test("contact lists each number with what it is for, then the address", async ({ page }) => {
   await page.goto("/contact");
   const lines = page.locator(".contact-lines");

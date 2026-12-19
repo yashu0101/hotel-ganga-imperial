@@ -11,17 +11,19 @@ test("the Banquet page lists both halls with their capacity and links to their p
 }) => {
   await page.goto("/banquet");
   const halls = page.getByRole("region", { name: "Our banquet halls" });
-  for (const hall of HALLS) {
-    const card = halls.getByRole("article", { name: hall.name });
-    await expect(card).toContainText(hall.capacity);
-    await expect(card.getByRole("link", { name: "Hall details for " + hall.name })).toHaveAttribute(
+  for (const [i, hall] of HALLS.entries()) {
+    // Numbered rows, as the rooms are on /rooms.
+    const row = halls.getByRole("article", { name: hall.name });
+    await expect(row).toContainText(`0${i + 1} / 0${HALLS.length}`);
+    await expect(row).toContainText(hall.capacity);
+    // The hall's name is screen-reader text after the visible label (Chrome reads "hall : Trisul").
+    await expect(row.getByRole("link", { name: new RegExp(`^Explore the hall\\s*: ${hall.name}$`) })).toHaveAttribute(
       "href",
       "/banquet/halls/" + hall.slug,
     );
-    await expect(card.getByRole("link", { name: /^Enquire about this hall/ })).toHaveAttribute(
-      "href",
-      "/book?type=banquet&hall=" + hall.slug,
-    );
+    await expect(
+      row.getByRole("link", { name: new RegExp(`^or enquire now\\s+about the ${hall.name}$`) }),
+    ).toHaveAttribute("href", "/book?type=banquet&hall=" + hall.slug);
   }
   await expect(page.getByRole("link", { name: "Compare all packages" })).toHaveAttribute("href", "/banquet/packages");
   await expect(page.getByRole("heading", { name: "How a banquet request works" })).toBeVisible();
@@ -119,7 +121,7 @@ test("the packages page shows every active package with its own enquiry button",
   for (const unconfirmed of ["Valet parking", "Bridal suite", "Photography"])
     await expect(page.getByRole("listitem").filter({ hasText: unconfirmed })).toHaveCount(0);
   const unsure = page.getByRole("region", { name: "Not sure which package?" });
-  await expect(unsure.getByRole("link")).toHaveAttribute("href", "/book?type=banquet");
+  await expect(unsure.getByRole("link", { name: "Plan your banquet" })).toHaveAttribute("href", "/book?type=banquet");
 });
 
 test("old /celebrations links land on the same Banquet page", async ({ page }) => {

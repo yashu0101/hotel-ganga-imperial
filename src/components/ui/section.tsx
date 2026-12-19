@@ -44,4 +44,47 @@ function SectionHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Section, Container, SectionHeader };
+/**
+ * The small brass label above an editorial heading, after a ✦ (the rooms pages' "Stay with us"). Bronze on light
+ * pages for contrast, brass on night panels and in the dark theme.
+ */
+function Eyebrow({ className, children, ...props }: React.ComponentProps<"p">) {
+  return (
+    <p className={cn("eyebrow m-0 flex items-center gap-3 text-bronze dark:text-brass", className)} {...props}>
+      <span aria-hidden="true">✦</span>
+      {children}
+    </p>
+  );
+}
+
+/**
+ * A section's heading block in the rooms pages' editorial style: the eyebrow, a large serif heading, then an optional
+ * lead paragraph. Its children drift up in turn as it scrolls into view, as SectionHeader's do.
+ */
+function EditorialHeader({
+  eyebrow,
+  id,
+  title,
+  className,
+  children,
+}: {
+  eyebrow: string;
+  /** The heading's id, for the section's aria-labelledby. */
+  id: string;
+  title: React.ReactNode;
+  className?: string;
+  /** The lead paragraph. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <div data-reveal="head" className={cn("mb-12 grid max-w-[720px] gap-5 max-sm:mb-8", className)}>
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 id={id} className="m-0 font-heading text-5xl font-normal tracking-[-0.015em]">
+        {title}
+      </h2>
+      {children && <p className="m-0 max-w-[60ch] text-base text-muted-foreground">{children}</p>}
+    </div>
+  );
+}
+
+export { Section, Container, SectionHeader, Eyebrow, EditorialHeader };

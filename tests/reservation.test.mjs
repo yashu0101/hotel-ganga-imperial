@@ -4979,3 +4979,66 @@ test("each inclusion gets an icon from its wording", () => {
     ],
   );
 });
+
+// ---------- Dining and banquet pages: the /banquet opening line, a hall's capacity plate, venue icons ----------
+const venuesLib = () => load("src/lib/venues.ts", { "@/lib/rooms": roomsLib() });
+
+test("the /banquet opening line counts the halls and claims nothing new", () => {
+  const { hallsLede } = venuesLib();
+  const hall = name => ({ name });
+  assert.equal(
+    hallsLede([hall("Trisul"), hall("Trang")]),
+    "Two halls for weddings, receptions, corporate events and family functions, with in-house catering and rooms for your guests in the same building.",
+  );
+  assert.match(hallsLede([hall("Trisul")]), /^A hall for weddings/);
+  assert.match(hallsLede([]), /^Weddings, receptions, corporate events and family functions, with in-house catering/);
+});
+
+test("a hall's capacity is split around its number for the plate, or left whole when it has none", () => {
+  const { capacityParts } = venuesLib();
+  assert.deepEqual(capacityParts("Up to 300 guests"), { before: "Up to", number: "300", after: "guests" });
+  assert.deepEqual(capacityParts(" 1,200 guests "), { before: "", number: "1,200", after: "guests" });
+  assert.deepEqual(capacityParts("Up to 150"), { before: "Up to", number: "150", after: "" });
+  assert.equal(capacityParts("Ask us"), null);
+  assert.equal(capacityParts(""), null);
+});
+
+test("each hall use, feature and package inclusion gets an icon from its wording", () => {
+  const { venueIcon } = venuesLib();
+  assert.deepEqual(
+    [
+      "Weddings",
+      "Receptions",
+      "Corporate events",
+      "Family functions",
+      "Birthday parties",
+      "In-house catering",
+      "Hall rental",
+      "Hall decoration",
+      "Floral decoration",
+      "Sound system",
+      "Stage set-up",
+      "Stage and lighting",
+      "Up to 300 guests",
+      "Fourth floor",
+      "Something new",
+    ].map(venueIcon),
+    [
+      "wedding",
+      "reception",
+      "corporate",
+      "family",
+      "party",
+      "catering",
+      "hall",
+      "decoration",
+      "decoration",
+      "sound",
+      "stage",
+      "lighting",
+      "guests",
+      "floor",
+      "other",
+    ],
+  );
+});

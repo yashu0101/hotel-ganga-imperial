@@ -4,7 +4,7 @@ import { logError } from "@/lib/log";
 import type { HeaderMenu } from "@/lib/navigation";
 import type { Hall, Room } from "@/lib/types";
 
-/** The navbar's dropdowns: the rooms guests can see and the halls in use, in the order staff set. */
+/** What the navbar's full-screen menu counts: the rooms guests can see and the halls in use, in the order staff set. */
 export function headerMenu(rooms: Room[], halls: Hall[]): HeaderMenu {
   return {
     rooms: rooms
@@ -20,8 +20,8 @@ export function headerMenu(rooms: Room[], halls: Hall[]): HeaderMenu {
 }
 
 /**
- * Loads the navbar's dropdowns once per render. When storage can't be read the page still renders: the navbar then
- * shows Rooms and Banquet as plain links.
+ * Loads what the navbar's menu counts once per render. When storage can't be read the page still renders: the menu
+ * then shows no counts.
  */
 export const getHeaderMenu = cache(async (): Promise<HeaderMenu | null> => {
   try {
