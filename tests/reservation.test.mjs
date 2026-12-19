@@ -1122,6 +1122,10 @@ test("each contact number says what it is for, and whether it takes WhatsApp", (
   assert.equal(contact.phoneNote("+91 11111 22222", "919621850293", PHONE_PURPOSES), "Calls");
   assert.equal(contact.phoneNote("+91 11111 22222", "911111122222", PHONE_PURPOSES), "Calls and WhatsApp");
   assert.equal(contact.phoneNote("+91 96218 50293", "", PHONE_PURPOSES), "Front desk · calls");
+  // The footer labels each number with its purpose alone, matched however the number is written.
+  assert.equal(contact.phonePurpose("919621850293", PHONE_PURPOSES), "Front desk");
+  assert.equal(contact.phonePurpose("96218-50294", PHONE_PURPOSES), "Reservations");
+  assert.equal(contact.phonePurpose("+91 11111 22222", PHONE_PURPOSES), "");
 });
 
 test("guests only see known room facts; unknown ones are hidden rather than shown as placeholders", () => {

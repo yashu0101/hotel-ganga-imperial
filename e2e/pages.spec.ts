@@ -83,6 +83,31 @@ test("the footer carries the light/dark switch", async ({ page }) => {
   await expect(html).not.toHaveAttribute("data-theme", before);
 });
 
+test("the footer says who answers each number, the hotel's lines first, then the team's", async ({ page }) => {
+  await page.goto("/rooms");
+  const footer = page.getByRole("contentinfo");
+  const phones = footer.getByRole("link", { name: /\+91/ });
+  // Each link is read label first, then the number, in this order.
+  await expect(phones).toHaveText([
+    /^Front desk · calls and WhatsApp\s*\+91 96218 50293$/,
+    /^Reservations\s*\+91 96218 50294$/,
+    /^Reservations\s*\+91 96218 50292$/,
+    /^Managing Director\s*\+91 96218 50291$/,
+    /^General Manager\s*\+91 72688 95995$/,
+  ]);
+  await expect(footer.getByRole("link", { name: "General Manager +91 72688 95995" })).toHaveAttribute(
+    "href",
+    "tel:+917268895995",
+  );
+  // The label sits above the number, so it is the number that lines up with the phone icon.
+  const gm = footer.getByRole("link", { name: /General Manager/ });
+  const label = (await gm.getByText("General Manager").boundingBox())!;
+  const number = (await gm.getByText("+91 72688 95995").boundingBox())!;
+  const icon = (await gm.locator("svg").boundingBox())!;
+  expect(label.y + label.height).toBeLessThanOrEqual(number.y + 1);
+  expect(Math.abs(icon.y + icon.height / 2 - (number.y + number.height / 2))).toBeLessThan(4);
+});
+
 test("guest pages don't download the staff dashboard's translations", async ({ page }) => {
   const scripts: Promise<string>[] = [];
   page.on("response", response => {
