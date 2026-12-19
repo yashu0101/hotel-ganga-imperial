@@ -16,9 +16,7 @@ export default function PartnerStrip() {
           data-reveal-group="fade"
           className="m-0 flex max-w-none flex-wrap items-baseline justify-center gap-x-3 gap-y-1 text-center text-base"
         >
-          <span className="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">
-            Our travel partner:
-          </span>{" "}
+          <span className="eyebrow text-muted-foreground">Our travel partner:</span>{" "}
           {/* The delay keeps the name after the label even where it sits higher on the line (baseline alignment). */}
           <span data-reveal="up" data-reveal-delay="180">
             <a href={TRAVEL_PARTNER_URL} target="_blank" rel="noopener" className="font-heading text-lg">

@@ -104,7 +104,7 @@ export default async function Page() {
                   <Card className="m-rule relative row-span-3 grid grid-rows-subgrid gap-2">
                     <CardHeader>
                       {/* At least the badge's height, so titles line up whether or not a card has the badge. */}
-                      <p className="m-0 flex min-h-6 items-center text-xs font-bold text-muted-foreground">
+                      <p className="m-0 flex min-h-6 items-center font-label text-xs font-semibold text-muted-foreground">
                         {CATEGORY_NAMES[o.category] ?? o.category}
                       </p>
                       {o.sample && (

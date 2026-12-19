@@ -83,7 +83,7 @@ export default async function Contact() {
             </h2>
             {(phones.length > 0 || c.email) && (
               <div>
-                <p className="mb-2 text-sm font-bold text-muted-foreground" data-reveal="up">
+                <p className="mb-2 font-label text-sm font-semibold text-muted-foreground" data-reveal="up">
                   Reservations and front desk
                 </p>
                 {/* `contact-lines` is a hook for the e2e tests. */}

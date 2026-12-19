@@ -16,7 +16,7 @@ const listed = (items: string[]) =>
 /** Each heading line is its own mask, with room for descenders and the italic's overhang. */
 const LINE = "hero-line -mx-[0.06em] -mb-[0.1em] block overflow-hidden px-[0.06em] pb-[0.1em]";
 /** The welcome's two links: small spaced capitals in night ink, the arrow nudging along on hover and focus. */
-const ACTION = "group text-xs font-bold tracking-[0.18em] text-foreground uppercase";
+const ACTION = "group font-label text-xs font-semibold tracking-[0.14em] text-foreground uppercase";
 
 /**
  * The first screen (docs/superpowers/specs/2026-12-19-hero-full-photo-design.md): the hotel's night facade, edge to
@@ -75,11 +75,11 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
         </div>
         <Container>
           <div className="max-w-[740px]">
-            <p className="m-enter-fade mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-brass uppercase [--enter-i:0]">
+            <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-brass [--enter-i:0]">
               <span aria-hidden="true">✦</span>
               <span>Varanasi, Uttar Pradesh</span>
             </p>
-            <h1 id="hero-title" className="m-0 font-heading text-6xl font-light tracking-[-0.02em] text-foreground">
+            <h1 id="hero-title" className="m-0 font-heading text-6xl font-normal tracking-[-0.02em] text-foreground">
               <span className={LINE}>
                 <span className="m-enter-line block [--enter-i:1]">A warm welcome</span>
               </span>{" "}
@@ -120,7 +120,7 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
           {/* Decorative: a "Scroll" cue in the photo's lower right, its line drawing down once (motion.css 6). */}
           <p
             aria-hidden="true"
-            className="hero-cue pointer-events-none absolute right-gutter bottom-[calc(100%+1.5rem)] hidden flex-col items-center gap-2.5 text-xs font-bold tracking-[0.3em] text-night-ink/75 uppercase [writing-mode:vertical-rl] md:flex print:hidden"
+            className="hero-cue pointer-events-none absolute right-gutter bottom-[calc(100%+1.5rem)] hidden flex-col items-center gap-2.5 eyebrow text-night-ink/75 [writing-mode:vertical-rl] md:flex print:hidden"
           >
             Scroll
             <span className="hero-cue-line h-14 w-px bg-linear-to-b from-night-ink/80 to-transparent" />

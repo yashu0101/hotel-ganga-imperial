@@ -53,29 +53,32 @@
   --color-black: #000;
   --color-white: #fff;
 
-  /* Type scale: shadcn's text-xs…text-5xl land on the system's sizes. */
+  /* Type scale: shadcn's text-xs…text-6xl land on the system's sizes (globals.css --fs-*). */
   --text-*: initial;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.55;
-  --text-base: 1.0625rem;
+  --text-base: clamp(1rem, 0.96rem + 0.19vw, 1.0625rem);
   --text-base--line-height: 1.6;
   --text-lg: 1.3125rem;
   --text-lg--line-height: 1.4;
-  --text-xl: 1.6875rem;
-  --text-xl--line-height: 1.25;
+  /* Room, hall and package names, and the other card-level titles. */
+  --text-xl: clamp(1.5rem, 1.25rem + 0.75vw, 1.875rem);
+  --text-xl--line-height: 1.2;
   --text-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.0625rem);
   --text-2xl--line-height: 1.15;
   --text-3xl: clamp(2rem, 1.5rem + 2vw, 2.625rem);
   --text-3xl--line-height: 1.1;
-  --text-4xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.25rem);
+  /* Section headings (an h2 with no size class is the same). */
+  --text-4xl: clamp(2.125rem, 1.35rem + 2.75vw, 3.5rem);
   --text-4xl--line-height: 1.1;
-  --text-5xl: clamp(2.5rem, 1.6rem + 4vw, 4.125rem);
-  --text-5xl--line-height: 1.05;
-  /* The home hero's heading only (Hero.tsx): one display step above the scale. */
-  --text-6xl: clamp(2.875rem, 1.4rem + 4.6vw, 5.5rem);
-  --text-6xl--line-height: 1.02;
+  /* Interior page titles (PageIntro's pageTitleClass; an h1 with no size class is the same). */
+  --text-5xl: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --text-5xl--line-height: 1.06;
+  /* The home hero's heading only (Hero.tsx). */
+  --text-6xl: clamp(2.75rem, 1.2rem + 5vw, 6rem);
+  --text-6xl--line-height: 1.04;
 
   /* Corners are square-ish everywhere (rounded-full stays round). */
   --radius-*: initial;
@@ -97,9 +100,10 @@
 }
 
 @theme inline {
-  /* Fonts from next/font (the variables are set on <html> by the root layout). */
+  /* The three typefaces (globals.css --display/--body/--label; next/font sets their variables on <html>). */
   --font-sans: var(--body);
   --font-heading: var(--display);
+  --font-label: var(--label);
 
   /* Spacing beyond Tailwind's 4px steps: the section rhythm, the page gutter, the page width. */
   --spacing-section: var(--section-pad);
@@ -185,4 +189,15 @@
   :where(a)[data-slot] {
     text-decoration: inherit;
   }
+}
+
+/* An eyebrow or uppercase label (above a heading, a field, a footer column; the hero's kicker): Manrope, 12px, 600,
+   1.7px apart. Every uppercase label on the guest site uses this, so they all look the same. */
+@utility eyebrow {
+  font-family: var(--label);
+  font-size: var(--fs-12);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }

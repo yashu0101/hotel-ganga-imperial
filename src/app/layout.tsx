@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import "./app.css";
-import { Fraunces, Mulish } from "next/font/google";
+import { DM_Sans, Manrope, Playfair_Display } from "next/font/google";
 import { AppProvider } from "@/lib/context";
 import { HOTEL_TAGLINE } from "@/lib/config";
 
-// Self-hosted by next/font: no third-party request, no layout shift while fonts load. Both carry ₹ (latin-ext).
-// Fraunces' optical-size axis keeps it sturdy from card titles (~21px) to the hero (~66px).
-const display = Fraunces({
+// The site's three typefaces (roles in globals.css: --display, --body, --label). Self-hosted by next/font, so there is
+// no third-party request, and each gets a fallback font sized to its metrics, so text doesn't move when it loads.
+// All three are variable fonts: one file per style covers every weight used.
+// Playfair Display: headings, room names, statements (regular and medium; italic for a highlighted word).
+const display = Playfair_Display({
   subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
+  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-display",
+  variable: "--font-playfair",
 });
-const body = Mulish({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-body" });
+// DM Sans: paragraphs, navigation, menus. Its optical-size axis keeps 13px navigation as clear as 17px text.
+const body = DM_Sans({ subsets: ["latin", "latin-ext"], axes: ["opsz"], display: "swap", variable: "--font-dm-sans" });
+// Manrope: eyebrows, labels, booking fields, buttons, prices and other small interface text.
+const label = Manrope({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-manrope" });
 
 // Runs before first paint: shows the theme the guest chose before, else the device setting (light when the device
 // has none). Nothing is saved until the guest uses the theme switch. Plain ES5: it runs before any bundle loads.
@@ -60,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${display.variable} ${body.variable}`}
+      className={`${display.variable} ${body.variable} ${label.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -50,7 +50,7 @@ export default async function Guide() {
             </h2>
             {/* Not an Alert: it is standing information, and an alert role would be announced on load. */}
             <div className="mb-6 border-l-3 border-brand bg-card p-6" data-reveal="up">
-              <h3 className="mb-2 font-sans text-base leading-tight font-bold">Reservation requests, explained</h3>
+              <h3 className="mb-2 font-sans text-base leading-tight font-semibold">Reservation requests, explained</h3>
               <p className="mb-0 text-sm text-muted-foreground">
                 When you send the form, your request comes to our reservations team. {REQUEST_COPY.notHeld} We reply
                 with availability, the price and the terms.
@@ -64,7 +64,7 @@ export default async function Guide() {
                     key={label}
                     className="relative m-rule grid grid-cols-[minmax(7rem,12.5rem)_minmax(0,1fr)] items-baseline gap-x-4 border-b py-3 max-sm:grid-cols-1 max-sm:gap-1 md:max-lg:grid-cols-1 md:max-lg:gap-1"
                   >
-                    <dt className="font-bold text-muted-foreground">{label}</dt>
+                    <dt className="font-label font-semibold text-muted-foreground">{label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}

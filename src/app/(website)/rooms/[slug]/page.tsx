@@ -183,7 +183,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             <dl className="border-t" data-reveal-group="up">
               {facts.map(([factLabel, value]) => (
                 <div key={factLabel} className={factRow}>
-                  <dt className="font-bold text-muted-foreground">{factLabel}</dt>
+                  <dt className="font-label font-semibold text-muted-foreground">{factLabel}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}
@@ -213,7 +213,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
             <dl className="border-t" data-reveal-group="up">
               {policies.map(([policy, value]) => (
                 <div key={policy} className={factRow}>
-                  <dt className="font-bold text-muted-foreground">{policy}</dt>
+                  <dt className="font-label font-semibold text-muted-foreground">{policy}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}

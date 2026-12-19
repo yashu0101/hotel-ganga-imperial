@@ -57,7 +57,7 @@ export default async function Home() {
       />
       <MotionEffects />
       <a
-        className="fixed top-2 left-2 z-(--z-dialog) -translate-y-[200%] rounded-sm border-2 border-brand bg-card px-4 py-3 font-bold text-foreground focus:translate-y-0"
+        className="fixed top-2 left-2 z-(--z-dialog) -translate-y-[200%] rounded-sm border-2 border-brand bg-card px-4 py-3 font-semibold text-foreground focus:translate-y-0"
         href="#main"
       >
         Skip to content

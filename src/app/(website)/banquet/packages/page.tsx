@@ -83,7 +83,7 @@ export default async function PackagesPage() {
                       <div className="row-start-5">
                         <h3
                           id={"package-includes-" + p.id}
-                          className="mt-2 mb-3 font-sans text-sm font-bold text-muted-foreground"
+                          className="mt-2 mb-3 font-label text-sm font-semibold text-muted-foreground"
                         >
                           Included
                         </h3>

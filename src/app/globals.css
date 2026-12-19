@@ -13,7 +13,7 @@
     - Only the values in the scales below. Breakpoints: 1100 / 900 / 600 / 360, nothing else.
     - Element styles sit inside :where() so any class (and admin.css's resets) wins over them.
     - Night panels (.night) look the same in both themes: hero, the navbar's menu, footer, request slip, CTA bands.
-    - Prices, times and counts use Mulish lining tabular figures (.num): Fraunces is for words.
+    - Prices, times and counts use Manrope lining tabular figures (.num): Playfair Display is for words.
 */
 
 /* ========== 1. Tokens ========== */
@@ -34,18 +34,29 @@
   --marigold-ink: #1a1206;
   --periwinkle: #a9bdf0;
 
-  /* Type */
-  --display: var(--font-display), Georgia, "Times New Roman", serif;
-  --body: var(--font-body), "Segoe UI", system-ui, -apple-system, sans-serif;
-  --fs-13: 0.8125rem;
+  /* Type: three typefaces, each with one job (loaded by next/font in layout.tsx; Tailwind: font-heading, font-sans,
+     font-label).
+       --display  Playfair Display: headings, room and hall names, statements. Regular, medium at most; italic only
+                  for a highlighted word.
+       --body     DM Sans: paragraphs, navigation, menus, everything else. 400, 500, 600.
+       --label    Manrope: eyebrows and uppercase labels (the `eyebrow` utility in app.css: 12px, 600, 0.14em apart),
+                  form labels and fields, buttons, badges, prices, times and counts (.num). 400, 500, 600.
+     Nothing on the guest site or in the admin is heavier than 600. */
+  --display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --body: var(--font-dm-sans), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --label: var(--font-manrope), var(--font-dm-sans), "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Sizes. Tailwind's text-* (app.css) use the same values; fluid ones run from a 375px phone to a 1440px window. */
+  --fs-12: 0.75rem; /* eyebrows and micro labels */
+  --fs-13: 0.8125rem; /* navigation, small print */
   --fs-15: 0.9375rem;
-  --fs-17: 1.0625rem;
+  --fs-17: clamp(1rem, 0.96rem + 0.19vw, 1.0625rem); /* body text: 16px on phones, 17px from about 860px */
   --fs-21: 1.3125rem;
-  --fs-27: 1.6875rem;
+  --fs-title: clamp(1.5rem, 1.25rem + 0.75vw, 1.875rem); /* room and hall names: 24–30px */
   --fs-33: clamp(1.75rem, 1.4rem + 1.2vw, 2.0625rem);
   --fs-42: clamp(2rem, 1.5rem + 2vw, 2.625rem);
-  --fs-52: clamp(2.25rem, 1.6rem + 2.8vw, 3.25rem);
-  --fs-66: clamp(2.5rem, 1.6rem + 4vw, 4.125rem);
+  --fs-section: clamp(2.125rem, 1.35rem + 2.75vw, 3.5rem); /* section headings: 34–56px */
+  --fs-page: clamp(2.25rem, 1.4rem + 3.6vw, 4rem); /* interior page titles: 36–64px */
+  --fs-hero: clamp(2.75rem, 1.2rem + 5vw, 6rem); /* the home hero: 44px on a phone, 83–96px on a desktop */
 
   /* Spacing */
   --space-1: 4px;
@@ -206,18 +217,17 @@ body {
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-optical-sizing: auto;
-  line-height: 1.1;
+  line-height: 1.12;
   /* Tailwind's text-* sizes read this before their own line height, so a heading keeps its leading. */
-  --tw-leading: 1.1;
+  --tw-leading: 1.12;
   text-wrap: balance;
 }
 :where(h1) {
-  font-size: var(--fs-52);
+  font-size: var(--fs-page);
   letter-spacing: -0.015em;
 }
 :where(h2) {
-  font-size: var(--fs-42);
+  font-size: var(--fs-section);
   letter-spacing: -0.01em;
 }
 :where(h3) {
@@ -264,7 +274,7 @@ body {
   line-height: 1.5;
 }
 .num {
-  font-family: var(--body);
+  font-family: var(--label);
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: 600;
 }
@@ -289,7 +299,7 @@ body {
   color: var(--text);
   border: 2px solid var(--brand);
   border-radius: var(--radius);
-  font-weight: 700;
+  font-weight: 600;
   transform: translateY(-200%);
 }
 .skip:focus {
@@ -322,7 +332,7 @@ body {
   padding: var(--space-3) var(--space-5);
   border: 1px solid transparent;
   border-radius: var(--radius);
-  font: 700 var(--fs-15) / 1.2 var(--body);
+  font: 600 var(--fs-15) / 1.2 var(--label);
   letter-spacing: 0.01em;
   text-align: center;
   text-decoration: none;
@@ -360,7 +370,7 @@ body {
   align-items: center;
   min-height: 44px;
   color: var(--brand);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-15);
   text-decoration: underline;
   text-decoration-thickness: 1px;
