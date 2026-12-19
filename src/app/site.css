@@ -1,49 +1,13 @@
 /*
-  What the guest site still needs beyond Tailwind (components carry their own classes):
-  the footer wordmark's gradient letters, reflection and ripple, and the header and phone-bar heights
-  below 900px. Scroll reveals, entrances and hover motion live in motion.css.
+  What the guest site still needs beyond Tailwind (components carry their own classes): the header and phone-bar
+  heights below 900px. Scroll reveals, entrances and hover motion live in motion.css.
 */
 
 /* ========== 1. Header ========== */
 /* The navbar is styled with Tailwind in src/components/layout/HeaderBar.tsx (shadcn Navigation Menu and Sheet). */
 
-/* ========== 2. Footer wordmark (Footer.tsx: .footer-river, .footer-mark, .footer-reflection) ========== */
-.footer-mark span {
-  display: inline-block;
-  /* Room for descenders, which background-clip would otherwise cut off. */
-  padding-bottom: 0.2em;
-  background: linear-gradient(180deg, var(--night-ink) 30%, var(--champagne) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.footer-reflection {
-  /* Mirrored and flattened into the top 70% of its own box, then the spare 30% is pulled up. */
-  margin: -0.22em 0 -0.36em;
-  opacity: 0.3;
-  transform: translateY(70%) scaleY(-0.7);
-  transform-origin: top;
-  filter: blur(0.6px);
-  /* Fades into the water, broken by ripple bands. */
-  -webkit-mask-image:
-    linear-gradient(to top, #000 0%, transparent 85%),
-    repeating-linear-gradient(to bottom, #000 0 5px, rgb(0 0 0 / 0.55) 5px 8px);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to top, #000 0%, transparent 85%),
-    repeating-linear-gradient(to bottom, #000 0 5px, rgb(0 0 0 / 0.55) 5px 8px);
-  mask-composite: intersect;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .footer-river:hover .footer-mark span {
-    animation: letter-ripple 900ms var(--ease) calc(var(--i) * 45ms);
-  }
-}
-@keyframes letter-ripple {
-  40% {
-    transform: translateY(-0.06em);
-  }
-}
+/* ========== 2. Footer ========== */
+/* The footer is styled with Tailwind in src/components/layout/Footer.tsx. */
 
 /* ========== 3. ≤900: a shorter header, and the phone bar's height for padding and scrolling ========== */
 @media (max-width: 900px) {

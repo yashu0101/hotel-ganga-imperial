@@ -3,11 +3,11 @@
   charcoal and warm beige, with no blue anywhere. Ivory pages with linen bands and white cards; forest green is the
   brand (links, focus, the one filled button per view) and the feature panels; champagne is the accent (hairlines,
   eyebrows, the button on forest panels) and never small text on a light surface (champagne-deep is); charcoal is the
-  text and the footer.
+  text. The footer is forest green, deepening to forest-deep under its links.
 
   Styling is Tailwind CSS + shadcn/ui (src/app/app.css maps the theme to the tokens below; components in
   src/components/ui). These stylesheets sit in app.css's `legacy` layer, under Tailwind's utilities:
-  globals.css (tokens, base, the few shared classes the error pages still use) · site.css (footer wordmark) ·
+  globals.css (tokens, base, the few shared classes the error pages still use) · site.css (header heights) ·
   pages.css (error-page intro) · book.css (/book scroll padding). motion.css (reveals, entrances, hover) has its
   own layer above the utilities. admin.css is admin-only.
 
@@ -18,7 +18,7 @@
       Tailwind's bg-background, text-foreground, bg-primary…) or, for a fixed colour, the palette's own names
       (bg-forest, text-champagne, bg-sand). No other colour values in components.
     - Night panels (.night) are the dark panels, the same in both themes: forest green for the feature panels (the
-      navbar's menu, CTA bands, openings, the founder, the request slip); with .charcoal, charcoal (the footer, the
+      navbar's menu, CTA bands, openings, the founder, the request slip, the footer); with .charcoal, charcoal (the
       photo viewer). Photos are darkened with the warm charcoal scrim (--scrim-rgb), never a blue one.
     - Prices, times and counts use Manrope lining tabular figures (.num): Playfair Display is for words.
 */
@@ -32,7 +32,7 @@
   --white: #ffffff; /* cards */
   --forest: #26352f; /* the brand: links, focus, the filled button, feature panels */
   --forest-deep: #1d2924; /* the filled button's hover; the deepest panels */
-  --charcoal: #252522; /* text; the footer */
+  --charcoal: #252522; /* text; the photo viewer */
   --stone: #77746d; /* the brief's secondary grey: large or decorative text only (4.25:1 on ivory) */
   /* Secondary text: stone darkened until it reads at AA (4.5:1) on ivory, linen, sand and white. */
   --stone-deep: #64615a;
@@ -113,7 +113,8 @@
   --bar-h: 0px;
 
   box-sizing: border-box;
-  background: var(--charcoal);
+  /* The canvas past the page's ends (overscroll) matches the footer's foot. */
+  background: var(--forest-deep);
 }
 
 /* Light theme: the default on every device, and without JavaScript. The roles (Tailwind: bg-background,
@@ -177,7 +178,7 @@
   color: var(--text);
   color-scheme: dark;
 }
-/* A night panel in charcoal instead of forest: the footer, the photo viewer. */
+/* A night panel in charcoal instead of forest: the photo viewer. */
 .night.charcoal {
   --bg: var(--charcoal);
   --surface: #2e2e2a;

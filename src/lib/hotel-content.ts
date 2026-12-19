@@ -86,6 +86,7 @@ export interface LaunchItem {
     | "email"
     | "address"
     | "map"
+    | "social"
     | "times"
     | "responseTime"
     | "legalEntity"
@@ -115,6 +116,8 @@ export interface LaunchInput {
   packages?: ({ name: string } & SampleItem)[];
   dining?: ({ name: string } & SampleItem)[];
   halls?: ({ name: string } & SampleItem)[];
+  /** The hotel's social media pages (SOCIAL_LINKS in config.ts); "" = not set. Left out, they aren't checked. */
+  social?: readonly { url: string }[];
 }
 
 /** Guest-facing details still missing before launch, and sample content guests can see. */
@@ -126,6 +129,7 @@ export function launchChecklist({
   packages = [],
   dining = [],
   halls = [],
+  social,
 }: LaunchInput) {
   const items: LaunchItem[] = [];
   const envs: [keyof LaunchInput["contact"], LaunchItem["key"], string][] = [
@@ -136,6 +140,13 @@ export function launchChecklist({
     ["mapEmbedUrl", "map", "NEXT_PUBLIC_HOTEL_MAP_URL"],
   ];
   for (const [field, key, env] of envs) if (!contact[field]?.trim()) items.push({ group: "contact", key, env });
+  // Optional: the hotel may have no pages at all, so one page is enough to clear it.
+  if (social && !social.some(s => s.url))
+    items.push({
+      group: "contact",
+      key: "social",
+      env: "NEXT_PUBLIC_HOTEL_INSTAGRAM / _FACEBOOK / _YOUTUBE / _PINTEREST",
+    });
   if (!settings.checkIn || !settings.checkOut) items.push({ group: "policies", key: "times" });
   if (!settings.responseTime) items.push({ group: "policies", key: "responseTime" });
   const privacy: [keyof HotelSettings, LaunchItem["key"]][] = [
@@ -165,6 +176,7 @@ const CONTACT_LABELS: Partial<Record<LaunchItem["key"], string>> = {
   email: "Reservations email",
   address: "Hotel address",
   map: "Map / directions link",
+  social: "Social media pages, optional (Instagram, Facebook, YouTube, Pinterest)",
 };
 /** A checklist item in English, for example “Deluxe Room: sample rate, confirm or change it (admin → Room types)”. */
 export function launchItemText(item: LaunchItem): string {
