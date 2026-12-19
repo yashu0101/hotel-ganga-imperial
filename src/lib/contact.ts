@@ -24,12 +24,19 @@ export function sameNumber(a: string, b: string) {
   return x.length >= 6 && x === y;
 }
 
+type PhonePurposes = readonly { number: string; purpose: string }[];
+
+/** What a number is for ("Front desk"), matched however it is written; "" when `purposes` doesn't list it. */
+export function phonePurpose(phone: string, purposes: PhonePurposes) {
+  return purposes.find(p => sameNumber(p.number, phone))?.purpose ?? "";
+}
+
 /**
  * The note beside a phone number: what it is for, when known, and how to use it ("Front desk · calls and WhatsApp",
  * "Reservations · calls", or just "Calls"). `whatsapp` is the configured WhatsApp number ("" when there is none).
  */
-export function phoneNote(phone: string, whatsapp: string, purposes: readonly { number: string; purpose: string }[]) {
+export function phoneNote(phone: string, whatsapp: string, purposes: PhonePurposes) {
   const channels = sameNumber(phone, whatsapp) ? "calls and WhatsApp" : "calls";
-  const purpose = purposes.find(p => sameNumber(p.number, phone))?.purpose;
+  const purpose = phonePurpose(phone, purposes);
   return purpose ? `${purpose} · ${channels}` : channels[0].toUpperCase() + channels.slice(1);
 }
