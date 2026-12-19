@@ -1162,7 +1162,22 @@ test("built-in rooms have their own address, real images and no placeholder fact
         assert.ok(item.trim(), where + " has an empty inclusion");
         assert.doesNotMatch(item, /to be (updated|confirmed)|tbd/i);
       }
+      assert.equal(typeof room.tagline, "string", where + ": tagline");
+      assert.ok(room.tagline.length <= 80, where + ": tagline fits");
+      for (const photo of room.photos) assert.ok(fs.existsSync("public" + photo), where + ": " + photo + " exists");
     }
+    const suite = rooms.find(r => r.name === "Suite");
+    assert.deepEqual(suite.photos, ["/images/room-suite-lounge.jpeg"], source + ": the Suite shows its sitting area");
+    assert.deepEqual(
+      rooms.map(r => r.tagline),
+      [
+        "Quiet comfort for work and rest",
+        "Room to sit back and unwind",
+        "A living room of your own",
+        "Space for everyone together",
+      ],
+      source + ": taglines",
+    );
   }
 });
 
@@ -2779,6 +2794,74 @@ test("an older Superior Room gets the inclusions of the built-in room it became 
   assert.equal(premium.slug, "superior-room");
   assert.deepEqual([premium.inRoom, premium.services], [["Sitting & lounge area"], ["Tea"]]);
   assert.equal(premium.doubleRate, "", "rooms stored before double rates have none");
+});
+
+test("rooms keep an optional tagline and extra photos in the JSON store", async () => {
+  const store = jsonStore({
+    bookings: [],
+    config: { rooms: [{ name: "Suite", text: "", image: "", rate: "", sample: false, inRoom: [] }] },
+  });
+  const [suite] = await store.db.getRooms();
+  assert.deepEqual([suite.tagline, suite.photos], ["", []], "older rooms read back with empty defaults");
+  const saved = await store.db.updateRoom(suite.id, {
+    tagline: "A living room of your own",
+    photos: ["/images/room-suite-lounge.jpeg"],
+  });
+  assert.deepEqual([saved.tagline, saved.photos], ["A living room of your own", ["/images/room-suite-lounge.jpeg"]]);
+  assert.deepEqual(store.saved().config.rooms[0].photos, ["/images/room-suite-lounge.jpeg"]);
+  const added = await store.db.addRoom({ name: "Garden Room", text: "", image: "", rate: "", sample: false });
+  assert.deepEqual([added.tagline, added.photos], ["", []], "a new room starts with none");
+});
+
+test("Postgres adds the tagline and photos columns and stores photos as JSON", async () => {
+  const queries = [];
+  const row = { idx: 1, name: "Suite", slug: "suite", in_room: "[]", sample: false, image: "/images/a.jpeg" };
+  const sql = async () => [];
+  sql.query = async (text, params = []) => {
+    queries.push({ text, params });
+    if (text.startsWith("SELECT * FROM rooms ORDER BY idx"))
+      return [{ ...row, tagline: "x", photos: '["/images/b.jpeg"]' }];
+    if (text.startsWith("SELECT * FROM rooms WHERE idx")) return [row];
+    if (text.startsWith("UPDATE rooms SET tagline")) return [{ ...row, tagline: params[0], photos: params[1] }];
+    return [];
+  };
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  const [suite] = await db.getRooms();
+  assert.deepEqual([suite.tagline, suite.photos], ["x", ["/images/b.jpeg"]]);
+  const texts = queries.map(q => q.text);
+  assert.ok(texts.includes("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS tagline TEXT DEFAULT ''"), "tagline column");
+  assert.ok(texts.includes("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS photos TEXT DEFAULT '[]'"), "photos column");
+  const saved = await db.updateRoom("1", { tagline: "y", photos: ["/images/a.jpeg"] });
+  assert.deepEqual(queries.at(-1).params, ["y", '["/images/a.jpeg"]', 1], "photos are stored as JSON");
+  assert.deepEqual([saved.tagline, saved.photos], ["y", ["/images/a.jpeg"]]);
+});
+
+test("room photos must be site photos, at most eight; a tagline is one short line", () => {
+  const check = body => validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite", ...body });
+  assert.deepEqual(check({}).data.photos, [], "none by default");
+  assert.equal(check({}).data.tagline, "");
+  assert.deepEqual(
+    check({ photos: ["/images/room-suite-lounge.jpeg", "/images/room-suite-lounge.jpeg"] }).data.photos,
+    ["/images/room-suite-lounge.jpeg"],
+    "a photo picked twice shows once",
+  );
+  assert.equal(check({ photos: ["https://example.com/x.jpg"] }).ok, false);
+  assert.equal(check({ photos: "/images/a.jpeg" }).ok, false, "a list, not one path");
+  assert.equal(check({ photos: Array.from({ length: 9 }, (_, i) => `/images/p${i}.jpeg`) }).ok, false);
+  assert.equal(check({ tagline: "x".repeat(81) }).ok, false);
+  assert.equal(check({ tagline: " A living room of your own " }).data.tagline, "A living room of your own");
 });
 
 test("room addresses are validated and normalised; conflicts reach staff as 409", async () => {

@@ -9,6 +9,8 @@ export type Rule = (
   | { type: "enum"; values: readonly string[]; default: string }
   | { type: "list"; maxItems: number; itemMax: number }
   | { type: "imagePath"; default: string; /** "" is allowed (no photo). */ optional?: boolean }
+  /** A list of photos in /images/, in order; a photo picked twice is kept once. */
+  | { type: "imagePaths"; maxItems: number }
   /** A web-address segment. Input is normalised ("Deluxe King" → "deluxe-king"); "" means "choose one for me". */
   | { type: "slug"; max: number }
 ) & {
@@ -19,6 +21,7 @@ export type Schema = Record<string, Rule>;
 export type Parsed = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const IMAGE_PATH = /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i;
 
 /**
  * Field names in error messages, as the dashboard's English form labels show them: staff read these messages
@@ -48,6 +51,8 @@ const FIELD_LABELS: Record<string, string> = {
   view: "View",
   inRoom: "In the room",
   services: "Services and extras",
+  tagline: "Tagline",
+  photos: "More photos",
   discount: "Badge text",
   code: "Offer code",
   validFrom: "Valid from",
@@ -137,15 +142,21 @@ function check(key: string, rule: Rule, value: unknown): { value: unknown } | { 
     }
     case "imagePath":
       if (rule.optional && value === "") return { value };
-      return typeof value === "string" && /^\/images\/[\w.-]+\.(jpe?g|png|webp|avif)$/i.test(value)
+      return typeof value === "string" && IMAGE_PATH.test(value)
         ? { value }
         : { error: `${label} must be a photo in /images/, for example /images/image-49.jpeg.` };
+    case "imagePaths":
+      return Array.isArray(value) &&
+        value.length <= rule.maxItems &&
+        value.every(i => typeof i === "string" && IMAGE_PATH.test(i.trim()))
+        ? { value: [...new Set(value.map((i: string) => i.trim()))] }
+        : { error: `${label} must be up to ${rule.maxItems} photos in /images/.` };
   }
 }
 
 function fallback(rule: Rule): unknown {
   if (rule.type === "date") return "";
-  if (rule.type === "list") return [];
+  if (rule.type === "list" || rule.type === "imagePaths") return [];
   if (rule.type === "string") return rule.default ?? "";
   if (rule.type === "slug") return "";
   return rule.default;
@@ -177,8 +188,12 @@ export const ROOM_SCHEMA: Schema = {
   name: { type: "string", max: 80, required: true },
   /** "" when adding: made from the name. "" when editing: the current address is kept. */
   slug: { type: "slug", max: 80 },
+  /** One short line shown in italics under the room's name; "" = none. */
+  tagline: { type: "string", max: 80 },
   text: { type: "string", max: 600 },
   image: { type: "imagePath", default: "/images/image-49.jpeg" },
+  /** Photos shown after `image` on the room's page. */
+  photos: { type: "imagePaths", maxItems: 8 },
   rate: { type: "string", max: 40 },
   doubleRate: { type: "string", max: 40 },
   /** The rates are sample content (listed in the launch checklist until staff untick it). */
