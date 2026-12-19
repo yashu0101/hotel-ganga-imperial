@@ -18,7 +18,8 @@
   3. Page-load entrances: .m-enter* (incl. .m-enter-line, a heading line rising in its mask), .m-dusk
   4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
   5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
-  6–11. One block per area, owned by its components (add area-specific rules there only)
+  6–11. One block per area, owned by its components (add area-specific rules there only); block 10 has the room
+     rows' second-photo crossfade (.room-row-alt) and the room photo's morph between pages
   12. Keyframes
 */
 
@@ -312,14 +313,6 @@
   }
 }
 
-/* Rooms (home and /rooms): as a card drifts up, its photo settles inside its overflow-hidden frame, as an unveiled
-   photo does. Plays only while the card carries .is-revealed. */
-@media (prefers-reduced-motion: no-preference) {
-  .m-room-grid > .is-revealed img {
-    animation: m-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
-  }
-}
-
 /* Offers: a voucher's notches are cut through its border, so their rims warm to brass with it (.m-lift). */
 .offer-notch {
   transition: border-color var(--m-hover) var(--m-ease);
@@ -414,7 +407,7 @@
   }
 }
 
-/* ========== 8. Home: founder, team, gallery (Founder, Team, Gallery) ========== */
+/* ========== 8. Home: founder, team, gallery (Founder, Team, Gallery; the photo viewer, PhotoViewer, on room pages too) ========== */
 /* Every entrance here plays only while its element (or an ancestor) carries .is-revealed, and holds its first frame
    through its delay (`backwards`), so nothing is hidden outside the reveal system. Each finishes inside the 1800ms
    MotionEffects allows a reveal. */
@@ -534,38 +527,38 @@
 
 /* Gallery. The photos are unveiled in reading order (data-reveal-group="unveil" on the grid) and each warms as it
    settles, like the lamps coming on at dusk. The viewer rises out of a darkening backdrop on opening and fades back on
-   closing (Gallery sets data-closing, waits CLOSE_MS, then closes it); the step between photos is a short drift that
-   Gallery plays with the Web Animations API. With reduced motion it opens and closes at once. */
+   closing (PhotoViewer sets data-closing, waits CLOSE_MS, then closes it); the step between photos is a short drift that
+   PhotoViewer plays with the Web Animations API. With reduced motion it opens and closes at once. */
 @media (prefers-reduced-motion: no-preference) {
   .gallery-grid > .is-revealed[data-reveal="unveil"] img {
     animation: m-gallery-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
   }
-  .gallery-viewer {
+  .photo-viewer {
     transition:
       opacity 450ms var(--m-ease),
       scale 600ms var(--m-ease),
       translate 600ms var(--m-ease);
   }
-  .gallery-viewer::backdrop {
+  .photo-viewer::backdrop {
     transition: background-color 450ms var(--m-ease);
   }
   @starting-style {
-    .gallery-viewer[open] {
+    .photo-viewer[open] {
       opacity: 0;
       scale: 0.96;
       translate: 0 16px;
     }
-    .gallery-viewer[open]::backdrop {
+    .photo-viewer[open]::backdrop {
       background-color: transparent;
     }
   }
-  .gallery-viewer[data-closing] {
+  .photo-viewer[data-closing] {
     opacity: 0;
     scale: 0.98;
     transition-duration: 240ms;
     transition-timing-function: ease-in;
   }
-  .gallery-viewer[data-closing]::backdrop {
+  .photo-viewer[data-closing]::backdrop {
     background-color: transparent;
     transition-duration: 240ms;
     transition-timing-function: ease-in;
@@ -682,6 +675,41 @@
 }
 
 /* ========== 10. Interior: rooms, dining and banquet pages ========== */
+/* /rooms (RoomsHero, RoomRow): the opening uses sections 3 and 5 (.m-dusk, .m-enter-line, .m-parallax). A row whose
+   room has a second photo crossfades to it on hover or keyboard focus, while both zoom (.m-zoom). Colour and opacity
+   only, so it also plays with reduced motion. */
+.room-row-alt {
+  transition:
+    opacity 700ms var(--m-ease),
+    scale var(--m-media) var(--m-ease),
+    filter var(--m-media) var(--m-ease);
+}
+.group:is(:focus-visible, :has(:focus-visible)) .room-row-alt {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .group:hover .room-row-alt {
+    opacity: 1;
+  }
+}
+/* Following a room from /rooms (or "Other rooms") to its page: the photo moves into the page's main photo (React's
+   <ViewTransition name="room-photo-<slug>" share="morph">, in browsers with view transitions), softened mid-flight.
+   With reduced motion the pages swap at once. */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--m-ease);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: m-morph-blur;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
 
 /* ========== 11. Interior: contact, guest information, privacy, book, receipt, track, error pages ========== */
 /* .m-tick: a check mark drawn from left to right as it appears (the /book choice cards' check, the receipt's copy
@@ -716,6 +744,11 @@
 }
 
 /* ========== 12. Keyframes ========== */
+@keyframes m-morph-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
 @keyframes m-wipe-down {
   from {
     clip-path: inset(0 0 100% 0);

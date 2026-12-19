@@ -58,8 +58,10 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "deluxe-room",
       name: "Deluxe Room",
+      tagline: "Quiet comfort for work and rest",
       text: "A comfortable room with soft cove lighting, an upholstered headboard and a work desk, suited to leisure and business stays alike.",
       image: "/images/room-deluxe.jpeg",
+      photos: [],
       rate: "\u20B94,000/night",
       sample: false,
       ...unknownFacts(),
@@ -72,9 +74,11 @@ export const SITE_CONFIG: SiteConfig = {
       slug: "premium-room",
       previousSlugs: ["superior-room"],
       name: "Premium Room",
+      tagline: "Room to sit back and unwind",
       text: "More spacious than the Deluxe Room, with a sitting area and warm wood finishes. It includes everything in the Deluxe Room, plus premium toiletries.",
       // Its own photo: the Deluxe Room's must never be shown for a second room type.
       image: "/images/room-premium.jpeg",
+      photos: [],
       rate: "\u20B95,000/night",
       sample: false,
       ...unknownFacts(),
@@ -84,8 +88,10 @@ export const SITE_CONFIG: SiteConfig = {
     {
       slug: "suite",
       name: "Suite",
+      tagline: "A living room of your own",
       text: "A suite with a separate living room beside the bedroom, giving you space to relax or work on a longer stay, with premium bath amenities and a welcome drink.",
       image: "/images/room-suite.jpeg",
+      photos: ["/images/room-suite-lounge.jpeg"],
       rate: "\u20B97,500/night",
       sample: false,
       ...unknownFacts(),
@@ -97,8 +103,10 @@ export const SITE_CONFIG: SiteConfig = {
       name: "Family Room",
       // The hotel's photo of this room shows a double and a single bed (to be confirmed with the hotel). City view,
       // king bed, butler service and the children's kit were taken out on 17 December 2026 until the hotel confirms them.
+      tagline: "Space for everyone together",
       text: "A spacious room with a double bed, a single bed and plenty of floor space, so the family can stay together in comfort.",
       image: "/images/room-family.jpeg",
+      photos: [],
       rate: "\u20B96,000/night",
       sample: false,
       ...unknownFacts(),
@@ -290,6 +298,16 @@ export const GALLERY_IMAGES: Photo[] = [
   PHOTOS.roomTwin,
 ];
 export const GALLERY_MINIMUM = 8;
+
+/** The photos staff can add to a room's page under Admin → Room Types (More photos). A new photo needs a developer. */
+export const ROOM_PHOTOS: readonly Photo[] = [
+  PHOTOS.roomDeluxe,
+  PHOTOS.roomPremium,
+  PHOTOS.roomSuite,
+  PHOTOS.roomSuiteLounge,
+  PHOTOS.roomFamily,
+  PHOTOS.roomTwin,
+];
 
 /**
  * Approximate road distances from the hotel in Ledhupur, Sarnath (25.3608° N, 83.0426° E), nearest first: the

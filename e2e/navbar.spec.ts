@@ -74,16 +74,15 @@ test("the bar runs edge to edge: brand far left, request button far right, links
   }
 });
 
-test("the Rooms dropdown lists each room with its rate, and all rooms", async ({ page }) => {
+test("Rooms in the navbar goes straight to the list of rooms, with no dropdown", async ({ page }) => {
+  // The user's call (19 December 2026): Rooms opens the rooms page itself, not a menu of rooms.
   await page.goto("/");
-  await menu(page).getByRole("button", { name: "Rooms" }).click();
-  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toHaveAttribute("href", "/rooms");
-  const deluxe = menu(page).getByRole("link", { name: /Deluxe Room/ });
-  await expect(deluxe).toHaveAttribute("href", "/rooms/deluxe-room");
-  await expect(deluxe).toContainText("from ₹4,000");
-  await expect(menu(page)).toContainText(
-    "Rates are indicative, per night, plus GST. We confirm your room and rate when we reply.",
-  );
+  await expect(menu(page).getByRole("button", { name: "Rooms" })).toHaveCount(0);
+  const rooms = menu(page).getByRole("link", { name: "Rooms", exact: true });
+  await expect(rooms).toHaveAttribute("href", "/rooms");
+  await rooms.click();
+  await expect(page).toHaveURL(/\/rooms$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Spaces to unwind. Moments to remember.");
 });
 
 test("the Banquet dropdown lists the halls, packages and the overview", async ({ page }) => {
@@ -98,23 +97,23 @@ test("the Banquet dropdown lists the halls, packages and the overview", async ({
 
 test("a dropdown closes with Escape and gives focus back", async ({ page }) => {
   await page.goto("/");
-  const trigger = menu(page).getByRole("button", { name: "Rooms" });
+  const trigger = menu(page).getByRole("button", { name: "Banquet" });
   await trigger.focus();
   await page.keyboard.press("Enter");
-  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toBeVisible();
+  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toHaveCount(0);
+  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
 
 test("a dropdown stays open when the mouse rests on it and then clicks", async ({ page }) => {
   await page.goto("/");
-  const trigger = menu(page).getByRole("button", { name: "Rooms" });
+  const trigger = menu(page).getByRole("button", { name: "Banquet" });
   await trigger.hover();
   await page.waitForTimeout(500);
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(menu(page).getByRole("link", { name: /All rooms and rates/ })).toBeVisible();
+  await expect(menu(page).getByRole("link", { name: /^Banquet Halls for/ })).toBeVisible();
 });
 
 test("with a larger browser font the links fold before the request button runs off screen", async ({ page }) => {
@@ -228,18 +227,18 @@ test.describe("the bar's two states", () => {
     await page.goto("/rooms");
     await scrollDown(page);
     await expect.poll(() => surfaceBottom(page)).toBe(72);
-    await menu(page).getByRole("button", { name: "Rooms" }).click();
+    await menu(page).getByRole("button", { name: "Banquet" }).click();
     const panel = page.locator('[data-slot="navigation-menu-viewport"]');
     await expect.poll(async () => (await panel.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(68);
     expect((await panel.boundingBox())!.y).toBeLessThanOrEqual(80);
   });
 
   test("the dropdowns take the page's colours, their lead cards stay night", async ({ page }) => {
-    await page.goto("/rooms");
-    await menu(page).getByRole("button", { name: "Rooms" }).click();
-    await expect(menu(page).getByText("Deluxe Room", { exact: true })).toHaveCSS("color", "rgb(27, 33, 52)");
-    // The Banquet overview card stays a night card: its small print in the night palette's muted ink.
+    // A page without a photo under the bar (/rooms opens on one, under the clear overlay bar).
+    await page.goto("/guest-information");
     await menu(page).getByRole("button", { name: "Banquet" }).click();
+    await expect(menu(page).getByText("Trisul", { exact: true })).toHaveCSS("color", "rgb(27, 33, 52)");
+    // The Banquet overview card stays a night card: its small print in the night palette's muted ink.
     await expect(
       menu(page).getByText("Halls for weddings, receptions and family functions.", { exact: true }),
     ).toHaveCSS("color", "rgb(189, 183, 171)");
@@ -305,7 +304,7 @@ test.describe("the bar's two states", () => {
     await page.goto("/privacy");
     await page.getByRole("link", { name: WORDMARK }).focus();
     await page.keyboard.press("Tab");
-    const rooms = menu(page).getByRole("button", { name: "Rooms" });
+    const rooms = menu(page).getByRole("link", { name: "Rooms", exact: true });
     await expect(rooms).toBeFocused();
     expect(await rooms.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe("none");
     await expect.poll(() => scaleX(rooms)).not.toMatch(/^0/);

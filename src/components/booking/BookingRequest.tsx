@@ -16,7 +16,7 @@ import HeaderBar from "@/components/layout/HeaderBar";
 import type { HeaderMenu } from "@/lib/navigation";
 import ContactActions from "@/components/layout/ContactActions";
 import RestaurantPlaceholder from "@/components/home/RestaurantPlaceholder";
-import { roomImageLabel } from "@/components/rooms/Rooms";
+import { roomImageLabel } from "@/components/rooms/RoomRate";
 import SummaryList from "@/components/booking/SummaryList";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";

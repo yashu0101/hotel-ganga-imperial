@@ -17,8 +17,12 @@ export interface Room extends RoomSpecification {
   /** Addresses the room had before its slug was changed. They redirect to the current one. */
   previousSlugs?: string[];
   name: string;
+  /** One short line shown in italics under the name ("A living room of your own"); "" or absent = none. */
+  tagline?: string;
   text: string;
   image: string;
+  /** More photos of the room, shown after `image` on its page (paths in /images/). */
+  photos?: string[];
   /** Nightly rate for one guest (single occupancy), e.g. "₹5,000/night". Also used when no double rate is set. */
   rate: string;
   /** Nightly rate for two guests (double occupancy), e.g. "₹5,500/night"; "" or absent when the room has one rate. */

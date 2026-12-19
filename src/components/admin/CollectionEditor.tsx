@@ -13,11 +13,14 @@ import { Modal, useAdminUI } from "./ui";
 export interface FieldSpec {
   key: string;
   label: string;
-  kind: "text" | "textarea" | "date" | "checkbox" | "select" | "list" | "number" | "image";
+  kind: "text" | "textarea" | "date" | "checkbox" | "select" | "list" | "number" | "image" | "images";
   /** Fields are shown in groups, in the order the groups first appear. */
   group?: string;
   hint?: string;
-  /** For "select"; for "image", a dropdown of photos instead of a path box. */
+  /**
+   * For "select"; for "image", a dropdown of photos instead of a path box; for "images", the photos to tick (the
+   * value is the ticked paths, in the order they were ticked).
+   */
   options?: { value: string; label: string }[];
   placeholder?: string;
   full?: boolean;
@@ -49,6 +52,7 @@ function initialValues(fields: FieldSpec[], item?: Item) {
     fields.map(f => {
       const v = item?.[f.key];
       if (f.kind === "list") return [f.key, Array.isArray(v) ? v.join(", ") : ""];
+      if (f.kind === "images") return [f.key, Array.isArray(v) ? v : []];
       if (f.kind === "checkbox") return [f.key, typeof v === "boolean" ? v : (f.defaultValue ?? false)];
       return [f.key, v ?? f.defaultValue ?? ""];
     }),
@@ -64,6 +68,7 @@ function toPayload(fields: FieldSpec[], values: Record<string, unknown>) {
     fields.map(f => {
       const v = values[f.key];
       if (f.kind === "list") return [f.key, splitList(v)];
+      if (f.kind === "images") return [f.key, Array.isArray(v) ? v : []];
       if (f.kind === "number") return [f.key, Number(v)];
       if (f.kind === "checkbox") return [f.key, !!v];
       return [f.key, String(v ?? "")];
@@ -88,6 +93,38 @@ function Field({ f, value, set }: { f: FieldSpec; value: unknown; set: (v: unkno
         )}
       </div>
     );
+  if (f.kind === "images") {
+    const picked = Array.isArray(value) ? (value as string[]) : [];
+    // A photo saved earlier that is no longer offered stays in the list, ticked, so saving never drops it unseen.
+    const options = [
+      ...(f.options ?? []),
+      ...picked.filter(p => !f.options?.some(o => o.value === p)).map(p => ({ value: p, label: p })),
+    ];
+    return (
+      <fieldset className="adm-field full adm-photo-pick" aria-describedby={hintId}>
+        <legend>{f.label}</legend>
+        <div className="adm-photo-grid">
+          {options.map(o => (
+            <label key={o.value} className="adm-photo-option">
+              <input
+                type="checkbox"
+                checked={picked.includes(o.value)}
+                onChange={e => set(e.target.checked ? [...picked, o.value] : picked.filter(p => p !== o.value))}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={o.value} alt="" />
+              <span>{o.label}</span>
+            </label>
+          ))}
+        </div>
+        {f.hint && (
+          <p className="adm-hint" id={hintId}>
+            {f.hint}
+          </p>
+        )}
+      </fieldset>
+    );
+  }
   const common = {
     id,
     value: String(value ?? ""),

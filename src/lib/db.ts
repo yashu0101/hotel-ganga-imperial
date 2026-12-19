@@ -934,8 +934,10 @@ const ROOM_FACTS = ["size", "bed", "occupancy", "bathroom", "location", "view"] 
 const ROOM_FIELDS = [
   "slug",
   "name",
+  "tagline",
   "text",
   "image",
+  "photos",
   "rate",
   "doubleRate",
   "sampleRate",
@@ -954,7 +956,7 @@ const ROOM_COLUMNS: Record<string, string> = {
   sampleRate: "sample_rate",
   doubleRate: "double_rate",
 };
-const ROOM_LISTS = new Set(["inRoom", "services", "previousSlugs"]);
+const ROOM_LISTS = new Set(["inRoom", "services", "previousSlugs", "photos"]);
 const roomColumn = (key: string) => ROOM_COLUMNS[key] ?? key;
 const encodeRoomValue = (key: string, value: unknown) => (ROOM_LISTS.has(key) ? JSON.stringify(value ?? []) : value);
 
@@ -1028,6 +1030,8 @@ function normalizeRooms(data: DB): DB {
     if (room.inRoom === undefined) Object.assign(room, legacyRoomUpgrade(room));
     room.services ??= [];
     room.doubleRate ??= "";
+    room.tagline ??= "";
+    room.photos ??= [];
     for (const key of ROOM_FACTS) room[key] ??= "";
     room.slug = room.slug && !slugs.has(room.slug) ? room.slug : freeSlug(slugify(room.name), slugs);
     slugs.add(room.slug);
@@ -1042,8 +1046,10 @@ const roomRow = (r: Record<string, unknown>): Room =>
     slug: r.slug ?? "",
     previousSlugs: parseList(r.previous_slugs),
     name: r.name,
+    tagline: r.tagline ?? "",
     text: r.text,
     image: r.image,
+    photos: parseList(r.photos),
     rate: r.rate,
     doubleRate: r.double_rate ?? "",
     sampleRate: !!r.sample_rate,
@@ -1075,6 +1081,8 @@ async function prepareRooms() {
     );
     await sql.query("ALTER TABLE rooms ALTER COLUMN sample_rate SET DEFAULT false");
     await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS double_rate TEXT DEFAULT ''");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS tagline TEXT DEFAULT ''");
+    await sql.query("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS photos TEXT DEFAULT '[]'");
     for (const key of ROOM_FACTS)
       await sql.query(`ALTER TABLE rooms ADD COLUMN IF NOT EXISTS ${roomColumn(key)} TEXT DEFAULT ''`);
     const rows: Record<string, unknown>[] = await sql.query("SELECT * FROM rooms ORDER BY idx");
@@ -1115,6 +1123,8 @@ export async function getRooms(): Promise<Room[]> {
 /** A new room gets the slug it was given, or one made from its name. A slug already in use is refused. */
 export async function addRoom(input: Omit<RoomInput, "slug"> & { slug?: string }): Promise<Room> {
   const room = {
+    tagline: "",
+    photos: [],
     inRoom: [],
     services: [],
     ...Object.fromEntries(ROOM_FACTS.map(k => [k, ""])),

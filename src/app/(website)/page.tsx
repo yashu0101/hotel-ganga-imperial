@@ -68,7 +68,7 @@ export default async function Home() {
         <Hero rooms={rooms} hallCount={halls.length} />
         <PartnerStrip />
         <Offers offers={offers} />
-        <Rooms rooms={rooms} home />
+        <Rooms rooms={rooms} />
         <Facilities halls={halls} />
         <Events halls={halls} />
         <Dining hours={{ restaurant: settings.restaurantHours }} />

@@ -8,18 +8,21 @@ import type { ReserveAction } from "@/lib/types";
 /**
  * Every guest page but /book: the navbar, the page, the footer and the phone bar. `reserve` is what the navbar's
  * button and the phone bar open (a room request unless the page is about something else). Pages that end with their
- * own night request panel pass `footerInvite={false}`, so the footer doesn't add a second one.
+ * own night request panel pass `footerInvite={false}`, so the footer doesn't add a second one. A page that opens on a
+ * photo edge to edge under the navbar (/rooms) passes `overlay`, as the home page does to `Header`.
  */
 export default function InteriorShell({
   children,
   reserve = ROOM_REQUEST,
   whatsappText,
   footerInvite = true,
+  overlay = false,
 }: {
   children: React.ReactNode;
   reserve?: ReserveAction;
   whatsappText?: string;
   footerInvite?: boolean;
+  overlay?: boolean;
 }) {
   return (
     <>
@@ -27,7 +30,7 @@ export default function InteriorShell({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header reserve={reserve} />
+      <Header reserve={reserve} overlay={overlay} />
       <main id="main">{children}</main>
       <Footer invite={footerInvite} />
       <MobileBar reserve={reserve} whatsappText={whatsappText} />

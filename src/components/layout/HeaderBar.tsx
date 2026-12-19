@@ -1,11 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import Icon, { NewTabNote } from "@/components/ui/icon";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   clickOnlyHandlers,
@@ -19,10 +17,9 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
-import { HOTEL_TAGLINE, PHOTOS, SITE_CONFIG } from "@/lib/config";
+import { HOTEL_TAGLINE, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
-import { REQUEST_COPY } from "@/lib/request-copy";
-import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu, type MenuHall, type MenuRoom } from "@/lib/navigation";
+import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu, type MenuHall } from "@/lib/navigation";
 import type { ReserveAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +85,7 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
 
 /**
  * The bar at the top of every guest page, edge to edge: the hotel's name at the far left, the menu in the middle
- * (Rooms and Banquet open dropdowns when `menu` lists something), the request button at the far right. `reserve` is
+ * (Rooms goes straight to /rooms; Banquet opens a dropdown when `menu` lists halls), the request button at the far right. `reserve` is
  * what the button opens; `null` leaves it out (on /book itself). `menu` comes from `getHeaderMenu()` on the server;
  * without it (the error page) every item is a plain link.
  *
@@ -184,12 +181,8 @@ export default function HeaderBar({
           <NavigationMenuList className="gap-7 @min-[80rem]:gap-9 @min-[90rem]:gap-11">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
-              const panel =
-                link.href === "/rooms" && menu?.rooms.length ? (
-                  <RoomsPanel rooms={menu.rooms} />
-                ) : link.href === "/banquet" && menu?.halls.length ? (
-                  <BanquetPanel halls={menu.halls} />
-                ) : null;
+              // Rooms is a plain link to /rooms (19 December 2026); Banquet opens its dropdown when there are halls.
+              const panel = link.href === "/banquet" && menu?.halls.length ? <BanquetPanel halls={menu.halls} /> : null;
               return (
                 <NavigationMenuItem key={link.href}>
                   {panel ? (
@@ -381,59 +374,6 @@ function SiteMenu({
         <ThemeToggle withLabel />
       </div>
     </SheetContent>
-  );
-}
-
-/**
- * Rooms: the night photo of the building leads to every room; each room shows its indicative "from" rate. On hover
- * and focus the photo zooms slowly and a brass hairline draws along its foot (m-zoom, m-rule).
- */
-function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
-  return (
-    <div className="grid w-[min(680px,calc(100vw-2*var(--gutter)))] grid-cols-[240px_minmax(0,1fr)] gap-2 p-2">
-      <NavigationMenuLink
-        asChild
-        className="group night m-rule relative justify-end overflow-hidden p-5 hover:bg-transparent"
-      >
-        <Link href="/rooms" className="min-h-60 text-night-ink">
-          <Image src={PHOTOS.exterior.src} alt="" fill sizes="240px" className="m-zoom object-cover" />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-t from-night-deep via-night-deep/70 to-transparent"
-          />
-          <span className="relative font-heading text-lg leading-tight">All rooms and rates</span>{" "}
-          <span className="relative text-xs text-night-muted">Every room type, what it includes and its rate.</span>
-        </Link>
-      </NavigationMenuLink>
-      <div className="flex min-w-0 flex-col">
-        <ul className="grid list-none">
-          {rooms.map(room => (
-            <li key={room.slug}>
-              <NavigationMenuLink asChild className={cn(PANEL_ROW, "flex-row items-center justify-between gap-4")}>
-                <Link href={`/rooms/${room.slug}`}>
-                  <span className={cn("flex min-w-0 flex-wrap items-center gap-2", PANEL_TEXT)}>
-                    <span className="font-heading text-base">{room.name}</span>
-                    {room.sampleRate && (
-                      <Badge variant="outline" className="border-border text-muted-foreground">
-                        Example rate
-                      </Badge>
-                    )}
-                  </span>{" "}
-                  {room.fromRate && (
-                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                      from <span className="num text-foreground">{room.fromRate}</span>
-                    </span>
-                  )}
-                </Link>
-              </NavigationMenuLink>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-auto border-t border-border px-3 pt-3 pb-1 text-xs text-muted-foreground">
-          {REQUEST_COPY.ratesNote}
-        </p>
-      </div>
-    </div>
   );
 }
 

@@ -17,7 +17,7 @@ export const NAV_LINKS = [
 /** What the navbar's button and the phone bar open on pages that aren't about dining or a banquet. */
 export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a stay" };
 
-/** A room in the navbar's Rooms dropdown. `fromRate` is the single-occupancy rate without "/night" ("" = none). */
+/** A room for the navbar (the phone menu counts them). `fromRate` is the single-occupancy rate without "/night" ("" = none). */
 export type MenuRoom = { name: string; slug: string; fromRate: string; sampleRate: boolean };
 /** A hall in the navbar's Banquet dropdown. `capacity` is "" until the hotel approves it. */
 export type MenuHall = { name: string; slug: string; capacity: string };

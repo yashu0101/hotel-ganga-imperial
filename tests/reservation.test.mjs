@@ -1162,7 +1162,22 @@ test("built-in rooms have their own address, real images and no placeholder fact
         assert.ok(item.trim(), where + " has an empty inclusion");
         assert.doesNotMatch(item, /to be (updated|confirmed)|tbd/i);
       }
+      assert.equal(typeof room.tagline, "string", where + ": tagline");
+      assert.ok(room.tagline.length <= 80, where + ": tagline fits");
+      for (const photo of room.photos) assert.ok(fs.existsSync("public" + photo), where + ": " + photo + " exists");
     }
+    const suite = rooms.find(r => r.name === "Suite");
+    assert.deepEqual(suite.photos, ["/images/room-suite-lounge.jpeg"], source + ": the Suite shows its sitting area");
+    assert.deepEqual(
+      rooms.map(r => r.tagline),
+      [
+        "Quiet comfort for work and rest",
+        "Room to sit back and unwind",
+        "A living room of your own",
+        "Space for everyone together",
+      ],
+      source + ": taglines",
+    );
   }
 });
 
@@ -2779,6 +2794,74 @@ test("an older Superior Room gets the inclusions of the built-in room it became 
   assert.equal(premium.slug, "superior-room");
   assert.deepEqual([premium.inRoom, premium.services], [["Sitting & lounge area"], ["Tea"]]);
   assert.equal(premium.doubleRate, "", "rooms stored before double rates have none");
+});
+
+test("rooms keep an optional tagline and extra photos in the JSON store", async () => {
+  const store = jsonStore({
+    bookings: [],
+    config: { rooms: [{ name: "Suite", text: "", image: "", rate: "", sample: false, inRoom: [] }] },
+  });
+  const [suite] = await store.db.getRooms();
+  assert.deepEqual([suite.tagline, suite.photos], ["", []], "older rooms read back with empty defaults");
+  const saved = await store.db.updateRoom(suite.id, {
+    tagline: "A living room of your own",
+    photos: ["/images/room-suite-lounge.jpeg"],
+  });
+  assert.deepEqual([saved.tagline, saved.photos], ["A living room of your own", ["/images/room-suite-lounge.jpeg"]]);
+  assert.deepEqual(store.saved().config.rooms[0].photos, ["/images/room-suite-lounge.jpeg"]);
+  const added = await store.db.addRoom({ name: "Garden Room", text: "", image: "", rate: "", sample: false });
+  assert.deepEqual([added.tagline, added.photos], ["", []], "a new room starts with none");
+});
+
+test("Postgres adds the tagline and photos columns and stores photos as JSON", async () => {
+  const queries = [];
+  const row = { idx: 1, name: "Suite", slug: "suite", in_room: "[]", sample: false, image: "/images/a.jpeg" };
+  const sql = async () => [];
+  sql.query = async (text, params = []) => {
+    queries.push({ text, params });
+    if (text.startsWith("SELECT * FROM rooms ORDER BY idx"))
+      return [{ ...row, tagline: "x", photos: '["/images/b.jpeg"]' }];
+    if (text.startsWith("SELECT * FROM rooms WHERE idx")) return [row];
+    if (text.startsWith("UPDATE rooms SET tagline")) return [{ ...row, tagline: params[0], photos: params[1] }];
+    return [];
+  };
+  const db = load(
+    "src/lib/db.ts",
+    {
+      fs: { default: {} },
+      path: { default: path.posix },
+      "./validation": validation,
+      "./config": { DEFAULT_TEAM: [], DEFAULT_HALLS: [], SITE_CONFIG: { rooms: [] } },
+      "./hotel-content": hotelContent,
+      "./time-format": timeFormat,
+      "@neondatabase/serverless": { neon: () => sql },
+    },
+    { process: { env: { DATABASE_URL: "test-only" }, cwd: () => "/virtual" } },
+  );
+  const [suite] = await db.getRooms();
+  assert.deepEqual([suite.tagline, suite.photos], ["x", ["/images/b.jpeg"]]);
+  const texts = queries.map(q => q.text);
+  assert.ok(texts.includes("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS tagline TEXT DEFAULT ''"), "tagline column");
+  assert.ok(texts.includes("ALTER TABLE rooms ADD COLUMN IF NOT EXISTS photos TEXT DEFAULT '[]'"), "photos column");
+  const saved = await db.updateRoom("1", { tagline: "y", photos: ["/images/a.jpeg"] });
+  assert.deepEqual(queries.at(-1).params, ["y", '["/images/a.jpeg"]', 1], "photos are stored as JSON");
+  assert.deepEqual([saved.tagline, saved.photos], ["y", ["/images/a.jpeg"]]);
+});
+
+test("room photos must be site photos, at most eight; a tagline is one short line", () => {
+  const check = body => validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite", ...body });
+  assert.deepEqual(check({}).data.photos, [], "none by default");
+  assert.equal(check({}).data.tagline, "");
+  assert.deepEqual(
+    check({ photos: ["/images/room-suite-lounge.jpeg", "/images/room-suite-lounge.jpeg"] }).data.photos,
+    ["/images/room-suite-lounge.jpeg"],
+    "a photo picked twice shows once",
+  );
+  assert.equal(check({ photos: ["https://example.com/x.jpg"] }).ok, false);
+  assert.equal(check({ photos: "/images/a.jpeg" }).ok, false, "a list, not one path");
+  assert.equal(check({ photos: Array.from({ length: 9 }, (_, i) => `/images/p${i}.jpeg`) }).ok, false);
+  assert.equal(check({ tagline: "x".repeat(81) }).ok, false);
+  assert.equal(check({ tagline: " A living room of your own " }).data.tagline, "A living room of your own");
 });
 
 test("room addresses are validated and normalised; conflicts reach staff as 409", async () => {
@@ -4733,4 +4816,166 @@ test("getHeaderMenu returns null when storage fails, and logs it", async () => {
   );
   assert.equal(await getHeaderMenu(), null);
   assert.deepEqual(logged, ["header.menu_failed"]);
+});
+
+// ---------- Rooms pages: filters, photos, the opening line, the stay estimate, amenity icons ----------
+const roomsLib = () =>
+  load("src/lib/rooms.ts", { "@/lib/reservation": dates, "@/lib/config": load("src/lib/config.ts", {}, {}) });
+const R = (name, rate, extra = {}) => ({
+  id: name,
+  slug: name,
+  name,
+  text: "",
+  image: "/images/" + name + ".jpeg",
+  rate,
+  sample: false,
+  inRoom: [],
+  services: [],
+  ...extra,
+});
+
+test("room filters: price, inclusions and sort, keeping rooms without a rate", () => {
+  const rooms = roomsLib();
+  const list = [
+    R("a", "₹6,000/night", { inRoom: ["Wi-Fi"] }),
+    R("b", "", { inRoom: ["Wi-Fi"] }),
+    R("c", "₹4,000/night"),
+  ];
+  const names = f => rooms.filterRooms(list, { sort: "ours", maxRate: null, includes: [], ...f }).map(r => r.name);
+  assert.deepEqual(names({}), ["a", "b", "c"]);
+  assert.deepEqual(names({ maxRate: 5000 }), ["b", "c"], "a room without a rate is never filtered out by price");
+  assert.deepEqual(names({ includes: ["Wi-Fi"] }), ["a", "b"]);
+  assert.deepEqual(names({ includes: ["Wi-Fi", "Breakfast"] }), [], "every chosen inclusion must be there");
+  assert.deepEqual(names({ sort: "price-asc" }), ["c", "a", "b"]);
+  assert.deepEqual(names({ sort: "price-desc" }), ["a", "c", "b"], "a room without a rate sorts last both ways");
+  const services = [R("d", "₹4,000/night", { services: ["Complimentary breakfast"] })];
+  assert.equal(
+    rooms.filterRooms(services, { sort: "ours", maxRate: null, includes: ["Complimentary breakfast"] }).length,
+    1,
+  );
+  assert.deepEqual(
+    rooms.roomInclusions([
+      R("x", "", { inRoom: ["Wi-Fi", "TV"], services: ["Tea"] }),
+      R("y", "", { inRoom: ["TV", "Desk"] }),
+    ]),
+    ["Wi-Fi", "TV", "Tea", "Desk"],
+  );
+});
+
+test("rate bounds need two different rates", () => {
+  const rooms = roomsLib();
+  assert.equal(rooms.rateBounds([R("a", "₹4,000/night"), R("b", "₹4,000/night"), R("c", "")]), null);
+  assert.equal(rooms.rateBounds([R("a", "₹4,000/night")]), null);
+  assert.deepEqual(rooms.rateBounds([R("a", "₹4,000/night"), R("b", "₹7,500/night"), R("c", "")]), {
+    min: 4000,
+    max: 7500,
+  });
+});
+
+test("a room's photos: main first, extras after, no repeats, at most nine", () => {
+  const rooms = roomsLib();
+  const p = rooms.roomPhotos({
+    name: "Suite",
+    image: "/images/room-suite.jpeg",
+    sample: false,
+    photos: ["/images/room-suite-lounge.jpeg", "/images/room-suite.jpeg", "/images/room-suite-lounge.jpeg"],
+  });
+  assert.deepEqual(
+    p.map(x => x.src),
+    ["/images/room-suite.jpeg", "/images/room-suite-lounge.jpeg"],
+  );
+  assert.equal(p[0].caption, "Suite bedroom");
+  assert.equal(p[1].caption, "Suite sitting area");
+  const many = rooms.roomPhotos({
+    name: "X",
+    image: "/images/a.jpeg",
+    sample: true,
+    photos: Array.from({ length: 12 }, (_, i) => `/images/p${i}.jpeg`),
+  });
+  assert.equal(many.length, 9);
+  assert.deepEqual([many[0].caption, many[0].sample], ["X", true], "an unknown main photo: the room's name and flag");
+  assert.deepEqual([many[1].caption, many[1].sample], ["X", false]);
+  assert.deepEqual(rooms.roomPhotos({ name: "Y", image: "/images/a.jpeg", sample: false }).length, 1, "no extras");
+});
+
+test("the rooms lede names the count and the cheapest and dearest rooms", () => {
+  const rooms = roomsLib();
+  const four = [
+    R("Deluxe Room", "₹4,000/night"),
+    R("Premium Room", "₹5,000/night"),
+    R("Suite", "₹7,500/night"),
+    R("Family Room", "₹6,000/night"),
+  ];
+  assert.equal(
+    rooms.roomsLede(four),
+    "Four room types in Sarnath, from the Deluxe Room to the Suite. Tell us your dates and we'll suggest the one that suits your stay.",
+  );
+  assert.equal(
+    rooms.roomsLede([R("Garden Room", ""), R("Suite", "")]),
+    "Two room types in Sarnath, from the Garden Room to the Suite. Tell us your dates and we'll suggest the one that suits your stay.",
+    "without rates, list order",
+  );
+  assert.equal(
+    rooms.roomsLede([four[0]]),
+    "Our Deluxe Room in Sarnath. Tell us your dates and we'll reply with your room and rate.",
+  );
+  assert.equal(rooms.roomsLede([]), "Tell us your dates and we'll suggest the room that suits your stay.");
+});
+
+test("the stay estimate counts nights in UTC and needs valid dates and a rate", () => {
+  const rooms = roomsLib();
+  const deluxe = R("Deluxe Room", "₹4,000/night");
+  const at = (checkin, checkout, extra = {}) =>
+    rooms.stayEstimate(deluxe, { checkin, checkout, rooms: 1, guests: 2, ...extra });
+  const start = inDays(40),
+    end = dates.addDaysISO(start, 3);
+  assert.deepEqual(at(start, end), { nights: 3, total: 12000 });
+  assert.deepEqual(at(start, end, { rooms: 2, guests: 2 }), { nights: 3, total: 24000 });
+  assert.equal(at(end, start), null, "check-out before check-in");
+  assert.equal(at("", ""), null);
+  assert.equal(at(start, ""), null);
+  assert.equal(rooms.stayEstimate(R("x", ""), { checkin: start, checkout: end, rooms: 1, guests: 1 }), null);
+  // Across a month end: whole days, never a DST or time-zone shift.
+  const year = Number(dates.hotelToday().slice(0, 4)) + 1;
+  assert.deepEqual(at(`${year}-03-30`, `${year}-04-02`), { nights: 3, total: 12000 });
+});
+
+test("each inclusion gets an icon from its wording", () => {
+  const { amenityIcon } = roomsLib();
+  assert.deepEqual(
+    [
+      "Wi-Fi",
+      "Air conditioning",
+      "Television",
+      "Work desk",
+      "Complimentary breakfast",
+      "Sitting area",
+      "Separate living room",
+      "Premium bath amenities",
+      "Premium toiletries",
+      "Welcome drink",
+      "Late check-out, subject to availability",
+      "Double bed and single bed",
+      "Extra floor space",
+      "Extra bedding",
+      "Something new",
+    ].map(amenityIcon),
+    [
+      "wifi",
+      "air",
+      "tv",
+      "desk",
+      "breakfast",
+      "seating",
+      "living",
+      "bath",
+      "bath",
+      "drink",
+      "checkout",
+      "bed",
+      "space",
+      "bedding",
+      "other",
+    ],
+  );
 });
