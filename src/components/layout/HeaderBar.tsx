@@ -6,26 +6,23 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import Icon, { NewTabNote } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import {
-  clickOnlyHandlers,
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
 import { HOTEL_TAGLINE, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
-import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu, type MenuHall } from "@/lib/navigation";
+import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu } from "@/lib/navigation";
 import type { ReserveAction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const WHATSAPP_TEXT = "Hello, I'd like to ask about a stay at Hotel Ganga Imperial.";
 
-/** A top-level link styled like the dropdown triggers (Radix's link styles reset to the bar's). */
+/** A top-level link in the bar's style (Radix's link styles reset to the bar's). */
 const TOP_LINK = cn(
   navigationMenuTriggerStyle(),
   "flex-row gap-0 rounded-none py-0 hover:bg-transparent focus:bg-transparent data-[active=true]:bg-transparent data-[active=true]:hover:bg-transparent data-[active=true]:focus:bg-transparent",
@@ -44,15 +41,6 @@ const REQUEST_ARROW =
  * request button fade on their own, a little faster), so no word is ever dark on the photo for a moment.
  */
 const SETTLE = "duration-450 ease-(--m-ease) motion-reduce:transition-none";
-/**
- * A row inside a dropdown panel. On hover and keyboard focus a brass bar grows along its left edge from the middle
- * (PANEL_TEXT nudges the words beside it 4px along).
- */
-const PANEL_ROW =
-  "group/row relative rounded-sm px-3 py-2.5 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:bg-brass before:transition-transform before:duration-300 before:ease-(--m-ease) hover:before:scale-y-100 focus-visible:before:scale-y-100 motion-reduce:before:transition-none";
-/** The words of a dropdown row: they move 4px along while the row is hovered or focused. */
-const PANEL_TEXT =
-  "transition-[translate] duration-300 ease-(--m-ease) motion-safe:group-hover/row:translate-x-1 motion-safe:group-focus-visible/row:translate-x-1";
 /** A link in the phone menu: brass on hover, and the words move 4px along. */
 const MENU_LINK_MOTION =
   "transition-[color,translate] duration-200 ease-out hover:text-brass motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1";
@@ -85,9 +73,10 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
 
 /**
  * The bar at the top of every guest page, edge to edge: the hotel's name at the far left, the menu in the middle
- * (Rooms goes straight to /rooms; Banquet opens a dropdown when `menu` lists halls), the request button at the far right. `reserve` is
- * what the button opens; `null` leaves it out (on /book itself). `menu` comes from `getHeaderMenu()` on the server;
- * without it (the error page) every item is a plain link.
+ * (every item a plain link: Rooms goes straight to /rooms and Banquet to /banquet, the user's calls of 19 December
+ * 2026), the request button at the far right. `reserve` is what the button opens; `null` leaves it out (on /book
+ * itself). `menu` comes from `getHeaderMenu()` on the server: the full-screen menu counts the room types and halls
+ * from it; without it (the error page) it shows no counts.
  *
  * At the top of a page the bar is clear: it shows the page under it. Once the page scrolls it settles into the page
  * colour with a blur and a soft shadow, and looks 72px tall instead of 88px. Only transforms move, never the layout:
@@ -177,30 +166,18 @@ export default function HeaderBar({
         {/* Five links fit from 1216px (76rem at the default font), beside the longest request label ("Enquire about
             this hall"): 28px apart up to 80rem, 36px up to 90rem, then 44px. The bar folds on its own width in rem,
             so a larger browser font folds it sooner instead of pushing the request button off screen. */}
-        <NavigationMenu aria-label="Main" clickOnly className="h-full flex-none @max-[76rem]:hidden">
+        <NavigationMenu aria-label="Main" viewport={false} className="h-full flex-none @max-[76rem]:hidden">
           <NavigationMenuList className="gap-7 @min-[80rem]:gap-9 @min-[90rem]:gap-11">
             {NAV_LINKS.map(link => {
               const isCurrent = current(link.href);
-              // Rooms is a plain link to /rooms (19 December 2026); Banquet opens its dropdown when there are halls.
-              const panel = link.href === "/banquet" && menu?.halls.length ? <BanquetPanel halls={menu.halls} /> : null;
+              // Every item is a plain link: Rooms to /rooms, Banquet to /banquet (19 December 2026, no dropdowns).
               return (
                 <NavigationMenuItem key={link.href}>
-                  {panel ? (
-                    <>
-                      <NavigationMenuTrigger {...clickOnlyHandlers} aria-current={isCurrent ? "page" : undefined}>
-                        {link.label}
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent {...clickOnlyHandlers} className="p-0">
-                        {panel}
-                      </NavigationMenuContent>
-                    </>
-                  ) : (
-                    <NavigationMenuLink asChild active={isCurrent} className={TOP_LINK}>
-                      <Link href={link.href} aria-current={isCurrent ? "page" : undefined}>
-                        {link.label}
-                      </Link>
-                    </NavigationMenuLink>
-                  )}
+                  <NavigationMenuLink asChild active={isCurrent} className={TOP_LINK}>
+                    <Link href={link.href} aria-current={isCurrent ? "page" : undefined}>
+                      {link.label}
+                    </Link>
+                  </NavigationMenuLink>
                 </NavigationMenuItem>
               );
             })}
@@ -374,46 +351,5 @@ function SiteMenu({
         <ThemeToggle withLabel />
       </div>
     </SheetContent>
-  );
-}
-
-/**
- * Banquet: the overview, each hall in use with its capacity (when approved), then the packages. The overview card
- * answers hover and focus with a brass hairline drawn along its foot (m-rule), echoing its brass top edge.
- */
-function BanquetPanel({ halls }: { halls: MenuHall[] }) {
-  return (
-    <div className="grid w-[min(600px,calc(100vw-2*var(--gutter)))] grid-cols-[220px_minmax(0,1fr)] gap-2 p-2">
-      <NavigationMenuLink
-        asChild
-        className="group night m-rule relative justify-end border-t-2 border-brass bg-night-deep p-5 hover:bg-night-deep focus:bg-night-deep"
-      >
-        <Link href="/banquet" className="min-h-48">
-          <span className="font-heading text-lg leading-tight">Banquet</span>{" "}
-          <span className="text-xs text-muted-foreground">Halls for weddings, receptions and family functions.</span>
-        </Link>
-      </NavigationMenuLink>
-      <ul className="grid list-none content-start">
-        {halls.map(hall => (
-          <li key={hall.slug}>
-            <NavigationMenuLink asChild className={PANEL_ROW}>
-              <Link href={`/banquet/halls/${hall.slug}`}>
-                <span className={cn("font-heading text-base", PANEL_TEXT)}>{hall.name}</span>{" "}
-                {hall.capacity && (
-                  <span className={cn("text-xs text-muted-foreground", PANEL_TEXT)}>{hall.capacity}</span>
-                )}
-              </Link>
-            </NavigationMenuLink>
-          </li>
-        ))}
-        <li>
-          <NavigationMenuLink asChild className={PANEL_ROW}>
-            <Link href="/banquet/packages">
-              <span className={cn("font-heading text-base", PANEL_TEXT)}>Banquet packages</span>
-            </Link>
-          </NavigationMenuLink>
-        </li>
-      </ul>
-    </div>
   );
 }

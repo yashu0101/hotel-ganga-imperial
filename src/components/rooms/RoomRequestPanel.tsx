@@ -22,8 +22,11 @@ const shortDate = (iso: string) =>
   new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" });
 const rupees = (n: number) => "₹" + n.toLocaleString("en-IN");
 
-/** A − count + control. The count travels in a hidden field, so the form sends it without JavaScript too. */
-function Stepper({
+/**
+ * A − count + control. The count travels in a hidden field, so the form sends it without JavaScript too. Shared with
+ * the dining page's table request panel (`idPrefix` keeps its ids apart).
+ */
+export function Stepper({
   name,
   label,
   noun,
@@ -31,6 +34,7 @@ function Stepper({
   min,
   max,
   onChange,
+  idPrefix = "room-panel-",
 }: {
   name: string;
   label: string;
@@ -40,8 +44,9 @@ function Stepper({
   min: number;
   max: number;
   onChange: (value: number) => void;
+  idPrefix?: string;
 }) {
-  const id = "room-panel-" + name;
+  const id = idPrefix + name;
   return (
     <div role="group" aria-labelledby={id} className="grid gap-1.5">
       <span id={id} className="eyebrow text-muted-foreground">

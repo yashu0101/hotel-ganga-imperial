@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { canonical } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 import InteriorShell from "@/components/layout/InteriorShell";
-import PageIntro from "@/components/layout/PageIntro";
 import BreadcrumbJsonLd from "@/components/layout/BreadcrumbJsonLd";
+import ContactActions from "@/components/layout/ContactActions";
+import InviteBand from "@/components/layout/InviteBand";
+import NightOpening from "@/components/layout/NightOpening";
+import { PageCrumbs } from "@/components/layout/PageIntro";
 import { BANQUET_REQUEST } from "@/components/booking/BookingWays";
-import { Section, Container } from "@/components/ui/section";
-import { Card } from "@/components/ui/card";
+import { ARROW_LINK } from "@/components/banquet/HallRow";
+import VenueGrid from "@/components/banquet/VenueGrid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
+import { Container } from "@/components/ui/section";
 import { getBanquetPackages } from "@/lib/db";
+import { cn } from "@/lib/utils";
 
 // Packages (Admin → Banquet Packages): static, refreshed every 5 minutes and after edits.
 export const revalidate = 300;
@@ -20,94 +25,90 @@ export const metadata = {
     "Compare banquet packages at Hotel Ganga Imperial, Sarnath: indicative prices, guest counts and inclusions. Send your date for availability and a quote.",
 };
 
-/**
- * Side by side from 1101px (one column below: a third of a narrower page is too tight for a package), three to a
- * row unless that would leave one package alone on the last row.
- */
-const packageColumns = (count: number) => (count <= 2 || count % 3 === 1 ? "lg:grid-cols-2" : "lg:grid-cols-3");
+const pad = (n: number) => String(n).padStart(2, "0");
 
+/**
+ * Every active package in full, in the rooms pages' editorial style: the night opening with the breadcrumb, then one
+ * numbered row per package (its name, guests, description, price and enquiry on the left, what it includes as an
+ * icon grid on the right, one column on phones), and a closing band for guests who haven't chosen.
+ */
 export default async function PackagesPage() {
   const packages = (await getBanquetPackages()).filter(p => p.active);
   return (
-    <InteriorShell reserve={BANQUET_REQUEST} footerInvite={false}>
+    <InteriorShell overlay reserve={BANQUET_REQUEST} footerInvite={false}>
       <BreadcrumbJsonLd
         items={[
           { name: "Banquet", path: "/banquet" },
           { name: "Banquet packages", path: "/banquet/packages" },
         ]}
       />
-      <PageIntro title="Banquet packages" crumbs={[{ name: "Banquet", href: "/banquet" }]}>
-        <p>
-          Compare what each package includes and the guest count it suits. Choose one when you send your request, or
-          send just your date and we will suggest the options that suit your event.
-        </p>
-      </PageIntro>
+      <NightOpening
+        titleId="packages-title"
+        crumbs={
+          <PageCrumbs
+            title="Banquet packages"
+            crumbs={[{ name: "Banquet", href: "/banquet" }]}
+            className="m-enter-fade mb-8"
+          />
+        }
+        eyebrow="Celebrate with us"
+        title={["Banquet", "packages"]}
+        lede="Compare what each package includes and the guest count it suits. Choose one when you send your request, or send just your date and we will suggest the options that suit your event."
+      />
 
-      <Section aria-label="Packages">
+      <section aria-label="Packages" className="py-section">
         <Container>
           {packages.length > 0 ? (
-            // Each card is a six-row subgrid (name, guests, price, description, inclusions, button), so a row of
-            // cards lines up its prices, "Included" lists and buttons whatever their lengths. Motion: the cards rise
-            // in turn; on hover or keyboard focus a card lifts and its border warms to brass, except the brass accent
-            // along its top, which keeps its full colour (important, so it holds against .m-lift's border colour).
-            <div className={cn("grid gap-6", packageColumns(packages.length))} data-reveal-group="up">
-              {packages.map(p => (
+            <div className="grid gap-20 md:gap-28">
+              {packages.map((p, i) => (
                 <article
                   key={p.id}
-                  className="group row-span-6 grid grid-rows-subgrid"
                   aria-labelledby={"package-" + p.id}
+                  className="group grid items-start gap-x-16 gap-y-10 border-t pt-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:pt-14"
                 >
-                  <Card className="m-lift row-span-6 grid grid-rows-subgrid gap-3 border-t-2 border-t-brass! p-6 md:p-8">
-                    <h2 id={"package-" + p.id} className="row-start-1 text-xl">
+                  {/* Motion: the words rise as the row scrolls into view, then the inclusions one by one. */}
+                  <div data-reveal="up" className="min-w-0">
+                    <p
+                      aria-hidden="true"
+                      className="num m-0 mb-4 font-label text-xs font-semibold tracking-[0.14em] text-bronze dark:text-brass"
+                    >
+                      {pad(i + 1)} / {pad(packages.length)}
+                    </p>
+                    <h2 id={"package-" + p.id} className="m-0 font-heading text-5xl font-normal tracking-[-0.015em]">
                       {p.name}
                     </h2>
-                    {p.capacity && <p className="row-start-2 m-0 text-muted-foreground">{p.capacity}</p>}
-                    <p className="row-start-3 m-0 grid gap-1">
-                      <strong className="num text-xl">{p.price || "Price on request"}</strong>
-                      {p.price ? (
-                        <small className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          + GST, indicative
-                          {p.sample && <Badge variant="sample">Example price</Badge>}
-                        </small>
-                      ) : (
-                        // No price yet: an example package still says so, as its contents are not the hotel's.
-                        p.sample && (
-                          <small className="flex">
-                            <Badge variant="sample">Example package</Badge>
-                          </small>
-                        )
-                      )}
-                    </p>
-                    {p.description && <p className="row-start-4 m-0">{p.description}</p>}
-                    {p.includes.length > 0 && (
-                      <div className="row-start-5">
-                        <h3
-                          id={"package-includes-" + p.id}
-                          className="mt-2 mb-3 font-label text-sm font-semibold text-muted-foreground"
-                        >
-                          Included
-                        </h3>
-                        <ul className="list-none" aria-labelledby={"package-includes-" + p.id}>
-                          {p.includes.map((item, i) => (
-                            // A diamond with the text hanging beside it, so a wrapped line stays clear of the bullet.
-                            <li
-                              key={i + "-" + item}
-                              className="grid grid-cols-[5px_minmax(0,1fr)] gap-3 border-b py-2 before:mt-[0.6em] before:size-[5px] before:rotate-45 before:bg-brand before:content-['']"
-                            >
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    {p.capacity && (
+                      <p className="m-0 mt-2 font-heading text-lg text-bronze italic dark:text-brass">{p.capacity}</p>
                     )}
-                    <div className="row-start-6 pt-2">
-                      <Button asChild variant="outline" className="w-full sm:w-auto">
-                        <Link href={"/book?type=banquet&package=" + encodeURIComponent("Banquet - " + p.name)}>
-                          Enquire about this package<span className="sr-only">: {p.name}</span>
-                        </Link>
-                      </Button>
+                    {p.description && <p className="m-0 mt-5 text-muted-foreground">{p.description}</p>}
+                    <div className="mt-6 grid gap-1 border-t pt-6">
+                      <p className={cn("m-0 font-heading text-3xl leading-[1.35]", p.price && "num")}>
+                        {p.price || "Price on request"}
+                      </p>
+                      {(p.price || p.sample) && (
+                        <small className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                          {p.price && "+ GST, indicative"}
+                          {/* No price yet: an example package still says so, as its contents are not the hotel's. */}
+                          {p.sample && <Badge variant="sample">{p.price ? "Example price" : "Example package"}</Badge>}
+                        </small>
+                      )}
                     </div>
-                  </Card>
+                    <Link
+                      href={"/book?type=banquet&package=" + encodeURIComponent("Banquet - " + p.name)}
+                      className={ARROW_LINK + " mt-8"}
+                    >
+                      Enquire about this package<span className="sr-only">: {p.name}</span>
+                      <Icon name="arrow-right" className="m-nudge size-4" />
+                    </Link>
+                  </div>
+                  {p.includes.length > 0 && (
+                    <div className="min-w-0">
+                      <h3 className="eyebrow m-0 mb-1 text-muted-foreground" data-reveal="up">
+                        Included
+                      </h3>
+                      <VenueGrid items={p.includes} label={"Included in the " + p.name} />
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -116,31 +117,30 @@ export default async function PackagesPage() {
               No packages are listed right now. Send us your date and guest count, and we will reply with options.
             </p>
           )}
-          <p className="mt-6 mb-0 text-sm text-muted-foreground" data-reveal="fade">
+          <p className="m-0 mt-16 text-sm text-muted-foreground" data-reveal="fade">
             We confirm prices and inclusions in our quote.
           </p>
         </Container>
-      </Section>
+      </section>
 
-      {/* In the dark theme the page is the night colour too, so the panel gets a top edge to stand apart. Motion: the
-          text drifts in from the left and the button from the right, meeting in the middle of the panel. */}
-      <Section night aria-labelledby="unsure-heading" className="theme-dark:border-t theme-dark:border-night-line">
-        <Container className="flex flex-wrap items-center justify-between gap-6">
-          <div data-reveal="left">
-            <h2 id="unsure-heading" className="text-2xl">
-              Not sure which package?
-            </h2>
-            <p className="mt-2 mb-0 text-muted-foreground">
-              Send us your date and guest count, and we will suggest the options that suit your event.
-            </p>
-          </div>
-          <Button asChild data-reveal="right" data-reveal-delay="120">
-            <Link href="/book?type=banquet" data-reserve-cta>
-              Plan your banquet
-            </Link>
-          </Button>
-        </Container>
-      </Section>
+      <InviteBand
+        headingId="unsure-heading"
+        eyebrow="Your celebration in Sarnath"
+        title="Not sure which package?"
+        lede="Send us your date and guest count, and we will suggest the options that suit your event."
+        note="Nothing is reserved until we have agreed the details with you, and nothing is paid online."
+      >
+        <Button asChild variant="cta" className="max-sm:w-full">
+          <Link href={BANQUET_REQUEST.href} data-reserve-cta>
+            {BANQUET_REQUEST.label}
+            <Icon name="arrow-right" className="m-nudge" />
+          </Link>
+        </Button>
+        <ContactActions
+          message="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
+          className="justify-center gap-x-3 max-sm:flex-col"
+        />
+      </InviteBand>
     </InteriorShell>
   );
 }

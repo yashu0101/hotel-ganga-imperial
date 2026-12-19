@@ -1,16 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/layout/InteriorShell";
-import PageIntro from "@/components/layout/PageIntro";
+import NightOpening, { OpeningLinkDown, OpeningPrint } from "@/components/layout/NightOpening";
 import BookingWays, { BANQUET_REQUEST } from "@/components/booking/BookingWays";
-import { Section, Container, SectionHeader } from "@/components/ui/section";
-import { Card } from "@/components/ui/card";
+import HallRow, { ARROW_LINK } from "@/components/banquet/HallRow";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
+import { Container, EditorialHeader, Section } from "@/components/ui/section";
 import { getBanquetPackages, getHalls } from "@/lib/db";
 import { PHOTOS } from "@/lib/config";
-import { hallFacts } from "@/lib/hotel-content";
+import { hallsLede } from "@/lib/venues";
 
 // Halls (Admin → Halls) and packages (Admin → Banquet Packages): static, refreshed every 5 minutes and after edits.
 export const revalidate = 300;
@@ -40,161 +39,139 @@ const STEPS = [
 ];
 
 const photo = PHOTOS.banquet;
+const pad = (n: number) => String(n).padStart(2, "0");
 
+/**
+ * /banquet in the rooms pages' editorial style (docs/superpowers/specs/2026-12-19-rooms-editorial-design.md): a night
+ * opening with the banquet photo in its frame, the halls as numbered rows (HallRow, as the rooms are on /rooms), the
+ * packages as a ledger, how a request works, and the closing band with every way to send one.
+ */
 export default async function BanquetPage() {
   const [allHalls, allPackages] = await Promise.all([getHalls(), getBanquetPackages()]);
   const halls = allHalls.filter(h => h.active),
     packages = allPackages.filter(p => p.active);
   return (
+    // The page opens on its night panel, under the clear navbar (as /rooms does on its photo).
     <InteriorShell
+      overlay
       reserve={BANQUET_REQUEST}
       whatsappText="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
       footerInvite={false}
     >
-      <PageIntro
-        title="Weddings and banquets in Sarnath, Varanasi"
-        aside={
-          // The photo's own size (380px) at most: beside the heading from 601px (240px on tablets), above it on phones.
-          <figure className="relative w-full max-w-95 overflow-hidden rounded-sm bg-band sm:w-60 md:w-95 [&_img]:h-auto [&_img]:w-full">
-            <Image
-              src={photo.src}
-              alt={photo.caption}
-              width={380}
-              height={285}
-              sizes="(max-width: 600px) 100vw, (max-width: 900px) 240px, 380px"
-              preload
-            />
-            {photo.sample && (
-              <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
-                Representative photo
-              </Badge>
-            )}
-          </figure>
+      <NightOpening
+        titleId="banquet-title"
+        eyebrow="Celebrate with us"
+        title={["Weddings and banquets", "in Sarnath, Varanasi"]}
+        lede={hallsLede(halls) + " Send us your date and guest count, and we'll reply with a quote."}
+        links={
+          <>
+            {halls.length > 0 && <OpeningLinkDown href="#halls">See the halls</OpeningLinkDown>}
+            <a href="#book" className="text-sm text-foreground underline-offset-4">
+              Prefer to call or WhatsApp?
+            </a>
+          </>
         }
-      >
-        <p>
-          Weddings, receptions, corporate events and family functions, with{" "}
-          {halls.length > 1 ? "banquet and marriage halls" : "a banquet and marriage hall"}, in-house catering and rooms
-          for your guests in the same building. Send us your date and guest count, and we will check availability and
-          reply with a quote.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-base">
-          <Button asChild>
-            <Link href={BANQUET_REQUEST.href} data-reserve-cta>
-              {BANQUET_REQUEST.label}
-            </Link>
-          </Button>
-          <Button asChild variant="link">
-            <a href="#book">Prefer to call or WhatsApp?</a>
-          </Button>
-        </div>
-      </PageIntro>
+        // The halls share this one representative photo: it is shown here, once, labelled.
+        aside={
+          <OpeningPrint
+            src={photo.src}
+            alt={photo.sample ? "Representative photo of a banquet hall laid for dinner" : photo.caption}
+            label={photo.sample ? "Representative photo" : ""}
+          />
+        }
+        backdrop={photo.src}
+      />
 
       {halls.length > 0 && (
-        <Section aria-labelledby="halls-heading">
+        <section id="halls" aria-labelledby="halls-heading" className="py-section">
           <Container>
-            <SectionHeader>
-              <h2 id="halls-heading">Our banquet halls</h2>
-            </SectionHeader>
-            {/* Two halls side by side from 601px; an odd last hall spans the row instead of sitting alone. Motion: the
-                cards rise in turn; on hover or keyboard focus a card lifts and its border warms to brass, except the
-                indigo accent along its top (important, so it holds against .m-lift's border colour). */}
-            <div
-              className="grid gap-6 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2"
-              data-reveal-group="up"
-            >
-              {halls.map(hall => {
-                const facts = hallFacts({ ...hall, area: "" });
-                return (
-                  <article key={hall.id} className="group grid" aria-labelledby={"hall-" + hall.slug}>
-                    <Card className="m-lift gap-4 border-t-2 border-t-brand! p-6 md:p-8">
-                      <h3 id={"hall-" + hall.slug} className="text-xl">
-                        {hall.name}
-                      </h3>
-                      {facts.length > 0 && (
-                        <dl className="flex flex-wrap gap-x-8 gap-y-3">
-                          {facts.map(([label, value]) => (
-                            <div key={label}>
-                              <dt className="text-xs text-muted-foreground">{label}</dt>
-                              <dd className="font-semibold">{value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
-                      {hall.description && <p className="m-0 text-sm text-muted-foreground">{hall.description}</p>}
-                      {/* On the card's bottom edge, so the buttons of a row of cards line up. */}
-                      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
-                        <Button asChild variant="outline">
-                          <Link href={"/book?type=banquet&hall=" + encodeURIComponent(hall.slug)}>
-                            Enquire about this hall<span className="sr-only">: {hall.name}</span>
-                          </Link>
-                        </Button>
-                        <Button asChild variant="link">
-                          <Link href={"/banquet/halls/" + hall.slug}>
-                            Hall details<span className="sr-only"> for {hall.name}</span>
-                          </Link>
-                        </Button>
-                      </div>
-                    </Card>
-                  </article>
-                );
-              })}
+            <EditorialHeader eyebrow="The halls" id="halls-heading" title="Our banquet halls" />
+            <div className="grid gap-20 md:gap-28 lg:gap-40">
+              {halls.map((hall, i) => (
+                <HallRow key={hall.id} hall={hall} index={i} total={halls.length} />
+              ))}
             </div>
+            <p className="m-0 mt-20 max-w-[640px] text-sm text-muted-foreground md:mt-24" data-reveal="fade">
+              We confirm the number of guests, seating layout and availability for your date when we reply.
+            </p>
           </Container>
-        </Section>
+        </section>
       )}
 
       {packages.length > 0 && (
         <Section band aria-labelledby="packages-heading">
           <Container>
-            <SectionHeader>
-              <h2 id="packages-heading">Banquet packages</h2>
-              <p>
-                Choose a package that suits your guest count as a starting point, and we will go through the details
-                with you.
-              </p>
-            </SectionHeader>
-            {/* Motion: the ledger's rows drift in from the left one after another; the note and link follow. */}
-            <ul className="mb-4 list-none divide-y border-y" data-reveal-group="left">
-              {packages.map(p => (
-                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-4">
-                  <span className="grid">
-                    <strong className="font-heading text-lg font-normal">{p.name}</strong>
-                    {p.capacity && <small className="text-sm text-muted-foreground">{p.capacity}</small>}
+            <EditorialHeader eyebrow="Packages" id="packages-heading" title="Banquet packages">
+              Choose a package that suits your guest count as a starting point, and we will go through the details with
+              you.
+            </EditorialHeader>
+            {/* A ledger: number, name and guests, price. Motion: the rows drift up in turn; hover draws a brass
+                hairline along a row's rule. */}
+            <ul className="m-0 list-none border-t p-0" data-reveal-group="up">
+              {packages.map((p, i) => (
+                <li
+                  key={p.id}
+                  className="m-rule relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-x-6 gap-y-3 border-b py-6 max-sm:grid-cols-[2.25rem_minmax(0,1fr)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="num font-label text-xs font-semibold tracking-[0.14em] text-bronze dark:text-brass"
+                  >
+                    {pad(i + 1)}
                   </span>
-                  <span className="flex flex-wrap items-center gap-2 text-lg">
-                    <span className="num">{p.price || "Price on request"}</span>
+                  <span className="grid gap-1">
+                    <strong className="font-heading text-3xl font-normal">{p.name}</strong>
+                    {p.capacity && (
+                      <span className="font-heading text-base text-bronze italic dark:text-brass">{p.capacity}</span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap items-center justify-end gap-2 max-sm:col-start-2 max-sm:justify-start">
+                    {/* A price in the figures face, as a room's rate is; "Price on request" in the serif. */}
+                    <span className={p.price ? "num font-heading text-xl" : "font-heading text-xl"}>
+                      {p.price || "Price on request"}
+                    </span>
+                    {p.price && <small className="text-xs text-muted-foreground">+ GST</small>}
                     {p.sample && <Badge variant="sample">{p.price ? "Example price" : "Example package"}</Badge>}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mb-4 text-sm text-muted-foreground" data-reveal="fade">
-              Indicative prices, before GST. We confirm the final price in our quote.
-            </p>
-            <Button asChild variant="link" data-reveal="fade">
-              <Link href="/banquet/packages">Compare all packages</Link>
-            </Button>
+            <div
+              className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 max-sm:flex-col max-sm:items-start"
+              data-reveal="fade"
+            >
+              <p className="m-0 max-w-[60ch] text-sm text-muted-foreground">
+                Indicative prices, before GST. We confirm the final price in our quote.
+              </p>
+              <Link href="/banquet/packages" className={ARROW_LINK}>
+                Compare all packages
+                <Icon name="arrow-right" className="m-nudge size-4" />
+              </Link>
+            </div>
           </Container>
         </Section>
       )}
 
       <Section aria-labelledby="steps-heading">
         <Container>
-          <SectionHeader>
-            <h2 id="steps-heading">How a banquet request works</h2>
-          </SectionHeader>
-          {/* A real sequence, so it is numbered. Each step is a three-row subgrid (number, title, text), so the
-              texts start level even when one title wraps. Motion: the steps rise in order, spaced wider than a
-              grid's stagger so the sequence reads 1, 2, 3. */}
-          <ol className="grid list-none gap-8 [counter-reset:step] md:grid-cols-3" data-reveal-group="up">
+          <EditorialHeader eyebrow="How it works" id="steps-heading" title="How a banquet request works" />
+          {/* A real sequence, so it is numbered. Each step is a three-row subgrid (number, title, text), so the texts
+              start level even when one title wraps. Motion: the steps rise in order, spaced wider than a grid's
+              stagger so the sequence reads 1, 2, 3. */}
+          <ol className="m-0 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-12" data-reveal-group="up">
             {STEPS.map((step, i) => (
               <li
                 key={step.title}
                 data-reveal-delay={i * 140}
-                className="row-span-3 grid grid-rows-subgrid gap-y-0 border-t-2 border-t-brand pt-4 [counter-increment:step] before:mb-3 before:font-heading before:text-3xl before:leading-none before:text-brand before:content-[counter(step)]"
+                className="row-span-3 grid grid-rows-subgrid gap-y-4 border-t pt-6"
               >
-                <h3 className="mb-2">{step.title}</h3>
+                <span
+                  aria-hidden="true"
+                  className="num font-heading text-6xl leading-none font-normal text-bronze dark:text-brass"
+                >
+                  {pad(i + 1)}
+                </span>
+                <h3 className="m-0 font-heading text-2xl font-normal">{step.title}</h3>
                 <p className="m-0 text-sm text-muted-foreground">{step.text}</p>
               </li>
             ))}
@@ -203,19 +180,19 @@ export default async function BanquetPage() {
       </Section>
 
       <BookingWays
+        filled
+        eyebrow="Your celebration in Sarnath"
         heading="Enquire about your event"
-        lead="Choose whichever way suits you. We will check availability for your date and reply with a quote. Nothing is reserved until we have agreed the details with you, and nothing is paid online."
+        lead="Choose whichever way suits you. We will check availability for your date and reply with a quote."
         ready={[
           "The date of your event",
           "Your approximate number of guests",
           "The occasion",
           "A hall or package, if you have one in mind",
         ]}
-        request={{
-          ...BANQUET_REQUEST,
-          text: "Share your date and number of guests, and choose a hall or package if you have one in mind. We will reply by phone, WhatsApp or email.",
-        }}
+        request={BANQUET_REQUEST}
         whatsappText="Hello, I'd like to ask about a banquet at Hotel Ganga Imperial."
+        note="Nothing is reserved until we have agreed the details with you, and nothing is paid online."
       />
     </InteriorShell>
   );

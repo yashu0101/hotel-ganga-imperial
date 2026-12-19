@@ -19,7 +19,7 @@ export const ROOM_REQUEST: ReserveAction = { href: "/book", label: "Request a st
 
 /** A room for the navbar (the phone menu counts them). `fromRate` is the single-occupancy rate without "/night" ("" = none). */
 export type MenuRoom = { name: string; slug: string; fromRate: string; sampleRate: boolean };
-/** A hall in the navbar's Banquet dropdown. `capacity` is "" until the hotel approves it. */
+/** A hall in use (the full-screen menu counts them). `capacity` is "" until the hotel approves it. */
 export type MenuHall = { name: string; slug: string; capacity: string };
-/** What the navbar's dropdowns list, loaded once on the server by `getHeaderMenu()`. */
+/** What the navbar's full-screen menu counts, loaded once on the server by `getHeaderMenu()`. */
 export type HeaderMenu = { rooms: MenuRoom[]; halls: MenuHall[] };

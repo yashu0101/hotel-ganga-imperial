@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icon, { NewTabNote } from "@/components/ui/icon";
+import InviteBand from "@/components/layout/InviteBand";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
-import { Section, Container, SectionHeader } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import type { ReserveAction } from "@/lib/types";
 import { SITE_CONFIG } from "@/lib/config";
@@ -11,118 +11,93 @@ import { telHref, whatsappHref } from "@/lib/contact";
 export const BANQUET_REQUEST: ReserveAction = { href: "/book?type=banquet", label: "Plan your banquet" };
 export const DINING_REQUEST: ReserveAction = { href: "/book?type=dining", label: "Plan a meal with us" };
 
-// One width for the three options' buttons, so their left edges line up beside the text (full width ≤900px).
-const OPTION_BUTTON = "max-md:w-full md:w-64";
-// One option: on hover or keyboard focus anywhere in it, a brass hairline draws along its foot (m-rule) and its
-// contact icon tilts (CONTACT_ICON).
-const OPTION = "group group/contact m-rule relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6";
-
 /**
- * Every way to book from a page (/banquet, /dining): the request form, then the front desk's phone and
- * WhatsApp, then email. The three are alternatives, not steps. A contact detail that isn't configured is left out.
- * A night panel, so its one filled button is the page's closing action. Bookings are requests: the copy never
- * promises availability or confirmation.
+ * Every way to book from a page (/banquet, /dining, a hall's page), as the closing band (InviteBand, `#book`): the
+ * request form, a call to the front desk and WhatsApp, side by side as alternatives, then what to have ready and the
+ * email address. A contact detail that isn't configured is left out. `filled` makes the request the view's one filled
+ * button: on a page without a request panel of its own. Bookings are requests: the copy never promises availability
+ * or confirmation.
  */
 export default function BookingWays({
+  eyebrow,
   heading,
   lead,
   ready,
   request,
   whatsappText,
+  filled = false,
+  note,
 }: {
+  eyebrow: string;
   heading: string;
   lead: string;
   /** What to have ready, whichever way the guest books. */
   ready: string[];
-  request: { href: string; label: string; text: string };
+  request: ReserveAction;
   whatsappText: string;
+  filled?: boolean;
+  note?: string;
 }) {
   const c = SITE_CONFIG.contact;
   const tel = telHref(c.phone),
     whatsapp = whatsappHref(c.whatsapp, whatsappText);
   return (
-    // In the dark theme the page is the night colour too, so the panel gets a top edge to stand apart.
-    <Section
-      night
+    <InviteBand
       id="book"
-      aria-labelledby="booking-ways-heading"
-      className="theme-dark:border-t theme-dark:border-night-line"
-    >
-      <Container className="grid items-start gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
-        <div>
-          <SectionHeader className="mb-8">
-            <h2 id="booking-ways-heading">{heading}</h2>
-            <p>{lead}</p>
-          </SectionHeader>
-          {/* Below the fold: the list follows the heading in, item by item, then each way to book drifts up in turn. */}
-          <h3 data-reveal="up" className="mb-3 text-base leading-tight">
-            Have these ready
-          </h3>
-          <ul data-reveal-group="up" className="grid list-none gap-2 text-muted-foreground">
-            {ready.map(item => (
-              // A brass diamond with the text hanging beside it, so a wrapped line stays clear of the bullet.
-              <li
-                key={item}
-                className="grid grid-cols-[5px_minmax(0,1fr)] gap-3 before:mt-[0.6em] before:size-[5px] before:rotate-45 before:bg-brass before:content-['']"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <ul data-reveal-group="up" className="list-none divide-y border-y">
-            <li className={OPTION}>
-              {/* basis-65 = 260px: below that the button moves under the text. */}
-              <div className="grow basis-65">
-                <h3>Send a request online</h3>
-                <p className="mt-1 mb-0 text-sm text-muted-foreground">{request.text}</p>
-              </div>
-              <Button asChild className={OPTION_BUTTON}>
-                <Link href={request.href} data-reserve-cta>
-                  {request.label}
-                </Link>
-              </Button>
-            </li>
-            {tel && (
-              <li className={OPTION}>
-                <div className="grow basis-65">
-                  <h3>Call the front desk</h3>
-                  <p className="mt-1 mb-0 text-sm text-muted-foreground">Speak to our team about your plans.</p>
-                </div>
-                <Button asChild variant="outline" className={OPTION_BUTTON}>
-                  <a href={tel}>
-                    <Icon name="phone" className={CONTACT_ICON} />
-                    Call <span className="num">{c.phone}</span>
-                  </a>
-                </Button>
-              </li>
-            )}
-            {whatsapp && (
-              <li className={OPTION}>
-                <div className="grow basis-65">
-                  <h3>Message us on WhatsApp</h3>
-                  <p className="mt-1 mb-0 text-sm text-muted-foreground">
-                    Send your date and guest count in a message.
-                  </p>
-                </div>
-                <Button asChild variant="outline" className={OPTION_BUTTON}>
-                  <a href={whatsapp} target="_blank" rel="noreferrer">
-                    <Icon name="chat" className={CONTACT_ICON} />
-                    Open WhatsApp
-                    <NewTabNote />
-                  </a>
-                </Button>
-              </li>
-            )}
-          </ul>
+      headingId="booking-ways-heading"
+      eyebrow={eyebrow}
+      title={heading}
+      lede={lead}
+      note={note}
+      more={
+        <>
+          {ready.length > 0 && (
+            <div className="mt-10 grid w-full max-w-[720px] justify-items-center gap-4 border-t pt-8">
+              <h3 className="eyebrow m-0 text-muted-foreground">Have these ready</h3>
+              {/* A brass diamond before each; they wrap as a centred line, not a list down the page. */}
+              <ul className="m-0 flex list-none flex-wrap justify-center gap-x-7 gap-y-2 p-0 text-sm">
+                {ready.map(item => (
+                  <li
+                    key={item}
+                    className="inline-flex items-baseline gap-2.5 before:size-[5px] before:shrink-0 before:-translate-y-[0.15em] before:rotate-45 before:bg-brass before:content-['']"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {c.email && (
-            <p data-reveal="fade" className="mt-4 mb-0 text-sm text-muted-foreground">
+            <p className="m-0 mt-6 text-sm text-muted-foreground">
               Prefer email? Write to <a href={"mailto:" + c.email}>{c.email}</a>.
             </p>
           )}
-        </div>
-      </Container>
-    </Section>
+        </>
+      }
+    >
+      <Button asChild variant={filled ? "cta" : "outline"} className="max-sm:w-full">
+        <Link href={request.href} data-reserve-cta={filled || undefined}>
+          {request.label}
+          <Icon name="arrow-right" className="m-nudge" />
+        </Link>
+      </Button>
+      {tel && (
+        <Button asChild variant="outline" className="group/contact max-sm:w-full">
+          <a href={tel}>
+            <Icon name="phone" className={CONTACT_ICON} />
+            Call <span className="num">{c.phone}</span>
+          </a>
+        </Button>
+      )}
+      {whatsapp && (
+        <Button asChild variant="outline" className="group/contact max-sm:w-full">
+          <a href={whatsapp} target="_blank" rel="noreferrer">
+            <Icon name="chat" className={CONTACT_ICON} />
+            WhatsApp
+            <NewTabNote />
+          </a>
+        </Button>
+      )}
+    </InviteBand>
   );
 }

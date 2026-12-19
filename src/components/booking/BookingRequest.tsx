@@ -286,7 +286,7 @@ export default function BookingRequest({
   initialSearch: string;
   /** The hotel's published reply window, shown on the receipt once staff set it. */
   responseTime?: string;
-  /** The navbar's dropdowns, loaded by the page on the server. */
+  /** What the navbar's menu counts, loaded by the page on the server. */
   menu?: HeaderMenu | null;
 }) {
   const [rooms, setRooms] = useState<Room[]>(SITE_CONFIG.rooms);
