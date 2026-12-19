@@ -26,8 +26,9 @@
   --night-muted: #bdb7ab;
   --night-line: #2f3a57;
   --brass: #c9a15b;
-  /* Brass darkened to pass AA as small text on sandstone (the navbar's tagline). */
-  --bronze: #7a5c2c;
+  /* Brass darkened to pass AA as small text on sandstone (the navbar's tagline), also once the scrolled bar's 84%
+     sandstone lies over a night panel (4.7:1). */
+  --bronze: #6a4f25;
   --marigold: #f0a940;
   --marigold-hover: #f6c16e;
   --marigold-ink: #1a1206;

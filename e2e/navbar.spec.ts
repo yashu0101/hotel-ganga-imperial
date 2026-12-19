@@ -245,6 +245,30 @@ test.describe("the bar's two states", () => {
     ).toHaveCSS("color", "rgb(189, 183, 171)");
   });
 
+  test("once scrolled over a night panel, the tagline still reads at AA", async ({ page }) => {
+    await page.goto("/rooms");
+    // The scrolled bar is the page colour at 84% (.header-surface): over the footer's night it darkens, and the
+    // tagline's bronze must still reach 4.5:1 against what shows through.
+    const ratio = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const rgb = (name: string) =>
+        css
+          .getPropertyValue(name)
+          .trim()
+          .match(/[0-9a-f]{2}/gi)!
+          .map(h => parseInt(h, 16));
+      const night = rgb("--night-deep");
+      const behind = rgb("--bg").map((c, i) => c * 0.84 + night[i] * 0.16);
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [hi, lo] = [lum(behind), lum(rgb("--bronze"))];
+      return (hi + 0.05) / (lo + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
   test("moving through the bar by keyboard shows the focus and the underline", async ({ page }) => {
     // A page outside every section, so no link's underline is already drawn.
     await page.goto("/privacy");
@@ -299,6 +323,23 @@ test.describe("on a phone", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(open).toBeFocused();
+  });
+
+  test("in forced colours (Windows High Contrast) the Menu and Close buttons keep their icons", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/rooms");
+    // Forced colours repaints backgrounds and drops shadows, so an icon must be drawn with strokes in currentColor.
+    const stroked = (button: Locator) =>
+      button.evaluate(el => {
+        const svg = el.querySelector("svg");
+        return !!svg && getComputedStyle(svg).stroke !== "none";
+      });
+    const open = page.getByRole("button", { name: "Menu" });
+    expect(await stroked(open)).toBe(true);
+    await open.click();
+    expect(await stroked(page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Close menu" }))).toBe(
+      true,
+    );
   });
 
   test("the menu's close button closes it and gives focus back", async ({ page }) => {

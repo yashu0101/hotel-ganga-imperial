@@ -223,10 +223,10 @@ export default function HeaderBar({
                 aria-label="Menu"
                 className="grid size-11 cursor-pointer place-items-center text-foreground @min-[76rem]:hidden"
               >
-                <span
-                  aria-hidden="true"
-                  className="h-px w-[22px] bg-current shadow-[0_-6px_0_currentColor,0_6px_0_currentColor]"
-                />
+                {/* Strokes in currentColor, so forced colours (Windows High Contrast) still draws them. */}
+                <svg aria-hidden="true" viewBox="0 0 22 14" width="22" height="14" fill="none" stroke="currentColor">
+                  <path d="M0 1h22M0 7h22M0 13h22" />
+                </svg>
               </button>
             </SheetTrigger>
             <SiteMenu
@@ -308,8 +308,9 @@ function SiteMenu({
           aria-label="Close menu"
           className="relative grid size-11 cursor-pointer place-items-center text-night-ink"
         >
-          <span aria-hidden="true" className="absolute h-px w-5 rotate-45 bg-current" />
-          <span aria-hidden="true" className="absolute h-px w-5 -rotate-45 bg-current" />
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor">
+            <path d="M1 1l14 14M15 1 1 15" />
+          </svg>
         </SheetClose>
       </div>
       <nav aria-label="Main menu" className="min-w-0">
