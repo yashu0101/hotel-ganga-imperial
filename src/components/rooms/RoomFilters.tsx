@@ -1,10 +1,9 @@
 "use client";
 import { ChevronDown } from "lucide-react";
-import { AmenityIconGlyph } from "@/components/rooms/RoomRow";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { amenityIcon, type RoomFilter, type RoomSort } from "@/lib/rooms";
+import type { RoomFilter, RoomSort } from "@/lib/rooms";
 
 /** The price slider moves in steps of this many rupees. */
 const STEP = 500;
@@ -23,10 +22,15 @@ const TRIGGER =
 const LEGEND = "eyebrow mb-3 p-0 text-muted-foreground";
 
 /**
- * The bar above the room list on /rooms, sticky under the navbar: how many rooms show, then Sort, Price and
- * Includes, each opening a small panel (keyboard: Enter or Space opens it, Esc closes it), and Clear once something
- * is set. A filter with nothing to choose between is left out (`bounds` null: fewer than two rates; fewer than two
- * inclusions). Without JavaScript the panels don't open and every room shows.
+ * The bar above the room list on /rooms, sticky under the navbar: how many rooms show, then Sort and Price, each
+ * opening a small panel (keyboard: Enter or Space opens it, Esc closes it), and Clear once something is set. Price
+ * is left out with fewer than two rates (`bounds` null). Without JavaScript the panels don't open and every room
+ * shows.
+ *
+ * There is no filter by what a room includes (19 December 2026): each room lists only some of what it has (the
+ * Premium Room "includes everything in the Deluxe Room"), so such a filter would tell guests a room lacks Wi-Fi or
+ * air conditioning when the hotel hasn't said so. `filterRooms()` still takes `includes`, for when the hotel confirms
+ * every room's full list.
  */
 export default function RoomFilters({
   filter,
@@ -34,14 +38,12 @@ export default function RoomFilters({
   total,
   shown,
   bounds,
-  inclusions,
 }: {
   filter: RoomFilter;
   onChange: (filter: RoomFilter) => void;
   total: number;
   shown: number;
   bounds: { min: number; max: number } | null;
-  inclusions: string[];
 }) {
   const set = (changes: Partial<RoomFilter>) => onChange({ ...filter, ...changes });
   const active = filter.sort !== "ours" || filter.maxRate !== null || filter.includes.length > 0;
@@ -125,43 +127,6 @@ export default function RoomFilters({
                 <span>{rupees(bounds.max)}</span>
               </div>
               <p className="m-0 mt-3 text-xs text-muted-foreground">Per night, before GST.</p>
-            </PopoverContent>
-          </Popover>
-        )}
-
-        {inclusions.length > 1 && (
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className={TRIGGER}>
-                Includes
-                {filter.includes.length > 0 && <span className="font-normal">: {filter.includes.length}</span>}
-                <ChevronDown aria-hidden="true" className="size-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80">
-              <fieldset className="m-0 border-0 p-0">
-                <legend className={LEGEND}>Rooms that include</legend>
-                <div className="grid max-h-[min(32rem,calc(var(--radix-popover-content-available-height)-4.5rem))] gap-0.5 overflow-y-auto">
-                  {inclusions.map(item => (
-                    <label key={item} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={filter.includes.includes(item)}
-                        onChange={e =>
-                          set({
-                            includes: e.target.checked
-                              ? [...filter.includes, item]
-                              : filter.includes.filter(i => i !== item),
-                          })
-                        }
-                        className="size-4 shrink-0 accent-primary"
-                      />
-                      <AmenityIconGlyph name={amenityIcon(item)} className="text-bronze dark:text-brass" />
-                      {item}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
             </PopoverContent>
           </Popover>
         )}

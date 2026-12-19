@@ -20,14 +20,13 @@ import {
 } from "lucide-react";
 import { RoomRate, roomImageLabel } from "@/components/rooms/Rooms";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import { amenityIcon, roomPhotos, type AmenityIcon } from "@/lib/rooms";
 import type { Room } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** How many inclusions a row lists before "+N more" (the rest are on the room's page). */
-const MAX_LISTED = 6;
+const MAX_LISTED = 4;
 
 const GLYPHS: Record<AmenityIcon, LucideIcon> = {
   wifi: Wifi,
@@ -92,7 +91,7 @@ export default function RoomRow({
           href={href}
           tabIndex={-1}
           aria-hidden="true"
-          className="relative block aspect-4/3 overflow-hidden bg-band"
+          className="relative block aspect-3/2 overflow-hidden bg-band"
         >
           <ViewTransition name={roomPhotoTransition(room.slug)} share="morph" default="none">
             <Image
@@ -148,38 +147,50 @@ export default function RoomRow({
         {room.text && <p className="m-0 mt-5 text-muted-foreground">{room.text}</p>}
         {included.length > 0 && (
           <>
+            {/* The first few on one ruled line, as the mockup has them; the rest are on the room's page. */}
             <ul
-              className="mt-6 grid list-none grid-cols-1 gap-x-6 gap-y-2.5 p-0 text-sm xs:grid-cols-2"
+              className="mt-6 flex list-none flex-wrap items-center gap-x-5 gap-y-3 border-y p-0 py-4 text-sm"
               aria-label={"Included in the " + room.name}
             >
               {included.slice(0, MAX_LISTED).map((item, i) => (
-                <li key={i + "-" + item} className="flex items-start gap-2.5">
-                  <AmenityIconGlyph name={amenityIcon(item)} className="mt-0.5 text-bronze dark:text-brass" />
+                <li key={i + "-" + item} className="inline-flex items-center gap-2">
+                  <AmenityIconGlyph name={amenityIcon(item)} className="text-bronze dark:text-brass" />
                   {item}
                 </li>
               ))}
+              {included.length > MAX_LISTED && (
+                <li>
+                  <Link className="text-sm" href={href + "#included"}>
+                    +{included.length - MAX_LISTED} more<span className="sr-only"> in the {room.name}</span>
+                  </Link>
+                </li>
+              )}
             </ul>
-            {included.length > MAX_LISTED && (
-              <Link className="mt-2 inline-block text-sm leading-6" href={href + "#included"}>
-                +{included.length - MAX_LISTED} more<span className="sr-only"> in the {room.name}</span>
-              </Link>
-            )}
           </>
         )}
-        <RoomRate room={room} className="mt-6 border-t pt-5 text-3xl [&_.num]:font-heading" />
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button asChild variant="outline">
-            <Link href={href}>
+        {/* The rate on the left; on the right the way to the room's page, and the quick request under it. */}
+        <div
+          className={cn(
+            "flex flex-wrap items-end justify-between gap-x-7 gap-y-5 max-sm:flex-col max-sm:items-start",
+            included.length > 0 ? "mt-6" : "mt-6 border-t pt-6",
+          )}
+        >
+          <RoomRate room={room} className="text-3xl [&_.num]:font-heading" />
+          <div className="flex flex-col items-end gap-3 max-sm:items-start">
+            <Link
+              href={href}
+              className="inline-flex items-center gap-3 border-b border-current pb-1.5 font-label text-xs font-semibold tracking-[0.14em] text-foreground uppercase no-underline transition-colors duration-300 hover:text-primary"
+            >
               Explore the room<span className="sr-only">: {room.name}</span>
-              <Icon name="arrow-right" className="m-nudge" />
+              <Icon name="arrow-right" className="m-nudge size-4" />
             </Link>
-          </Button>
-          <Link
-            href={"/book?room=" + encodeURIComponent(room.slug)}
-            className="m-sweep text-sm text-muted-foreground hover:text-foreground"
-          >
-            or request it now<span className="sr-only">: the {room.name}</span>
-          </Link>
+            <Link
+              href={"/book?room=" + encodeURIComponent(room.slug)}
+              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground"
+            >
+              or request it now<span className="sr-only">: the {room.name}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </article>

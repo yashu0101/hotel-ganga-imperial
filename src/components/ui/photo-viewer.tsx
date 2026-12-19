@@ -58,6 +58,7 @@ function ViewerDialog({
   /** The direction of the last step (-1 previous, 1 next, 0 on opening): the side the next photo drifts in from. */
   const step = useRef(0);
   const swipeFrom = useRef<number | null>(null);
+  const strip = useRef<HTMLUListElement>(null);
   const many = photos.length > 1;
   const photo = photos[current];
 
@@ -74,6 +75,17 @@ function ViewerDialog({
       opener?.focus();
     };
   }, []);
+  // The thumbnail of the photo showing scrolls into the strip when the strip is wider than the screen. Only the
+  // strip scrolls (scrollIntoView would also move the dialog).
+  useEffect(() => {
+    const list = strip.current;
+    const thumb = list?.children[current] as HTMLElement | undefined;
+    if (!list || !thumb) return;
+    const left = thumb.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (left + thumb.offsetWidth > list.scrollLeft + list.clientWidth)
+      list.scrollLeft = left + thumb.offsetWidth - list.clientWidth;
+  }, [current]);
   // The viewer stays open (and keeps focus) while it fades out, then closes.
   useEffect(() => {
     if (!closing) return;
@@ -211,7 +223,13 @@ function ViewerDialog({
         )}
       </div>
       {many && (
-        <ul aria-label="All photos" className="m-0 mt-3 flex list-none justify-center gap-2 overflow-x-auto p-0 pb-1">
+        <ul
+          ref={strip}
+          aria-label="All photos"
+          // Centred while they fit; once they overflow, "safe" starts them at the left edge, so the first ones can
+          // still be scrolled to (plain centring pushes them out of reach).
+          className="m-0 mt-3 flex list-none justify-center-safe gap-2 overflow-x-auto p-0 pb-1"
+        >
           {photos.map((p, i) => (
             <li key={p.src} className="shrink-0">
               <button

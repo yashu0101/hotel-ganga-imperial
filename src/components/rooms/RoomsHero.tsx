@@ -44,7 +44,8 @@ export default function RoomsHero({ rooms }: { rooms: Room[] }) {
           />
         </div>
         <Container>
-          <div className="max-w-[720px]">
+          {/* Wide enough that "Moments to remember." keeps to one line on a laptop, as in the mockup. */}
+          <div className="max-w-[960px]">
             <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-brass [--enter-i:0]">
               <span aria-hidden="true">✦</span>
               <span>The art of staying</span>
