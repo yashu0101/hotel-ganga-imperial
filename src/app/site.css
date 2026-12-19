@@ -5,7 +5,7 @@
 */
 
 /* ========== 1. Header ========== */
-/* The navbar is styled with Tailwind in src/components/HeaderBar.tsx (shadcn Navigation Menu and Sheet). */
+/* The navbar is styled with Tailwind in src/components/layout/HeaderBar.tsx (shadcn Navigation Menu and Sheet). */
 
 /* ========== 2. Footer wordmark (Footer.tsx: .footer-river, .footer-mark, .footer-reflection) ========== */
 .footer-mark span {

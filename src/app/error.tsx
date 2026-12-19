@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import HeaderBar from "@/components/HeaderBar";
-import MobileBar from "@/components/MobileBar";
+import HeaderBar from "@/components/layout/HeaderBar";
+import MobileBar from "@/components/layout/MobileBar";
 import { ROOM_REQUEST } from "@/lib/navigation";
 import { SITE_CONFIG } from "@/lib/config";
 import { telHref } from "@/lib/contact";

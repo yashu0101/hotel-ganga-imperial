@@ -1,6 +1,6 @@
 import Link from "next/link";
-import InteriorShell from "@/components/InteriorShell";
-import PageIntro from "@/components/PageIntro";
+import InteriorShell from "@/components/layout/InteriorShell";
+import PageIntro from "@/components/layout/PageIntro";
 import { Button } from "@/components/ui/button";
 
 // Its own title, not the home page's; a missing page is never indexed.
