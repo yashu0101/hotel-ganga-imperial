@@ -18,8 +18,8 @@
   3. Page-load entrances: .m-enter* (incl. .m-enter-line, a heading line rising in its mask), .m-dusk
   4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
   5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
-  6–11. One block per area, owned by its components (add area-specific rules there only); block 10 has the rooms
-     pages' second-photo crossfade (.room-row-alt) and room gallery
+  6–11. One block per area, owned by its components (add area-specific rules there only); block 10 has the room
+     rows' second-photo crossfade (.room-row-alt) and the room photo's morph between pages
   12. Keyframes
 */
 
@@ -310,14 +310,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .hero-cue-line {
     animation: m-draw-down 1000ms var(--m-ease) 1200ms backwards;
-  }
-}
-
-/* Rooms (home and /rooms): as a card drifts up, its photo settles inside its overflow-hidden frame, as an unveiled
-   photo does. Plays only while the card carries .is-revealed. */
-@media (prefers-reduced-motion: no-preference) {
-  .m-room-grid > .is-revealed img {
-    animation: m-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
   }
 }
 

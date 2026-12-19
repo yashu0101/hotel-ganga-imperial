@@ -2,7 +2,7 @@
 import { useState, ViewTransition, type MouseEvent } from "react";
 import Image from "next/image";
 import { roomPhotoTransition } from "@/components/rooms/RoomRow";
-import { roomImageLabel } from "@/components/rooms/Rooms";
+import { roomImageLabel } from "@/components/rooms/RoomRate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import PhotoViewer from "@/components/ui/photo-viewer";

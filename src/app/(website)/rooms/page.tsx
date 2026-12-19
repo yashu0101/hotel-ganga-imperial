@@ -4,7 +4,7 @@ import Link from "next/link";
 import { canonical } from "@/lib/seo";
 import InteriorShell from "@/components/layout/InteriorShell";
 import RoomCollection from "@/components/rooms/RoomCollection";
-import { roomImageLabel } from "@/components/rooms/Rooms";
+import { roomImageLabel } from "@/components/rooms/RoomRate";
 import RoomsHero from "@/components/rooms/RoomsHero";
 import { Badge } from "@/components/ui/badge";
 import { Container, Section, SectionHeader } from "@/components/ui/section";

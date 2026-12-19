@@ -12,7 +12,7 @@ import RoomGallery from "@/components/rooms/RoomGallery";
 import RoomInvite from "@/components/rooms/RoomInvite";
 import RoomRequestPanel from "@/components/rooms/RoomRequestPanel";
 import { roomPhotoTransition } from "@/components/rooms/RoomRow";
-import { RoomRate, roomImageLabel } from "@/components/rooms/Rooms";
+import { RoomRate, roomImageLabel } from "@/components/rooms/RoomRate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";

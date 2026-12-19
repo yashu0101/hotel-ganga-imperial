@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Minus, Plus } from "lucide-react";
 import ContactActions from "@/components/layout/ContactActions";
-import { RoomRate } from "@/components/rooms/Rooms";
+import { RoomRate } from "@/components/rooms/RoomRate";
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";

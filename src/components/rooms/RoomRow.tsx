@@ -18,7 +18,7 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { RoomRate, roomImageLabel } from "@/components/rooms/Rooms";
+import { RoomRate, roomImageLabel } from "@/components/rooms/RoomRate";
 import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/ui/icon";
 import { amenityIcon, roomPhotos, type AmenityIcon } from "@/lib/rooms";

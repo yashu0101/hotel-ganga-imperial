@@ -487,6 +487,26 @@ test("the scroll cue shows only on wide screens, hidden from assistive technolog
   await expect(cue).toBeHidden();
 });
 
+test("the home page lists the rooms as /rooms does: the filter bar, then a row per room", async ({ page }) => {
+  // The user's call (19 December 2026): the section after the hero is the same editorial list as /rooms.
+  await page.goto("/");
+  const section = page.locator("#rooms");
+  await expect(section.getByRole("heading", { level: 2, name: "Four ways to stay" })).toBeVisible();
+  await expect(section.getByRole("region", { name: "Filter the rooms" })).toContainText("4 room types");
+  const rows = section.getByRole("article");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toHaveAccessibleName("Deluxe Room");
+  await expect(rows.first().locator(".room-tagline")).toHaveText("Quiet comfort for work and rest");
+  await expect(rows.first().getByRole("link", { name: /^Explore the room/ })).toHaveAttribute(
+    "href",
+    "/rooms/deluxe-room",
+  );
+  await expect(rows.first().getByRole("link", { name: /^or request it now/ })).toHaveAttribute(
+    "href",
+    "/book?room=deluxe-room",
+  );
+});
+
 test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
