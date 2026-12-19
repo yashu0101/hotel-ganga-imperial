@@ -1256,6 +1256,41 @@ test("admin launch checklist lists every missing guest-facing detail", () => {
   assert.ok(!rooms.some(m => /Deluxe Room|Premium Room|Family Room/.test(m)), "no rooms that are not on the site");
 });
 
+test("the footer's social icons come only from https addresses set for the hotel", () => {
+  const env = {
+    NEXT_PUBLIC_HOTEL_INSTAGRAM: " https://www.instagram.com/example/ ",
+    NEXT_PUBLIC_HOTEL_FACEBOOK: "facebook.com/example",
+    NEXT_PUBLIC_HOTEL_YOUTUBE: "http://youtube.com/@example",
+    NEXT_PUBLIC_HOTEL_PINTEREST: "javascript:alert(1)",
+  };
+  const { SOCIAL_LINKS } = load("src/lib/config.ts", {}, { process: { env } });
+  assert.deepEqual(
+    SOCIAL_LINKS.map(link => [link.label, link.url]),
+    [
+      ["Instagram", "https://www.instagram.com/example/"],
+      // Not a full https address: left out rather than shown as a broken or unsafe link.
+      ["Facebook", ""],
+      ["YouTube", ""],
+      ["Pinterest", ""],
+    ],
+  );
+  const none = load("src/lib/config.ts", {}, { process: { env: {} } }).SOCIAL_LINKS;
+  assert.ok(
+    none.every(link => link.url === ""),
+    "nothing is shown until the hotel's pages are set",
+  );
+
+  // The launch checklist asks for them while none is set; one page is enough, since they are optional.
+  const content = load("src/lib/hotel-content.ts");
+  const contact = { phone: "1", whatsapp: "1", email: "a@b.in", address: "x", mapEmbedUrl: "https://m" };
+  const input = { contact, settings: { ...content.DEFAULT_SETTINGS }, rooms: [] };
+  const social = items => items.filter(m => /social media/i.test(m));
+  assert.equal(social(content.missingLaunchDetails({ ...input, social: none })).length, 1);
+  assert.match(social(content.missingLaunchDetails({ ...input, social: none }))[0], /NEXT_PUBLIC_HOTEL_INSTAGRAM/);
+  assert.deepEqual(social(content.missingLaunchDetails({ ...input, social: SOCIAL_LINKS })), []);
+  assert.deepEqual(social(content.missingLaunchDetails(input)), [], "not checked when not passed");
+});
+
 test("the launch checklist lists sample prices and offers guests can see until staff approve them", () => {
   const content = load("src/lib/hotel-content.ts");
   const contact = { phone: "1", whatsapp: "1", email: "a@b.in", address: "x", mapEmbedUrl: "https://m" };

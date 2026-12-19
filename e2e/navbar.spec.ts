@@ -236,10 +236,10 @@ test.describe("the bar's two states", () => {
     expect(colours.start[1]).not.toBe(colours.end[1]);
   });
 
-  test("once scrolled over the charcoal footer, the tagline still reads at AA", async ({ page }) => {
+  test("once scrolled over the forest footer, the tagline still reads at AA", async ({ page }) => {
     await page.goto("/rooms");
-    // The scrolled bar is the page colour at 84% (.header-surface): over the footer's charcoal it darkens, and the
-    // tagline's champagne-deep must still reach 4.5:1 against what shows through.
+    // The scrolled bar is the page colour at 84% (.header-surface): over the footer's deepest green (the band under its
+    // links) it darkens, and the tagline's champagne-deep must still reach 4.5:1 against what shows through.
     const ratio = await page.evaluate(() => {
       const css = getComputedStyle(document.documentElement);
       const rgb = (name: string) =>
@@ -248,7 +248,7 @@ test.describe("the bar's two states", () => {
           .trim()
           .match(/[0-9a-f]{2}/gi)!
           .map(h => parseInt(h, 16));
-      const footer = rgb("--charcoal");
+      const footer = rgb("--forest-deep");
       const behind = rgb("--bg").map((c, i) => c * 0.84 + footer[i] * 0.16);
       const lum = (c: number[]) => {
         const [r, g, b] = c.map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

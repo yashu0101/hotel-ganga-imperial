@@ -20,7 +20,7 @@ import { COLLECTIONS } from "@/components/admin/collections";
 import { fill, formatDay, hotelDay, localeFor } from "@/components/admin/format";
 import { AdminUIProvider, useAdminUI } from "@/components/admin/ui";
 import { BOOKING_STATUSES, ENQUIRY_STATUSES } from "@/lib/validation";
-import { SITE_CONFIG } from "@/lib/config";
+import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/config";
 import { DEFAULT_SETTINGS, launchChecklist } from "@/lib/hotel-content";
 import type {
   AuditEntry,
@@ -493,6 +493,7 @@ function Dashboard() {
           packages: data.banquet,
           dining: data.dining,
           halls: data.halls,
+          social: SOCIAL_LINKS,
         })
       : [];
   const checklist = launch.length;

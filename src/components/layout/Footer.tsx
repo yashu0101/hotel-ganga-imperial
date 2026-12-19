@@ -1,54 +1,61 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { PHONE_PURPOSES, RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
+import { HOTEL_TAGLINE, PHONE_PURPOSES, RESTAURANT_FULL_NAME, SITE_CONFIG } from "@/lib/config";
 import { phonePurpose, sameNumber, telHref, whatsappHref } from "@/lib/contact";
 import { getSettings, getTeamMembers } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/ui/icon";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
+import SocialLinks from "@/components/layout/SocialLinks";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
-const NAME = "Ganga Imperial";
-
-const STAY = [
+const EXPLORE = [
+  { href: "/", label: "Home" },
   { href: "/rooms", label: "Rooms and suites" },
+  { href: "/#services", label: "Services" },
   { href: "/dining", label: RESTAURANT_FULL_NAME },
   { href: "/banquet", label: "Banquet halls" },
   { href: "/banquet/packages", label: "Banquet packages" },
+  // The founder and the team open the Contact page.
+  { href: "/contact", label: "Our team" },
 ];
-const HELP = [
-  { href: "/guest-information", label: "Policies and FAQs" },
+const GUEST_INFORMATION = [
+  { href: "/guest-information", label: "Policies" },
+  { href: "/guest-information#faq-heading", label: "FAQs" },
   { href: "/track", label: "Track your request" },
-  { href: "/contact", label: "Contact and directions" },
+  { href: "/contact#contact-details", label: "Contact and directions" },
   { href: "/privacy", label: "Privacy notice" },
 ];
+const LEGAL = [
+  { href: "/privacy", label: "Privacy notice" },
+  { href: "/guest-information", label: "Policies" },
+];
 
-/** A column heading: small champagne label in the body font. */
-const HEADING = "eyebrow mb-4 text-champagne";
+/** A column heading: a small champagne label. */
+const HEADING = "eyebrow mt-0 mb-5 text-champagne-light";
 /**
  * A link in a column: 36px rows on desktop, 44px tap targets on touch screens. On hover and keyboard focus it turns
- * gold and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
+ * champagne and the underline of its words (SWEEP) sweeps in from the left; a contact icon also tilts (CONTACT_ICON).
  */
 const LINK =
-  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-champagne focus-visible:text-champagne max-md:min-h-11";
+  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-brand focus-visible:text-brand max-md:min-h-11";
 /** The words of a footer link: their underline sweeps in (only as wide as the words, so never past them). */
 const SWEEP = "m-sweep justify-self-start";
 /** A link list: 4px apart on desktop; on touch screens the 44px rows already space them. */
-const LIST = "grid list-none gap-1 max-md:gap-0";
+const LIST = "m-0 grid list-none gap-1 p-0 max-md:gap-0";
 /**
- * A "Reach us" link: the icon in its own column, so a phone's label (the line above its number) lines up with the
- * text rather than running over the icon.
+ * A contact link: the icon in its own column, so a phone's label (the line above its number) lines up with the text
+ * rather than running over the icon.
  */
-const REACH_LINK = cn(LINK, "inline-grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-2");
+const REACH_LINK = cn(LINK, "inline-grid grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-2.5");
 
 type FooterPhone = { phone: string; label: string };
 
 /**
- * The numbers in "Reach us", each once, with who answers it: the hotel's own lines first, labelled from PHONE_PURPOSES
+ * The numbers under Contact, each once, with who answers it: the hotel's own lines first, labelled from PHONE_PURPOSES
  * like the Contact page ("Front desk · calls and WhatsApp", "Reservations"), then everyone on the team shown on the
  * site with a number of their own, labelled with their role ("General Manager"), in the team's order. Staff take a
  * person out of the footer by hiding their card or clearing its number (Admin → Team).
@@ -69,26 +76,83 @@ function footerPhones(
   return listed;
 }
 
-// The hotel's name rendered letter by letter so it can ripple like the river on hover.
-function Letters() {
-  return NAME.split("").map((ch, i) => (
-    <span key={i} style={{ "--i": i } as CSSProperties}>
-      {/* A plain space collapses inside an inline-block, so the gap between the words is a no-break space. */}
-      {ch === " " ? "\u00a0" : ch}
-    </span>
-  ));
+function LinkList({ links }: { links: { href: string; label: string }[] }) {
+  return (
+    <ul className={LIST}>
+      {links.map(link => (
+        <li key={link.href + link.label}>
+          <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
+            <span className={SWEEP}>{link.label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-/** The wordmark's type. The size is the design's own fluid value (no step of the type scale reaches 8.4rem). */
-const MARK =
-  "footer-mark flex max-w-none justify-center font-heading text-[length:clamp(2.3rem,12vw,8.4rem)] leading-none font-normal tracking-[0.01em] whitespace-pre";
+/**
+ * The footer's closing invitation, on forest green: a large heading on the left, and on the right a line about the
+ * hotel, the view's one filled button and a smaller second way in. On most pages the button explores the rooms and the
+ * link sends a request; on /rooms (`request`) the button sends the request and there is no second link.
+ */
+function Invite({ primary }: { primary: "rooms" | "request" }) {
+  return (
+    <section aria-labelledby="footer-invite-heading" className="theme-dark:border-t theme-dark:border-night-line">
+      <Container className="grid gap-x-16 gap-y-8 pt-[clamp(5.5rem,4rem+5vw,8rem)] pb-[clamp(4.5rem,3.25rem+4vw,7rem)] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end">
+        <div data-reveal="head">
+          <p className="eyebrow m-0 text-champagne-light">Your next escape awaits</p>
+          <h2 id="footer-invite-heading" className="mt-6 mb-0 max-w-[11ch] text-6xl leading-[1.02] tracking-[-0.01em]">
+            Your next <em className="text-champagne-light italic">escape</em> begins here.
+          </h2>
+        </div>
+        <div data-reveal-group="up" className="grid max-w-[27rem] justify-items-start gap-6">
+          <p className="m-0 text-base text-muted-foreground">
+            Rooms, the {RESTAURANT_FULL_NAME} and banquet halls in Sarnath. Send us your dates and we will reply with
+            availability and a quote. {REQUEST_COPY.noPayment}
+          </p>
+          {/* The view's one filled button (data-reserve-cta: the phone bar's own steps aside while it is on screen). */}
+          <Button asChild size="lg" className="group max-sm:w-full">
+            {primary === "rooms" ? (
+              <Link href="/rooms" data-reserve-cta>
+                Explore our rooms
+                <Icon name="arrow-right" className="m-nudge" />
+              </Link>
+            ) : (
+              <Link href="/book" data-reserve-cta>
+                Request a stay
+                <Icon name="arrow-right" className="m-nudge" />
+              </Link>
+            )}
+          </Button>
+          {primary === "rooms" && (
+            <p className="m-0 text-sm text-muted-foreground">
+              Ready with dates?{" "}
+              <Link
+                href="/book"
+                className="group inline-flex min-h-11 items-center gap-2 font-label font-semibold text-brand no-underline"
+              >
+                <span className="m-sweep">Request a stay</span>
+                <Icon name="arrow-right" className="m-nudge" />
+              </Link>
+            </p>
+          )}
+        </div>
+      </Container>
+      <Container>
+        <Separator data-reveal="draw" className="bg-champagne/35" />
+      </Container>
+    </section>
+  );
+}
 
 /**
- * Shared by every guest page but /book. Only configured contact details and approved times are shown; missing
- * ones are listed in the admin launch checklist instead. `invite` (the "A stay to look forward to" block with its
- * request button) is left out on pages that already end with their own night request panel.
+ * Shared by every guest page but /book: the closing invitation on forest green, then on deep forest the hotel's name,
+ * the links, the contacts and the small print. Only configured contact details, social pages and approved times are
+ * shown; missing ones are listed in the admin launch checklist instead. `invite` is left out (`false`) on pages that
+ * already end with their own request band (InviteBand), and is `request` on /rooms, where exploring the rooms would
+ * lead back to the same page.
  */
-export default async function Footer({ invite = true }: { invite?: boolean }) {
+export default async function Footer({ invite = true }: { invite?: boolean | "request" }) {
   const [settings, team] = await Promise.all([getSettings(), getTeamMembers()]);
   const c = SITE_CONFIG.contact;
   const whatsapp = whatsappHref(c.whatsapp);
@@ -103,162 +167,146 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
   return (
     <footer
       className={cn(
-        // A charcoal night panel: ivory words, champagne accents.
-        "night charcoal text-sm print:hidden",
-        // With the invite, the footer opens with a section's breathing room; in the dark theme the page around it
-        // is dark too, so it gets an edge. Without the invite it follows the page's own forest request panel: no
-        // second helping of padding, just a champagne hairline between the two.
-        invite ? "pt-section theme-dark:border-t theme-dark:border-night-line" : "border-t border-champagne/30",
+        "night text-sm print:hidden",
+        // Without the invitation the footer follows the page's own forest request band: a champagne hairline and the
+        // deeper green set the two apart.
+        !invite && "border-t border-champagne/30",
       )}
     >
-      {/* Below the fold: the invite's heading, text and button drift up in turn, the rule under it draws across,
-          then the columns, the wordmark rising out of the river and the small print follow as they come into view. */}
-      {invite && (
-        <>
-          <Container
-            data-reveal-group="up"
-            className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]"
-          >
-            <h2 className="text-4xl md:col-span-2">A stay to look forward to</h2>
-            <p className="m-0 text-base text-muted-foreground">
-              Send us your dates or banquet plans and we will reply with availability and a quote.{" "}
-              {REQUEST_COPY.noPayment}
-            </p>
-            <Button asChild className="justify-self-start">
-              <Link href="/book" data-reserve-cta>
-                Request a stay
-              </Link>
-            </Button>
-          </Container>
-          <Separator data-reveal="draw" className="bg-night-line" />
-        </>
-      )}
+      {invite && <Invite primary={invite === "request" ? "request" : "rooms"} />}
 
-      <Container data-reveal-group="up" className="grid gap-6 py-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
-        <nav aria-label="Stay with us">
-          <h3 className={HEADING}>Stay</h3>
-          <ul className={LIST}>
-            {STAY.map(link => (
-              <li key={link.href}>
-                <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
-                  <span className={SWEEP}>{link.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Help">
-          <h3 className={HEADING}>Help</h3>
-          <ul className={LIST}>
-            {HELP.map(link => (
-              <li key={link.href}>
-                <Link className={cn(LINK, "inline-flex items-center")} href={link.href}>
-                  <span className={SWEEP}>{link.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div>
-          <h3 className={HEADING}>Reach us</h3>
-          {c.address && <address className="mb-3 leading-normal text-muted-foreground">{c.address}</address>}
-          <ul className={LIST}>
-            {phones.map(({ phone, label }) => (
-              <li key={phone}>
-                {/* A little room above and below, so each label reads with the number under it, not the one above. */}
-                <a className={cn(REACH_LINK, label && "py-1")} href={telHref(phone)}>
-                  {/* Who answers, on its own line above the number and read before it ("Front desk", then the
-                      number); the icon sits beside the number. The trailing space keeps the two apart in the
-                      link's name. */}
-                  {label && <span className="col-start-2 text-xs text-muted-foreground">{label} </span>}
-                  <Icon name="phone" className={cn(CONTACT_ICON, label && "row-start-2")} />
-                  {/* The number never breaks inside. */}
-                  <span className={cn("num whitespace-nowrap", SWEEP, label && "row-start-2")}>{phone}</span>
-                </a>
-              </li>
-            ))}
-            {whatsapp && (
-              <li>
-                <a className={REACH_LINK} href={whatsapp} target="_blank" rel="noreferrer">
-                  <Icon name="chat" className={CONTACT_ICON} />
-                  <span className={SWEEP}>
-                    Chat on WhatsApp
-                    <NewTabNote />
-                  </span>
-                </a>
-              </li>
-            )}
-            {c.email && (
-              <li>
-                <a className={REACH_LINK} href={"mailto:" + c.email}>
-                  <Icon name="mail" className={CONTACT_ICON} />
-                  <span className={cn("wrap-anywhere", SWEEP)}>{c.email}</span>
-                </a>
-              </li>
-            )}
-            {c.mapEmbedUrl && (
-              <li>
-                <a className={REACH_LINK} href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
-                  <Icon name="pin" className={CONTACT_ICON} />
-                  <span className={SWEEP}>
-                    Get directions
-                    <NewTabNote />
-                  </span>
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
-        {hours.length > 0 && (
-          <div>
-            <h3 className={HEADING}>Hours</h3>
-            <dl className="grid gap-3">
-              {hours.map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="num">{value}</dd>
-                </div>
-              ))}
-            </dl>
+      <div className="bg-night-deep">
+        {/* Below the fold the columns drift up in turn, then the hairline draws across and the small print fades in. */}
+        <Container
+          data-reveal-group="up"
+          className="grid gap-x-12 gap-y-12 pt-16 pb-14 sm:grid-cols-[repeat(auto-fit,minmax(12.5rem,1fr))] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:pt-22 lg:pb-16"
+        >
+          <div className="sm:col-span-full lg:col-span-1">
+            <Link
+              href="/"
+              className="inline-block font-heading text-[length:clamp(2.5rem,1.9rem+1.6vw,3.375rem)] leading-[1.05] text-foreground no-underline"
+            >
+              Ganga <em className="text-champagne-light italic">Imperial</em>
+            </Link>
+            <p className="eyebrow mt-4 mb-0 text-champagne-light">{HOTEL_TAGLINE}</p>
+            <p className="mt-5 mb-0 max-w-[34ch] text-muted-foreground">
+              A hotel in Sarnath, Varanasi, with its own multi-cuisine restaurant and banquet halls.
+            </p>
+            <SocialLinks className="mt-7" />
           </div>
-        )}
-      </Container>
 
-      {/* The name and its reflection on the river: the site's one decorative flourish. The gradient letters, the
-          mirrored reflection and the hover ripple are custom CSS (site.css: .footer-mark span, .footer-reflection,
-          .footer-river:hover). As it comes into view the name rises out of the water (unveiled from its foot) and
-          its reflection fades in with it. The reflection's fade is on a plain box round it: the reflection keeps its
-          own transform (the mirroring) and its 30% opacity, and its negative margins still collapse through the box. */}
-      <div className="footer-river overflow-hidden border-t border-night-line pt-8 select-none" aria-hidden="true">
+          <nav aria-label="Explore">
+            <h3 className={HEADING}>Explore</h3>
+            <LinkList links={EXPLORE} />
+          </nav>
+
+          <div>
+            <nav aria-label="Guest information">
+              <h3 className={HEADING}>Guest information</h3>
+              <LinkList links={GUEST_INFORMATION} />
+            </nav>
+            {hours.length > 0 && (
+              <dl className="mt-8 mb-0 grid gap-3">
+                {hours.map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd className="num m-0">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          <div>
+            <h3 className={HEADING}>Contact</h3>
+            {c.address && (
+              <address className="mb-4 max-w-[30ch] leading-normal text-muted-foreground not-italic">
+                {c.address}
+              </address>
+            )}
+            <ul className={LIST}>
+              {phones.map(({ phone, label }) => (
+                <li key={phone}>
+                  {/* A little room above and below, so each label reads with the number under it, not the one above. */}
+                  <a className={cn(REACH_LINK, label && "py-1")} href={telHref(phone)}>
+                    {/* Who answers, on its own line above the number and read before it ("Front desk", then the
+                        number); the icon sits beside the number. The trailing space keeps the two apart in the
+                        link's name. */}
+                    {label && <span className="col-start-2 text-xs text-muted-foreground">{label} </span>}
+                    <Icon name="phone" className={cn(CONTACT_ICON, "text-champagne-light", label && "row-start-2")} />
+                    {/* The number never breaks inside. */}
+                    <span className={cn("num whitespace-nowrap", SWEEP, label && "row-start-2")}>{phone}</span>
+                  </a>
+                </li>
+              ))}
+              {whatsapp && (
+                <li>
+                  <a className={REACH_LINK} href={whatsapp} target="_blank" rel="noreferrer">
+                    <Icon name="chat" className={cn(CONTACT_ICON, "text-champagne-light")} />
+                    <span className={SWEEP}>
+                      Chat on WhatsApp
+                      <NewTabNote />
+                    </span>
+                  </a>
+                </li>
+              )}
+              {c.email && (
+                <li>
+                  <a className={REACH_LINK} href={"mailto:" + c.email}>
+                    <Icon name="mail" className={cn(CONTACT_ICON, "text-champagne-light")} />
+                    <span className={cn("wrap-anywhere", SWEEP)}>{c.email}</span>
+                  </a>
+                </li>
+              )}
+              {c.mapEmbedUrl && (
+                <li>
+                  <a className={REACH_LINK} href={c.mapEmbedUrl} target="_blank" rel="noreferrer">
+                    <Icon name="pin" className={cn(CONTACT_ICON, "text-champagne-light")} />
+                    <span className={SWEEP}>
+                      Get directions
+                      <NewTabNote />
+                    </span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        </Container>
+
         <Container>
-          <p data-reveal="unveil" className={cn(MARK, "m-0")}>
-            <Letters />
+          <Separator data-reveal="draw" className="bg-sand/15" />
+        </Container>
+        {/* The bottom padding clears the phone bar (--bar-h is 0 where there is no bar). */}
+        <Container data-reveal="fade" className="pt-6 pb-[calc(2rem+var(--bar-h))] text-xs text-muted-foreground">
+          <p className="m-0">
+            Rates are indicative and before GST. Cancellation and payment terms are confirmed in our reply to your
+            request.
           </p>
-          <div data-reveal="fade" data-reveal-delay="250">
-            {/* No margin class here: .footer-reflection sets the negative margins that tuck the reflection under. */}
-            <p className={cn(MARK, "footer-reflection")}>
-              <Letters />
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 max-sm:flex-col max-sm:items-start">
+            <p className="m-0">
+              © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
             </p>
+            <nav aria-label="Legal">
+              <ul className="m-0 flex list-none flex-wrap gap-x-5 p-0">
+                {LEGAL.map(link => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-9 items-center text-muted-foreground no-underline transition-colors duration-200 hover:text-brand focus-visible:text-brand max-md:min-h-11"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <p className="eyebrow m-0 text-champagne-light">{HOTEL_TAGLINE}</p>
+            {/* The light/dark switch lives here and in the menu: the navbar keeps only the name, the links and the
+                request button. */}
+            <ThemeToggle withLabel className="w-auto" />
           </div>
         </Container>
       </div>
-
-      {/* The bottom padding clears the phone bar (--bar-h is 0 where there is no bar). */}
-      <Container
-        data-reveal="fade"
-        className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-6 pb-[calc(2rem+var(--bar-h))] text-xs text-muted-foreground [&>p]:m-0"
-      >
-        <p>
-          © {new Date().getFullYear()} {settings.legalEntity || SITE_CONFIG.hotelName}
-        </p>
-        <p>
-          Rates are indicative and before GST. Cancellation and payment terms are confirmed in our reply to your
-          request.
-        </p>
-        {/* The light/dark switch lives here and in the menu: the navbar keeps only the name, the links and the
-            request button. */}
-        <ThemeToggle withLabel className="w-auto" />
-      </Container>
     </footer>
   );
 }

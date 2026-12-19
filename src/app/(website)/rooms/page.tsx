@@ -45,7 +45,7 @@ export default async function RoomsPage() {
   const rateHeading = "Per night + GST";
   return (
     // The page opens on a photo, under the clear navbar (as the home page does).
-    <InteriorShell overlay>
+    <InteriorShell overlay footerInvite="request">
       <RoomsHero rooms={rooms} />
       {/* The filter bar sticks while the list is on screen, so it sits at the top of the list's section. */}
       <section id="rooms" aria-labelledby="rooms-heading" className="pb-section">

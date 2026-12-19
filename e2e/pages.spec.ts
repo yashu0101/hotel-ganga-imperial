@@ -84,6 +84,46 @@ test("the footer carries the light/dark switch", async ({ page }) => {
   await expect(html).not.toHaveAttribute("data-theme", before);
 });
 
+test("the footer's invitation explores the rooms, or sends a request on /rooms itself", async ({ page }) => {
+  await page.goto("/contact");
+  const invite = page.getByRole("contentinfo").getByRole("region", { name: "Your next escape begins here." });
+  // One filled button, then a quieter link for guests who already have dates.
+  await expect(invite.getByRole("link", { name: "Explore our rooms" })).toHaveAttribute("href", "/rooms");
+  await expect(invite.getByRole("link", { name: "Request a stay" })).toHaveAttribute("href", "/book");
+  await expect(invite.locator("[data-reserve-cta]")).toHaveCount(1);
+
+  // On /rooms, exploring the rooms would lead back to the same page, so the button sends the request.
+  await page.goto("/rooms");
+  const onRooms = page.getByRole("contentinfo").getByRole("region", { name: "Your next escape begins here." });
+  await expect(onRooms.getByRole("link", { name: "Request a stay" })).toHaveAttribute("href", "/book");
+  await expect(onRooms.getByRole("link", { name: "Explore our rooms" })).toHaveCount(0);
+
+  // Pages ending with their own request band have no second invitation.
+  await page.goto("/dining");
+  await expect(
+    page.getByRole("contentinfo").getByRole("region", { name: "Your next escape begins here." }),
+  ).toHaveCount(0);
+});
+
+test("the footer links only to pages that exist, and shows no social icons until the hotel's pages are set", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const hrefs = await footer.locator("a[href^='/']").evaluateAll(links => links.map(a => a.getAttribute("href")!));
+  for (const href of new Set(hrefs)) expect((await request.get(href)).status(), href).toBe(200);
+  // No addresses are set in the test environment, so the row of social icons is left out.
+  await expect(footer.getByRole("list", { name: "Our social media pages" })).toHaveCount(0);
+});
+
+test("the footer fits a phone without scrolling sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+});
+
 test("the footer says who answers each number, the hotel's lines first, then the team's", async ({ page }) => {
   await page.goto("/rooms");
   const footer = page.getByRole("contentinfo");

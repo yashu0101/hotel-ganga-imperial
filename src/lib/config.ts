@@ -129,6 +129,30 @@ export const PHONE_PURPOSES: readonly { number: string; purpose: string }[] = [
   { number: "+91 96218 50292", purpose: "Reservations" },
 ];
 
+export type SocialNetwork = "instagram" | "facebook" | "youtube" | "pinterest";
+
+/** An https address, or "" when the value is missing or isn't one, so a typo never becomes a broken link. */
+function httpsUrl(value: string | undefined): string {
+  try {
+    const url = new URL((value ?? "").trim());
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The hotel's social media pages, in the order the footer shows them. The hotel hasn't given any yet (December 2026),
+ * so each comes only from its environment variable: the footer shows the ones that are set, and the admin launch
+ * checklist asks for them while none is. Never fill one in without the hotel's own address.
+ */
+export const SOCIAL_LINKS: readonly { network: SocialNetwork; label: string; url: string }[] = [
+  { network: "instagram", label: "Instagram", url: httpsUrl(process.env.NEXT_PUBLIC_HOTEL_INSTAGRAM) },
+  { network: "facebook", label: "Facebook", url: httpsUrl(process.env.NEXT_PUBLIC_HOTEL_FACEBOOK) },
+  { network: "youtube", label: "YouTube", url: httpsUrl(process.env.NEXT_PUBLIC_HOTEL_YOUTUBE) },
+  { network: "pinterest", label: "Pinterest", url: httpsUrl(process.env.NEXT_PUBLIC_HOTEL_PINTEREST) },
+];
+
 export type Photo = { src: string; caption: string; sample: boolean };
 
 /**
