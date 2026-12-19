@@ -439,6 +439,21 @@ test("room cards show each room's inclusions and its one rate, with the hotel's 
   await expect(page.getByRole("table")).toHaveCount(0);
 });
 
+test("a room page's photo drifts as the page scrolls", async ({ page }) => {
+  // .m-parallax follows the page's scroll (a view() timeline). Its frame must clip without being a scroll container
+  // (overflow: clip, not hidden), or the timeline tracks the frame and the photo never moves.
+  await page.goto("/rooms/premium-room");
+  const photo = page.locator(".room-detail-photo img");
+  const at = async (y: number) => {
+    await page.evaluate(top => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    return photo.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
+  };
+  const top = await at(0);
+  const lower = await at(300);
+  expect(Math.abs(lower - top)).toBeGreaterThan(5);
+});
+
 test("a room page has its facts, inclusions and other rooms, and no unapproved facts", async ({ page }) => {
   await page.goto("/rooms/premium-room");
   await expect(page).toHaveTitle("Premium Room in Sarnath, Varanasi | Hotel Ganga Imperial");

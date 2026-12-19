@@ -93,7 +93,7 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
               the page opens, then drifts gently against the scroll. */}
           <figure className="room-detail-photo relative m-0 m-enter-unveil">
             {/* The label sits on the photo itself, so it never covers the caption when that moves below on phones. */}
-            <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-band">
+            <div className="relative aspect-4/3 overflow-clip rounded-sm bg-band">
               <Image
                 src={room.image}
                 alt={room.sample ? "Representative photo for the " + room.name : room.name}

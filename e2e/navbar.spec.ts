@@ -245,6 +245,37 @@ test.describe("the bar's two states", () => {
     ).toHaveCSS("color", "rgb(189, 183, 171)");
   });
 
+  test("over the home photo, the name and tagline change colour with the bar's background, not before it", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    // At the top the words are night ink over the photo; once scrolled the ivory background fades in over 450ms. If
+    // the words switched at once they would be dark on the photo for a moment, so they fade with the background.
+    const colours = await page.evaluate(async () => {
+      const header = document.querySelector(".site-header")!;
+      const home = header.querySelector<HTMLElement>('a[href="/"]')!;
+      const tagline = home.querySelector<HTMLElement>(":scope > span > span:last-of-type")!;
+      const read = () => [getComputedStyle(home).color, getComputedStyle(tagline).color];
+      const before = read();
+      const switched = new Promise<void>(resolve =>
+        new MutationObserver((_, observer) => {
+          if (!header.classList.contains("is-scrolled")) return;
+          observer.disconnect();
+          resolve();
+        }).observe(header, { attributes: true, attributeFilter: ["class"] }),
+      );
+      window.scrollTo({ top: 400, behavior: "instant" });
+      await switched;
+      const start = read();
+      await new Promise(done => setTimeout(done, 700));
+      return { before, start, end: read() };
+    });
+    expect(colours.end[0]).not.toBe(colours.before[0]);
+    expect(colours.end[1]).not.toBe(colours.before[1]);
+    expect(colours.start[0]).not.toBe(colours.end[0]);
+    expect(colours.start[1]).not.toBe(colours.end[1]);
+  });
+
   test("once scrolled over a night panel, the tagline still reads at AA", async ({ page }) => {
     await page.goto("/rooms");
     // The scrolled bar is the page colour at 84% (.header-surface): over the footer's night it darkens, and the

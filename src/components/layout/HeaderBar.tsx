@@ -41,7 +41,11 @@ const REQUEST_LINK =
   "group/request inline-flex min-h-11 items-center gap-3 rounded-none border border-current px-5.5 text-xs font-bold tracking-[0.2em] whitespace-nowrap text-foreground uppercase no-underline transition-[background-color,color,border-color] duration-350 ease-(--m-ease) hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background motion-reduce:transition-none";
 const REQUEST_ARROW =
   "size-4 stroke-[1.25] transition-[translate] duration-350 ease-(--m-ease) motion-safe:group-hover/request:translate-x-1 motion-safe:group-focus-visible/request:translate-x-1";
-/** How long the bar takes to change between its two states (colour, the background rising, the row rising). */
+/**
+ * How long the bar takes to change between its two states: the background fading in and rising, the row rising, and
+ * over the home photo the name, tagline and menu button changing colour with the background (the links and the
+ * request button fade on their own, a little faster), so no word is ever dark on the photo for a moment.
+ */
 const SETTLE = "duration-450 ease-(--m-ease) motion-reduce:transition-none";
 /**
  * A row inside a dropdown panel. On hover and keyboard focus a brass bar grows along its left edge from the middle
@@ -71,7 +75,8 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
       </span>{" "}
       <span
         className={cn(
-          "flex items-center gap-2.5 text-[0.625rem] font-bold tracking-[0.34em] text-bronze uppercase before:h-px before:w-[18px] before:bg-brass dark:text-brass",
+          "flex items-center gap-2.5 text-[0.625rem] font-bold tracking-[0.34em] text-bronze uppercase transition-colors before:h-px before:w-[18px] before:bg-brass dark:text-brass",
+          SETTLE,
           compact ? "hidden" : "max-sm:hidden",
         )}
       >
@@ -165,7 +170,7 @@ export default function HeaderBar({
         <div className="flex flex-[1_0_auto] justify-start">
           <Link
             href="/"
-            className="flex min-h-11 items-center text-foreground no-underline"
+            className={cn("flex min-h-11 items-center text-foreground no-underline transition-colors", SETTLE)}
             aria-label={`Hotel Ganga Imperial, ${HOTEL_TAGLINE}, home`}
           >
             <Wordmark />
@@ -221,7 +226,10 @@ export default function HeaderBar({
               <button
                 type="button"
                 aria-label="Menu"
-                className="grid size-11 cursor-pointer place-items-center text-foreground @min-[76rem]:hidden"
+                className={cn(
+                  "grid size-11 cursor-pointer place-items-center text-foreground transition-colors @min-[76rem]:hidden",
+                  SETTLE,
+                )}
               >
                 {/* Strokes in currentColor, so forced colours (Windows High Contrast) still draws them. */}
                 <svg aria-hidden="true" viewBox="0 0 22 14" width="22" height="14" fill="none" stroke="currentColor">
