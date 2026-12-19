@@ -290,7 +290,7 @@ body {
   transform: none;
 }
 
-/* Line icons (components/Icon.tsx): sized by the surrounding text. */
+/* Line icons (components/ui/icon.tsx): sized by the surrounding text. */
 .ui-icon {
   width: 1.15em;
   height: 1.15em;

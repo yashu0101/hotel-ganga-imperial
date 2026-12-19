@@ -1,4 +1,4 @@
-/* /book is styled with Tailwind in src/app/book/BookingRequest.tsx. */
+/* /book is styled with Tailwind in src/components/booking/BookingRequest.tsx. */
 
 @media (max-width: 900px) {
   /* Keyboard focus scrolls fields clear of the sticky summary bar (WCAG 2.2 2.4.11). */
