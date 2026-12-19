@@ -40,17 +40,6 @@
   }
 }
 
-/* The home hero's scrolling walk (Hero.tsx; motion.css section 6 animates it): only where scroll-driven animations
-   work, on screen (never in print), motion is allowed and the window is at least 600px tall. Anywhere else the hero
-   stays still. */
-@custom-variant walk {
-  @supports (animation-timeline: view()) {
-    @media screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-      @slot;
-    }
-  }
-}
-
 @theme {
   /* Only the system's breakpoints. */
   --breakpoint-*: initial;
@@ -84,6 +73,9 @@
   --text-4xl--line-height: 1.1;
   --text-5xl: clamp(2.5rem, 1.6rem + 4vw, 4.125rem);
   --text-5xl--line-height: 1.05;
+  /* The home hero's heading only (Hero.tsx): one display step above the scale. */
+  --text-6xl: clamp(2.875rem, 1.4rem + 4.6vw, 5.5rem);
+  --text-6xl--line-height: 1.02;
 
   /* Corners are square-ish everywhere (rounded-full stays round). */
   --radius-*: initial;

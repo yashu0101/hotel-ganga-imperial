@@ -99,7 +99,7 @@ test("the home page leads with what the hotel offers and ends with where it is, 
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warm welcome in Sarnath");
-  // What the hotel offers, without a price: that waits for the walk's room stop and /rooms (18 December 2026).
+  // What the hotel offers, without a price: that waits for the Rooms section and /rooms (18 December 2026).
   await expect(page.locator(".hero-lede")).toHaveText(HERO_LEDE);
   await expect(page.locator(".hero-lede")).not.toContainText("₹");
   // The hotel's travel partner, straight after the hero (the hotel's notes, 14 December 2026), linked to its own site.
@@ -171,6 +171,12 @@ test.describe("without JavaScript", () => {
     await bar.getByRole("button", { name: "See rates" }).click();
     await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=2&rooms=3$/);
   });
+  test("the hero shows the welcome and the dates panel", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".hero-lede")).toBeVisible();
+    await expect(page.getByRole("form", { name: "Your dates" })).toBeVisible();
+  });
 });
 
 test("in the dark theme the dates panel keeps a visible edge", async ({ page }) => {
@@ -180,183 +186,181 @@ test("in the dark theme the dates panel keeps a visible edge", async ({ page }) 
   expect(edge).not.toBe("rgba(0, 0, 0, 0)");
 });
 
-/** The home hero, and the box of a part of it (its photo area is `.hero-canvas`). */
+/** The home hero, and the box of a part of it (its photo layer is `.hero-photo`). */
 const hero = (page: Page) => page.locator('section[aria-labelledby="hero-title"]');
 const boxOf = async (page: Page, selector: string) => {
   const box = await hero(page).locator(selector).first().boundingBox({ timeout: 5_000 });
   expect(box, selector).not.toBeNull();
   return box!;
 };
-/** Scrolls to a point of the hero's walk: 0 as the photo area pins under the navbar, 1 as it lets go. */
-const walkTo = (page: Page, progress: number) =>
-  page.evaluate(p => {
-    const track = document.querySelector<HTMLElement>(".hero-track")!;
-    const css = getComputedStyle(document.documentElement);
-    const header = parseFloat(css.getPropertyValue("--header-h")) || 0;
-    const bar = parseFloat(css.getPropertyValue("--bar-h")) || 0;
-    const top = track.getBoundingClientRect().top + window.scrollY - header;
-    // Instant: the site scrolls smoothly, and a check could otherwise pass on a frame along the way.
-    window.scrollTo({ top: top + p * (track.offsetHeight - (window.innerHeight - header - bar)), behavior: "instant" });
-  }, progress);
-const OPEN = /^inset\(0(px|%)?\)$/;
+const NIGHT_INK = "rgb(239, 232, 220)";
 
-test("with reduced motion the hero is still: the welcome, the hotel's own photos, then the dates bar", async ({
+test("the hero opens on the hotel's night photo, the welcome on its left and the dates panel at its foot", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
+  // The photo starts at the very top, under the navbar, and fills the first screen.
+  expect((await boxOf(page, ":scope")).y).toBe(0);
+  const photo = await boxOf(page, ".hero-photo");
+  expect(photo.width).toBeGreaterThanOrEqual(1280);
+  expect(photo.height).toBeGreaterThanOrEqual(800);
   await expect(hero(page).getByRole("img", { name: /^Hotel Ganga Imperial at night/ })).toBeVisible();
-  // Each print's caption is in view and on top: what is drawn at its centre is the caption itself.
-  for (const caption of [
-    "Hotel Ganga Imperial at night",
-    "Lobby lounge",
-    "Suite sitting area",
-    "Our front desk team",
-  ]) {
-    const figcaption = hero(page).locator("figcaption", { hasText: caption });
-    await expect(figcaption).toBeVisible();
-    expect(
-      await figcaption.evaluate(el => {
-        const r = el.getBoundingClientRect();
-        return el.contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2));
-      }),
-      caption,
-    ).toBe(true);
-  }
-  // No scrolling walk: the hero is about one screen of photos, then the dates bar after them.
-  expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
-  const photos = await boxOf(page, ".hero-canvas");
+  // The navbar lies over it, clear, in night ink (the home page's overlay mode).
+  await expect(page.locator("header.site-header a[href='/']").first()).toHaveCSS("color", NIGHT_INK);
+  // The welcome: left of centre, below the navbar.
+  await expect(hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warm welcome in Sarnath");
+  await expect(page.locator(".hero-lede")).toHaveText(HERO_LEDE);
+  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  expect(heading.x + heading.width / 2).toBeLessThan(640);
+  expect(heading.y).toBeGreaterThanOrEqual(88);
+  await expect(hero(page).getByRole("link", { name: "Explore our rooms" })).toHaveAttribute("href", "/rooms");
+  await expect(hero(page).getByRole("link", { name: "Plan a banquet" })).toHaveAttribute("href", "/banquet");
+  // The panel: fully on the first screen, below the welcome, sharing its left edge.
   const form = page.getByRole("form", { name: "Your dates" });
-  expect((await form.boundingBox())!.y).toBeGreaterThanOrEqual(photos.y + photos.height);
-  await form.scrollIntoViewIfNeeded();
-  await expect(form).toBeInViewport();
-  await expect(hero(page).getByRole("link", { name: "Compare our rooms" })).toBeVisible();
-  // The walk's lobby caption only appears while walking.
-  await expect(hero(page).locator(".hero-inside")).toBeHidden();
+  await expect(form).toBeInViewport({ ratio: 1 });
+  const panel = (await form.boundingBox())!;
+  expect(panel.y).toBeGreaterThan(heading.y + heading.height);
+  expect(Math.abs(panel.x - heading.x)).toBeLessThanOrEqual(2);
+  // The collage and the walk are gone.
+  await expect(hero(page).locator("figcaption")).toHaveCount(0);
+  await expect(hero(page).getByRole("link", { name: "Compare our rooms" })).toHaveCount(0);
 });
 
-test("printing the home page prints the hero still, without the walk's empty pages", async ({ page }) => {
-  await page.emulateMedia({ media: "print" });
+test("on a phone the photo fills the screen above the phone bar and the dates panel follows it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
+  const welcome = await boxOf(page, ".hero-welcome");
+  const bar = (await page.getByRole("navigation", { name: "Contact us" }).boundingBox())!.height;
+  expect(welcome.y).toBe(0);
+  expect(Math.abs(welcome.height - (844 - bar))).toBeLessThanOrEqual(2);
+  expect(Math.abs((await boxOf(page, ".hero-photo")).height - welcome.height)).toBeLessThanOrEqual(1);
+  const actions = await boxOf(page, ".hero-actions");
+  expect(actions.y + actions.height).toBeLessThanOrEqual(welcome.y + welcome.height);
+  const form = (await page.getByRole("form", { name: "Your dates" }).boundingBox())!;
+  expect(form.y).toBeGreaterThanOrEqual(welcome.y + welcome.height);
 });
 
-test("the hero walks from the photo collage through the doors to the dates bar as you scroll", async ({ page }) => {
-  await page.goto("/");
-  // A walk of two screens of scrolling (the track's height beyond the pinned photo area), opening on the facade as a
-  // print (clipped to its rectangle).
-  const walk = (await boxOf(page, ".hero-track")).height - (await boxOf(page, ".hero-stage")).height;
-  expect(walk / page.viewportSize()!.height).toBeCloseTo(2, 1);
-  const form = page.getByRole("form", { name: "Your dates" });
-  const room = hero(page).locator(".hero-room");
-  const facade = hero(page).locator(".hero-face-window");
-  await expect(form).not.toBeInViewport();
-  await expect(room).toHaveCSS("opacity", "0");
-  await expect(facade).toHaveCSS("clip-path", /^inset\(\S+ \S+ \S+ \S+\)$/);
-  await expect(facade).not.toHaveCSS("clip-path", OPEN);
-  // Halfway, the photo area is pinned under the navbar and the facade has opened to fill it.
-  await walkTo(page, 0.5);
-  await expect(facade).toHaveCSS("clip-path", OPEN);
-  expect((await boxOf(page, ".hero-stage")).y).toBeCloseTo(72, 0);
-  // The room comes in over the lobby, never through it to the facade behind.
-  await walkTo(page, 0.74);
-  await expect(hero(page).locator(".hero-lobby")).toHaveCSS("opacity", "1");
-  // Reaching the dates bar ends the walk in the room.
-  await form.scrollIntoViewIfNeeded();
-  await expect(form).toBeInViewport();
-  await expect(room).toHaveCSS("opacity", "1");
-  // Over the photo, the room types and their starting rate are in the night panel's main ink, not its muted one.
-  await expect(
-    hero(page)
-      .locator(".hero-end")
-      .getByText(/^We offer the Deluxe Room/),
-  ).toHaveCSS("color", "rgb(239, 232, 220)");
-});
-
-// The same words at every stop of the walk on a laptop and on a phone (18 December 2026), with times in the house style.
-for (const [device, viewport] of [
-  ["a laptop", { width: 1440, height: 900 }],
-  ["a phone", { width: 390, height: 844 }],
+// Short windows, a large browser font, a phone held sideways (the plan's Review Focus 1).
+for (const [name, viewport, font] of [
+  ["a short laptop window", { width: 1366, height: 657 }, ""],
+  ["a 150% browser font", { width: 1024, height: 768 }, "150%"],
+  ["a phone held sideways", { width: 844, height: 390 }, ""],
 ] as const) {
-  test(`on ${device}, each stop of the hero walk says what it should`, async ({ page }) => {
+  test(`on ${name} the welcome never slides under the navbar or into the dates panel`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    // 1. The welcome: the region (not "Sarnath" twice), what the hotel offers, the times, the tagline.
-    await expect(hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("A warm welcome in Sarnath");
-    await expect(page.locator(".hero-lede")).toHaveText(HERO_LEDE);
-    await expect(hero(page).locator("dl").first().locator("dd")).toHaveText(["12 noon", "11 am", "6 am – 10:30 pm"]);
-    await expect(hero(page).getByText("Grandeur by the Ganges", { exact: true })).toBeVisible();
-    // Side by side, a cue invites the walk; stacked on a phone, the photos below the welcome do that.
-    const cue = hero(page).getByText("Scroll to step inside", { exact: true });
-    if (viewport.width > 900) await expect(cue).toBeVisible();
-    else await expect(cue).toBeHidden();
-    // 2. The facade print opens to fill the photo area, with no words over it.
-    await walkTo(page, 0.3);
-    await expect(hero(page).locator(".hero-face-window")).toHaveCSS("clip-path", OPEN);
-    await expect(hero(page).locator(".hero-inside")).toHaveCSS("opacity", "0");
-    // 3. The lobby: the welcome at the front desk, then check-in and the restaurant's hours.
-    await walkTo(page, 0.61);
-    const lobby = hero(page).locator(".hero-inside");
-    await expect(lobby).toHaveCSS("opacity", "1");
-    await expect(lobby.locator("p")).toHaveText([
-      "Step inside",
-      "Our lobby lounge",
-      "Where our front desk team welcomes you. Check-in is from 12 noon, and Triveni, our multi-cuisine restaurant, is open from 6 am to 10:30 pm.",
-    ]);
-    // 4. The room: the rooms and their starting rate, the dates bar and the link to compare them.
-    const form = page.getByRole("form", { name: "Your dates" });
-    await form.scrollIntoViewIfNeeded();
-    await expect(form).toBeInViewport();
-    const end = hero(page).locator(".hero-end");
-    await expect(end.locator("p")).toHaveText([
-      "Stay with us",
-      "Choose your room",
-      "We offer the Deluxe Room, Premium Room, Suite and Family Room. Rates start at ₹4,000 per night + GST.",
-    ]);
-    await expect(form.getByRole("button", { name: "See rates" })).toBeVisible();
-    await expect(end.getByRole("link", { name: "Compare our rooms" })).toHaveAttribute("href", "/rooms");
-    // The footer gives the same times in the same style.
-    await expect(page.getByRole("contentinfo")).toContainText("6 am – 10:30 pm");
+    if (font) await page.addStyleTag({ content: `html { font-size: ${font} }` });
+    const top = parseFloat(
+      await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--header-top-h")),
+    );
+    const place = (await hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true }).boundingBox())!;
+    expect(place.y).toBeGreaterThanOrEqual(top);
+    const actions = await boxOf(page, ".hero-actions");
+    const form = (await page.getByRole("form", { name: "Your dates" }).boundingBox())!;
+    expect(actions.y + actions.height).toBeLessThanOrEqual(form.y);
+    // The light text never leaves the photo.
+    const photo = await boxOf(page, ".hero-photo");
+    expect(actions.y + actions.height).toBeLessThanOrEqual(photo.y + photo.height);
   });
 }
 
-test("tabbing to the hero's dates bar brings it into view at the end of the walk", async ({ page }) => {
+type Box = { x: number; y: number; width: number; height: number };
+/** Relative luminance (WCAG) of an sRGB colour given as bytes. */
+const luminance = ([r, g, b]: number[]) => {
+  const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+/**
+ * The 95th-percentile luminance of what is drawn in `box`: a screenshot decoded in a blank page (outside the site's
+ * CSP), so a few lamp pixels don't decide it but any bright patch does.
+ */
+async function backgroundLuminance(page: Page, box: Box): Promise<number> {
+  const png = await page.screenshot({ clip: box });
+  const scratch = await page.context().newPage();
+  const levels = await scratch.evaluate(async bytes => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(bitmap, 0, 0);
+    return Array.from(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data);
+  }, Array.from(png));
+  await scratch.close();
+  const values: number[] = [];
+  for (let i = 0; i < levels.length; i += 4) values.push(luminance(levels.slice(i, i + 3)));
+  values.sort((a, b) => a - b);
+  return values[Math.floor(values.length * 0.95)];
+}
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+  // Phones of other heights: the welcome's text starts at 40–75% of the photo's height.
+  { width: 360, height: 740 },
+  { width: 430, height: 932 },
+]) {
+  test(`at ${viewport.width}px every text over the photo keeps AA contrast`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await expect(hero(page).getByRole("img", { name: /^Hotel Ganga Imperial at night/ })).toHaveJSProperty(
+      "complete",
+      true,
+    );
+    const parts = [
+      ["the place line", hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true }), 4.5],
+      ["the heading's first line", hero(page).locator(".hero-line > span").nth(0), 3],
+      ["the heading's second line", hero(page).locator(".hero-line > span").nth(1), 3],
+      ["the lede", page.locator(".hero-lede"), 4.5],
+      ["Explore our rooms", hero(page).getByRole("link", { name: "Explore our rooms" }), 4.5],
+      ["Plan a banquet", hero(page).getByRole("link", { name: "Plan a banquet" }), 4.5],
+    ] as const;
+    const measured = [];
+    for (const [name, part, min] of parts) {
+      // Any CSS colour (rgb, oklab, color-mix…) to sRGB bytes, through a 1px canvas.
+      const rgb = await part.evaluate(el => {
+        const ctx = new OffscreenCanvas(1, 1).getContext("2d")!;
+        ctx.fillStyle = getComputedStyle(el).color;
+        ctx.fillRect(0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      });
+      measured.push({ name, box: (await part.boundingBox())!, text: luminance(rgb), min });
+    }
+    await page.addStyleTag({
+      content: ".hero-welcome * { color: transparent !important; border-color: transparent !important; }",
+    });
+    for (const { name, box, text, min } of measured) {
+      const background = await backgroundLuminance(page, box);
+      expect((text + 0.05) / (background + 0.05), name).toBeGreaterThanOrEqual(min);
+    }
+  });
+}
+
+test("keyboard focus moves from the welcome's links to the dates panel and stays visible over the photo", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const checkin = page.getByRole("form", { name: "Your dates" }).getByLabel("Check-in");
-  await checkin.focus();
-  await expect(checkin).toBeFocused();
-  await expect(checkin).toBeInViewport();
-  await expect(hero(page).locator(".hero-room")).toHaveCSS("opacity", "1");
+  const explore = hero(page).getByRole("link", { name: "Explore our rooms" });
+  for (let i = 0; i < 30 && !(await explore.evaluate(el => el === document.activeElement)); i++)
+    await page.keyboard.press("Tab");
+  await expect(explore).toBeFocused();
+  await expect(explore).not.toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await expect(hero(page).getByRole("link", { name: "Plan a banquet" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("form", { name: "Your dates" }).getByLabel("Check-in")).toBeFocused();
 });
 
-test("on a short laptop window the hero's scroll hint keeps clear of the welcome", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 657 });
+test("printing the home page prints the welcome in dark ink, without the photo", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
   await page.goto("/");
-  const hint = (await hero(page).getByText("Scroll to step inside", { exact: true }).boundingBox())!;
-  const tagline = (await hero(page).getByText("Grandeur by the Ganges", { exact: true }).boundingBox())!;
-  expect(hint.y).toBeGreaterThanOrEqual(tagline.y + tagline.height);
-});
-
-test("with a larger browser font the hero's welcome never slides under the navbar", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/");
-  await page.addStyleTag({ content: "html { font-size: 125% }" });
-  const place = (await hero(page).getByText("Varanasi, Uttar Pradesh", { exact: true }).boundingBox())!;
-  expect(place.y).toBeGreaterThanOrEqual(72);
-});
-
-test("on phones the hero's welcome comes first, then the photos and the dates bar", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-  const photos = await boxOf(page, ".hero-canvas");
-  expect(heading.y + heading.height).toBeLessThanOrEqual(photos.y);
-  expect(photos.height).toBeGreaterThan(300);
-  // The dates bar's band may slide over the photos' lower part while walking, never above their middle.
-  expect((await page.getByRole("form", { name: "Your dates" }).boundingBox())!.y).toBeGreaterThan(
-    photos.y + photos.height / 2,
-  );
+  await expect(hero(page).locator(".hero-photo")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("color", "rgb(122, 92, 44)");
+  expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
 });
 
 test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {

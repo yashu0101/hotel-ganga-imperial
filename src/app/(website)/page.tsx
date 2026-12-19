@@ -62,14 +62,10 @@ export default async function Home() {
       >
         Skip to content
       </a>
-      <Header />
+      <Header overlay />
       <main id="main">
         {/* What's on offer now, the rooms and prices, then everything else; where the hotel is comes last. */}
-        <Hero
-          rooms={rooms}
-          hallCount={halls.length}
-          times={{ checkIn: settings.checkIn, checkOut: settings.checkOut, restaurant: settings.restaurantHours }}
-        />
+        <Hero rooms={rooms} hallCount={halls.length} />
         <PartnerStrip />
         <Offers offers={offers} />
         <Rooms rooms={rooms} home />
