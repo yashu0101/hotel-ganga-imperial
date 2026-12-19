@@ -28,7 +28,7 @@ const HELP = [
 ];
 
 /** A column heading: small brass label in the body font. */
-const HEADING = "mb-4 font-sans text-xs leading-tight font-bold tracking-[0.08em] text-brass";
+const HEADING = "eyebrow mb-4 text-brass";
 /**
  * A link in a column: 36px rows on desktop, 44px tap targets on touch screens. On hover and keyboard focus it turns
  * brass and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
@@ -118,7 +118,7 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
             data-reveal-group="up"
             className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-12 md:grid-cols-[minmax(0,1fr)_auto]"
           >
-            <h2 className="text-3xl md:col-span-2">A stay to look forward to</h2>
+            <h2 className="text-4xl md:col-span-2">A stay to look forward to</h2>
             <p className="m-0 text-base text-muted-foreground">
               Send us your dates or banquet plans and we will reply with availability and a quote.{" "}
               {REQUEST_COPY.noPayment}

@@ -213,7 +213,7 @@ function Stepper({
             setDraft(null);
           }}
           // The buttons replace the browser's spin arrows.
-          className="rounded-none border-x-0 text-center font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+          className="rounded-none border-x-0 text-center font-label font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
         />
         <Button
           type="button"
@@ -239,7 +239,11 @@ function Stepper({
 /** A field's problem, under it: the error colour and an alert icon, so it never relies on colour alone. */
 function FieldError({ id, alert = false, children }: { id: string; alert?: boolean; children: React.ReactNode }) {
   return (
-    <small id={id} role={alert ? "alert" : undefined} className={cn("flex gap-2 text-xs font-bold text-error", APPEAR)}>
+    <small
+      id={id}
+      role={alert ? "alert" : undefined}
+      className={cn("flex gap-2 text-xs font-semibold text-error", APPEAR)}
+    >
       <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={2.5} />
       {children}
     </small>
@@ -252,7 +256,7 @@ function Legend({ step, children }: { step: number; children: React.ReactNode })
     <legend className="mb-6 flex items-start gap-3 p-0 font-heading text-xl font-medium">
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-full border border-brand font-sans text-sm leading-none font-bold text-brand"
+        className="grid size-8 shrink-0 place-items-center rounded-full border border-brand font-label text-sm leading-none font-semibold text-brand"
       >
         {step}
       </span>{" "}
@@ -690,7 +694,7 @@ export default function BookingRequest({
 
                 {type === "room" && (
                   <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="room-choice-label">
-                    <p id="room-choice-label" className="m-0 text-sm font-bold">
+                    <p id="room-choice-label" className="m-0 font-label text-sm font-semibold">
                       Room preference
                     </p>
                     <div className="room-choices grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -757,7 +761,7 @@ export default function BookingRequest({
                 )}
                 {type === "banquet" && (
                   <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="package-choice-label">
-                    <p id="package-choice-label" className="m-0 text-sm font-bold">
+                    <p id="package-choice-label" className="m-0 font-label text-sm font-semibold">
                       Hall or package preference
                     </p>
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -776,7 +780,10 @@ export default function BookingRequest({
                             <strong className="text-sm">{p.name}</strong>
                             {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
                             {p.tooSmall && (
-                              <small id={"too-small-" + p.id} className={cn("text-xs font-bold text-warning", FADE_IN)}>
+                              <small
+                                id={"too-small-" + p.id}
+                                className={cn("text-xs font-semibold text-warning", FADE_IN)}
+                              >
                                 Holds fewer than {guests} guests
                               </small>
                             )}
@@ -908,7 +915,7 @@ export default function BookingRequest({
                       className={cn(
                         FIELD_HELP,
                         "shrink-0 tabular-nums transition-colors duration-300",
-                        specialLeft <= 50 && "font-bold text-warning",
+                        specialLeft <= 50 && "font-semibold text-warning",
                       )}
                     >
                       {specialRequests.length} / {SPECIAL_REQUESTS_MAX}
@@ -926,7 +933,7 @@ export default function BookingRequest({
                   open={codeOpen}
                   onToggle={e => setCodeOpen(e.currentTarget.open)}
                 >
-                  <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-bold text-brand underline decoration-1 underline-offset-[0.25em] group-open/offer:mb-3 hover:decoration-2 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-semibold text-brand underline decoration-1 underline-offset-[0.25em] group-open/offer:mb-3 hover:decoration-2 [&::-webkit-details-marker]:hidden">
                     Have an offer code?
                   </summary>
                   <div className={FIELD}>
@@ -1107,7 +1114,7 @@ export default function BookingRequest({
                       <p>
                         <button
                           type="button"
-                          className="cursor-pointer border-0 bg-transparent p-0 font-bold text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2"
+                          className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2"
                           onClick={() => {
                             setOptions("loading");
                             loadOptions();

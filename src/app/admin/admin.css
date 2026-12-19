@@ -8,7 +8,8 @@
       stopped (red), neutral (grey). Every status shows its name too.
     - Radii: controls 6px, panels 10px, badges and chips fully rounded.
     - Shadows only on things that float (drawer, dialog, toast, tooltip).
-    - Marcellus (display) only for the wordmark and page titles; everything else is Mulish.
+    - Playfair Display (--display) only for the wordmark and page titles; Manrope (--label) for buttons, labels,
+      badges and figures; everything else is DM Sans (--body). Nothing heavier than 600.
 */
 .adm {
   --a-bg: #0f1422;
@@ -111,7 +112,7 @@
   margin: 0;
   font-family: var(--body);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
 }
 .adm :where(p) {
@@ -160,7 +161,7 @@
   border-radius: 6px;
   background: var(--a-accent-fill);
   color: var(--a-on-accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 .adm-skip:focus {
   top: 12px;
@@ -212,7 +213,7 @@
 .adm-nav-title {
   padding: 0 12px 6px;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #7f879a;
 }
 .adm-sidebar ul {
@@ -263,13 +264,14 @@
   flex: 1;
 }
 .adm-nav-badge {
+  font-family: var(--label);
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.1);
   color: #dfe2ea;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -325,7 +327,8 @@
   flex-shrink: 0;
 }
 .adm-lang {
-  font-weight: 700;
+  font-family: var(--label);
+  font-weight: 600;
   font-size: 0.9rem;
 }
 .adm-main {
@@ -397,6 +400,7 @@
   background: var(--a-surface);
   color: var(--a-ink);
   font: inherit;
+  font-family: var(--label);
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
@@ -410,7 +414,7 @@
   background: var(--a-hover);
   border-color: var(--a-accent);
 }
-/* Mulish sits high in its line box, so a box-centred icon reads low next to the label: lift it to
+/* Manrope (the buttons' font) sits high in its line box, so a box-centred icon reads low next to the label: lift it to
    the middle of the capitals. 16px keeps the stroke weight in step with 14px text. */
 .adm-btn > .adm-icon {
   width: 16px;
@@ -483,6 +487,7 @@
   background: var(--a-surface);
   color: var(--a-ink-2);
   font: inherit;
+  font-family: var(--label);
   font-weight: 600;
   font-size: 0.86rem;
   cursor: pointer;
@@ -493,7 +498,7 @@
 .adm-chip .n {
   font-variant-numeric: tabular-nums;
   color: var(--a-muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 .adm-chip[aria-pressed="true"] {
   background: var(--a-ink);
@@ -549,13 +554,14 @@
 
 /* ---------- Status ---------- */
 .adm-status {
+  font-family: var(--label);
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 2px 10px 2px 8px;
   border-radius: 999px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   color: var(--tone);
   background: var(--tone-bg);
@@ -752,12 +758,13 @@
   border-top: 1px solid var(--a-line);
 }
 .adm-count {
+  font-family: var(--label);
   min-width: 26px;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--a-sunken);
   border: 1px solid var(--a-line);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.82rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -833,7 +840,7 @@
   color: var(--a-ink);
   font: inherit;
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -896,7 +903,7 @@
   cursor: pointer;
 }
 .adm-queue-main .name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1rem;
 }
 .adm-queue-main:hover .name {
@@ -1038,10 +1045,11 @@
   border-collapse: collapse;
 }
 .adm-table th {
+  font-family: var(--label);
   padding: 11px 16px;
   text-align: left;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--a-muted);
   background: var(--a-sunken);
   border-bottom: 1px solid var(--a-line);
@@ -1098,7 +1106,7 @@
   background: none;
   color: var(--a-ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -1112,7 +1120,7 @@
   align-items: center;
   gap: 5px;
   color: var(--s-stopped);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .adm-detail {
@@ -1444,7 +1452,7 @@
   width: 100%;
   margin-bottom: 14px;
   padding: 0;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.98rem;
 }
 .adm-form {
@@ -1460,6 +1468,7 @@
   grid-column: 1 / -1;
 }
 .adm-field > label:not(.adm-check) {
+  font-family: var(--label);
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
@@ -1557,7 +1566,7 @@
   color: var(--a-accent);
 }
 .adm-booking-summary .qty {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--a-accent);
 }
 .adm-booking-summary .when {
@@ -1589,7 +1598,7 @@
 .adm-type-label {
   margin-bottom: 8px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--a-muted);
 }
 .adm-type-cards {
@@ -1621,7 +1630,7 @@
   pointer-events: none;
 }
 .adm-type-card .title {
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 .adm-type-card .sub {
@@ -1671,8 +1680,9 @@
   background: var(--a-sunken);
   color: var(--a-ink);
   font: inherit;
+  font-family: var(--label);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .adm-stepper button:hover:not(:disabled) {
@@ -1685,13 +1695,14 @@
   cursor: not-allowed;
 }
 .adm-field .adm-stepper input {
+  font-family: var(--label);
   flex: 1;
   width: 100%;
   min-width: 0;
   border: 0;
   border-radius: 0;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   appearance: textfield;
   -moz-appearance: textfield;
@@ -1725,10 +1736,11 @@
   pointer-events: none;
 }
 .adm-segmented span {
+  font-family: var(--label);
   display: block;
   padding: 6px 18px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
   color: var(--a-ink-2);
 }
@@ -1841,12 +1853,13 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .adm-month-head span {
+  font-family: var(--label);
   padding: 10px 12px;
   background: var(--a-sunken);
   border-bottom: 1px solid var(--a-line);
   color: var(--a-muted);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .adm-month-week {
   grid-template-rows: 36px repeat(3, 24px) 22px minmax(6px, 1fr);
@@ -1901,7 +1914,8 @@
   background: none;
   color: var(--a-ink);
   font: inherit;
-  font-weight: 700;
+  font-family: var(--label);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -1913,8 +1927,9 @@
   color: var(--a-on-accent);
 }
 .adm-day-load {
+  font-family: var(--label);
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--a-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1932,7 +1947,7 @@
   color: var(--a-accent);
   font: inherit;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .adm-day-add span {
@@ -1974,7 +1989,7 @@
   color: var(--tone);
   font: inherit;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -2017,7 +2032,7 @@
   color: var(--a-ink-2);
   font: inherit;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .adm-more:hover {
@@ -2055,9 +2070,10 @@
   font-size: 0.86rem;
 }
 .adm-tiles dd {
+  font-family: var(--label);
   margin: 0;
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 .adm-tiles dd span {
@@ -2222,9 +2238,10 @@
   background: var(--a-accent-fill);
 }
 .adm-hbars .value {
+  font-family: var(--label);
   min-width: 2.5em;
   text-align: right;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

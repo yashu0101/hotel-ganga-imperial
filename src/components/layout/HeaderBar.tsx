@@ -38,7 +38,7 @@ const TOP_LINK = cn(
  * On hover and keyboard focus it fills with the text colour and the arrow (REQUEST_ARROW) moves 4px along.
  */
 const REQUEST_LINK =
-  "group/request inline-flex min-h-11 items-center gap-3 rounded-none border border-current px-5.5 text-xs font-bold tracking-[0.2em] whitespace-nowrap text-foreground uppercase no-underline transition-[background-color,color,border-color] duration-350 ease-(--m-ease) hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background motion-reduce:transition-none";
+  "group/request inline-flex min-h-11 items-center gap-3 rounded-none border border-current px-5.5 font-label text-xs font-semibold tracking-[0.14em] whitespace-nowrap text-foreground uppercase no-underline transition-[background-color,color,border-color] duration-350 ease-(--m-ease) hover:border-foreground hover:bg-foreground hover:text-background focus-visible:border-foreground focus-visible:bg-foreground focus-visible:text-background motion-reduce:transition-none";
 const REQUEST_ARROW =
   "size-4 stroke-[1.25] transition-[translate] duration-350 ease-(--m-ease) motion-safe:group-hover/request:translate-x-1 motion-safe:group-focus-visible/request:translate-x-1";
 /**
@@ -75,7 +75,7 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
       </span>{" "}
       <span
         className={cn(
-          "flex items-center gap-2.5 text-[0.625rem] font-bold tracking-[0.34em] text-bronze uppercase transition-colors before:h-px before:w-[18px] before:bg-brass dark:text-brass",
+          "flex items-center gap-2.5 font-label text-[0.625rem] font-semibold tracking-[0.2em] text-bronze uppercase transition-colors before:h-px before:w-[18px] before:bg-brass dark:text-brass",
           SETTLE,
           compact ? "hidden" : "max-sm:hidden",
         )}
@@ -284,7 +284,7 @@ function SiteMenu({
 }) {
   const firstLink = useRef<HTMLAnchorElement>(null);
   const bigLink = cn(
-    "flex min-h-14 flex-1 items-center font-heading text-xl font-light text-night-ink no-underline aria-[current=page]:text-marigold",
+    "flex min-h-14 flex-1 items-center font-heading text-xl font-normal text-night-ink no-underline aria-[current=page]:text-marigold",
     MENU_LINK_MOTION,
   );
   // As the panel wipes down, its rows (`m-menu-item`, motion.css block 9) rise into place one after another.
@@ -339,7 +339,7 @@ function SiteMenu({
                 {link.label}
               </Link>
               {counts[link.href] && (
-                <span className="shrink-0 text-[0.625rem] font-bold tracking-[0.2em] text-night-muted uppercase">
+                <span className="shrink-0 font-label text-[0.625rem] font-semibold tracking-[0.2em] text-night-muted uppercase">
                   {counts[link.href]}
                 </span>
               )}
@@ -421,7 +421,7 @@ function RoomsPanel({ rooms }: { rooms: MenuRoom[] }) {
                   </span>{" "}
                   {room.fromRate && (
                     <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                      from <span className="font-semibold text-foreground">{room.fromRate}</span>
+                      from <span className="num text-foreground">{room.fromRate}</span>
                     </span>
                   )}
                 </Link>

@@ -116,7 +116,7 @@ export default async function BanquetPage() {
                           {facts.map(([label, value]) => (
                             <div key={label}>
                               <dt className="text-xs text-muted-foreground">{label}</dt>
-                              <dd className="font-bold">{value}</dd>
+                              <dd className="font-semibold">{value}</dd>
                             </div>
                           ))}
                         </dl>

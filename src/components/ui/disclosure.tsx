@@ -24,7 +24,7 @@ function Disclosure({
 }: Omit<React.ComponentProps<"details">, "summary"> & { summary: React.ReactNode }) {
   return (
     <details data-slot="disclosure" className={cn("group m-details border-b", className)} {...props}>
-      <summary className="group/summary m-rule relative box-border flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold transition-colors duration-(--m-hover) ease-(--m-ease) hover:text-brand focus-visible:text-brand [&::-webkit-details-marker]:hidden">
+      <summary className="group/summary m-rule relative box-border flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold transition-colors duration-(--m-hover) ease-(--m-ease) hover:text-brand focus-visible:text-brand [&::-webkit-details-marker]:hidden">
         {summary}
         <ChevronDown
           aria-hidden="true"

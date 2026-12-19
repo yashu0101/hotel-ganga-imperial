@@ -10,7 +10,7 @@
 }
 .page-intro h1 {
   max-width: 20ch;
-  font-size: var(--fs-52);
+  font-size: var(--fs-page);
   letter-spacing: -0.015em;
 }
 .message-page {
@@ -29,6 +29,6 @@
     padding-block: var(--space-6) var(--space-5);
   }
   .page-intro h1 {
-    font-size: var(--fs-42);
+    font-size: var(--fs-section);
   }
 }

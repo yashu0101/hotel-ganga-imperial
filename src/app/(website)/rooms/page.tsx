@@ -69,19 +69,25 @@ export default async function RoomsPage() {
                 </TableCaption>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead scope="col" className="h-auto px-4 py-3 text-xs font-bold text-muted-foreground">
+                    <TableHead
+                      scope="col"
+                      className="h-auto px-4 py-3 font-label text-xs font-semibold text-muted-foreground"
+                    >
                       Room
                     </TableHead>
                     {columns.map(([key, label]) => (
                       <TableHead
                         key={key}
                         scope="col"
-                        className="h-auto px-4 py-3 text-xs font-bold whitespace-normal text-muted-foreground"
+                        className="h-auto px-4 py-3 font-label text-xs font-semibold whitespace-normal text-muted-foreground"
                       >
                         {label}
                       </TableHead>
                     ))}
-                    <TableHead scope="col" className="h-auto px-4 py-3 text-xs font-bold text-muted-foreground">
+                    <TableHead
+                      scope="col"
+                      className="h-auto px-4 py-3 font-label text-xs font-semibold text-muted-foreground"
+                    >
                       {rateHeading}
                     </TableHead>
                   </TableRow>
@@ -101,7 +107,7 @@ export default async function RoomsPage() {
                               className="h-16 w-24 shrink-0 object-cover max-md:hidden"
                             />
                             <div className="grid justify-items-start gap-1">
-                              <Link href={"/rooms/" + r.slug} className="font-bold">
+                              <Link href={"/rooms/" + r.slug} className="font-semibold">
                                 {r.name}
                               </Link>
                               {/* The thumbnail's disclosure, shown with it. */}
@@ -138,11 +144,11 @@ export default async function RoomsPage() {
                   <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                     {columns.map(([key, label]) => (
                       <Fragment key={key}>
-                        <dt className="font-bold text-muted-foreground">{label}</dt>
+                        <dt className="font-label font-semibold text-muted-foreground">{label}</dt>
                         <dd>{r[key]?.trim() || "Ask us"}</dd>
                       </Fragment>
                     ))}
-                    <dt className="font-bold text-muted-foreground">{rateHeading}</dt>
+                    <dt className="font-label font-semibold text-muted-foreground">{rateHeading}</dt>
                     <dd className="num">
                       <CompareRate room={r} />
                     </dd>

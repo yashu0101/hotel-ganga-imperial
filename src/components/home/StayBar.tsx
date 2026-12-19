@@ -13,7 +13,7 @@ const subscribeToNothing = () => () => {};
 
 /** A control inside a field: no box of its own (the field is the box), the site's focus ring on keyboard focus. */
 const CONTROL =
-  "h-auto w-full min-w-0 rounded-none border-0 bg-transparent p-0 font-sans text-base leading-[1.4] font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+  "h-auto w-full min-w-0 rounded-none border-0 bg-transparent p-0 font-label text-base leading-[1.4] font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 /**
  * One field of the panel: its icon, the label above in small capitals, the control below. On hover the whole field
@@ -40,7 +40,7 @@ function Field({
       )}
     >
       <Icon name={icon} className="row-span-2 size-5 text-bronze dark:text-brass" />
-      <Label htmlFor={id} className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
+      <Label htmlFor={id} className="eyebrow text-muted-foreground">
         {label}
       </Label>
       {children}

@@ -129,7 +129,7 @@ export function RoomCard({
           )}
           {!compact && included.length > 0 && (
             <div>
-              <h4 className="mb-2 font-sans text-xs leading-[1.3] font-bold text-muted-foreground">Included</h4>
+              <h4 className="eyebrow mb-2 text-muted-foreground">Included</h4>
               <ul className="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm">
                 {included.slice(0, MAX_LISTED).map((item, i) => (
                   <li

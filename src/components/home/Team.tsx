@@ -109,11 +109,13 @@ export default function Team({
                 </div>
                 <div className="flex min-w-0 flex-col lg:flex-1">
                   <h3 className="text-xl">{m.name}</h3>
-                  {m.role && <p className="mt-1 mb-3 text-sm font-bold text-muted-foreground">{m.role}</p>}
+                  {m.role && (
+                    <p className="mt-1 mb-3 font-label text-sm font-semibold text-muted-foreground">{m.role}</p>
+                  )}
                   {lead && <p className="mb-3 text-sm">{lead}</p>}
                   {more.length > 0 && (
                     <details className="m-details group mb-3">
-                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-brand underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
                         <span className="group-open:hidden">More about {m.name.split(/\s+/)[0]}</span>
                         <span className="hidden group-open:inline">Less about {m.name.split(/\s+/)[0]}</span>
                         <ChevronDown

@@ -31,9 +31,7 @@ export default function RestaurantPlaceholder({ className }: { className?: strin
         {mark}
       </svg>
       <span className="font-heading text-2xl leading-none text-brand">{RESTAURANT_NAME}</span>
-      <span className="text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
-        Multi-cuisine restaurant
-      </span>
+      <span className="eyebrow text-muted-foreground">Multi-cuisine restaurant</span>
     </div>
   );
 }

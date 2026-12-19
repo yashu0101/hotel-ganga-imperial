@@ -22,7 +22,7 @@ const FRAME = {
 };
 
 /** The size of every interior page's h1 (page intros and the room and hall pages). */
-export const pageTitleClass = "text-4xl tracking-[-0.015em] max-md:text-3xl";
+export const pageTitleClass = "text-5xl tracking-[-0.015em]";
 
 /**
  * The band at the top of an interior page: its padding and bottom rule. PageIntro uses it, and so do the room and
