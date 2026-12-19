@@ -359,8 +359,61 @@ test("printing the home page prints the welcome in dark ink, without the photo",
   await page.goto("/");
   await expect(hero(page).locator(".hero-photo")).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(0, 0, 0)");
-  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("color", "rgb(122, 92, 44)");
+  // --bronze (#6a4f25), the brass that stays readable on paper.
+  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("color", "rgb(106, 79, 37)");
   expect((await boxOf(page, ":scope")).height).toBeLessThan(page.viewportSize()!.height * 2);
+});
+
+/** The animations playing inside the hero; `time` is true for the time-based ones (not scroll-linked). */
+const heroAnimations = (page: Page) =>
+  page.evaluate(() => {
+    const section = document.querySelector('section[aria-labelledby="hero-title"]')!;
+    return document
+      .getAnimations()
+      .filter(a => a.effect instanceof KeyframeEffect && section.contains(a.effect.target as Node))
+      .map(a => ({
+        time: a.timeline === document.timeline,
+        state: a.playState,
+        iterations: (a.effect as KeyframeEffect).getComputedTiming().iterations,
+      }));
+  });
+
+test("the hero's entrance plays once and settles, with nothing looping", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const running = (await heroAnimations(page)).filter(a => a.time);
+  expect(running.length).toBeGreaterThan(0);
+  expect(running.every(a => a.iterations !== Infinity)).toBe(true);
+  await page.waitForTimeout(3000);
+  expect((await heroAnimations(page)).filter(a => a.time).every(a => a.state === "finished")).toBe(true);
+  for (const part of [".hero-line > span", ".hero-lede", ".hero-actions > *", "form"])
+    await expect(hero(page).locator(part).first()).toHaveCSS("opacity", "1");
+});
+
+test("with reduced motion every part of the hero shows at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  expect((await heroAnimations(page)).filter(a => a.time && a.state === "running")).toHaveLength(0);
+  await expect(hero(page).locator(".hero-line > span").nth(1)).toHaveCSS("transform", "none");
+});
+
+test("scrolling moves the photo more slowly than the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const shift = () => page.locator(".hero-parallax").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
+  const before = await shift();
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  expect(await shift()).toBeGreaterThan(before);
+});
+
+test("the scroll cue shows only on wide screens, hidden from assistive technology", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const cue = hero(page).locator(".hero-cue");
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveAttribute("aria-hidden", "true");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(cue).toBeHidden();
 });
 
 test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {

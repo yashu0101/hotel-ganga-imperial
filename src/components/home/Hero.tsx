@@ -51,8 +51,8 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
       className="hero relative isolate -mt-header-top flex flex-col md:min-h-[max(100svh,640px)]"
     >
       <div className="hero-welcome night relative flex min-h-[calc(100svh-var(--bar-h))] flex-col justify-end bg-transparent pt-header-top pb-8 md:static md:min-h-0 md:flex-1 md:justify-center md:pb-10 print:min-h-0 print:[--muted:#333] print:[--text:#000]">
-        <div className="hero-photo absolute inset-0 -z-1 overflow-hidden bg-night-deep print:hidden">
-          <div className="hero-parallax absolute inset-0">
+        <div className="hero-photo absolute inset-0 -z-1 overflow-clip bg-night-deep print:hidden">
+          <div className="hero-parallax m-parallax absolute inset-0">
             <Image
               src={PHOTOS.exterior.src}
               alt="Hotel Ganga Imperial at night, its name lit in brass letters above the entrance"
@@ -60,7 +60,7 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
               sizes="100vw"
               preload
               loading="eager"
-              className="object-cover object-[50%_55%]"
+              className="m-dusk object-cover object-[50%_55%]"
             />
           </div>
           {/* Keeps the text over the photo readable: from the foot on phones; from the left, with a little at the
@@ -75,36 +75,36 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
         </div>
         <Container>
           <div className="max-w-[740px]">
-            <p className="mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-brass uppercase">
+            <p className="m-enter-fade mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.26em] text-brass uppercase [--enter-i:0]">
               <span aria-hidden="true">✦</span>
               <span>Varanasi, Uttar Pradesh</span>
             </p>
             <h1 id="hero-title" className="m-0 font-heading text-6xl font-light tracking-[-0.02em] text-foreground">
               <span className={LINE}>
-                <span className="block">A warm welcome</span>
+                <span className="m-enter-line block [--enter-i:1]">A warm welcome</span>
               </span>{" "}
               <span className={LINE}>
-                <span className="block text-[color-mix(in_oklab,var(--brass)_72%,white)] italic print:text-bronze">
+                <span className="m-enter-line block text-[color-mix(in_oklab,var(--brass)_72%,white)] italic [--enter-delay:120ms] [--enter-i:1] print:text-bronze">
                   in Sarnath
                 </span>
               </span>
             </h1>
             {/* hero-lede: e2e hook (pages.spec.ts), no styling attached. */}
-            <p className="hero-lede mt-6 mb-8 max-w-[540px] text-lg leading-normal text-foreground">
+            <p className="hero-lede m-enter mt-6 mb-8 max-w-[540px] text-lg leading-normal text-foreground [--enter-i:3.5]">
               {listed(offer)}, all under one roof.
             </p>
             <div className="hero-actions flex flex-wrap items-center gap-x-5 gap-y-2 max-md:flex-col max-md:items-stretch">
               <Button
                 asChild
                 variant="outline"
-                className={`${ACTION} min-h-13 border-current px-6 hover:bg-foreground hover:text-night in-[.night]:hover:bg-foreground`}
+                className={`${ACTION} m-enter min-h-13 border-current px-6 [--enter-i:4.5] hover:bg-foreground hover:text-night in-[.night]:hover:bg-foreground`}
               >
                 <Link href="/rooms">
                   Explore our rooms
                   <Icon name="arrow-right" className="m-nudge" />
                 </Link>
               </Button>
-              <Button asChild variant="link" className={ACTION}>
+              <Button asChild variant="link" className={`${ACTION} m-enter [--enter-i:5.5]`}>
                 <Link href="/banquet">
                   Plan a banquet
                   <Icon name="arrow-right" className="m-nudge" />
@@ -116,8 +116,16 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
       </div>
 
       <div className="hero-panel relative bg-background py-6 md:bg-transparent md:pt-0 md:pb-10">
-        <Container>
-          <StayBar />
+        <Container className="relative">
+          {/* Decorative: a "Scroll" cue in the photo's lower right, its line drawing down once (motion.css 6). */}
+          <p
+            aria-hidden="true"
+            className="hero-cue pointer-events-none absolute right-gutter bottom-[calc(100%+1.5rem)] hidden flex-col items-center gap-2.5 text-xs font-bold tracking-[0.3em] text-night-ink/75 uppercase [writing-mode:vertical-rl] md:flex print:hidden"
+          >
+            Scroll
+            <span className="hero-cue-line h-14 w-px bg-linear-to-b from-night-ink/80 to-transparent" />
+          </p>
+          <StayBar className="m-enter [--enter-i:6.5] [--m-rise:30px]" />
         </Container>
       </div>
     </section>

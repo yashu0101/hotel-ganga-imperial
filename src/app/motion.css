@@ -15,7 +15,7 @@
 
   1. Tokens
   2. Scroll reveals (MotionEffects.tsx): data-reveal, data-reveal-group, data-reveal-delay
-  3. Page-load entrances: .m-enter*, .m-dusk
+  3. Page-load entrances: .m-enter* (incl. .m-enter-line, a heading line rising in its mask), .m-dusk
   4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
   5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
   6–11. One block per area, owned by its components (add area-specific rules there only)
@@ -126,9 +126,13 @@
   .m-enter-unveil img:not(.m-parallax) {
     animation: m-settle 1800ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
   }
+  /* A heading line rising inside its own mask (an overflow-hidden parent), timed like .m-enter. */
+  .m-enter-line {
+    animation: m-line 1100ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+  }
   /* The hero's night photograph: opens dim and a little close, then the lamps come up. */
   .m-dusk {
-    animation: m-dusk 2600ms var(--m-ease) backwards;
+    animation: m-dusk 2500ms var(--m-ease) backwards;
   }
 }
 
@@ -257,8 +261,9 @@
 }
 
 /* ========== 5. Scroll-linked ==========
-  .m-parallax on a photo <img> inside an overflow-hidden frame: the photo drifts against the scroll (±6%, drawn at
-  112% so its edges never show). Browsers without scroll-driven animations simply show the photo still. Use it on a
+  .m-parallax on a photo <img> inside an overflow-clip frame: the photo drifts against the scroll (±6%, drawn at
+  112% so its edges never show). Clip, not hidden: an overflow-hidden frame is a scroll container, so view() would
+  follow that frame (which never scrolls) instead of the page, and the photo would stay still. Browsers without scroll-driven animations simply show the photo still. Use it on a
   few large photos per page, not on cards in a grid. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -297,6 +302,15 @@
 
 /* ========== 6. Home: hero, partner strip, dates bar, offers, rooms (Hero, PartnerStrip, StayBar, Offers, Rooms) ========== */
 /* Hero (Hero.tsx): its photo opens with section 3's .m-dusk and its heading with .m-enter-line; its own rules follow. */
+/* The scroll cue's line draws down once, after the heading. */
+.hero-cue-line {
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cue-line {
+    animation: m-draw-down 1000ms var(--m-ease) 1200ms backwards;
+  }
+}
 
 /* Rooms (home and /rooms): as a card drifts up, its photo settles inside its overflow-hidden frame, as an unveiled
    photo does. Plays only while the card carries .is-revealed. */
@@ -765,10 +779,20 @@
     transform: scaleX(0);
   }
 }
+@keyframes m-draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes m-line {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
 @keyframes m-dusk {
   from {
     filter: brightness(0.45) saturate(0.75);
-    transform: scale(1.08);
+    transform: scale(1.12);
   }
 }
 @keyframes m-parallax {
