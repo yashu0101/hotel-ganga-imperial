@@ -507,6 +507,26 @@ test("the home page lists the rooms as /rooms does: the filter bar, then a row p
   );
 });
 
+test("a line closes the home page's rooms, midway between the last room and Services", async ({ page }) => {
+  // The user's call (19 December 2026): a rule between the rooms and the Services section.
+  await page.goto("/");
+  const line = page.locator('#rooms [data-slot="separator"]');
+  await expect(line).toHaveCount(1);
+  const box = async (selector: string) =>
+    page.locator(selector).evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top + scrollY, bottom: r.bottom + scrollY };
+    });
+  const note = await box("#rooms p:has-text('Rates are indicative')");
+  const rule = await box('#rooms [data-slot="separator"]');
+  const services = await box("#services h2");
+  expect(rule.top).toBeGreaterThan(note.bottom);
+  expect(rule.bottom).toBeLessThan(services.top);
+  // The section ends at the line, so the sticky filter bar lets go there.
+  const section = await box("#rooms");
+  expect(section.bottom - rule.bottom).toBeLessThanOrEqual(1);
+});
+
 test("room cards show each room's inclusions and its one rate, with the hotel's own photos", async ({ page }) => {
   await page.goto("/rooms");
   const deluxe = page.getByRole("article", { name: "Deluxe Room" });
