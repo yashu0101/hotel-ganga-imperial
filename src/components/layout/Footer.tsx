@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/ui/icon";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Separator } from "@/components/ui/separator";
@@ -228,6 +229,9 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
           Rates are indicative and before GST. Cancellation and payment terms are confirmed in our reply to your
           request.
         </p>
+        {/* The light/dark switch lives here and in the menu: the navbar keeps only the name, the links and the
+            request button. */}
+        <ThemeToggle withLabel className="w-auto" />
       </Container>
     </footer>
   );

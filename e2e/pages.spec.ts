@@ -56,11 +56,11 @@ test("every page's title and description fit in a search result", async ({ reque
 
 test("a guest's visit stores nothing in the browser until they choose a theme", async ({ page }) => {
   // The privacy notice says the theme choice is the only thing kept in the browser.
-  for (const path of ["/", "/rooms", "/book"]) await page.goto(path, { waitUntil: "networkidle" });
+  for (const path of ["/book", "/rooms", "/"]) await page.goto(path, { waitUntil: "networkidle" });
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   await page
+    .getByRole("contentinfo")
     .getByRole("button", { name: /Use (dark|light) theme/ })
-    .first()
     .click();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["theme"]);
 });
@@ -70,6 +70,17 @@ test("the footer promises a reply, not a confirmation", async ({ page }) => {
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("we will reply with availability and a quote");
   await expect(footer).not.toContainText("confirm the details");
+});
+
+test("the footer carries the light/dark switch", async ({ page }) => {
+  await page.goto("/rooms");
+  const html = page.locator("html");
+  const before = (await html.getAttribute("data-theme"))!;
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: /Use (dark|light) theme/ })
+    .click();
+  await expect(html).not.toHaveAttribute("data-theme", before);
 });
 
 test("guest pages don't download the staff dashboard's translations", async ({ page }) => {
