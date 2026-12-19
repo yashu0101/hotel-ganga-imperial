@@ -1,3 +1,5 @@
+> Replaced on 19 December 2026 by 2026-12-19-hero-full-photo-design.md.
+
 # Home hero: collage, then step inside (short design)
 
 Approved by the user on 15 December 2026 after the mockups (mix 1 of "B + D", the faster version).

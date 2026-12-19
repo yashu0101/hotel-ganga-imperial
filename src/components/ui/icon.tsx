@@ -49,6 +49,24 @@ const PATHS = {
       <path d="m20 20-4.2-4.2" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="1.5" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+    </>
+  ),
+  guests: (
+    <>
+      <circle cx="10" cy="7.5" r="3.5" />
+      <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.2a3.5 3.5 0 0 1 0 6.6" />
+    </>
+  ),
+  bed: (
+    <>
+      <path d="M3 18V7M3 13h18v5M21 13v-2a3 3 0 0 0-3-3h-7v5" />
+      <circle cx="7" cy="10.5" r="1.8" />
+    </>
+  ),
 };
 export type PublicIconName = keyof typeof PATHS;
 

@@ -49,6 +49,7 @@
 @media (max-width: 900px) {
   :root {
     --header-h: 64px;
+    --header-top-h: 64px;
   }
   html:has(.mobile-bar) {
     --bar-h: calc(64px + env(safe-area-inset-bottom, 0px));
