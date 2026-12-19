@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { hotelDate } from "./helpers";
 
 for (const [path, title] of [
   ["/rooms", "Spaces to unwind. Moments to remember."],
@@ -567,13 +568,82 @@ test("a room page has its facts, inclusions and other rooms, and no unapproved f
   await expect(page.getByRole("heading", { name: "Room facts" })).toHaveCount(0);
   // The Premium Room has its own photo, never the Deluxe Room's.
   await expect(page.locator(".room-detail-photo img")).toHaveAttribute("src", /room-premium/);
-  await expect(page.getByRole("heading", { name: "Other rooms" })).toBeVisible();
-  await expect(
-    page.getByRole("article", { name: "Deluxe Room" }).getByRole("link", { name: /Room details/ }),
-  ).toHaveAttribute("href", "/rooms/deluxe-room");
+  const others = page.getByRole("region", { name: "Other rooms" });
+  await expect(others.getByRole("link", { name: /Deluxe Room/ })).toHaveAttribute("href", "/rooms/deluxe-room");
+  await expect(others.getByRole("link", { name: /Premium Room/ })).toHaveCount(0);
   // Its address while it was called the Superior Room still leads here.
   await page.goto("/rooms/superior-room");
   await expect(page).toHaveURL(/\/rooms\/premium-room$/);
+});
+
+test("the Suite's gallery shows both photos and opens the viewer", async ({ page }) => {
+  await page.goto("/rooms/suite");
+  await expect(page.locator(".room-gallery img")).toHaveCount(2);
+  const all = page.getByRole("button", { name: "View all 2 photos" });
+  await all.click();
+  const viewer = page.getByRole("dialog", { name: "Suite photo viewer" });
+  await expect(viewer).toContainText("Suite bedroom. Photo 1 of 2");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toContainText("Suite sitting area. Photo 2 of 2");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(all).toBeFocused();
+  // A room with one photo shows it alone, with nothing to page through.
+  await page.goto("/rooms/deluxe-room");
+  await expect(page.locator(".room-gallery img")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /View all/ })).toHaveCount(0);
+});
+
+test("the request panel estimates the room charge and hands the stay to /book", async ({ page }) => {
+  await page.goto("/rooms/deluxe-room");
+  const panel = page.getByRole("form", { name: "Request this room" });
+  await expect(panel).toContainText("Choose your dates to see an estimate for your stay.");
+  await panel.getByLabel("Check-in").fill(hotelDate(40));
+  await panel.getByLabel("Check-out").fill(hotelDate(42));
+  const estimate = panel.locator(".room-estimate");
+  await expect(estimate).toContainText("2 nights");
+  await expect(estimate).toContainText("₹8,000");
+  await expect(estimate).toContainText("+ GST");
+  await expect(panel).not.toContainText("%"); // no GST rate, as the hotel asked
+  // More rooms than guests is not a stay: guests rise with the rooms.
+  await panel.getByRole("button", { name: "More rooms" }).click();
+  await panel.getByRole("button", { name: "More rooms" }).click();
+  await expect(panel.locator('input[name="rooms"]')).toHaveValue("3");
+  await expect(panel.locator('input[name="guests"]')).toHaveValue("3");
+  await expect(estimate).toContainText("₹24,000");
+  await panel.getByRole("button", { name: "Request this room" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/book\\?room=deluxe-room&checkin=${hotelDate(40)}&checkout=${hotelDate(42)}&guests=3&rooms=3$`),
+  );
+  await expect(page.getByLabel("Check-in")).toHaveValue(hotelDate(40));
+  await expect(page.getByLabel("Check-out")).toHaveValue(hotelDate(42));
+  await expect(page.getByLabel("Number of guests", { exact: true })).toHaveValue("3");
+});
+
+test("a check-out before check-in disables the room request", async ({ page }) => {
+  await page.goto("/rooms/deluxe-room");
+  const panel = page.getByRole("form", { name: "Request this room" });
+  await panel.getByLabel("Check-in").fill(hotelDate(42));
+  // Check-out is suggested one night on.
+  await expect(panel.getByLabel("Check-out")).toHaveValue(hotelDate(43));
+  await panel.getByLabel("Check-out").fill(hotelDate(40));
+  await expect(panel).toContainText("Check-out must be after check-in.");
+  await expect(panel.getByRole("button", { name: "Request this room" })).toBeDisabled();
+  await expect(panel.locator(".room-estimate")).toHaveCount(0);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the room panel still sends the stay to /book", async ({ page }) => {
+    await page.goto("/rooms/deluxe-room");
+    const panel = page.getByRole("form", { name: "Request this room" });
+    await panel.getByLabel("Check-in").fill(hotelDate(40));
+    await panel.getByLabel("Check-out").fill(hotelDate(42));
+    await panel.getByRole("button", { name: "Request this room" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/book\\?room=deluxe-room&checkin=${hotelDate(40)}&checkout=${hotelDate(42)}&guests=2&rooms=1$`),
+    );
+  });
 });
 
 test("dining labels example prices and shows the opening hours", async ({ page }) => {

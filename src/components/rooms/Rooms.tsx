@@ -62,63 +62,40 @@ export function RoomRate({ room, className, level = false }: { room: Room; class
 }
 
 /**
- * One room, as the home page, /rooms and "Other rooms" show it. Hover or keyboard focus anywhere in the card lifts
+ * One room, as the home page shows it. Hover or keyboard focus anywhere in the card lifts
  * it and warms its border to brass, slowly zooms the photo inside its frame and draws a brass line under the photo
  * (motion.css, section 4). Its scroll reveal comes from the grid it sits in, never from the card itself.
  */
-export function RoomCard({
-  room,
-  eager = false,
-  compact = false,
-}: {
-  room: Room;
-  eager?: boolean;
-  /** "Other rooms" on a room page: photo, name, rate and the details link only. A row (photo beside it) on phones. */
-  compact?: boolean;
-}) {
+export function RoomCard({ room, eager = false }: { room: Room; eager?: boolean }) {
   const label = roomImageLabel(room);
   const included = [...room.services, ...room.inRoom];
   const chips = factChips(room);
   return (
     <article className="group flex" aria-labelledby={"room-" + room.slug}>
-      <Card
-        className={cn(
-          "m-lift flex-1 gap-0 overflow-hidden py-0",
-          compact && "max-sm:grid max-sm:grid-cols-[112px_minmax(0,1fr)] max-sm:items-start max-sm:gap-4 max-sm:p-4",
-        )}
-      >
-        {/* The frame clips the zooming photo. In a compact row on phones the label is a caption under the photo,
-            so the brass line (which runs along the frame's foot) is left out there rather than underline it. */}
-        <figure className={cn("m-rule relative m-0 overflow-hidden", compact && label && "max-sm:after:hidden")}>
+      <Card className="m-lift flex-1 gap-0 overflow-hidden py-0">
+        {/* The frame clips the zooming photo. */}
+        <figure className="m-rule relative m-0 overflow-hidden">
           <Image
             src={room.image}
             alt={room.sample ? "Representative photo for the " + room.name : room.name}
             width={720}
             height={480}
-            sizes={compact ? "(max-width:600px) 112px, 33vw" : "(max-width:600px) 100vw, 50vw"}
+            sizes="(max-width:600px) 100vw, 50vw"
             loading={eager ? "eager" : "lazy"}
-            className={cn("m-zoom aspect-3/2 h-auto w-full bg-band object-cover", compact && "max-sm:aspect-4/3")}
+            className="m-zoom aspect-3/2 h-auto w-full bg-band object-cover"
           />
           {label && (
-            <Badge
-              variant="overlay"
-              className={cn(
-                "absolute bottom-3 left-3 z-1",
-                // A 112px photo has no room for the label: it sits under the photo as a caption instead.
-                compact &&
-                  "max-sm:static max-sm:mt-2 max-sm:bg-transparent max-sm:p-0 max-sm:whitespace-normal max-sm:text-muted-foreground",
-              )}
-            >
+            <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
               {label}
             </Badge>
           )}
         </figure>
-        <CardContent className={cn("flex flex-1 flex-col gap-4 p-6 max-sm:p-4", compact && "p-4 max-sm:p-0")}>
-          <h3 id={"room-" + room.slug} className={compact ? "text-lg" : "text-xl"}>
+        <CardContent className="flex flex-1 flex-col gap-4 p-6 max-sm:p-4">
+          <h3 id={"room-" + room.slug} className="text-xl">
             {room.name}
           </h3>
-          {!compact && <p className="m-0 text-sm text-muted-foreground">{room.text}</p>}
-          {!compact && chips.length > 0 && (
+          <p className="m-0 text-sm text-muted-foreground">{room.text}</p>
+          {chips.length > 0 && (
             <ul className="flex list-none flex-wrap gap-2" aria-label="Room facts">
               {chips.map(chip => (
                 <Badge asChild variant="fact" key={chip}>
@@ -127,7 +104,7 @@ export function RoomCard({
               ))}
             </ul>
           )}
-          {!compact && included.length > 0 && (
+          {included.length > 0 && (
             <div>
               <h4 className="eyebrow mb-2 text-muted-foreground">Included</h4>
               <ul className="flex list-none flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -148,15 +125,13 @@ export function RoomCard({
             </div>
           )}
           <div className="mt-auto flex flex-col gap-4">
-            <RoomRate room={room} level className={cn("border-t pt-4", compact && "text-base")} />
+            <RoomRate room={room} level className="border-t pt-4" />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-6">
-              {!compact && (
-                <Button asChild variant="outline" className="max-xs:px-4">
-                  <Link href={"/book?room=" + encodeURIComponent(room.slug)}>
-                    Request this room<span className="sr-only">: {room.name}</span>
-                  </Link>
-                </Button>
-              )}
+              <Button asChild variant="outline" className="max-xs:px-4">
+                <Link href={"/book?room=" + encodeURIComponent(room.slug)}>
+                  Request this room<span className="sr-only">: {room.name}</span>
+                </Link>
+              </Button>
               <Button asChild variant="link">
                 <Link href={"/rooms/" + room.slug}>
                   Room details<span className="sr-only"> for the {room.name}</span>
