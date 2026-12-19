@@ -41,9 +41,11 @@ export class StorageUnavailableError extends Error {
 /** A change that clashes with stored content, which staff can fix in the form. Admin routes answer 409. */
 export class ConflictError extends Error {}
 
+// Loaded on first use, so the JSON store never loads the Postgres client. The cast keeps its types: a bare require()
+// is `any`, which would leave every query below unchecked.
 function getSQL() {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { neon } = require("@neondatabase/serverless");
+  const { neon } = require("@neondatabase/serverless") as typeof import("@neondatabase/serverless");
   return neon(process.env.DATABASE_URL!);
 }
 
@@ -1121,7 +1123,7 @@ export async function addRoom(input: Omit<RoomInput, "slug"> & { slug?: string }
   if (IS_POSTGRES) {
     await prepareRooms();
     const sql = getSQL();
-    const taken = new Set<string>((await sql.query("SELECT slug FROM rooms")).map((r: { slug: string }) => r.slug));
+    const taken = new Set<string>((await sql.query("SELECT slug FROM rooms")).map(r => r.slug as string));
     if (room.slug && taken.has(room.slug)) throw new RoomAddressTakenError(room.slug);
     room.slug ||= freeSlug(slugify(room.name), taken);
     const keys = Object.keys(room);
