@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "./CollectionEditor";
 import { DINING_CATEGORIES } from "@/lib/validation";
 import { rateText } from "@/lib/reservation";
-import { DEFAULT_TEAM, TEAM_PHOTOS } from "@/lib/config";
+import { DEFAULT_TEAM, ROOM_PHOTOS, TEAM_PHOTOS } from "@/lib/config";
 import type { Room, Offer, BanquetPackage, DiningOption, Review, TeamMember, Hall } from "@/lib/types";
 
 // Admin editor configuration per collection. Field limits mirror src/lib/validation.ts,
@@ -44,6 +44,14 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         required: true,
         placeholder: "Deluxe Room",
         group: t("admin.g.basics"),
+      },
+      {
+        key: "tagline",
+        label: t("admin.f.tagline"),
+        kind: "text",
+        placeholder: "A living room of your own",
+        group: t("admin.g.basics"),
+        hint: t("admin.h.tagline"),
       },
       {
         key: "slug",
@@ -92,6 +100,14 @@ export const COLLECTIONS = (t: T, locale: string) => ({
         defaultValue: true,
         group: t("admin.g.photo"),
         hint: t("admin.h.sampleContent"),
+      },
+      {
+        key: "photos",
+        label: t("admin.f.photos"),
+        kind: "images",
+        options: ROOM_PHOTOS.map(p => ({ value: p.src, label: p.caption })),
+        group: t("admin.g.photo"),
+        hint: t("admin.h.photos"),
       },
       {
         key: "size",

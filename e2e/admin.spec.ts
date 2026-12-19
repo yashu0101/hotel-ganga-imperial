@@ -90,3 +90,35 @@ test("an 'Any room type' request appears in Requests and the calendar, and room 
   await show.selectOption({ label: "All room types" });
   await expect(bar).toBeVisible();
 });
+
+test("staff give a room a tagline and extra photos", async ({ page }) => {
+  type Room = { id: string; name: string; tagline: string; photos: string[] };
+  const suite = async () =>
+    ((await (await page.request.get("/api/rooms")).json()) as Room[]).find(r => r.name === "Suite")!;
+  const tagline = "A living room of your own " + Date.now().toString(36);
+  await signIn(page);
+  const before = await suite();
+  try {
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: /^Room types\b/ })
+      .click();
+    await page.getByRole("button", { name: "Edit: Suite" }).click();
+    const drawer = page.getByRole("dialog");
+    await drawer.getByLabel("Tagline").fill(tagline);
+    const photos = drawer.getByRole("group", { name: "More photos" });
+    // The photo it already has is ticked; a second one is added after it.
+    await expect(photos.getByRole("checkbox", { name: "Suite sitting area" })).toBeChecked();
+    await photos.getByRole("checkbox", { name: "Guest room with twin beds" }).check();
+    await drawer.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+    const after = await suite();
+    expect(after.tagline).toBe(tagline);
+    expect(after.photos).toEqual(["/images/room-suite-lounge.jpeg", "/images/room-twin.jpeg"]);
+  } finally {
+    const res = await page.request.patch("/api/rooms", {
+      data: { id: before.id, tagline: before.tagline, photos: before.photos },
+    });
+    expect(res.ok()).toBe(true);
+  }
+});

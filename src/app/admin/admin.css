@@ -1519,6 +1519,62 @@
   border: 1px solid var(--a-line);
   flex-shrink: 0;
 }
+/* "More photos": a grid of tickable photos (a fieldset inside the drawer's own fieldset). */
+.adm-photo-pick {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.adm-fieldset .adm-photo-pick > legend {
+  float: none;
+  margin-bottom: 6px;
+  font-family: var(--label);
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--a-ink-2);
+}
+.adm-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+.adm-photo-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  align-items: start;
+  /* Short captions stay under their photo when a longer one makes the row taller. */
+  align-content: start;
+  padding: 8px;
+  border: 1px solid var(--a-line);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+.adm-photo-option:has(input:checked) {
+  border-color: var(--a-accent-fill);
+  background: var(--a-sunken);
+}
+.adm-photo-option input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  margin: 3px 0 0;
+  accent-color: var(--a-accent-fill);
+}
+.adm-photo-option img {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.adm-photo-option span {
+  grid-column: 2;
+}
 .adm-tags {
   display: flex;
   flex-wrap: wrap;
