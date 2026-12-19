@@ -12,12 +12,12 @@ const mark = FACILITIES.find(f => f.id === "restaurant")?.icon;
 export default function HoursCard({ hours }: { hours: (readonly [string, string])[] }) {
   return (
     <OpeningFrame>
-      <div className="grid aspect-4/3 content-center justify-items-center gap-3 border border-brass/50 px-6 py-8 text-center max-xs:aspect-auto">
+      <div className="grid aspect-4/3 content-center justify-items-center gap-3 border border-champagne/50 px-6 py-8 text-center max-xs:aspect-auto">
         <svg
           viewBox="0 0 32 32"
           aria-hidden="true"
           focusable="false"
-          className="size-10 text-bronze"
+          className="size-10 text-champagne-deep"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -26,20 +26,20 @@ export default function HoursCard({ hours }: { hours: (readonly [string, string]
         >
           {mark}
         </svg>
-        <p className="m-0 font-heading text-3xl leading-none text-[#273a6b]">{RESTAURANT_NAME}</p>
-        <p className="eyebrow m-0 text-[#5b5548]">Multi-cuisine restaurant</p>
-        <span aria-hidden="true" className="my-1 h-px w-12 bg-brass" />
+        <p className="m-0 font-heading text-3xl leading-none text-forest">{RESTAURANT_NAME}</p>
+        <p className="eyebrow m-0 text-stone-deep">Multi-cuisine restaurant</p>
+        <span aria-hidden="true" className="my-1 h-px w-12 bg-champagne" />
         {hours.length > 0 && (
           <dl className="m-0 grid gap-1">
             {hours.map(([label, value]) => (
               <div key={label} className="grid gap-1">
-                <dt className="eyebrow text-[#5b5548]">{label}</dt>
-                <dd className="num m-0 font-heading text-2xl text-[#1b2134]">{value}</dd>
+                <dt className="eyebrow text-stone-deep">{label}</dt>
+                <dd className="num m-0 font-heading text-2xl text-charcoal">{value}</dd>
               </div>
             ))}
           </dl>
         )}
-        <p className="m-0 text-sm text-[#5b5548]">Breakfast · Lunch · Dinner</p>
+        <p className="m-0 text-sm text-stone-deep">Breakfast · Lunch · Dinner</p>
       </div>
     </OpeningFrame>
   );

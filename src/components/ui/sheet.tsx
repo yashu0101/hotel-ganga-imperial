@@ -26,7 +26,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-(--z-overlay) bg-night-deep/70 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300 motion-reduce:animate-none",
+        "fixed inset-0 z-(--z-overlay) bg-charcoal/70 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300 motion-reduce:animate-none",
         className,
       )}
       {...props}

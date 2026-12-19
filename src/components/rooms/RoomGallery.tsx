@@ -98,7 +98,7 @@ export default function RoomGallery({ room, className }: { room: Room; className
         <>
           <p
             aria-hidden="true"
-            className="num pointer-events-none absolute top-3 right-0 m-0 rounded-xs bg-night-deep/70 px-2.5 py-1 font-label text-xs font-semibold text-white sm:hidden"
+            className="num pointer-events-none absolute top-3 right-0 m-0 rounded-xs bg-charcoal/70 px-2.5 py-1 font-label text-xs font-semibold text-white sm:hidden"
           >
             {Math.min(onScreen, count - 1) + 1} / {count}
           </p>

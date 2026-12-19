@@ -15,11 +15,11 @@ const CATEGORY: Record<DiningOption["category"], { name: string; icon: VenueIcon
 const hasAmount = (price: string) => /\d/.test(price);
 
 /**
- * The restaurant's menu (Admin → Dining) as an editorial list, in the rooms pages' type: each course's icon in a brass
+ * The restaurant's menu (Admin → Dining) as an editorial list, in the rooms pages' type: each course's icon in a gold
  * ring, its meal in the label face, its name in the serif, its description, and its price on the right ("+ GST", and
  * "Example price" until the hotel approves it). One column on phones, the price under the words.
  *
- * Motion: the rows drift up in turn; they are not links, so hover only draws a brass hairline along a row's rule.
+ * Motion: the rows drift up in turn; they are not links, so hover only draws a champagne hairline along a row's rule.
  */
 export default function MenuList({ items }: { items: DiningOption[] }) {
   return (
@@ -31,7 +31,7 @@ export default function MenuList({ items }: { items: DiningOption[] }) {
             key={o.id}
             className="m-rule relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-5 gap-y-3 border-b py-7 max-sm:grid-cols-[2.75rem_minmax(0,1fr)]"
           >
-            <span className="grid size-11 place-items-center rounded-full border border-brass/60 text-bronze dark:text-brass">
+            <span className="grid size-11 place-items-center rounded-full border border-champagne/60 text-champagne-deep dark:text-champagne">
               <VenueIconGlyph name={category.icon} className="size-5" />
             </span>
             <div className="grid min-w-0 gap-1.5">

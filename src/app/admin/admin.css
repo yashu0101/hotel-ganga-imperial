@@ -1,9 +1,11 @@
 /*
-  Admin dashboard. Desktop-first workspace: a night-blue sidebar (the hotel's colours) and a
-  calm working surface that follows the site's light/dark setting.
+  Admin dashboard. Desktop-first workspace: a deep forest sidebar (the hotel's colours) and a
+  calm working surface that follows the site's light/dark setting: warm ivory and white, or warm charcoal.
+  No blue in the chrome; the only blue is the "agreed" status below, which means a status.
 
   Rules that keep it consistent:
-    - One accent (brass) for the primary action, the current section and focus. Status colours
+    - One accent for the primary action, the current section and focus: forest green on the light workspace,
+      champagne on the dark one and in the sidebar. Status colours
       mean status only: waiting (amber), agreed (blue), in house (green), finished (violet),
       stopped (red), neutral (grey). Every status shows its name too.
     - Radii: controls 6px, panels 10px, badges and chips fully rounded.
@@ -12,23 +14,24 @@
       badges and figures; everything else is DM Sans (--body). Nothing heavier than 600.
 */
 .adm {
-  --a-bg: #0f1422;
-  --a-surface: #171d2e;
-  --a-sunken: #131929;
-  --a-hover: #1d2438;
-  --a-selected: #222a40;
-  --a-ink: #ebe6dc;
-  --a-ink-2: #cfd2dc;
-  --a-muted: #a2a9b9;
-  --a-line: #262e45;
-  --a-line-strong: #39425c;
-  --a-accent: #e2c68e;
-  --a-accent-fill: #c9a15b;
-  --a-on-accent: #1a140c;
+  --a-bg: #1a1a18;
+  --a-surface: #232320;
+  --a-sunken: #1e1e1c;
+  --a-hover: #2a2a26;
+  --a-selected: #302d26;
+  --a-ink: #f1ede5;
+  --a-ink-2: #d6d0c5;
+  --a-muted: #aaa499;
+  --a-line: #34332e;
+  --a-line-strong: #47453e;
+  --a-accent: #d3b58f;
+  --a-accent-fill: #b99a73;
+  --a-accent-fill-hover: #c8ab86;
+  --a-on-accent: #1d2924;
   --a-danger: #f0928a;
   --a-danger-fill: #c9483f;
-  --a-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
-  --a-sidebar: #0b101c;
+  --a-shadow: 0 18px 48px rgb(12 11 9 / 0.45);
+  --a-sidebar: #1d2924;
   /* Status (badge text, badge wash, chart mark): validated for this surface */
   --s-waiting: #f0c46a;
   --s-waiting-bg: rgb(201 146 39 / 0.16);
@@ -45,9 +48,9 @@
   --s-stopped: #f09089;
   --s-stopped-bg: rgb(216 90 80 / 0.16);
   --s-stopped-mark: #d85a50;
-  --s-neutral: #c3c8d4;
-  --s-neutral-bg: rgb(160 168 186 / 0.14);
-  --s-neutral-mark: #8a93a6;
+  --s-neutral: #cfc8bc;
+  --s-neutral-bg: rgb(176 168 154 / 0.14);
+  --s-neutral-mark: #98917f;
 
   min-height: 100vh;
   background: var(--a-bg);
@@ -58,22 +61,24 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] .adm {
-  --a-bg: #eef0f4;
+  --a-bg: #f7f4ee;
   --a-surface: #ffffff;
-  --a-sunken: #f6f7f9;
-  --a-hover: #f3f4f7;
-  --a-selected: #fbf5e9;
-  --a-ink: #182033;
-  --a-ink-2: #384156;
-  --a-muted: #5b6377;
-  --a-line: #dfe2e9;
-  --a-line-strong: #c5cbd7;
-  --a-accent: #84601f;
-  --a-accent-fill: #c9a15b;
+  --a-sunken: #f1ede5;
+  --a-hover: #f4f0e8;
+  --a-selected: #f1e9dc;
+  --a-ink: #252522;
+  --a-ink-2: #45433d;
+  --a-muted: #64615a;
+  --a-line: #e7ded0;
+  --a-line-strong: #d9cbb8;
+  --a-accent: #26352f;
+  --a-accent-fill: #26352f;
+  --a-accent-fill-hover: #1d2924;
+  --a-on-accent: #ffffff;
   --a-danger: #a3332b;
   --a-danger-fill: #b8392f;
-  --a-shadow: 0 18px 48px rgb(24 32 51 / 0.18);
-  --a-sidebar: #121827;
+  --a-shadow: 0 18px 48px rgb(45 38 28 / 0.16);
+  --a-sidebar: #1d2924;
   --s-waiting: #84510a;
   --s-waiting-bg: #fbf0d9;
   --s-waiting-mark: #d99a1e;
@@ -89,9 +94,9 @@
   --s-stopped: #a3332b;
   --s-stopped-bg: #f9e5e3;
   --s-stopped-mark: #c9483f;
-  --s-neutral: #4b5366;
-  --s-neutral-bg: #eceef2;
-  --s-neutral-mark: #8a93a6;
+  --s-neutral: #55524b;
+  --s-neutral-bg: #efebe4;
+  --s-neutral-mark: #98917f;
   color-scheme: light;
 }
 
@@ -185,11 +190,11 @@
   gap: 8px;
   padding: 22px 14px 18px;
   background: var(--a-sidebar);
-  color: #c9cdd8;
-  border-right: 1px solid rgb(201 161 91 / 0.18);
+  color: #d9d2c5;
+  border-right: 1px solid rgb(185 154 115 / 0.22);
 }
 .adm-sidebar :focus-visible {
-  outline-color: #e2c68e;
+  outline-color: #d3b58f;
 }
 .adm-brand {
   display: grid;
@@ -201,11 +206,11 @@
   font-family: var(--display);
   font-size: 1.3rem;
   letter-spacing: 0.04em;
-  color: #e2c68e;
+  color: #d3b58f;
 }
 .adm-brand .sub {
   font-size: 0.8rem;
-  color: #8f96a8;
+  color: #a39d90;
 }
 .adm-nav-group + .adm-nav-group {
   margin-top: 14px;
@@ -214,7 +219,7 @@
   padding: 0 12px 6px;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #7f879a;
+  color: #948e81;
 }
 .adm-sidebar ul {
   list-style: none;
@@ -231,21 +236,21 @@
   padding: 0 12px;
   border-radius: 6px;
   text-decoration: none;
-  color: #c9cdd8;
+  color: #d9d2c5;
   font-weight: 600;
   font-size: 0.93rem;
   position: relative;
 }
 .adm-nav-link .adm-icon {
-  color: #8f96a8;
+  color: #a39d90;
 }
 .adm-nav-link:hover {
   background: rgb(255 255 255 / 0.05);
-  color: #f1ece2;
+  color: #f7f4ee;
 }
 .adm-nav-link[aria-current="page"] {
-  background: rgb(201 161 91 / 0.14);
-  color: #f4e6c6;
+  background: rgb(185 154 115 / 0.16);
+  color: #f1e3cc;
 }
 .adm-nav-link[aria-current="page"]::before {
   content: "";
@@ -255,10 +260,10 @@
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #c9a15b;
+  background: #b99a73;
 }
 .adm-nav-link[aria-current="page"] .adm-icon {
-  color: #e2c68e;
+  color: #d3b58f;
 }
 .adm-nav-link .label {
   flex: 1;
@@ -269,15 +274,15 @@
   padding: 1px 7px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.1);
-  color: #dfe2ea;
+  color: #e7ded0;
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .adm-nav-badge.attention {
-  background: #c9a15b;
-  color: #1a140c;
+  background: #b99a73;
+  color: #1d2924;
 }
 .adm-sidebar-site {
   margin-top: auto;
@@ -286,12 +291,12 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 6px;
-  color: #a7aec0;
+  color: #b3ac9f;
   text-decoration: none;
   font-size: 0.88rem;
 }
 .adm-sidebar-site:hover {
-  color: #f1ece2;
+  color: #f7f4ee;
   background: rgb(255 255 255 / 0.05);
 }
 
@@ -436,8 +441,8 @@
   color: var(--a-on-accent);
 }
 .adm-btn.primary:hover {
-  background: #d8b473;
-  border-color: #d8b473;
+  background: var(--a-accent-fill-hover);
+  border-color: var(--a-accent-fill-hover);
 }
 .adm-btn.danger {
   color: var(--a-danger);
@@ -1400,7 +1405,7 @@
 }
 .adm-drawer::backdrop,
 .adm-confirm::backdrop {
-  background: rgb(8 11 20 / 0.5);
+  background: rgb(28 26 22 / 0.5);
 }
 .adm-drawer-inner {
   display: flex;
@@ -2477,7 +2482,7 @@
     padding: 8px 16px;
     overflow-x: auto;
     border-right: 0;
-    border-bottom: 1px solid rgb(201 161 91 / 0.18);
+    border-bottom: 1px solid rgb(185 154 115 / 0.22);
   }
   .adm-brand {
     padding: 0 8px 0 0;

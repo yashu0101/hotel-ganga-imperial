@@ -105,13 +105,13 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
       <Container className="pt-12 pb-section max-md:pt-8">
         <div className="grid gap-x-16 gap-y-10 min-[981px]:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] min-[981px]:[grid-template-areas:'intro_panel''rest_panel']">
           <div className="grid content-start gap-4 min-[981px]:[grid-area:intro]">
-            <p className="m-enter-fade eyebrow m-0 flex items-center gap-3 text-bronze [--enter-i:1] dark:text-brass">
+            <p className="m-enter-fade eyebrow m-0 flex items-center gap-3 text-champagne-deep [--enter-i:1] dark:text-champagne">
               <span aria-hidden="true">✦</span>
               Stay with us
             </p>
             <h1 className={`${pageTitleClass} m-enter m-0 [--enter-i:2]`}>{room.name}</h1>
             {room.tagline && (
-              <p className="m-enter m-0 font-heading text-xl text-bronze italic [--enter-i:3] dark:text-brass">
+              <p className="m-enter m-0 font-heading text-xl text-champagne-deep italic [--enter-i:3] dark:text-champagne">
                 {room.tagline}
               </p>
             )}
@@ -231,7 +231,10 @@ export default async function RoomDetail({ params }: { params: Promise<{ slug: s
                           </span>
                           <RoomRate room={r} className="text-base" />
                         </span>
-                        <Icon name="arrow-right" className="m-nudge mt-2 size-5 text-bronze dark:text-brass" />
+                        <Icon
+                          name="arrow-right"
+                          className="m-nudge mt-2 size-5 text-champagne-deep dark:text-champagne"
+                        />
                       </span>
                     </Link>
                   </li>

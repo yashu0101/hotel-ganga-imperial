@@ -105,9 +105,9 @@ function ViewerDialog({
 
   return (
     <dialog
-      // The backdrop keeps a literal colour (night-deep at 85%): older Safari doesn't pass custom properties into
-      // ::backdrop.
-      className="photo-viewer night max-h-[94vh] w-[min(1100px,94vw)] rounded-sm border border-border p-4 backdrop:bg-[rgb(11_17_32/0.85)]"
+      // A charcoal night panel, so the photos sit on a neutral dark. The backdrop keeps a literal colour (the warm
+      // charcoal scrim, --scrim-rgb, at 85%): older Safari doesn't pass custom properties into ::backdrop.
+      className="photo-viewer night charcoal max-h-[94vh] w-[min(1100px,94vw)] rounded-sm border border-border p-4 backdrop:bg-[rgb(28_26_22/0.85)]"
       ref={dialog}
       aria-label={label}
       data-closing={closing || undefined}
@@ -237,7 +237,7 @@ function ViewerDialog({
                 aria-label={`Photo ${i + 1}: ${p.caption}`}
                 aria-current={i === current ? "true" : undefined}
                 onClick={() => go(i, Math.sign(i - current))}
-                className="block h-12 w-16 cursor-pointer overflow-hidden rounded-xs border border-transparent bg-band p-0 opacity-55 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 aria-[current=true]:border-brass aria-[current=true]:opacity-100"
+                className="block h-12 w-16 cursor-pointer overflow-hidden rounded-xs border border-transparent bg-band p-0 opacity-55 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 aria-[current=true]:border-champagne aria-[current=true]:opacity-100"
               >
                 <Image src={p.src} alt="" width={128} height={96} sizes="64px" className="size-full object-cover" />
               </button>

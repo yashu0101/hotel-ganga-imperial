@@ -2,7 +2,7 @@ import { Container, Eyebrow } from "@/components/ui/section";
 
 /**
  * A page's closing band, in place of the footer's own invitation (the page passes `footerInvite={false}`): a night
- * panel framed by a brass hairline, with an eyebrow, a heading, an optional lede, the page's ways to send a request
+ * panel framed by a champagne hairline, with an eyebrow, a heading, an optional lede, the page's ways to send a request
  * (`children`: buttons), anything to add under them, and a closing note. The room pages (RoomInvite), /dining and the
  * banquet pages end with it. In the dark theme the page is near the night colour, so the band gets a top edge.
  * It fades in as it scrolls into view.
@@ -38,9 +38,9 @@ export default function InviteBand({
       <Container>
         <div
           data-reveal="fade"
-          className="relative grid justify-items-center px-6 py-14 text-center before:pointer-events-none before:absolute before:inset-0 before:border before:border-brass/45 md:px-16 md:py-20"
+          className="relative grid justify-items-center px-6 py-14 text-center before:pointer-events-none before:absolute before:inset-0 before:border before:border-champagne/45 md:px-16 md:py-20"
         >
-          <Eyebrow className="text-brass">{eyebrow}</Eyebrow>
+          <Eyebrow className="text-champagne">{eyebrow}</Eyebrow>
           <h2 id={headingId} className="mt-5 max-w-[24ch] text-4xl text-balance">
             {title}
           </h2>

@@ -43,7 +43,7 @@ export default function LoginPage() {
   };
 
   return (
-    // A night panel in both themes: the night tokens turn the card, fields and button dark, the button marigold.
+    // A night panel in both themes: the night tokens turn the card and fields forest, the button champagne.
     <div className="night grid min-h-screen place-items-center bg-night-deep p-6">
       <Card className="w-full max-w-100 gap-0 px-6 py-8 sm:px-8 sm:py-12">
         <div className="mb-8 text-center">

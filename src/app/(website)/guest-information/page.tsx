@@ -40,7 +40,7 @@ export default async function Guide() {
       </PageIntro>
 
       {/* Motion (motion.css): below the fold, the headings, the explainer and each policy row rise in as they come
-          into view (the FAQ rows are the Disclosure component's own); a brass hairline draws under a policy row on
+          into view (the FAQ rows are the Disclosure component's own); a champagne hairline draws under a policy row on
           hover. */}
       <Section aria-labelledby="policies-heading">
         <Container className="grid items-start gap-12 md:grid-cols-2 lg:gap-16">

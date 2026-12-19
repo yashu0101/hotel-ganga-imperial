@@ -28,7 +28,7 @@ const paragraphs = (bio: string | undefined) =>
  * `className` is merged into the section, e.g. "pt-0" after another section on the same background.
  *
  * Every photo sits in the same arched frame ("jharokha", the window arch of Varanasi's old houses): a thin mat with a
- * brass line around the photo's edge, never over the photo (a head near the top of a tight crop would be crossed by
+ * champagne line around the photo's edge, never over the photo (a head near the top of a tight crop would be crossed by
  * it), at one size per screen width, answering the founder's gilt-framed portrait above it. Up to 1100px each person
  * is a row (portrait beside the text); from 1101px they stand side by side, portrait above the text, with the
  * Call/WhatsApp links at the foot so they line up across the row. A bio of several paragraphs shows the first and folds
@@ -36,8 +36,8 @@ const paragraphs = (bio: string | undefined) =>
  * story doesn't stretch one column far past the others.
  *
  * Motion (motion.css, block 8): the people drift up in reading order, each arch opening from its sill up as they come
- * and its brass line settling into place after. Hover or keyboard focus anywhere on a person zooms the photo slowly
- * inside the arch and brightens the brass line; Call and WhatsApp tip their icons; "More about" opens smoothly.
+ * and its champagne line settling into place after. Hover or keyboard focus anywhere on a person zooms the photo slowly
+ * inside the arch and brightens the champagne line; Call and WhatsApp tip their icons; "More about" opens smoothly.
  */
 export default function Team({
   members,
@@ -82,9 +82,9 @@ export default function Team({
                     // Under 22.5rem (360px) the text goes below the portrait: beside it, it would have 156px.
                     "team-arch relative aspect-square w-full max-[22.5rem]:w-28 bg-card p-(--mat) [--mat:5px] [border-radius:50%_50%_0_0/34%_34%_0_0] sm:[--mat:7px] lg:[--mat:9px]",
                     // Grounded by a soft shadow only at full size: under a small portrait it reads as a smudge.
-                    "lg:mb-7 lg:max-w-88 lg:shadow-[0_22px_40px_-26px_rgb(16_23_42/0.55)]",
-                    // The brass line, just outside the photo's edge and following its arch.
-                    "after:pointer-events-none after:absolute after:inset-[calc(var(--mat)-1px)] after:border after:border-brass after:[border-radius:inherit]",
+                    "lg:mb-7 lg:max-w-88 lg:shadow-[0_22px_40px_-26px_rgb(var(--shadow-rgb)/0.55)]",
+                    // The champagne line, just outside the photo's edge and following its arch.
+                    "after:pointer-events-none after:absolute after:inset-[calc(var(--mat)-1px)] after:border after:border-champagne after:[border-radius:inherit]",
                   )}
                 >
                   <div className="size-full overflow-hidden [border-radius:inherit]">

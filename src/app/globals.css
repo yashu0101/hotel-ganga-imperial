@@ -1,7 +1,9 @@
 /*
-  Hotel Ganga Imperial: "Ganga Dusk" design system.
-  Indigo is the brand (links, focus, selected states); burnt saffron is the one filled button per view
-  (marigold on night panels); sandstone pages; brass is ornament only and never text on a light surface.
+  Hotel Ganga Imperial: the AURELLE colour system (19 December 2026): warm ivory, forest green, champagne gold,
+  charcoal and warm beige, with no blue anywhere. Ivory pages with linen bands and white cards; forest green is the
+  brand (links, focus, the one filled button per view) and the feature panels; champagne is the accent (hairlines,
+  eyebrows, the button on forest panels) and never small text on a light surface (champagne-deep is); charcoal is the
+  text and the footer.
 
   Styling is Tailwind CSS + shadcn/ui (src/app/app.css maps the theme to the tokens below; components in
   src/components/ui). These stylesheets sit in app.css's `legacy` layer, under Tailwind's utilities:
@@ -12,27 +14,47 @@
   Rules that keep it consistent:
     - Only the values in the scales below. Breakpoints: 1100 / 900 / 600 / 360, nothing else.
     - Element styles sit inside :where() so any class (and admin.css's resets) wins over them.
-    - Night panels (.night) look the same in both themes: hero, the navbar's menu, footer, request slip, CTA bands.
+    - Colours come from the palette (section 1); components use the roles (--bg, --text, --brand, --cta, …, as
+      Tailwind's bg-background, text-foreground, bg-primary…) or, for a fixed colour, the palette's own names
+      (bg-forest, text-champagne, bg-sand). No other colour values in components.
+    - Night panels (.night) are the dark panels, the same in both themes: forest green for the feature panels (the
+      navbar's menu, CTA bands, openings, the founder, the request slip); with .charcoal, charcoal (the footer, the
+      photo viewer). Photos are darkened with the warm charcoal scrim (--scrim-rgb), never a blue one.
     - Prices, times and counts use Manrope lining tabular figures (.num): Playfair Display is for words.
 */
 
 /* ========== 1. Tokens ========== */
 :root {
-  /* Fixed night palette (same in both themes) */
-  --night: #10172a;
-  --night-2: #18213a;
-  --night-deep: #0b1120;
-  --night-ink: #efe8dc;
-  --night-muted: #bdb7ab;
-  --night-line: #2f3a57;
-  --brass: #c9a15b;
-  /* Brass darkened to pass AA as small text on sandstone (the navbar's tagline), also once the scrolled bar's 84%
-     sandstone lies over a night panel (4.7:1). */
-  --bronze: #6a4f25;
-  --marigold: #f0a940;
-  --marigold-hover: #f6c16e;
-  --marigold-ink: #1a1206;
-  --periwinkle: #a9bdf0;
+  /* The palette: every colour the site uses (Tailwind: bg-ivory, text-forest, border-champagne, …). The roles below
+     point at these. */
+  --ivory: #f7f4ee; /* main background */
+  --linen: #f1ede5; /* alternate sections (the band) */
+  --white: #ffffff; /* cards */
+  --forest: #26352f; /* the brand: links, focus, the filled button, feature panels */
+  --forest-deep: #1d2924; /* the filled button's hover; the deepest panels */
+  --charcoal: #252522; /* text; the footer */
+  --stone: #77746d; /* the brief's secondary grey: large or decorative text only (4.25:1 on ivory) */
+  /* Secondary text: stone darkened until it reads at AA (4.5:1) on ivory, linen, sand and white. */
+  --stone-deep: #64615a;
+  --champagne: #b99a73; /* the accent: hairlines, rules, ornaments, the secondary button's edge */
+  --champagne-light: #d3b58f; /* the accent on dark: eyebrows, links and the filled button on forest */
+  /* Champagne darkened to read as small text on a light surface at AA (eyebrows, the navbar's tagline), also once the
+     scrolled bar's 84% ivory lies over the charcoal footer. */
+  --champagne-deep: #6f5536;
+  --sand: #e7ded0; /* borders; small accent sections; the secondary button's hover */
+  --line-subtle: #eee9e0; /* the faintest rules, inside cards */
+  --beige: #d9cbb8; /* warm beige: secondary text on dark panels */
+
+  /* The night panels' fixed colours (.night, below; the same in both themes): forest green. */
+  --night: var(--forest);
+  --night-2: #2f4038; /* a raised surface on forest (fields, the request slip) */
+  --night-deep: var(--forest-deep);
+  --night-ink: var(--ivory);
+  --night-muted: var(--beige);
+  --night-line: #3d4d46;
+  /* Photo scrims and shadows: a warm charcoal, never blue. Used as rgb(var(--scrim-rgb) / 0.75). */
+  --scrim-rgb: 28 26 22;
+  --shadow-rgb: 45 38 28;
 
   /* Type: three typefaces, each with one job (loaded by next/font in layout.tsx; Tailwind: font-heading, font-sans,
      font-label).
@@ -75,8 +97,8 @@
 
   /* Shape, depth, motion, layers */
   --radius: 2px;
-  --shadow-1: 0 1px 2px rgb(16 23 42 / 0.08), 0 2px 8px rgb(16 23 42 / 0.06);
-  --shadow-2: 0 12px 32px rgb(16 23 42 / 0.16);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.07), 0 2px 8px rgb(var(--shadow-rgb) / 0.05);
+  --shadow-2: 0 12px 32px rgb(var(--shadow-rgb) / 0.13);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 200ms;
   --slow: 400ms;
@@ -91,86 +113,78 @@
   --bar-h: 0px;
 
   box-sizing: border-box;
-  background: var(--night);
+  background: var(--charcoal);
 }
 
-/* Light theme: the default, and the fallback before the theme script runs */
+/* Light theme: the default on every device, and without JavaScript. The roles (Tailwind: bg-background,
+   bg-card, bg-band, text-foreground, text-muted-foreground, text-brand, bg-primary, border-border, …). */
 :root,
 :root[data-theme="light"] {
-  --bg: #f5efe4;
-  --surface: #fffbf4;
-  --band: #e9dcc4;
-  --text: #1b2134;
-  --muted: #5b5548;
-  --brand: #273a6b;
-  --cta: #a84e1b;
-  --cta-ink: #fffaf2;
-  --cta-hover: #9a4715;
-  --line: #dccfb9;
-  --input-border: #857a68;
-  --selected-bg: #e8ecf6;
+  --bg: var(--ivory);
+  --surface: var(--white);
+  --band: var(--linen);
+  --text: var(--charcoal);
+  --muted: var(--stone-deep);
+  --brand: var(--forest);
+  --cta: var(--forest);
+  --cta-ink: var(--white);
+  --cta-hover: var(--forest-deep);
+  --line: var(--sand);
+  /* A field's edge: warm beige, deep enough to show at 3:1 on ivory, linen and white. */
+  --input-border: #948672;
+  --selected-bg: var(--sand);
   --error: #a3262a;
   --success: #2d6a43;
   --warning: #8a5600;
   color-scheme: light;
 }
+/* Dark theme, only when the guest picks it with the theme switch (the device setting is not followed): warm charcoal
+   pages (never navy), champagne for links and the filled button. */
 :root[data-theme="dark"] {
-  --bg: #10172a;
-  --surface: #18213a;
-  --band: #151d33;
-  --text: #efe8dc;
-  --muted: #bdb7ab;
-  --brand: #a9bdf0;
-  --cta: #f0a940;
-  --cta-ink: #1a1206;
-  --cta-hover: #f6c16e;
-  --line: #2f3a57;
-  --input-border: #77809a;
-  --selected-bg: #24325a;
+  --bg: #1c1c1a;
+  --surface: var(--charcoal);
+  --band: #21211e;
+  --text: var(--linen);
+  --muted: #bdb6aa;
+  --brand: var(--champagne-light);
+  --cta: var(--champagne-light);
+  --cta-ink: var(--forest-deep);
+  --cta-hover: var(--sand);
+  --line: #3a3934;
+  --input-border: #8a847a;
+  --selected-bg: #3a362e;
   --error: #ffb3ab;
   --success: #8fd3a5;
   --warning: #f2c46b;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #10172a;
-    --surface: #18213a;
-    --band: #151d33;
-    --text: #efe8dc;
-    --muted: #bdb7ab;
-    --brand: #a9bdf0;
-    --cta: #f0a940;
-    --cta-ink: #1a1206;
-    --cta-hover: #f6c16e;
-    --line: #2f3a57;
-    --input-border: #77809a;
-    --selected-bg: #24325a;
-    --error: #ffb3ab;
-    --success: #8fd3a5;
-    --warning: #f2c46b;
-    color-scheme: dark;
-  }
-}
-
-/* Night panels: the same colours in both themes, with the button switched to marigold. */
+/* Night panels: forest green in both themes, ivory words, champagne links and filled button. */
 .night {
   --bg: var(--night);
   --surface: var(--night-2);
   --band: var(--night-deep);
   --text: var(--night-ink);
   --muted: var(--night-muted);
-  --brand: var(--periwinkle);
-  --cta: var(--marigold);
-  --cta-ink: var(--marigold-ink);
-  --cta-hover: var(--marigold-hover);
+  --brand: var(--champagne-light);
+  --cta: var(--champagne-light);
+  --cta-ink: var(--forest-deep);
+  --cta-hover: var(--sand);
   --line: var(--night-line);
-  --input-border: #77809a;
-  --selected-bg: #24325a;
+  --input-border: #9a9585;
+  --selected-bg: #3a4b43;
   --error: #ffb3ab;
   background: var(--bg);
   color: var(--text);
   color-scheme: dark;
+}
+/* A night panel in charcoal instead of forest: the footer, the photo viewer. */
+.night.charcoal {
+  --bg: var(--charcoal);
+  --surface: #2e2e2a;
+  --band: #1c1c1a;
+  --line: #3d3c36;
+  --night-line: #3d3c36;
+  --selected-bg: #3a372f;
 }
 
 /* ========== 2. Base ========== */
@@ -351,14 +365,14 @@ body {
 }
 .btn-line {
   background: transparent;
-  border-color: var(--brand);
+  border-color: var(--champagne);
   color: var(--brand);
 }
 .btn-line:hover {
   background: var(--selected-bg);
 }
 .night .btn-line:hover {
-  background: rgb(169 189 240 / 0.12);
+  background: color-mix(in srgb, var(--champagne-light) 12%, transparent);
 }
 .btn:disabled,
 .btn[aria-disabled="true"] {

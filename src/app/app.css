@@ -1,7 +1,7 @@
 /*
   Stylesheet entry point (imported once, by the root layout and global-error).
 
-  Tailwind CSS v4 + shadcn/ui on top of the "Ganga Dusk" design system:
+  Tailwind CSS v4 + shadcn/ui on top of the AURELLE colour system (warm ivory, forest green, champagne, charcoal):
     - Layer order: theme < base < legacy < components < utilities < motion. The hand-written stylesheets
       (globals/site/pages/book.css, and admin.css via admin/admin-layer.css) live in `legacy`, so a
       Tailwind class always wins over them, and they still win over Tailwind's base layer. motion.css
@@ -29,16 +29,7 @@
 /* Night panels are dark in both themes, so `dark:` applies inside them too. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .night, .night *));
 /* The dark theme itself (not night panels): e.g. to edge a night panel that would merge into a dark page. */
-@custom-variant theme-dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
-      @slot;
-    }
-  }
-}
+@custom-variant theme-dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   /* Only the system's breakpoints. */
@@ -90,11 +81,12 @@
   --radius-2xl: 4px;
 
   --shadow-*: initial;
-  --shadow-xs: 0 1px 2px rgb(16 23 42 / 0.08);
-  --shadow-sm: 0 1px 2px rgb(16 23 42 / 0.08), 0 2px 8px rgb(16 23 42 / 0.06);
-  --shadow-md: 0 1px 2px rgb(16 23 42 / 0.08), 0 2px 8px rgb(16 23 42 / 0.06);
-  --shadow-lg: 0 12px 32px rgb(16 23 42 / 0.16);
-  --shadow-xl: 0 12px 32px rgb(16 23 42 / 0.16);
+  /* Warm and soft (globals.css --shadow-rgb), never blue-black. */
+  --shadow-xs: 0 1px 2px rgb(var(--shadow-rgb) / 0.07);
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-rgb) / 0.07), 0 2px 8px rgb(var(--shadow-rgb) / 0.05);
+  --shadow-md: 0 1px 2px rgb(var(--shadow-rgb) / 0.07), 0 2px 8px rgb(var(--shadow-rgb) / 0.05);
+  --shadow-lg: 0 12px 32px rgb(var(--shadow-rgb) / 0.13);
+  --shadow-xl: 0 12px 32px rgb(var(--shadow-rgb) / 0.13);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -113,7 +105,7 @@
   --container-page: calc(var(--wrap) + 2 * var(--gutter));
   --container-measure: var(--measure);
 
-  /* shadcn's semantic colours, pointed at the Ganga Dusk tokens. */
+  /* shadcn's semantic colours, pointed at the roles in globals.css. */
   --color-background: var(--bg);
   --color-foreground: var(--text);
   --color-card: var(--surface);
@@ -153,10 +145,21 @@
   --color-night-ink: var(--night-ink);
   --color-night-muted: var(--night-muted);
   --color-night-line: var(--night-line);
-  --color-brass: var(--brass);
-  --color-bronze: var(--bronze);
-  --color-marigold: var(--marigold);
-  --color-periwinkle: var(--periwinkle);
+
+  /* The AURELLE palette by name, for a colour that stays put in every theme and panel. */
+  --color-ivory: var(--ivory);
+  --color-linen: var(--linen);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-charcoal: var(--charcoal);
+  --color-stone: var(--stone);
+  --color-stone-deep: var(--stone-deep);
+  --color-champagne: var(--champagne);
+  --color-champagne-light: var(--champagne-light);
+  --color-champagne-deep: var(--champagne-deep);
+  --color-sand: var(--sand);
+  --color-line-subtle: var(--line-subtle);
+  --color-beige: var(--beige);
 }
 
 @layer base {

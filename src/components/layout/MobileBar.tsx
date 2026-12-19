@@ -14,11 +14,11 @@ const IN_VIEW_RATIO = 0.99;
 
 /**
  * Call and WhatsApp: icon over a short label, 64px wide (52px on the narrowest phones), 48px tall. A tap presses
- * them in and turns them brass for its moment; with a pointer, hovering turns them brass and tilts the icon.
+ * them in and turns them champagne for its moment; with a pointer, hovering turns them champagne and tilts the icon.
  */
 const CONTACT_LINK =
   // gap-0.5 (2px) and min-w-13 (52px) are the bar's own existing measures.
-  "group/contact grid min-h-12 min-w-16 content-center justify-items-center gap-0.5 font-label text-xs font-semibold text-foreground no-underline transition-[color,scale] duration-150 ease-out hover:text-brass active:text-brass motion-safe:active:scale-[0.94] max-xs:min-w-13";
+  "group/contact grid min-h-12 min-w-16 content-center justify-items-center gap-0.5 font-label text-xs font-semibold text-foreground no-underline transition-[color,scale] duration-150 ease-out hover:text-champagne active:text-champagne motion-safe:active:scale-[0.94] max-xs:min-w-13";
 
 /**
  * The phone bar (shown at ≤900px): Call, WhatsApp and the page's request button. Call and WhatsApp are always

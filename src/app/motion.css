@@ -2,7 +2,7 @@
   Motion: one vocabulary for the guest site, "Ganga at dusk".
     - Things rise into view the way the ghats come out of the river mist: a short upward drift, never a bounce.
     - Photos are unveiled from the waterline up (a clip from the bottom edge) and settle as they open.
-    - Brass is light: hairlines draw across on hover, the filled button catches a lamp's sheen.
+    - Champagne is light: hairlines draw across on hover, the filled button catches a lamp's sheen.
     - The hero's night photograph opens a little dim and brightens, like the lamps coming on at dusk.
 
   Loaded by app.css into the `motion` layer, above Tailwind's utilities, so a reveal or hover rule is never cancelled
@@ -42,7 +42,7 @@
     data-reveal="right"    drift in from the right
     data-reveal="zoom"     settle from 94% (icons, badges, small tiles)
     data-reveal="unveil"   clip up from the bottom edge; an <img> inside settles from 112% (photos, figures)
-    data-reveal="draw"     scale in from the left edge (brass rules and dividers)
+    data-reveal="draw"     scale in from the left edge (champagne rules and dividers)
     data-reveal="head"     each child drifts up in turn (SectionHeader uses it: heading, then lede)
     data-reveal-group="up" on a list or grid: every element child reveals with that variant
     data-reveal-delay="150" extra delay in ms
@@ -139,9 +139,9 @@
 
 /* ========== 4. Hover and focus ==========
   Card pattern: put `group` on the card's outer element (the article), then
-    .m-lift  on the card surface: rises 4px, deeper shadow, the border warms to brass
+    .m-lift  on the card surface: rises 4px, deeper shadow, the border warms to champagne
     .m-zoom  on the photo <img> (its frame needs overflow-hidden): a slow 5% zoom
-    .m-rule  on a positioned block (add `relative`; it needs no ::after of its own): a brass hairline draws along
+    .m-rule  on a positioned block (add `relative`; it needs no ::after of its own): a champagne hairline draws along
              its bottom edge
     .m-nudge on an arrow or chevron icon: moves 4px along the reading direction
     .m-sweep on a link's text (no underline of its own): an underline sweeps in from the left
@@ -154,7 +154,7 @@
   inset-inline: 0;
   bottom: 0;
   height: 2px;
-  background: var(--brass);
+  background: var(--champagne);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 700ms var(--m-ease);
@@ -191,7 +191,7 @@
 }
 .group:is(:focus-visible, :has(:focus-visible)) .m-lift,
 .m-lift:has(:focus-visible) {
-  border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+  border-color: color-mix(in srgb, var(--champagne) 60%, var(--line));
 }
 
 @media (hover: hover) {
@@ -205,7 +205,7 @@
   }
   .group:hover .m-lift,
   .m-lift:hover {
-    border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+    border-color: color-mix(in srgb, var(--champagne) 60%, var(--line));
     box-shadow: var(--shadow-2);
   }
 }
@@ -313,16 +313,16 @@
   }
 }
 
-/* Offers: a voucher's notches are cut through its border, so their rims warm to brass with it (.m-lift). */
+/* Offers: a voucher's notches are cut through its border, so their rims warm to champagne with it (.m-lift). */
 .offer-notch {
   transition: border-color var(--m-hover) var(--m-ease);
 }
 .group:is(:focus-visible, :has(:focus-visible)) .offer-notch {
-  border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+  border-color: color-mix(in srgb, var(--champagne) 60%, var(--line));
 }
 @media (hover: hover) {
   .group:hover .offer-notch {
-    border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+    border-color: color-mix(in srgb, var(--champagne) 60%, var(--line));
   }
 }
 
@@ -331,7 +331,7 @@
    ancestor carries .is-revealed (`backwards` holds its first frame through its delay); the rest of the time the part
    simply rests in place. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Services (Facilities): the brass waterline draws across from the left (it is marked data-reveal="fade", which
+  /* Services (Facilities): the champagne waterline draws across from the left (it is marked data-reveal="fade", which
      this replaces), and each icon draws itself in, stroke by stroke, just behind the part it sits in. Every stroke has
      pathLength="1", so one dash of length 1 is the whole stroke and its offset runs 1 → 0; a solid part (the Wi-Fi
      dot) fades in once the lines are nearly drawn. In "Throughout your stay" the three icons follow one another. All of
@@ -415,7 +415,7 @@
 /* Founder. The framed portrait carries its own painted frame, so it is unveiled from its foot up and settles as one
    object, never cropped; the clip runs wide of the photo so its shadow comes with it. The timeline is a single reveal:
    its line draws (down on phones, across from 601px), then each business arrives on it in the order he founded them,
-   its brass mark lighting as its name drifts up. The motto comes into focus last, like an inscription out of mist. */
+   its champagne mark lighting as its name drifts up. The motto comes into focus last, like an inscription out of mist. */
 @media (prefers-reduced-motion: no-preference) {
   .founder-portrait.is-revealed {
     animation:
@@ -469,12 +469,12 @@
 }
 @media (hover: hover) {
   .founder-portrait:hover {
-    filter: brightness(1.04) drop-shadow(0 0 28px color-mix(in srgb, var(--brass) 30%, transparent));
+    filter: brightness(1.04) drop-shadow(0 0 28px color-mix(in srgb, var(--champagne) 30%, transparent));
   }
   .founder-timeline > li:hover::before {
     box-shadow:
-      0 0 0 5px color-mix(in srgb, var(--brass) 22%, transparent),
-      0 0 14px color-mix(in srgb, var(--brass) 55%, transparent);
+      0 0 0 5px color-mix(in srgb, var(--champagne) 22%, transparent),
+      0 0 14px color-mix(in srgb, var(--champagne) 55%, transparent);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -484,7 +484,7 @@
 }
 
 /* Team. Each arch opens from its sill up as its person drifts in (data-reveal-group="up" on the list; the clip runs
-   wide to keep the arch's shadow), and its brass line settles into place once the photo is open. Clip-path and the
+   wide to keep the arch's shadow), and its champagne line settles into place once the photo is open. Clip-path and the
    line's transform leave the photo's own box alone, so the portraits measure the same at every moment
    (e2e/team.spec.ts). */
 @media (prefers-reduced-motion: no-preference) {
@@ -495,7 +495,7 @@
     animation: m-team-line 1100ms var(--m-ease) calc(var(--reveal-delay, 0ms) + 550ms) backwards;
   }
 }
-/* Hover or keyboard focus anywhere on a person: the photo comes closer (.m-zoom, inside its own arch) while the brass
+/* Hover or keyboard focus anywhere on a person: the photo comes closer (.m-zoom, inside its own arch) while the gold
    line around it doubles, glows and opens out a little into the mat, never onto the photo. */
 .team-arch::after {
   transition:
@@ -504,14 +504,14 @@
 }
 .team-card:has(:focus-visible) .team-arch::after {
   box-shadow:
-    inset 0 0 0 1px var(--brass),
-    0 0 12px color-mix(in srgb, var(--brass) 55%, transparent);
+    inset 0 0 0 1px var(--champagne),
+    0 0 12px color-mix(in srgb, var(--champagne) 55%, transparent);
 }
 @media (hover: hover) {
   .team-card:hover .team-arch::after {
     box-shadow:
-      inset 0 0 0 1px var(--brass),
-      0 0 12px color-mix(in srgb, var(--brass) 55%, transparent);
+      inset 0 0 0 1px var(--champagne),
+      0 0 12px color-mix(in srgb, var(--champagne) 55%, transparent);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

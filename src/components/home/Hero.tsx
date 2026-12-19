@@ -50,7 +50,7 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
       className="hero relative isolate -mt-header-top flex flex-col md:min-h-[max(100svh,640px)]"
     >
       <div className="hero-welcome night relative flex min-h-[calc(100svh-var(--bar-h))] flex-col justify-end bg-transparent pt-header-top pb-8 md:static md:min-h-0 md:flex-1 md:justify-center md:pb-10 print:min-h-0 print:[--muted:#333] print:[--text:#000]">
-        <div className="hero-photo absolute inset-0 -z-1 overflow-clip bg-night-deep print:hidden">
+        <div className="hero-photo absolute inset-0 -z-1 overflow-clip bg-charcoal print:hidden">
           <div className="hero-parallax m-parallax absolute inset-0">
             <Image
               src={PHOTOS.exterior.src}
@@ -69,12 +69,12 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
               larger browser font. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(0deg,rgb(11_17_32/0.75)_0%,rgb(11_17_32/0.75)_34rem,transparent_46rem),linear-gradient(0deg,rgb(11_17_32/0.94)_0%,rgb(11_17_32/0.72)_42%,rgb(11_17_32/0.15)_68%,rgb(11_17_32/0.5)_100%)] md:bg-[linear-gradient(90deg,rgb(11_17_32/0.93)_0%,rgb(11_17_32/0.8)_36%,rgb(11_17_32/0.3)_62%,transparent_82%),linear-gradient(0deg,rgb(11_17_32/0.75),transparent_38%),linear-gradient(180deg,rgb(11_17_32/0.55),transparent_22%)]"
+            className="absolute inset-0 bg-[linear-gradient(0deg,rgb(var(--scrim-rgb)/0.75)_0%,rgb(var(--scrim-rgb)/0.75)_34rem,transparent_46rem),linear-gradient(0deg,rgb(var(--scrim-rgb)/0.94)_0%,rgb(var(--scrim-rgb)/0.72)_42%,rgb(var(--scrim-rgb)/0.15)_68%,rgb(var(--scrim-rgb)/0.5)_100%)] md:bg-[linear-gradient(90deg,rgb(var(--scrim-rgb)/0.93)_0%,rgb(var(--scrim-rgb)/0.8)_36%,rgb(var(--scrim-rgb)/0.3)_62%,transparent_82%),linear-gradient(0deg,rgb(var(--scrim-rgb)/0.75),transparent_38%),linear-gradient(180deg,rgb(var(--scrim-rgb)/0.55),transparent_22%)]"
           />
         </div>
         <Container>
           <div className="max-w-[740px]">
-            <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-brass [--enter-i:0]">
+            <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-champagne [--enter-i:0]">
               <span aria-hidden="true">✦</span>
               <span>Varanasi, Uttar Pradesh</span>
             </p>
@@ -83,7 +83,7 @@ export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: n
                 <span className="m-enter-line block [--enter-i:1]">A warm welcome</span>
               </span>{" "}
               <span className={LINE}>
-                <span className="m-enter-line block text-[color-mix(in_oklab,var(--brass)_72%,white)] italic [--enter-delay:120ms] [--enter-i:1] print:text-bronze">
+                <span className="m-enter-line block text-champagne-light italic [--enter-delay:120ms] [--enter-i:1] print:text-champagne-deep">
                   in Sarnath
                 </span>
               </span>

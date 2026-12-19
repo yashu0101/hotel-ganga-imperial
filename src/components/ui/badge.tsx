@@ -21,7 +21,7 @@ const badgeVariants = cva(
         sample: "border-current bg-transparent px-2 py-0 leading-[1.6] font-semibold text-warning",
         // Disclosure on a photo ("Representative photo"). Position it with the caller's className,
         // e.g. "absolute bottom-3 left-3 z-1".
-        overlay: "bg-night-deep/82 px-2 py-1 leading-[1.3] text-night-ink",
+        overlay: "bg-charcoal/82 px-2 py-1 leading-[1.3] text-ivory",
       },
     },
     defaultVariants: {

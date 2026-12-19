@@ -24,7 +24,7 @@ export default function RoomsHero({ rooms }: { rooms: Room[] }) {
       className="rooms-hero relative isolate -mt-header-top flex min-h-[max(min(88svh,860px),560px)] flex-col max-md:min-h-[calc(100svh-var(--bar-h))]"
     >
       <div className="night relative flex flex-1 flex-col justify-end bg-transparent pt-header-top pb-12 md:pb-20 print:min-h-0 print:[--muted:#333] print:[--text:#000]">
-        <div className="absolute inset-0 -z-1 overflow-clip bg-night-deep print:hidden">
+        <div className="absolute inset-0 -z-1 overflow-clip bg-charcoal print:hidden">
           <div className="m-parallax absolute inset-0">
             <Image
               src={PHOTOS.roomDeluxe.src}
@@ -40,13 +40,13 @@ export default function RoomsHero({ rooms }: { rooms: Room[] }) {
               navbar) from 901px. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(0deg,rgb(11_17_32/0.92)_0%,rgb(11_17_32/0.7)_45%,rgb(11_17_32/0.2)_75%,rgb(11_17_32/0.5)_100%)] md:bg-[linear-gradient(90deg,rgb(11_17_32/0.9)_0%,rgb(11_17_32/0.72)_34%,rgb(11_17_32/0.2)_64%,transparent_84%),linear-gradient(180deg,rgb(11_17_32/0.5),transparent_24%)]"
+            className="absolute inset-0 bg-[linear-gradient(0deg,rgb(var(--scrim-rgb)/0.92)_0%,rgb(var(--scrim-rgb)/0.7)_45%,rgb(var(--scrim-rgb)/0.2)_75%,rgb(var(--scrim-rgb)/0.5)_100%)] md:bg-[linear-gradient(90deg,rgb(var(--scrim-rgb)/0.9)_0%,rgb(var(--scrim-rgb)/0.72)_34%,rgb(var(--scrim-rgb)/0.2)_64%,transparent_84%),linear-gradient(180deg,rgb(var(--scrim-rgb)/0.5),transparent_24%)]"
           />
         </div>
         <Container>
           {/* Wide enough that "Moments to remember." keeps to one line on a laptop, as in the mockup. */}
           <div className="max-w-[960px]">
-            <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-brass [--enter-i:0]">
+            <p className="m-enter-fade eyebrow mb-5 flex items-center gap-3 text-champagne [--enter-i:0]">
               <span aria-hidden="true">✦</span>
               <span>The art of staying</span>
             </p>
@@ -55,7 +55,7 @@ export default function RoomsHero({ rooms }: { rooms: Room[] }) {
                 <span className="m-enter-line block [--enter-i:1]">Spaces to unwind.</span>
               </span>{" "}
               <span className={LINE}>
-                <em className="m-enter-line block text-[color-mix(in_oklab,var(--brass)_72%,white)] [--enter-delay:120ms] [--enter-i:1] print:text-bronze">
+                <em className="m-enter-line block text-champagne-light [--enter-delay:120ms] [--enter-i:1] print:text-champagne-deep">
                   Moments to remember.
                 </em>
               </span>

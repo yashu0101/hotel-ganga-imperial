@@ -27,14 +27,14 @@ const HELP = [
   { href: "/privacy", label: "Privacy notice" },
 ];
 
-/** A column heading: small brass label in the body font. */
-const HEADING = "eyebrow mb-4 text-brass";
+/** A column heading: small champagne label in the body font. */
+const HEADING = "eyebrow mb-4 text-champagne";
 /**
  * A link in a column: 36px rows on desktop, 44px tap targets on touch screens. On hover and keyboard focus it turns
- * brass and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
+ * gold and the underline of its words (SWEEP) sweeps in from the left; a "Reach us" icon also tilts (CONTACT_ICON).
  */
 const LINK =
-  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-brass focus-visible:text-brass max-md:min-h-11";
+  "group group/contact min-h-9 text-foreground no-underline transition-colors duration-200 ease-out hover:text-champagne focus-visible:text-champagne max-md:min-h-11";
 /** The words of a footer link: their underline sweeps in (only as wide as the words, so never past them). */
 const SWEEP = "m-sweep justify-self-start";
 /** A link list: 4px apart on desktop; on touch screens the 44px rows already space them. */
@@ -103,11 +103,12 @@ export default async function Footer({ invite = true }: { invite?: boolean }) {
   return (
     <footer
       className={cn(
-        "night bg-night-deep text-sm print:hidden",
+        // A charcoal night panel: ivory words, champagne accents.
+        "night charcoal text-sm print:hidden",
         // With the invite, the footer opens with a section's breathing room; in the dark theme the page around it
-        // is night-coloured too, so it gets an edge. Without the invite it follows the page's own night panel:
-        // no second helping of padding, just the edge.
-        invite ? "pt-section theme-dark:border-t theme-dark:border-night-line" : "border-t border-night-line",
+        // is dark too, so it gets an edge. Without the invite it follows the page's own forest request panel: no
+        // second helping of padding, just a champagne hairline between the two.
+        invite ? "pt-section theme-dark:border-t theme-dark:border-night-line" : "border-t border-champagne/30",
       )}
     >
       {/* Below the fold: the invite's heading, text and button drift up in turn, the rule under it draws across,

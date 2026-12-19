@@ -41,14 +41,14 @@ const REQUEST_ARROW =
  * request button fade on their own, a little faster), so no word is ever dark on the photo for a moment.
  */
 const SETTLE = "duration-450 ease-(--m-ease) motion-reduce:transition-none";
-/** A link in the phone menu: brass on hover, and the words move 4px along. */
+/** A link in the phone menu: champagne on hover, and the words move 4px along. */
 const MENU_LINK_MOTION =
-  "transition-[color,translate] duration-200 ease-out hover:text-brass motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1";
+  "transition-[color,translate] duration-200 ease-out hover:text-champagne motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1";
 
 /**
- * The hotel's name in spaced serif capitals, its tagline under it in small spaced capitals led by a brass hairline
- * (bronze on a light surface, where brass is too faint to read; brass on night). `compact` is the phone size, without
- * the tagline. Not a link: the navbar's home link wraps it and carries the spoken name.
+ * The hotel's name in spaced serif capitals, its tagline under it in small spaced capitals led by a champagne hairline
+ * (champagne-deep on a light surface, where champagne is too faint to read; champagne on night). `compact` is the phone
+ * size, without the tagline. Not a link: the navbar's home link wraps it and carries the spoken name.
  */
 function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
@@ -60,7 +60,7 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
       </span>{" "}
       <span
         className={cn(
-          "flex items-center gap-2.5 font-label text-[0.625rem] font-semibold tracking-[0.2em] text-bronze uppercase transition-colors before:h-px before:w-[18px] before:bg-brass dark:text-brass",
+          "flex items-center gap-2.5 font-label text-[0.625rem] font-semibold tracking-[0.2em] text-champagne-deep uppercase transition-colors before:h-px before:w-[18px] before:bg-champagne dark:text-champagne",
           SETTLE,
           compact ? "hidden" : "max-sm:hidden",
         )}
@@ -139,7 +139,7 @@ export default function HeaderBar({
       <span
         aria-hidden="true"
         className={cn(
-          "header-surface absolute inset-x-0 top-0 h-header-top bg-background/96 opacity-0 shadow-[0_1px_0_rgb(27_33_52/0.06),0_12px_30px_-22px_rgb(16_23_42/0.45)] transition-[opacity,translate] supports-[backdrop-filter]:bg-background/84 supports-[backdrop-filter]:backdrop-blur-[14px] supports-[backdrop-filter]:backdrop-saturate-110",
+          "header-surface absolute inset-x-0 top-0 h-header-top bg-background/96 opacity-0 shadow-[0_1px_0_rgb(var(--shadow-rgb)/0.06),0_12px_30px_-22px_rgb(var(--shadow-rgb)/0.45)] transition-[opacity,translate] supports-[backdrop-filter]:bg-background/84 supports-[backdrop-filter]:backdrop-blur-[14px] supports-[backdrop-filter]:backdrop-saturate-110",
           SETTLE,
           scrolled && "translate-y-[calc(var(--header-h)-var(--header-top-h))] opacity-100",
         )}
@@ -254,7 +254,7 @@ function SiteMenu({
 }) {
   const firstLink = useRef<HTMLAnchorElement>(null);
   const bigLink = cn(
-    "flex min-h-14 flex-1 items-center font-heading text-xl font-normal text-night-ink no-underline aria-[current=page]:text-marigold",
+    "flex min-h-14 flex-1 items-center font-heading text-xl font-normal text-night-ink no-underline aria-[current=page]:text-champagne-light",
     MENU_LINK_MOTION,
   );
   // As the panel wipes down, its rows (`m-menu-item`, motion.css block 9) rise into place one after another.
@@ -324,7 +324,7 @@ function SiteMenu({
             onClick={close}
             className={cn(
               REQUEST_LINK,
-              "justify-center border-brass/80 text-night-ink hover:border-brass hover:bg-brass hover:text-night focus-visible:border-brass focus-visible:bg-brass focus-visible:text-night",
+              "justify-center border-champagne/80 text-night-ink hover:border-champagne hover:bg-champagne hover:text-night focus-visible:border-champagne focus-visible:bg-champagne focus-visible:text-night",
             )}
           >
             {reserve.label}

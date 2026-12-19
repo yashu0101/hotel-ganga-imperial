@@ -12,7 +12,7 @@
   display: inline-block;
   /* Room for descenders, which background-clip would otherwise cut off. */
   padding-bottom: 0.2em;
-  background: linear-gradient(180deg, var(--night-ink) 30%, var(--brass) 80%);
+  background: linear-gradient(180deg, var(--night-ink) 30%, var(--champagne) 80%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

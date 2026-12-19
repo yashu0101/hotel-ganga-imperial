@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * Stands in for a hall's photo until the hotel sends real ones: the halls share one small representative photo, which
  * /banquet shows once, in its opening, rather than on every row. A night plate at the photo's proportions, framed by a
- * brass hairline, with the hall's location, its capacity's number set large ("Up to / 300 / guests") or, when the
+ * champagne hairline, with the hall's location, its capacity's number set large ("Up to / 300 / guests") or, when the
  * capacity has no number, the hall's name. Decorative: the words beside it say all of this.
  *
  * Hover or keyboard focus on the row (`group`) settles the number a little closer (.m-zoom).
@@ -24,13 +24,13 @@ export default function HallPlate({
       className={cn(
         "night relative isolate grid aspect-3/2 place-items-center overflow-hidden bg-night p-8 text-center theme-dark:bg-night-deep",
         // A lamp's warmth from below, and the frame a little inside the edge.
-        "bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,rgb(201_162_92/0.16),transparent_70%)]",
-        "after:pointer-events-none after:absolute after:inset-4 after:border after:border-brass/40 md:after:inset-5",
+        "bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,color-mix(in_srgb,var(--champagne)_16%,transparent),transparent_70%)]",
+        "after:pointer-events-none after:absolute after:inset-4 after:border after:border-champagne/40 md:after:inset-5",
         className,
       )}
     >
       <div className="m-zoom grid justify-items-center gap-3">
-        {hall.location && <span className="eyebrow text-brass">{hall.location}</span>}
+        {hall.location && <span className="eyebrow text-champagne">{hall.location}</span>}
         {parts ? (
           <span className="grid justify-items-center">
             {parts.before && <span className="font-heading text-2xl text-night-muted italic">{parts.before}</span>}

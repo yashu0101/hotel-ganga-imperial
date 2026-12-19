@@ -25,14 +25,14 @@ export function OpeningLinkDown({ href, children }: { href: string; children: Re
 }
 
 /**
- * The frame round an opening's aside: an ivory mat with a brass hairline set off behind it, like a print laid on the
+ * The frame round an opening's aside: an ivory mat with a gold hairline set off behind it, like a print laid on the
  * night panel. Its size is the aside's own (380px at most), so a small photo is never stretched.
  */
 export function OpeningFrame({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("relative w-full max-w-95", className)}>
-      <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 border border-brass/50" />
-      <div className="relative bg-[#fbf6ec] p-2.5 text-[#1b2134] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.85)]">
+      <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 border border-champagne/50" />
+      <div className="relative bg-ivory p-2.5 text-charcoal shadow-[0_30px_60px_-30px_rgb(var(--scrim-rgb)/0.85)]">
         {children}
       </div>
     </div>
@@ -83,10 +83,10 @@ export function OpeningPrint({
 /**
  * The opening of /dining and the banquet pages, in the rooms pages' editorial style
  * (docs/superpowers/specs/2026-12-19-rooms-editorial-design.md): under the clear navbar (the page passes `overlay` to
- * InteriorShell), a night panel with the eyebrow, a heading in two lines (the second in italic brass), a lede and quiet
+ * InteriorShell), a night panel with the eyebrow, a heading in two lines (the second in italic gold), a lede and quiet
  * links, and an aside beside them from 901px (below them on phones). /rooms opens on a room photo edge to edge; these
  * pages have no photo that large yet (the restaurant has none, the banquet photo is small and representative), so
- * the panel is night blue with a lamp-warm glow, and a photo sits in its frame at its own size (`OpeningPrint`).
+ * the panel is forest green with a lamp-warm glow, and a photo sits in its frame at its own size (`OpeningPrint`).
  * `backdrop` lays a photo behind the panel, blurred to its colours only.
  *
  * Like /rooms, it pulls itself up by the header's box (`-mt-header-top`) and pads its words down by the same amount.
@@ -106,7 +106,7 @@ export default function NightOpening({
 }: {
   titleId: string;
   eyebrow: string;
-  /** The h1 in one or two lines: the second is set in italic brass. */
+  /** The h1 in one or two lines: the second is set in italic champagne. */
   title: [string] | [string, string];
   lede?: React.ReactNode;
   /** The breadcrumb, on pages below a section. */
@@ -142,7 +142,7 @@ export default function NightOpening({
           </div>
         )}
         {/* A lamp's warmth behind the aside, and the words' side kept dark enough to read. */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_78%_55%,rgb(201_162_92/0.2),transparent_70%),linear-gradient(90deg,rgb(11_17_32/0.92)_0%,rgb(11_17_32/0.7)_50%,rgb(11_17_32/0.45)_100%)] max-md:bg-[radial-gradient(ellipse_80%_45%_at_50%_85%,rgb(201_162_92/0.18),transparent_70%),linear-gradient(0deg,rgb(11_17_32/0.75),rgb(11_17_32/0.9))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_78%_55%,color-mix(in_srgb,var(--champagne)_20%,transparent),transparent_70%),linear-gradient(90deg,color-mix(in_srgb,var(--forest-deep)_92%,transparent)_0%,color-mix(in_srgb,var(--forest-deep)_70%,transparent)_50%,color-mix(in_srgb,var(--forest-deep)_45%,transparent)_100%)] max-md:bg-[radial-gradient(ellipse_80%_45%_at_50%_85%,color-mix(in_srgb,var(--champagne)_18%,transparent),transparent_70%),linear-gradient(0deg,color-mix(in_srgb,var(--forest-deep)_75%,transparent),color-mix(in_srgb,var(--forest-deep)_90%,transparent))]" />
       </div>
       <Container
         className={cn(
@@ -153,7 +153,9 @@ export default function NightOpening({
       >
         <div className="min-w-0">
           {crumbs}
-          <Eyebrow className="m-enter-fade mb-5 text-brass [--enter-i:0] print:text-bronze">{eyebrow}</Eyebrow>
+          <Eyebrow className="m-enter-fade mb-5 text-champagne [--enter-i:0] print:text-champagne-deep">
+            {eyebrow}
+          </Eyebrow>
           {/* A step below /rooms' size: the aside shares the row, and a line such as "Weddings and banquets" stays whole. */}
           <h1
             id={titleId}
@@ -166,7 +168,7 @@ export default function NightOpening({
               <>
                 {" "}
                 <span className={LINE}>
-                  <em className="m-enter-line block text-[color-mix(in_oklab,var(--brass)_72%,white)] [--enter-delay:120ms] [--enter-i:1] print:text-bronze">
+                  <em className="m-enter-line block text-champagne-light [--enter-delay:120ms] [--enter-i:1] print:text-champagne-deep">
                     {second}
                   </em>
                 </span>
