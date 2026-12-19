@@ -414,7 +414,7 @@
   }
 }
 
-/* ========== 8. Home: founder, team, gallery (Founder, Team, Gallery) ========== */
+/* ========== 8. Home: founder, team, gallery (Founder, Team, Gallery; the photo viewer, PhotoViewer, on room pages too) ========== */
 /* Every entrance here plays only while its element (or an ancestor) carries .is-revealed, and holds its first frame
    through its delay (`backwards`), so nothing is hidden outside the reveal system. Each finishes inside the 1800ms
    MotionEffects allows a reveal. */
@@ -534,38 +534,38 @@
 
 /* Gallery. The photos are unveiled in reading order (data-reveal-group="unveil" on the grid) and each warms as it
    settles, like the lamps coming on at dusk. The viewer rises out of a darkening backdrop on opening and fades back on
-   closing (Gallery sets data-closing, waits CLOSE_MS, then closes it); the step between photos is a short drift that
-   Gallery plays with the Web Animations API. With reduced motion it opens and closes at once. */
+   closing (PhotoViewer sets data-closing, waits CLOSE_MS, then closes it); the step between photos is a short drift that
+   PhotoViewer plays with the Web Animations API. With reduced motion it opens and closes at once. */
 @media (prefers-reduced-motion: no-preference) {
   .gallery-grid > .is-revealed[data-reveal="unveil"] img {
     animation: m-gallery-settle 1600ms var(--m-ease) var(--reveal-delay, 0ms) backwards;
   }
-  .gallery-viewer {
+  .photo-viewer {
     transition:
       opacity 450ms var(--m-ease),
       scale 600ms var(--m-ease),
       translate 600ms var(--m-ease);
   }
-  .gallery-viewer::backdrop {
+  .photo-viewer::backdrop {
     transition: background-color 450ms var(--m-ease);
   }
   @starting-style {
-    .gallery-viewer[open] {
+    .photo-viewer[open] {
       opacity: 0;
       scale: 0.96;
       translate: 0 16px;
     }
-    .gallery-viewer[open]::backdrop {
+    .photo-viewer[open]::backdrop {
       background-color: transparent;
     }
   }
-  .gallery-viewer[data-closing] {
+  .photo-viewer[data-closing] {
     opacity: 0;
     scale: 0.98;
     transition-duration: 240ms;
     transition-timing-function: ease-in;
   }
-  .gallery-viewer[data-closing]::backdrop {
+  .photo-viewer[data-closing]::backdrop {
     background-color: transparent;
     transition-duration: 240ms;
     transition-timing-function: ease-in;

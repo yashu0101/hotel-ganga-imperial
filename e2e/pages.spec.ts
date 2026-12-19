@@ -169,6 +169,28 @@ test("the home page leads with what the hotel offers and ends with where it is, 
   await expect(page.locator("#gallery")).not.toContainText("Representative photo");
 });
 
+test("the home gallery's viewer moves with the keyboard and returns focus", async ({ page }) => {
+  await page.goto("/");
+  const first = page.locator("#gallery").getByRole("button").first();
+  await first.click();
+  const viewer = page.getByRole("dialog", { name: "Hotel photo viewer" });
+  await expect(viewer).toContainText("Photo 1 of 9");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toContainText("Photo 2 of 9");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(viewer).toContainText("Photo 9 of 9", { timeout: 2000 });
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(first).toBeFocused();
+  // The thumbnails jump straight to a photo and mark the one showing.
+  await first.click();
+  const second = viewer.getByRole("button", { name: /^Photo 2:/ });
+  await second.click();
+  await expect(viewer).toContainText("Photo 2 of 9");
+  await expect(second).toHaveAttribute("aria-current", "true");
+});
+
 test("the dates bar opens the request form with the dates and guests filled in", async ({ page }) => {
   await page.goto("/");
   const bar = page.getByRole("form", { name: "Your dates" });
