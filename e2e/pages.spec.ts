@@ -149,7 +149,35 @@ test("the dates bar opens the request form with the dates and guests filled in",
   const bar = page.getByRole("form", { name: "Your dates" });
   await bar.getByLabel("Guests").selectOption("3");
   await bar.getByRole("button", { name: "See rates" }).click();
-  await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=3$/);
+  await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=3&rooms=1$/);
+});
+
+test("the dates bar asks how many rooms, from 1 to 10, and passes it on", async ({ page }) => {
+  await page.goto("/");
+  const rooms = page.getByRole("form", { name: "Your dates" }).getByLabel("Rooms");
+  await expect(rooms.locator("option")).toHaveText(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+  await expect(rooms).toHaveValue("1");
+  await rooms.selectOption("2");
+  await page.getByRole("button", { name: "See rates" }).click();
+  await expect(page).toHaveURL(/&guests=2&rooms=2$/);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the dates bar still sends the guest to the request form with their choices", async ({ page }) => {
+    await page.goto("/");
+    const bar = page.getByRole("form", { name: "Your dates" });
+    await bar.getByLabel("Rooms").selectOption("3");
+    await bar.getByRole("button", { name: "See rates" }).click();
+    await expect(page).toHaveURL(/\/book\?checkin=&checkout=&guests=2&rooms=3$/);
+  });
+});
+
+test("in the dark theme the dates panel keeps a visible edge", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const edge = await page.getByRole("form", { name: "Your dates" }).evaluate(el => getComputedStyle(el).borderTopColor);
+  expect(edge).not.toBe("rgba(0, 0, 0, 0)");
 });
 
 /** The home hero, and the box of a part of it (its photo area is `.hero-canvas`). */
