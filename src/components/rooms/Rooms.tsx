@@ -9,9 +9,9 @@ import { rateParts } from "@/lib/reservation";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import type { Room } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { countWord } from "@/lib/rooms";
 
 const MAX_LISTED = 6;
-const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /** The disclosure a sample room image carries, wherever it appears. */
 export function roomImageLabel(room: Pick<Room, "image" | "sample">) {
@@ -172,7 +172,7 @@ export function RoomCard({
 
 /** Every visible room. On the home page it is a section with its heading; /rooms supplies its own h1. */
 export default function Rooms({ rooms, home = false }: { rooms: Room[]; home?: boolean }) {
-  const count = COUNTS[rooms.length] ?? String(rooms.length);
+  const count = countWord(rooms.length);
   return (
     <Section band={home} id="rooms" aria-labelledby="rooms-heading">
       <Container>

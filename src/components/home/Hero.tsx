@@ -6,8 +6,7 @@ import Icon from "@/components/ui/icon";
 import { Container } from "@/components/ui/section";
 import { PHOTOS, RESTAURANT_FULL_NAME } from "@/lib/config";
 import type { Room } from "@/lib/types";
-
-const COUNTS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+import { countWord } from "@/lib/rooms";
 
 /** "A, B and C". */
 const listed = (items: string[]) =>
@@ -36,7 +35,7 @@ const ACTION = "group font-label text-xs font-semibold tracking-[0.14em] text-fo
  * In print the photo is left out and the welcome prints in dark ink.
  */
 export default function Hero({ rooms, hallCount }: { rooms: Room[]; hallCount: number }) {
-  const count = COUNTS[rooms.length] ?? String(rooms.length);
+  const count = countWord(rooms.length);
   const roomTypes = `${count} room type${rooms.length === 1 ? "" : "s"}`;
   // The welcome names what the hotel offers; the price waits for the Rooms section (and /rooms), 18 December 2026.
   const offer = [
