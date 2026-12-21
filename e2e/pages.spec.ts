@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { hotelDate } from "./helpers";
+import { hotelDate, signIn, uniqueGuest } from "./helpers";
 
 for (const [path, title] of [
   ["/rooms", "Spaces to unwind. Moments to remember."],
   ["/dining", "Triveni Multi-Cuisine Restaurant"],
+  ["/dining/bar", "Re-Treat Bar"],
   ["/banquet", "Weddings and banquets in Sarnath, Varanasi"],
   ["/guest-information", "Policies and FAQs"],
   ["/contact", "Contact and directions"],
@@ -36,6 +37,7 @@ test("every page's title and description fit in a search result", async ({ reque
     "/rooms/deluxe-room",
     "/rooms/family-room",
     "/dining",
+    "/dining/bar",
     "/banquet",
     "/banquet/halls/trisul",
     "/banquet/halls/tarang",
@@ -776,6 +778,141 @@ test("a date in the past holds the table request back", async ({ page }) => {
   await panel.getByLabel("Date").fill(hotelDate(-2));
   await expect(panel).toContainText("Please choose a date from today onwards.");
   await expect(panel.getByRole("button", { name: "Request a table" })).toBeDisabled();
+});
+
+test("/dining names both places under its opening and previews Re-Treat Bar, which has its own page", async ({
+  page,
+}) => {
+  await page.goto("/dining");
+  const places = page.getByRole("navigation", { name: "Dining at Hotel Ganga Imperial" });
+  const restaurant = places.getByRole("link", { name: /Triveni Multi-Cuisine Restaurant/ });
+  await expect(restaurant).toHaveAttribute("aria-current", "page");
+  await expect(restaurant).toContainText("Open 6 am – 10:30 pm");
+  const toBar = places.getByRole("link", { name: /Re-Treat Bar/ });
+  await expect(toBar).toHaveAttribute("href", "/dining/bar");
+  await expect(toBar).not.toHaveAttribute("aria-current", /.*/);
+  await expect(toBar).toContainText("Open 2 pm – 11 pm");
+  // The open tab is plain to see: the page's own colour and a champagne bar on top, which the other tab never gets,
+  // not even on hover.
+  const look = (tab: typeof toBar) =>
+    tab.evaluate(el => ({
+      background: getComputedStyle(el).backgroundColor,
+      bar: getComputedStyle(el, "::before").backgroundColor,
+    }));
+  const open = await look(restaurant);
+  expect(open.bar).not.toBe("rgba(0, 0, 0, 0)");
+  expect((await look(toBar)).background).not.toBe(open.background);
+  await toBar.hover();
+  await expect.poll(async () => (await look(toBar)).bar).toBe("rgba(0, 0, 0, 0)");
+  await expect(restaurant).toContainText("You are here");
+  await expect(toBar).toContainText("Visit the bar");
+  // After the menu, a preview of the bar with its hours leads to the bar's page.
+  const preview = page.getByRole("region", { name: "Re-Treat Bar" });
+  await expect(preview.getByRole("definition")).toHaveText("2 pm – 11 pm");
+  await preview.getByRole("link", { name: "Visit Re-Treat Bar" }).click();
+
+  // The preview's button opens the bar's page at its top, on its opening, which has no breadcrumb.
+  await expect(page).toHaveURL(/\/dining\/bar$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Re-Treat Bar");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Dining" }).first()).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(places.getByRole("link", { name: /Re-Treat Bar/ })).toHaveAttribute("aria-current", "page");
+  await expect(places.getByRole("link", { name: /Triveni/ })).toHaveAttribute("href", "/dining");
+  const visit = page.getByRole("region", { name: "Visit the bar" });
+  await expect(visit.getByRole("definition")).toHaveText("2 pm – 11 pm");
+  await expect(visit.getByRole("link", { name: "Call us" })).toHaveAttribute("href", "tel:+919621850293");
+  await expect(visit.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/wa\.me\/919621850293\?text=.*Re-Treat%20Bar/,
+  );
+  // A bar takes no table requests, and until staff list drinks the page says to ask us.
+  await expect(visit.getByRole("form")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ask us about the drinks" })).toBeVisible();
+
+  await page.goto("/");
+  const dining = page.locator("#dining");
+  await expect(dining.getByRole("link", { name: "Re-Treat Bar" })).toHaveAttribute("href", "/dining/bar");
+  await expect(dining.getByRole("term")).toHaveText(["Restaurant", "Re-Treat Bar"]);
+  await expect(dining.getByRole("definition")).toHaveText(["6 am – 10:30 pm", "2 pm – 11 pm"]);
+});
+
+test("switching between the restaurant and bar tabs changes the page in place, without a reload or a jump", async ({
+  page,
+}) => {
+  await page.goto("/dining");
+  const tabs = page.getByRole("navigation", { name: "Dining at Hotel Ganga Imperial" });
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
+  // Mark the document, the navbar and the opening's heading: a reload or a rebuilt page would lose the marks.
+  await page.evaluate(() => {
+    (window as unknown as { tabMark: string }).tabMark = "kept";
+    document.querySelector("header")!.dataset.tabMark = "kept";
+    document.querySelector("h1")!.dataset.tabMark = "kept";
+  });
+  const tabsTop = () => tabs.evaluate(el => Math.round(el.getBoundingClientRect().top));
+  const where = await tabsTop();
+  const kept = () =>
+    page.evaluate(() => [
+      (window as unknown as { tabMark?: string }).tabMark,
+      document.querySelector("header")?.dataset.tabMark,
+      document.querySelector("h1")?.dataset.tabMark,
+    ]);
+
+  for (const [tab, url, heading] of [
+    [/Re-Treat Bar/, /\/dining\/bar$/, "Re-Treat Bar"],
+    [/Triveni/, /\/dining$/, "Triveni Multi-Cuisine Restaurant"],
+  ] as const) {
+    await tabs.getByRole("link", { name: tab }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(tabs.getByRole("link", { name: tab })).toHaveAttribute("aria-current", "page");
+    expect(await kept()).toEqual(["kept", "kept", "kept"]);
+    expect(await page.evaluate(() => scrollY)).toBe(300);
+    // The tabs stay where they were, give or take the difference in the two openings' heights (their words differ).
+    expect(Math.abs((await tabsTop()) - where)).toBeLessThan(24);
+  }
+});
+
+test("on a phone, the phone bar's WhatsApp message follows the dining tab that is open", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dining");
+  const whatsapp = page.getByRole("navigation", { name: "Contact us" }).getByRole("link", { name: /WhatsApp/ });
+  await expect(whatsapp).toHaveAttribute("href", /text=.*request%20a%20table%20at%20Triveni/);
+  await page
+    .getByRole("navigation", { name: "Dining at Hotel Ganga Imperial" })
+    .getByRole("link", { name: /Re-Treat/ })
+    .click();
+  await expect(page).toHaveURL(/\/dining\/bar$/);
+  await expect(whatsapp).toHaveAttribute("href", /text=.*ask%20about%20Re-Treat%20Bar/);
+});
+
+test("a drink staff add for Re-Treat Bar is listed on the bar's page, not on the restaurant's menu", async ({
+  page,
+}) => {
+  await signIn(page);
+  const name = uniqueGuest("E2E Lime soda");
+  const added = await page.request.post("/api/dining", {
+    data: { name, category: "bar", price: "₹150", description: "Sweet or salted." },
+  });
+  expect(added.status(), await added.text()).toBe(201);
+  const drink = ((await added.json()) as { item: { id: string } }).item;
+  try {
+    await page.goto("/dining/bar");
+    const drinks = page.getByRole("region", { name: "Drinks and prices" });
+    const row = drinks.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
+    await expect(row).toContainText("₹150");
+    await expect(row).toContainText("+ GST");
+    await page.getByRole("link", { name: "See the drinks" }).click();
+    await expect(page).toHaveURL(/\/dining\/bar#drinks$/);
+    await page.goto("/dining");
+    await expect(page.getByRole("heading", { name })).toHaveCount(0);
+  } finally {
+    expect((await page.request.delete("/api/dining?id=" + drink.id)).status()).toBe(200);
+  }
 });
 
 test("contact lists each number with what it is for, then the address", async ({ page }) => {

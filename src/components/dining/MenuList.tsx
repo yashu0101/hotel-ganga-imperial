@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import VenueIconGlyph from "@/components/ui/venue-icon";
 import type { DiningOption } from "@/lib/types";
 import type { VenueIcon } from "@/lib/venues";
+import { cn } from "@/lib/utils";
 
 const CATEGORY: Record<DiningOption["category"], { name: string; icon: VenueIcon }> = {
   breakfast: { name: "Breakfast", icon: "breakfast" },
@@ -9,6 +10,7 @@ const CATEGORY: Record<DiningOption["category"], { name: string; icon: VenueIcon
   dinner: { name: "Dinner", icon: "dinner" },
   "room-service": { name: "Room service", icon: "room-service" },
   "event-catering": { name: "Event catering", icon: "catering" },
+  bar: { name: "Drinks", icon: "bar" },
 };
 
 /** Prices as staff wrote them; one with a rupee amount in it is before GST and says so. */
@@ -19,9 +21,11 @@ const hasAmount = (price: string) => /\d/.test(price);
  * ring, its meal in the label face, its name in the serif, its description, and its price on the right ("+ GST", and
  * "Example price" until the hotel approves it). One column on phones, the price under the words.
  *
+ * `categories={false}` leaves the meal label out, for a list that is all one kind (Re-Treat Bar's drinks).
+ *
  * Motion: the rows drift up in turn; they are not links, so hover only draws a champagne hairline along a row's rule.
  */
-export default function MenuList({ items }: { items: DiningOption[] }) {
+export default function MenuList({ items, categories = true }: { items: DiningOption[]; categories?: boolean }) {
   return (
     <ul className="m-0 list-none border-t p-0" data-reveal-group="up">
       {items.map(o => {
@@ -35,11 +39,17 @@ export default function MenuList({ items }: { items: DiningOption[] }) {
               <VenueIconGlyph name={category.icon} className="size-5" />
             </span>
             <div className="grid min-w-0 gap-1.5">
-              <p className="eyebrow m-0 text-muted-foreground">{category.name}</p>
+              {categories && <p className="eyebrow m-0 text-muted-foreground">{category.name}</p>}
               <h3 className="m-0 font-heading text-3xl font-normal tracking-[-0.01em]">{o.name}</h3>
               {o.description && <p className="m-0 max-w-[56ch] text-sm text-muted-foreground">{o.description}</p>}
             </div>
-            <div className="grid content-start justify-items-end gap-1 pt-6 text-right max-sm:col-start-2 max-sm:justify-items-start max-sm:pt-0 max-sm:text-left">
+            {/* Level with the name: below the meal's label when there is one. */}
+            <div
+              className={cn(
+                "grid content-start justify-items-end gap-1 text-right max-sm:col-start-2 max-sm:justify-items-start max-sm:pt-0 max-sm:text-left",
+                categories && "pt-6",
+              )}
+            >
               <span className="num font-heading text-xl leading-snug">{o.price}</span>
               {hasAmount(o.price) && <small className="text-xs text-muted-foreground">+ GST</small>}
               {o.sample && <Badge variant="sample">Example price</Badge>}

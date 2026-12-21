@@ -6,8 +6,8 @@ const mark = FACILITIES.find(f => f.id === "restaurant")?.icon;
 
 /**
  * Stands in for a photo of the restaurant until the hotel sends a real one (17 December 2026): the stock photo used
- * before showed a bar counter, and the hotel has no bar. A quiet panel with the restaurant's mark and name, at the
- * photo's proportions. Decorative: the heading or summary beside it already names the restaurant.
+ * before showed a bar counter, not the hotel's own restaurant (or its bar). A quiet panel with the restaurant's mark
+ * and name, at the photo's proportions. Decorative: the heading or summary beside it already names the restaurant.
  */
 export default function RestaurantPlaceholder({ className }: { className?: string }) {
   return (

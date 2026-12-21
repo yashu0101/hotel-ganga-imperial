@@ -3,7 +3,7 @@ import { DINING_REQUEST } from "@/components/booking/BookingWays";
 import RestaurantPlaceholder from "@/components/home/RestaurantPlaceholder";
 import { Button } from "@/components/ui/button";
 import { Container, Section, SectionHeader } from "@/components/ui/section";
-import { DINING_TITLE } from "@/lib/config";
+import { BAR_NAME, BAR_PATH, DINING_TITLE } from "@/lib/config";
 
 /**
  * The restaurant's full name as a heading, with "Multi-Cuisine" kept on one line: a heading never breaks at the
@@ -26,9 +26,19 @@ export function openingHours(hours: { restaurant: string }) {
   return ([["Opening hours", hours.restaurant]] as const).filter(([, value]) => value.trim());
 }
 
-/** Home page: the restaurant, with its hours. The menu lives on /dining. */
-export default function Dining({ hours }: { hours: { restaurant: string } }) {
-  const opening = openingHours(hours);
+/**
+ * Home page: the restaurant and Re-Treat Bar, with their hours. The menu is on /dining, the bar's page on
+ * /dining/bar. With only the restaurant's hours set, they keep the label "Opening hours".
+ */
+export default function Dining({ hours }: { hours: { restaurant: string; bar: string } }) {
+  const opening = hours.bar.trim()
+    ? (
+        [
+          ["Restaurant", hours.restaurant],
+          [BAR_NAME, hours.bar],
+        ] as const
+      ).filter(([, value]) => value.trim())
+    : openingHours(hours);
   return (
     <Section
       id="dining"
@@ -43,8 +53,8 @@ export default function Dining({ hours }: { hours: { restaurant: string } }) {
               <DiningTitle />
             </h2>
             <p>
-              Breakfast, lunch and dinner, prepared by our own chefs. Request a table, or ask us about a meal for a
-              group.
+              Breakfast, lunch and dinner, prepared by our own chefs, and a drink at{" "}
+              <Link href={BAR_PATH}>{BAR_NAME}</Link>. Request a table, or ask us about a meal for a group.
             </p>
           </SectionHeader>
           {opening.length > 0 && (

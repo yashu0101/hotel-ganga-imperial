@@ -38,6 +38,7 @@ test("every guest page shows the same navbar", async ({ page }) => {
     "/rooms",
     "/rooms/deluxe-room",
     "/dining",
+    "/dining/bar",
     "/banquet",
     "/banquet/halls/trisul",
     "/banquet/packages",

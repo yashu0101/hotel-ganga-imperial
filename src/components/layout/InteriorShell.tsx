@@ -11,7 +11,8 @@ import type { ReserveAction } from "@/lib/types";
  * own night request panel pass `footerInvite={false}`, so the footer doesn't add a second one; /rooms passes
  * `footerInvite="request"`, so the footer's button sends a request instead of exploring the rooms again. A page that opens edge
  * to edge under the navbar, on a photo (/rooms) or a night panel (NightOpening: /dining, the banquet pages), passes
- * `overlay`, as the home page does to `Header`.
+ * `overlay`, as the home page does to `Header`. A layout over several pages whose phone bar differs between them (the
+ * dining layout) passes its own `mobileBar` instead of `reserve`'s and `whatsappText`'s.
  */
 export default function InteriorShell({
   children,
@@ -19,12 +20,14 @@ export default function InteriorShell({
   whatsappText,
   footerInvite = true,
   overlay = false,
+  mobileBar,
 }: {
   children: React.ReactNode;
   reserve?: ReserveAction;
   whatsappText?: string;
   footerInvite?: boolean | "request";
   overlay?: boolean;
+  mobileBar?: React.ReactNode;
 }) {
   return (
     <>
@@ -35,7 +38,7 @@ export default function InteriorShell({
       <Header reserve={reserve} overlay={overlay} />
       <main id="main">{children}</main>
       <Footer invite={footerInvite} />
-      <MobileBar reserve={reserve} whatsappText={whatsappText} />
+      {mobileBar ?? <MobileBar reserve={reserve} whatsappText={whatsappText} />}
     </>
   );
 }

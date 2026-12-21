@@ -44,6 +44,7 @@ export type VenueIcon =
   | "lunch"
   | "dinner"
   | "room-service"
+  | "bar"
   | "other";
 
 /** Keywords per icon, tried in order; the first match wins. */

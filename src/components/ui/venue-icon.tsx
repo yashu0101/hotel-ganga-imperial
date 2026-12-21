@@ -17,6 +17,7 @@ import {
   Users,
   UsersRound,
   UtensilsCrossed,
+  Wine,
   type LucideIcon,
 } from "lucide-react";
 import type { VenueIcon } from "@/lib/venues";
@@ -40,6 +41,7 @@ const GLYPHS: Record<VenueIcon, LucideIcon> = {
   lunch: Soup,
   dinner: UtensilsCrossed,
   "room-service": ConciergeBell,
+  bar: Wine,
   // Anything the keywords don't recognise: a neutral mark, never a wrong picture.
   other: Diamond,
 };

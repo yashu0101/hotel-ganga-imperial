@@ -1371,12 +1371,12 @@ test("the built-in halls are the hotel's Trisul (300) and Tarang (150), and data
     );
 });
 
-test("the restaurant is Triveni and the site names no bar (the hotel has none)", () => {
+test("the restaurant is Triveni and the bar Re-Treat Bar, which is not in the navbar (on /dining)", () => {
   const config = load("src/lib/config.ts", {}, {});
   assert.equal(config.RESTAURANT_NAME, "Triveni");
   assert.equal(config.RESTAURANT_FULL_NAME, "Triveni Multi-Cuisine Restaurant");
   assert.equal(config.DINING_TITLE, "Triveni Multi-Cuisine Restaurant", "the dining page is headed by the full name");
-  assert.equal(config.BAR_NAME, undefined);
+  assert.equal(config.BAR_NAME, "Re-Treat Bar", "spelled as in the hotel's notes");
   const { NAV_LINKS } = load("src/lib/navigation.ts");
   assert.deepEqual(
     NAV_LINKS.map(link => [link.label, link.href]),
@@ -1388,7 +1388,7 @@ test("the restaurant is Triveni and the site names no bar (the hotel has none)",
       ["Contact", "/contact"],
     ],
   );
-  assert.equal(hotelContent.DEFAULT_SETTINGS.barHours, undefined);
+  assert.equal(hotelContent.DEFAULT_SETTINGS.barHours, "2 pm – 11 pm", "the tariff card's hours, in the house style");
 });
 
 test("the contact details default to the tariff card's, with working call and WhatsApp links", () => {
@@ -3781,7 +3781,7 @@ test("admin names an 'Any room type' request in its language and counts its room
   assert.equal(format.roomsRequested([{ roomType: "Any room type", roomsRequested: 2 }]), 2);
 });
 
-test("the sitemap lists the packages page and every active hall page", async () => {
+test("the sitemap lists the bar's page, the packages page and every active hall page", async () => {
   const sitemap = load(
     "src/app/sitemap.ts",
     {
@@ -3797,6 +3797,7 @@ test("the sitemap lists the packages page and every active hall page", async () 
   );
   const urls = (await sitemap.default()).map(entry => entry.url);
   assert.ok(urls.includes("https://hotel.example/banquet"));
+  assert.ok(urls.includes("https://hotel.example/dining/bar"), "Re-Treat Bar's own page");
   assert.ok(urls.includes("https://hotel.example/banquet/packages"));
   assert.ok(urls.includes("https://hotel.example/banquet/halls/fourth-floor-hall"));
   assert.ok(!urls.some(url => url.includes("lower-level-hall")), "a hall switched off has no page");
@@ -3974,12 +3975,17 @@ test("times saved before the house style was fixed are shown in it, and other te
   const store = jsonStore({
     bookings: [],
     config: { rooms: [] },
-    settings: { checkIn: "12:00 noon", checkOut: "Ask at reception", restaurantHours: "6:00 am - 10:30 pm" },
+    settings: {
+      checkIn: "12:00 noon",
+      checkOut: "Ask at reception",
+      restaurantHours: "6:00 am - 10:30 pm",
+      barHours: "2:00 PM - 11:00 PM",
+    },
   });
   const settings = await store.db.getSettings();
   assert.deepEqual(
-    [settings.checkIn, settings.checkOut, settings.restaurantHours],
-    ["12 noon", "Ask at reception", "6 am – 10:30 pm"],
+    [settings.checkIn, settings.checkOut, settings.restaurantHours, settings.barHours],
+    ["12 noon", "Ask at reception", "6 am – 10:30 pm", "2 pm – 11 pm"],
   );
   assert.equal(settings.legalEntity, "Ganga Imperial Hospitality Pvt. Ltd.", "other settings are untouched");
 });
@@ -4058,6 +4064,12 @@ test("settings, offers and content items accept the new fields with safe default
   assert.equal(validation.parseInput(validation.OFFER_SCHEMA, { title: "x", minNights: 31 }).ok, false);
   assert.equal(validation.parseInput(validation.BANQUET_SCHEMA, { name: "Gold" }).data.sample, false);
   assert.equal(validation.parseInput(validation.DINING_SCHEMA, { name: "Thali" }).data.sample, false);
+  // A drink for Re-Treat Bar's list on /dining.
+  assert.equal(
+    validation.parseInput(validation.DINING_SCHEMA, { name: "Lime soda", category: "bar" }).data.category,
+    "bar",
+  );
+  assert.equal(validation.parseInput(validation.DINING_SCHEMA, { name: "Lime soda", category: "pub" }).ok, false);
   assert.equal(validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite" }).data.sampleRate, false);
   assert.equal(validation.parseInput(validation.ROOM_SCHEMA, { name: "Suite" }).data.doubleRate, "");
   assert.equal(
@@ -4075,8 +4087,18 @@ test("settings, offers and content items accept the new fields with safe default
     restaurantHours: "7:30 am – 10:30 pm",
     retentionMonths: 24,
   });
-  // Bar hours are no longer a setting (the hotel has no bar): the field is refused like any unknown one.
-  assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: "" }, { partial: true }).ok, false);
+  // Re-Treat Bar's hours are a setting again (21 December 2026); blank hides them.
+  assert.deepEqual(
+    validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: " 2 pm – 11 pm " }, { partial: true }).data,
+    {
+      barHours: "2 pm – 11 pm",
+    },
+  );
+  assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: "" }, { partial: true }).ok, true);
+  assert.equal(
+    validation.parseInput(validation.SETTINGS_SCHEMA, { barHours: "x".repeat(81) }, { partial: true }).ok,
+    false,
+  );
   assert.equal(validation.parseInput(validation.SETTINGS_SCHEMA, { retentionMonths: -1 }, { partial: true }).ok, false);
   assert.equal(
     validation.parseInput(validation.SETTINGS_SCHEMA, { privacyContactEmail: "nope" }, { partial: true }).ok,

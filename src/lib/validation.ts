@@ -74,6 +74,7 @@ const FIELD_LABELS: Record<string, string> = {
   checkIn: "Check-in time",
   checkOut: "Check-out time",
   restaurantHours: "Restaurant hours",
+  barHours: "Bar hours",
   cancellation: "Cancellation",
   deposits: "Deposits and payments",
   children: "Children and extra beds",
@@ -230,7 +231,7 @@ export const BANQUET_SCHEMA: Schema = {
   active: { type: "boolean", default: true },
   sample: { type: "boolean", default: false },
 };
-export const DINING_CATEGORIES = ["breakfast", "lunch", "dinner", "room-service", "event-catering"] as const;
+export const DINING_CATEGORIES = ["breakfast", "lunch", "dinner", "room-service", "event-catering", "bar"] as const;
 export const DINING_SCHEMA: Schema = {
   name: { type: "string", max: 100, required: true },
   description: { type: "string", max: 400 },
@@ -274,6 +275,7 @@ export const SETTINGS_SCHEMA: Schema = {
   checkIn: { type: "string", max: 40 },
   checkOut: { type: "string", max: 40 },
   restaurantHours: { type: "string", max: 80 },
+  barHours: { type: "string", max: 80 },
   cancellation: { type: "string", max: 400 },
   deposits: { type: "string", max: 400 },
   children: { type: "string", max: 400 },
