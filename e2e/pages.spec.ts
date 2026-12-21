@@ -492,11 +492,15 @@ const heroAnimations = (page: Page) =>
       .getAnimations()
       .filter(a => a.effect instanceof KeyframeEffect && section.contains(a.effect.target as Node))
       .map(a => ({
+        name: a instanceof CSSAnimation ? a.animationName : "",
         time: a.timeline === document.timeline,
         state: a.playState,
         iterations: (a.effect as KeyframeEffect).getComputedTiming().iterations,
       }));
   });
+
+/** The hero's slow ones, which run on after the entrance: the photo's push-in and the scroll cue's three drops. */
+const SLOW = ["m-push", "m-cue-drop"];
 
 test("the hero's entrance plays once and settles, with nothing looping", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -504,8 +508,10 @@ test("the hero's entrance plays once and settles, with nothing looping", async (
   const running = (await heroAnimations(page)).filter(a => a.time);
   expect(running.length).toBeGreaterThan(0);
   expect(running.every(a => a.iterations !== Infinity)).toBe(true);
-  await page.waitForTimeout(3000);
-  expect((await heroAnimations(page)).filter(a => a.time).every(a => a.state === "finished")).toBe(true);
+  // The entrance waits for the opening (about a second), then settles within about two and a half.
+  await page.waitForTimeout(4000);
+  const settled = (await heroAnimations(page)).filter(a => a.time && !SLOW.includes(a.name));
+  expect(settled.every(a => a.state === "finished")).toBe(true);
   for (const part of [".hero-line > span", ".hero-lede", ".hero-actions > *", "form"])
     await expect(hero(page).locator(part).first()).toHaveCSS("opacity", "1");
 });
@@ -534,6 +540,50 @@ test("the scroll cue shows only on wide screens, hidden from assistive technolog
   await expect(cue).toHaveAttribute("aria-hidden", "true");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(cue).toBeHidden();
+});
+
+test("the home page opens with the hotel's name, which lifts away without ever taking a click", async ({ page }) => {
+  await page.goto("/");
+  const intro = page.locator("#site-intro");
+  await expect(intro).toHaveAttribute("aria-hidden", "true");
+  await expect(intro).toHaveCSS("pointer-events", "none");
+  // The hero's buttons work while it plays.
+  await hero(page).getByRole("link", { name: "Explore our rooms" }).click();
+  await expect(page).toHaveURL(/\/rooms$/);
+});
+
+test("the opening is gone once it has played, and isn't there with reduced motion", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#site-intro")).toBeHidden({ timeout: 4000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator("#site-intro")).toBeHidden();
+});
+
+test("coming back to the home page by a link doesn't play the opening again", async ({ page }) => {
+  await page.goto("/rooms");
+  await page.getByRole("link", { name: /^Hotel Ganga Imperial, .*home$/ }).click();
+  await expect(hero(page)).toBeVisible();
+  await expect(page.locator("#site-intro")).toHaveCount(0);
+});
+
+test("a heading rises word by word as it is revealed, then is plain text again", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const heading = page.locator("#rooms h2").first();
+  await heading.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 400 }));
+  await expect(heading.locator(".m-word")).toHaveCount(4);
+  await expect(heading).toHaveText("Four ways to stay");
+  await expect(heading.locator(".m-word")).toHaveCount(0, { timeout: 5000 });
+  expect(await heading.innerHTML()).toBe("Four ways to stay");
+});
+
+test("Back to top returns to the top of the page and puts focus on the navbar", async ({ page }) => {
+  await page.goto("/privacy");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.getByRole("button", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+  await expect(page.getByRole("link", { name: /^Hotel Ganga Imperial, .*home$/ })).toBeFocused();
 });
 
 test("the home page lists the rooms as /rooms does: the filter bar, then a row per room", async ({ page }) => {
@@ -797,7 +847,10 @@ test("/dining names both places under its opening and previews Re-Treat Bar, whi
   const look = (tab: typeof toBar) =>
     tab.evaluate(el => ({
       background: getComputedStyle(el).backgroundColor,
-      bar: getComputedStyle(el, "::before").backgroundColor,
+      bar: (() => {
+        const line = el.querySelector("[data-tab-line]");
+        return line ? getComputedStyle(line).backgroundColor : "rgba(0, 0, 0, 0)";
+      })(),
     }));
   const open = await look(restaurant);
   expect(open.bar).not.toBe("rgba(0, 0, 0, 0)");

@@ -21,7 +21,9 @@
   6–11. One block per area, owned by its components (add area-specific rules there only); block 9 has the gold
      name's glint (.m-gilt, the navbar and the footer); block 10 has the room rows' second-photo crossfade
      (.room-row-alt) and the room photo's morph between pages
-  12. Keyframes
+  12. Site-wide moments: the home page's opening (.m-intro), page changes (PageTransition), the dining tabs
+     (DiningSwitcher's sliding bar, DiningTabPage), headings word by word (.m-word), night panels opening as they scroll in (.m-open), counters (data-count), smooth scrolling (Lenis)
+  13. Keyframes
 */
 
 /* ========== 1. Tokens ========== */
@@ -109,7 +111,7 @@
   .m-enter-fade,
   .m-enter-draw,
   .m-enter-unveil {
-    animation: m-rise 900ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+    animation: m-rise 900ms var(--m-ease) var(--enter-at) backwards;
   }
   .m-enter-fade {
     animation-name: m-fade;
@@ -126,16 +128,34 @@
     animation-timing-function: var(--m-ease-in-out);
   }
   .m-enter-unveil img:not(.m-parallax) {
-    animation: m-settle 1800ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+    animation: m-settle 1800ms var(--m-ease) var(--enter-at) backwards;
   }
   /* A heading line rising inside its own mask (an overflow-hidden parent), timed like .m-enter. */
   .m-enter-line {
-    animation: m-line 1100ms var(--m-ease) calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms) backwards;
+    animation: m-line 1100ms var(--m-ease) var(--enter-at) backwards;
   }
-  /* The hero's night photograph: opens dim and a little close, then the lamps come up. */
+  /* A night photograph opening a page (the hero, /rooms): opens dim and a little close, then the lamps come up; then
+     it keeps drawing closer, very slowly, for half a minute (a slow push-in, once: it never loops). The push uses the
+     separate `scale` property, so it adds to the dusk's transform and to a parallax frame's. */
   .m-dusk {
-    animation: m-dusk 2500ms var(--m-ease) backwards;
+    animation:
+      m-dusk 2500ms var(--m-ease) var(--intro-delay, 0ms) backwards,
+      m-push 30s cubic-bezier(0.33, 0, 0.45, 1) calc(var(--intro-delay, 0ms) + 2500ms) forwards;
   }
+}
+/* When an entrance starts (--enter-at): the opening's wait on the home page (section 12, --intro-delay), a block's
+   shift (--enter-delay), then its place in the order (--enter-i, 100ms a step). Declared on the animated element
+   itself, so its own --enter-i counts (a custom property's var() is resolved where it is declared). */
+:where(
+  .m-enter,
+  .m-enter-fade,
+  .m-enter-draw,
+  .m-enter-unveil,
+  .m-enter-unveil img,
+  .m-enter-line,
+  .m-enter-words .m-word > span
+) {
+  --enter-at: calc(var(--intro-delay, 0ms) + var(--enter-delay, 0ms) + var(--enter-i, 0) * 100ms);
 }
 
 /* ========== 4. Hover and focus ==========
@@ -304,13 +324,24 @@
 
 /* ========== 6. Home: hero, partner strip, dates bar, offers, rooms (Hero, PartnerStrip, StayBar, Offers, Rooms) ========== */
 /* Hero (Hero.tsx): its photo opens with section 3's .m-dusk and its heading with .m-enter-line; its own rules follow. */
-/* The scroll cue's line draws down once, after the heading. */
+/* The scroll cue's line draws down once, after the heading; then a drop of champagne light runs down it three
+   times, inviting the guest on, and stops. */
 .hero-cue-line {
+  position: relative;
+  overflow: hidden;
   transform-origin: top center;
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-cue-line {
-    animation: m-draw-down 1000ms var(--m-ease) 1200ms backwards;
+    animation: m-draw-down 1000ms var(--m-ease) calc(var(--intro-delay, 0ms) + 1200ms) backwards;
+  }
+  .hero-cue-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent, var(--champagne-light) 50%, transparent);
+    translate: 0 -100%;
+    animation: m-cue-drop 2400ms var(--m-ease-in-out) calc(var(--intro-delay, 0ms) + 2400ms) 3;
   }
 }
 
@@ -809,7 +840,203 @@
   }
 }
 
-/* ========== 12. Keyframes ========== */
+/* ========== 12. Site-wide moments ========== */
+
+/* The home page's opening (SiteIntro, on the first load of the home page only, never after following a link): the
+   night panel with the hotel's gold name coming into focus, a champagne line drawing across under it like a lamp's
+   wick catching, the tagline, then the panel lifts away like a curtain from the hero, whose entrance waits for it
+   (--intro-delay, used by section 3). About 1.8 seconds in all. It never takes a click (pointer-events: none), is
+   hidden from assistive technology, and isn't there at all with reduced motion or in print. Without JavaScript it
+   plays the same way: it is CSS only. */
+.m-intro {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.m-intro) {
+    --intro-delay: 1000ms;
+  }
+  .m-intro {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dialog);
+    pointer-events: none;
+    animation: m-intro-lift 850ms var(--m-ease-in-out) 950ms both;
+  }
+  .m-intro-content {
+    animation: m-intro-leave 850ms var(--m-ease-in-out) 950ms both;
+  }
+  .m-intro-star {
+    animation: m-fade 600ms var(--m-ease) both;
+  }
+  .m-intro-name {
+    animation: m-intro-focus 1000ms var(--m-ease) 80ms both;
+  }
+  .m-intro-line {
+    animation: m-draw 900ms var(--m-ease-in-out) 250ms both;
+  }
+  .m-intro-tagline {
+    animation: m-rise 700ms var(--m-ease) 450ms both;
+  }
+}
+@media print {
+  .m-intro {
+    display: none !important;
+  }
+}
+
+/* Page changes (PageTransition round each page's main and footer; React's <ViewTransition>, in browsers with view
+   transitions): following a link, the next page comes down over the last one like a curtain lowered from the top of
+   the screen (a clip measured in screen heights, so it crosses the screen at the same pace on any page), settling a
+   little as it comes, while the last page fades away beneath it on the page colour. It stays in place: moving it
+   would bring what was above the screen into view under the navbar.
+   The navbar and the phone bar are their own layers above both; they change over in the first third, while the new
+   page is arriving under them. Clicks pass through to the live page while it plays. With reduced motion the pages
+   swap at once (block 10's rule). */
+::view-transition {
+  pointer-events: none;
+}
+/* Named only while a transition runs: a view-transition-name makes its element a backdrop root, which would stop the
+   scrolled navbar's frosted background from blurring the page under it. */
+:root:active-view-transition .site-header {
+  view-transition-name: site-header;
+}
+:root:active-view-transition .mobile-bar {
+  view-transition-name: phone-bar;
+}
+::view-transition-group(site-header),
+::view-transition-group(phone-bar) {
+  z-index: 100;
+}
+/* A room's photo moving into its page (block 10's morph) travels above both pages. */
+::view-transition-group(.morph) {
+  z-index: 50;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The curtain starts at once and lands softly (the system's long landing); the last page is gone by halfway, with
+     the navbar's change. */
+  ::view-transition-old(.page-out) {
+    animation: m-page-out 850ms linear both;
+  }
+  ::view-transition-new(.page-in) {
+    animation: m-page-in 850ms var(--m-ease) both;
+  }
+  ::view-transition-group(site-header),
+  ::view-transition-group(phone-bar) {
+    animation-duration: 850ms;
+  }
+  ::view-transition-old(site-header),
+  ::view-transition-old(phone-bar) {
+    animation: m-bar-out 850ms linear both;
+  }
+  ::view-transition-new(site-header),
+  ::view-transition-new(phone-bar) {
+    animation: m-bar-in 850ms linear both;
+  }
+}
+
+/* The dining tabs (/dining and /dining/bar share a layout that stays, so no curtain): the champagne bar slides from
+   the tab that was open to the one that opens (DiningSwitcher's shared <ViewTransition name="dining-tab-line">), and
+   the content under the tabs changes over sideways (DiningTabPage): the last page's slips out towards its own tab's
+   side and fades, the next one's comes in from its tab's side. The opening's words change in place (the page's
+   crossfade). With reduced motion the tabs swap at once (block 10's rule). */
+::view-transition-group(.tab-line) {
+  z-index: 50;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.tab-line) {
+    animation-duration: 650ms;
+    animation-timing-function: var(--m-ease-in-out);
+  }
+  ::view-transition-old(.tab-to-left),
+  ::view-transition-old(.tab-to-right) {
+    animation: m-tab-out 260ms var(--m-ease-in-out) both;
+  }
+  ::view-transition-old(.tab-to-left) {
+    --tab-shift: -56px;
+  }
+  ::view-transition-old(.tab-to-right) {
+    --tab-shift: 56px;
+  }
+  ::view-transition-new(.tab-from-left),
+  ::view-transition-new(.tab-from-right) {
+    animation: m-tab-in 700ms var(--m-ease) 200ms both;
+  }
+  ::view-transition-new(.tab-from-left) {
+    --tab-shift: -72px;
+  }
+  ::view-transition-new(.tab-from-right) {
+    --tab-shift: 72px;
+  }
+}
+
+/* Headings word by word: each word rises out of its own mask in turn, like a line of type being set.
+   - Scroll reveals (MotionEffects): a heading revealed itself (data-reveal on the h2) or as part of a revealed block
+     (data-reveal="head") is split into words (.m-split) just before it plays, then put back as plain text once it
+     has settled, so the page's text is unchanged. Only a heading that is plain text is split.
+   - Page openings (PageIntro): the h1 is rendered as words (.m-enter-words), timed like section 3's entrances.
+   The mask reaches above and to the sides of the word (accents, the italic's overhang) and down to its descenders. */
+.m-word {
+  display: inline-block;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+  clip-path: inset(-0.5em -0.3em 0 -0.3em);
+}
+.m-word > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-revealed.m-split,
+  .is-revealed[data-reveal="head"] > .m-split {
+    animation: none;
+  }
+  .is-revealed.m-split .m-word > span,
+  .is-revealed .m-split .m-word > span {
+    animation: m-line 1000ms var(--m-ease) calc(var(--reveal-delay, 0ms) + var(--m-i, 0) * 110ms + var(--w, 0) * 55ms)
+      backwards;
+  }
+  .m-enter-words .m-word > span {
+    animation: m-line 1050ms var(--m-ease) calc(var(--enter-at) + var(--w, 0) * 55ms) backwards;
+  }
+}
+
+/* Night panels (Events, the founder, the request bands, the footer) open as they scroll in: they arrive as an inset
+   panel with softened corners and widen to the page's full width by the time their top is 40% of the way up the
+   screen (early enough that the footer, last on the page, always opens fully), so the change from ivory to forest is
+   a movement, not a cut. Scroll-linked (in browsers with
+   scroll-driven animations; elsewhere they are simply full width). Only the clip moves, so nothing inside shifts. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-open {
+      animation: m-open linear both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 40vh;
+    }
+  }
+}
+
+/* Counters (data-count, MotionEffects): a number the page already shows (a hall's capacity) counts up from zero as it
+   comes into view, ending on the exact figure. Figures keep one width while they count. */
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth scrolling (SmoothScroll: Lenis, on pointers that hover, not with reduced motion): its own rules. While it
+   glides, the browser's smooth scroll stays out of its way. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ========== 13. Keyframes ========== */
 @keyframes m-morph-blur {
   30% {
     filter: blur(3px);
@@ -900,5 +1127,102 @@
   }
   to {
     transform: translate3d(0, 6%, 0) scale(1.12);
+  }
+}
+@keyframes m-push {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.09;
+  }
+}
+@keyframes m-cue-drop {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes m-intro-lift {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+@keyframes m-intro-leave {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -48px, 0);
+  }
+}
+@keyframes m-intro-focus {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(1.08);
+  }
+}
+@keyframes m-page-out {
+  0% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes m-page-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, -6vh, 0);
+  }
+  to {
+    clip-path: inset(0 0 calc(100% - 100vh) 0);
+    transform: none;
+  }
+}
+@keyframes m-open {
+  from {
+    clip-path: inset(28px min(4vw, 56px) 0 round 4px);
+  }
+  to {
+    clip-path: inset(0 0 0 round 0);
+  }
+}
+@keyframes m-bar-out {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes m-bar-in {
+  0%,
+  8% {
+    opacity: 0;
+  }
+  38%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes m-tab-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--tab-shift, 0));
+  }
+}
+@keyframes m-tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tab-shift, 0));
   }
 }

@@ -1,6 +1,7 @@
 import { canonical } from "@/lib/seo";
 import BookingWays, { DINING_REQUEST } from "@/components/booking/BookingWays";
 import BarVisitPanel from "@/components/dining/BarVisitPanel";
+import DiningTabPage from "@/components/dining/DiningTabPage";
 import MenuList from "@/components/dining/MenuList";
 import { Container, EditorialHeader } from "@/components/ui/section";
 import { getDiningOptions, getSettings } from "@/lib/db";
@@ -26,7 +27,7 @@ export default async function BarPage() {
   const [options, settings] = await Promise.all([getDiningOptions(), getSettings()]);
   const drinks = options.filter(o => o.active && o.category === "bar");
   return (
-    <>
+    <DiningTabPage side="right">
       <Container className="py-section">
         <div className="grid gap-x-16 gap-y-12 min-[981px]:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
           <section id="drinks" aria-labelledby="drinks-heading" className="min-w-0">
@@ -49,8 +50,9 @@ export default async function BarPage() {
               </EditorialHeader>
             )}
           </section>
-          {/* Beside the drinks from 981px, staying in view as they scroll; under them below that. */}
-          <div className="min-[981px]:col-start-2 min-[981px]:row-start-1">
+          {/* Beside the drinks from 981px, staying in view as they scroll; under them below that. Below the fold, it
+              rises in with the drinks. */}
+          <div data-reveal="up" className="min-[981px]:col-start-2 min-[981px]:row-start-1">
             <BarVisitPanel
               hours={settings.barHours}
               className="max-[980px]:max-w-xl min-[981px]:sticky min-[981px]:top-[calc(var(--header-h)+1.5rem)]"
@@ -68,6 +70,6 @@ export default async function BarPage() {
         whatsappText={`Hello, I'd like to ask about ${BAR_NAME} at Hotel Ganga Imperial.`}
         note="Nothing is reserved until we confirm, and nothing is paid online."
       />
-    </>
+    </DiningTabPage>
   );
 }

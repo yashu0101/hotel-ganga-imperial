@@ -33,7 +33,8 @@ export default function InviteBand({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="night bg-night py-section theme-dark:border-t theme-dark:border-night-line"
+      // m-open: the panel widens to the full page as it scrolls in (motion.css block 12).
+      className="night m-open bg-night py-section theme-dark:border-t theme-dark:border-night-line"
     >
       <Container>
         <div

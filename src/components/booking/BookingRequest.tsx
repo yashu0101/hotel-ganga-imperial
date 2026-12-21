@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, useSyncExternalStore, FormEvent } from "react";
+import { startTransition, useCallback, useEffect, useState, useSyncExternalStore, FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, CircleAlert } from "lucide-react";
@@ -13,6 +13,7 @@ import RequestReceipt, {
   type RequestKind as Kind,
 } from "@/components/booking/RequestReceipt";
 import HeaderBar from "@/components/layout/HeaderBar";
+import PageTransition from "@/components/layout/PageTransition";
 import type { HeaderMenu } from "@/lib/navigation";
 import ContactActions from "@/components/layout/ContactActions";
 import RestaurantPlaceholder from "@/components/home/RestaurantPlaceholder";
@@ -528,7 +529,9 @@ export default function BookingRequest({
         }
         throw Error(data.error || "Sorry, your request could not be sent. Please try again.");
       }
-      setReceipt({
+      // A transition, so the form hands over to the receipt as one page leaving and the next arriving
+      // (PageTransition), instead of a cut.
+      const details: ReceiptDetails = {
         kind: type,
         name: guestName.trim(),
         preference: choiceLabel,
@@ -541,8 +544,11 @@ export default function BookingRequest({
         coupon: data.coupon
           ? `${data.coupon.code} (${data.coupon.title}). We'll check the offer's terms when we confirm your rate.`
           : "",
+      };
+      startTransition(() => {
+        setReceipt(details);
+        setReference(data.reference);
       });
-      setReference(data.reference);
       window.scrollTo({ top: 0 });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sorry, your request could not be sent. Please try again.");
@@ -556,625 +562,631 @@ export default function BookingRequest({
       {/* The site's one navbar, without a reservation button: this is where it leads. */}
       <HeaderBar reserve={null} menu={menu} />
       {reference && receipt ? (
-        <main className="px-gutter pt-12 pb-section">
-          <RequestReceipt reference={reference} details={receipt} responseTime={responseTime} />
-        </main>
+        <PageTransition key="receipt">
+          <main className="px-gutter pt-12 pb-section">
+            <RequestReceipt reference={reference} details={receipt} responseTime={responseTime} />
+          </main>
+        </PageTransition>
       ) : (
         // Form and summary side by side from 901px (the summary column 320–400px wide); one column below, where the
         // summary bar at the foot of the screen takes over the send button, so the page ends at the bar.
-        <main className="mx-auto grid w-full max-w-page grid-cols-1 gap-12 px-gutter pt-12 pb-section max-md:pt-8 max-md:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:gap-16">
-          {/* The page opens in reading order (motion.css .m-enter, CSS only, so it plays on first paint): the title,
+        <PageTransition key="form">
+          <main className="mx-auto grid w-full max-w-page grid-cols-1 gap-12 px-gutter pt-12 pb-section max-md:pt-8 max-md:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:gap-16">
+            {/* The page opens in reading order (motion.css .m-enter, CSS only, so it plays on first paint): the title,
               the lede and the three request types rise in; the form itself only fades, so no field moves. */}
-          <section className="min-w-0" aria-labelledby="book-title">
-            <h1 id="book-title" className="m-enter mb-3 text-4xl">
-              {/* Keyed by the request type, so a new title fades in when the guest switches. */}
-              <span key={type} className={FADE_IN}>
-                {type === "banquet"
-                  ? "Plan your banquet"
-                  : type === "dining"
-                    ? "Plan a meal with us"
-                    : "Plan your stay"}
-              </span>
-            </h1>
-            <p className="m-enter mb-6 max-w-measure text-base text-muted-foreground [--enter-i:1]">
-              Tell us what you have in mind and we&apos;ll reply with availability and the price.{" "}
-              {REQUEST_COPY.noPayment}
-            </p>
-            <div
-              className="mb-12 grid gap-4 max-sm:mb-8 sm:grid-cols-3"
-              role="group"
-              aria-label="What would you like to plan?"
-            >
-              {KINDS.map((k, i) => (
-                <button
-                  key={k.value}
-                  type="button"
-                  aria-pressed={type === k.value}
-                  onClick={() => switchType(k.value)}
-                  style={{ "--enter-i": 2 + i } as React.CSSProperties}
-                  className={cn(
-                    "group/kind m-enter relative grid min-h-22 cursor-pointer content-start gap-1 rounded-sm border bg-card p-4 text-left text-foreground hover:border-input aria-pressed:border-brand aria-pressed:bg-accent aria-pressed:inset-ring-1 aria-pressed:inset-ring-brand max-sm:min-h-0",
-                    CHOICE_EASE,
-                  )}
-                >
-                  <strong className="text-base">{k.label}</strong>
-                  <span className="text-xs text-muted-foreground">{k.hint}</span>
-                  <CheckMark />
-                </button>
-              ))}
-            </div>
-            <form id="booking-form" className="m-enter-fade grid gap-12 [--enter-i:4]" onSubmit={submit}>
-              {/* Spam trap: hidden from guests and screen readers; only bots fill it in. */}
-              <div className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
-                <label htmlFor="website">Website</label>
-                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            <section className="min-w-0" aria-labelledby="book-title">
+              <h1 id="book-title" className="m-enter mb-3 text-4xl">
+                {/* Keyed by the request type, so a new title fades in when the guest switches. */}
+                <span key={type} className={FADE_IN}>
+                  {type === "banquet"
+                    ? "Plan your banquet"
+                    : type === "dining"
+                      ? "Plan a meal with us"
+                      : "Plan your stay"}
+                </span>
+              </h1>
+              <p className="m-enter mb-6 max-w-measure text-base text-muted-foreground [--enter-i:1]">
+                Tell us what you have in mind and we&apos;ll reply with availability and the price.{" "}
+                {REQUEST_COPY.noPayment}
+              </p>
+              <div
+                className="mb-12 grid gap-4 max-sm:mb-8 sm:grid-cols-3"
+                role="group"
+                aria-label="What would you like to plan?"
+              >
+                {KINDS.map((k, i) => (
+                  <button
+                    key={k.value}
+                    type="button"
+                    aria-pressed={type === k.value}
+                    onClick={() => switchType(k.value)}
+                    style={{ "--enter-i": 2 + i } as React.CSSProperties}
+                    className={cn(
+                      "group/kind m-enter relative grid min-h-22 cursor-pointer content-start gap-1 rounded-sm border bg-card p-4 text-left text-foreground hover:border-input aria-pressed:border-brand aria-pressed:bg-accent aria-pressed:inset-ring-1 aria-pressed:inset-ring-brand max-sm:min-h-0",
+                      CHOICE_EASE,
+                    )}
+                  >
+                    <strong className="text-base">{k.label}</strong>
+                    <span className="text-xs text-muted-foreground">{k.hint}</span>
+                    <CheckMark />
+                  </button>
+                ))}
               </div>
-              <fieldset className={FIELDSET}>
-                <Legend step={1}>{type === "room" ? "Your stay" : "Your plans"}</Legend>
-                <div className="grid gap-2">
-                  <div className={FIELD_ROW}>
-                    <div className={FIELD}>
-                      <Label htmlFor="arrival">
-                        {type === "room" ? "Check-in" : type === "dining" ? "Date" : "Event date"}
-                      </Label>
-                      <Input
-                        id="arrival"
-                        type="date"
-                        min={hotelToday()}
-                        max={addDaysISO(hotelToday(), MAX_DAYS_AHEAD)}
-                        required
-                        aria-invalid={Boolean(dateProblem) || undefined}
-                        aria-describedby={dateProblem ? "date-error" : undefined}
-                        value={checkin}
-                        onChange={e => {
-                          const next = e.target.value;
-                          // A stay needs a check-out: suggest one night unless a later one is already chosen.
-                          const out =
-                            type === "room" && next && (!checkout || checkout <= next) ? addDaysISO(next, 1) : checkout;
-                          changeDates(next, out);
-                        }}
-                      />
-                    </div>
-                    {type !== "dining" && (
+              <form id="booking-form" className="m-enter-fade grid gap-12 [--enter-i:4]" onSubmit={submit}>
+                {/* Spam trap: hidden from guests and screen readers; only bots fill it in. */}
+                <div className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
+                  <label htmlFor="website">Website</label>
+                  <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
+                <fieldset className={FIELDSET}>
+                  <Legend step={1}>{type === "room" ? "Your stay" : "Your plans"}</Legend>
+                  <div className="grid gap-2">
+                    <div className={FIELD_ROW}>
                       <div className={FIELD}>
-                        <Label htmlFor="departure">{type === "room" ? "Check-out" : "End date (optional)"}</Label>
+                        <Label htmlFor="arrival">
+                          {type === "room" ? "Check-in" : type === "dining" ? "Date" : "Event date"}
+                        </Label>
                         <Input
-                          id="departure"
+                          id="arrival"
                           type="date"
-                          min={addDaysISO(checkin || hotelToday(), 1)}
-                          max={addDaysISO(checkin || hotelToday(), MAX_NIGHTS)}
-                          required={type === "room"}
+                          min={hotelToday()}
+                          max={addDaysISO(hotelToday(), MAX_DAYS_AHEAD)}
+                          required
                           aria-invalid={Boolean(dateProblem) || undefined}
                           aria-describedby={dateProblem ? "date-error" : undefined}
-                          value={checkout}
-                          onChange={e => changeDates(checkin, e.target.value)}
+                          value={checkin}
+                          onChange={e => {
+                            const next = e.target.value;
+                            // A stay needs a check-out: suggest one night unless a later one is already chosen.
+                            const out =
+                              type === "room" && next && (!checkout || checkout <= next)
+                                ? addDaysISO(next, 1)
+                                : checkout;
+                            changeDates(next, out);
+                          }}
                         />
                       </div>
+                      {type !== "dining" && (
+                        <div className={FIELD}>
+                          <Label htmlFor="departure">{type === "room" ? "Check-out" : "End date (optional)"}</Label>
+                          <Input
+                            id="departure"
+                            type="date"
+                            min={addDaysISO(checkin || hotelToday(), 1)}
+                            max={addDaysISO(checkin || hotelToday(), MAX_NIGHTS)}
+                            required={type === "room"}
+                            aria-invalid={Boolean(dateProblem) || undefined}
+                            aria-describedby={dateProblem ? "date-error" : undefined}
+                            value={checkout}
+                            onChange={e => changeDates(checkin, e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    {datesLine && !dateProblem && (
+                      <p
+                        className="dates-line m-0 text-sm text-muted-foreground tabular-nums lining-nums"
+                        aria-live="polite"
+                      >
+                        {/* The live region stays; only its text is replaced (and fades in) when the dates change. */}
+                        <span key={datesLine} className={FADE_IN}>
+                          {datesLine}
+                        </span>
+                      </p>
+                    )}
+                    {dateProblem && (
+                      <FieldError id="date-error" alert>
+                        {dateProblem}
+                      </FieldError>
                     )}
                   </div>
-                  {datesLine && !dateProblem && (
-                    <p
-                      className="dates-line m-0 text-sm text-muted-foreground tabular-nums lining-nums"
-                      aria-live="polite"
-                    >
-                      {/* The live region stays; only its text is replaced (and fades in) when the dates change. */}
-                      <span key={datesLine} className={FADE_IN}>
-                        {datesLine}
-                      </span>
-                    </p>
-                  )}
-                  {dateProblem && (
-                    <FieldError id="date-error" alert>
-                      {dateProblem}
-                    </FieldError>
-                  )}
-                </div>
 
-                {/* How many come, before which room, hall or package: the choices below are checked against it. */}
-                <div className={FIELD_ROW}>
-                  {type === "room" && (
+                  {/* How many come, before which room, hall or package: the choices below are checked against it. */}
+                  <div className={FIELD_ROW}>
+                    {type === "room" && (
+                      <Stepper
+                        id="rooms-requested"
+                        label="Rooms"
+                        value={roomsRequested}
+                        min={1}
+                        max={10}
+                        onChange={setRoomsRequested}
+                      />
+                    )}
                     <Stepper
-                      id="rooms-requested"
-                      label="Rooms"
-                      value={roomsRequested}
+                      id="guests"
+                      label="Number of guests"
+                      value={guests}
                       min={1}
-                      max={10}
-                      onChange={setRoomsRequested}
+                      max={type === "banquet" ? 300 : 20}
+                      onChange={setGuests}
                     />
-                  )}
-                  <Stepper
-                    id="guests"
-                    label="Number of guests"
-                    value={guests}
-                    min={1}
-                    max={type === "banquet" ? 300 : 20}
-                    onChange={setGuests}
-                  />
-                </div>
+                  </div>
 
-                {type === "room" && (
-                  <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="room-choice-label">
-                    <p id="room-choice-label" className="m-0 font-label text-sm font-semibold">
-                      Room preference
-                    </p>
-                    <div className="room-choices grid grid-cols-1 gap-4 lg:grid-cols-2">
-                      <label className={cn(CHOICE_CARD, "col-span-full min-h-16 pl-4")}>
-                        <input
-                          type="radio"
-                          name="roomChoice"
-                          value={ANY_ROOM}
-                          checked={choice === ANY_ROOM}
-                          onChange={() => choose(ANY_ROOM)}
-                          required
-                          className={CHOICE_RADIO}
-                        />
-                        <span className="grid min-w-0 gap-1">
-                          <strong className="text-sm">Any room type</strong>
-                          <small className="text-xs text-muted-foreground">
-                            We&apos;ll suggest the best room for your group
-                          </small>
-                        </span>
-                        <CheckMark />
-                      </label>
-                      {rooms.map(r => (
-                        <label key={r.slug} className={CHOICE_CARD}>
+                  {type === "room" && (
+                    <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="room-choice-label">
+                      <p id="room-choice-label" className="m-0 font-label text-sm font-semibold">
+                        Room preference
+                      </p>
+                      <div className="room-choices grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <label className={cn(CHOICE_CARD, "col-span-full min-h-16 pl-4")}>
                           <input
                             type="radio"
                             name="roomChoice"
-                            value={r.slug}
-                            checked={choice === r.slug}
-                            onChange={() => choose(r.slug)}
+                            value={ANY_ROOM}
+                            checked={choice === ANY_ROOM}
+                            onChange={() => choose(ANY_ROOM)}
                             required
                             className={CHOICE_RADIO}
                           />
-                          {/* Eager: before a room is chosen, a thumbnail can be the largest image on the page. Its
-                              frame clips the slow hover zoom (.m-zoom). */}
-                          <span className="size-16 shrink-0 overflow-hidden rounded-sm">
-                            <Image
-                              src={r.image}
-                              alt=""
-                              width={96}
-                              height={96}
-                              sizes="72px"
-                              loading="eager"
-                              className="m-zoom size-full object-cover"
-                            />
-                          </span>
                           <span className="grid min-w-0 gap-1">
-                            <strong className="text-sm">{r.name}</strong>
-                            <small className="num text-xs font-normal text-muted-foreground">
-                              {/* "₹4,000 per night + GST", as the room cards say it. */}
-                              {rateParts(r).length
-                                ? rateParts(r).join(", ") + " " + REQUEST_COPY.perNight
-                                : "Rate on request"}
+                            <strong className="text-sm">Any room type</strong>
+                            <small className="text-xs text-muted-foreground">
+                              We&apos;ll suggest the best room for your group
                             </small>
                           </span>
                           <CheckMark />
                         </label>
-                      ))}
+                        {rooms.map(r => (
+                          <label key={r.slug} className={CHOICE_CARD}>
+                            <input
+                              type="radio"
+                              name="roomChoice"
+                              value={r.slug}
+                              checked={choice === r.slug}
+                              onChange={() => choose(r.slug)}
+                              required
+                              className={CHOICE_RADIO}
+                            />
+                            {/* Eager: before a room is chosen, a thumbnail can be the largest image on the page. Its
+                              frame clips the slow hover zoom (.m-zoom). */}
+                            <span className="size-16 shrink-0 overflow-hidden rounded-sm">
+                              <Image
+                                src={r.image}
+                                alt=""
+                                width={96}
+                                height={96}
+                                sizes="72px"
+                                loading="eager"
+                                className="m-zoom size-full object-cover"
+                              />
+                            </span>
+                            <span className="grid min-w-0 gap-1">
+                              <strong className="text-sm">{r.name}</strong>
+                              <small className="num text-xs font-normal text-muted-foreground">
+                                {/* "₹4,000 per night + GST", as the room cards say it. */}
+                                {rateParts(r).length
+                                  ? rateParts(r).join(", ") + " " + REQUEST_COPY.perNight
+                                  : "Rate on request"}
+                              </small>
+                            </span>
+                            <CheckMark />
+                          </label>
+                        ))}
+                      </div>
+                      {/* The thumbnails are too small to carry a label each; the slip names the chosen one. */}
+                      {rooms.some(r => r.sample) && (
+                        <p className={cn(FIELD_HELP, "m-0")}>Some room photos are representative.</p>
+                      )}
                     </div>
-                    {/* The thumbnails are too small to carry a label each; the slip names the chosen one. */}
-                    {rooms.some(r => r.sample) && (
-                      <p className={cn(FIELD_HELP, "m-0")}>Some room photos are representative.</p>
+                  )}
+                  {type === "banquet" && (
+                    <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="package-choice-label">
+                      <p id="package-choice-label" className="m-0 font-label text-sm font-semibold">
+                        Hall or package preference
+                      </p>
+                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        {banquetChoices.map(p => (
+                          <label key={p.value} className={CHOICE_CARD}>
+                            <input
+                              type="radio"
+                              name="packageChoice"
+                              value={p.value}
+                              checked={choice === p.value}
+                              onChange={() => choose(p.value)}
+                              aria-describedby={p.tooSmall ? "too-small-" + p.id : undefined}
+                              className={CHOICE_RADIO}
+                            />
+                            <span className="grid min-w-0 gap-1">
+                              <strong className="text-sm">{p.name}</strong>
+                              {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
+                              {p.tooSmall && (
+                                <small
+                                  id={"too-small-" + p.id}
+                                  className={cn("text-xs font-semibold text-warning", FADE_IN)}
+                                >
+                                  Holds fewer than {guests} guests
+                                </small>
+                              )}
+                            </span>
+                            <CheckMark />
+                          </label>
+                        ))}
+                      </div>
+                      {/* Not an error: the request can still be sent, and the hotel suggests what fits. The live
+                        region stays in the page so screen readers announce the note when it appears; while
+                        empty it cancels the grid gap. */}
+                      <div aria-live="polite" className="empty:-mt-2">
+                        {chosenTooSmall && (
+                          <p className={cn(FIELD_HELP, "m-0", FADE_IN)}>
+                            {chosenTooSmall.name} holds up to {chosenTooSmall.capacity} guests, and you have {guests}.
+                            Choose another option, or send your request and we&apos;ll suggest what fits.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </fieldset>
+
+                <fieldset className={FIELDSET}>
+                  <Legend step={2}>How can we reach you?</Legend>
+                  <div className={FIELD}>
+                    <Label htmlFor="name">Full name</Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={100}
+                      required
+                      aria-invalid={Boolean(nameProblem) || undefined}
+                      aria-describedby={nameProblem ? "name-error" : undefined}
+                      placeholder="First and last name"
+                      onChange={e =>
+                        nameProblem && setNameProblem(e.target.value.trim() ? "" : "Please enter your full name.")
+                      }
+                      // The whole hint fits a 360px screen at the smaller size.
+                      className="max-xs:placeholder:text-sm"
+                    />
+                    {nameProblem && (
+                      <FieldError id="name-error" alert>
+                        {nameProblem}
+                      </FieldError>
                     )}
                   </div>
-                )}
-                {type === "banquet" && (
-                  <div className={cn("grid gap-2", FADE_IN)} role="radiogroup" aria-labelledby="package-choice-label">
-                    <p id="package-choice-label" className="m-0 font-label text-sm font-semibold">
-                      Hall or package preference
+                  <div className={FIELD_ROW}>
+                    <div className={FIELD}>
+                      <Label htmlFor="mobile">Phone number</Label>
+                      <Input
+                        id="mobile"
+                        name="mobile"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        maxLength={PHONE_MAX_LENGTH}
+                        required
+                        aria-invalid={Boolean(phoneProblem) || undefined}
+                        aria-describedby={phoneProblem ? "mobile-error mobile-help" : "mobile-help"}
+                        placeholder="98765 43210"
+                        onChange={e => phoneProblem && setPhoneProblem(phoneError(e.target.value))}
+                      />
+                      {phoneProblem && (
+                        <FieldError id="mobile-error" alert>
+                          {phoneProblem}
+                        </FieldError>
+                      )}
+                      <small id="mobile-help" className={FIELD_HELP}>
+                        We&apos;ll reply on WhatsApp or by phone. Indian numbers don&apos;t need +91.
+                      </small>
+                    </div>
+                    <div className={FIELD}>
+                      <Label htmlFor="email" className="gap-1">
+                        Email <span className={OPTIONAL}>optional</span>
+                      </Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={150}
+                        aria-invalid={Boolean(emailProblem) || undefined}
+                        aria-describedby={emailProblem ? "email-error email-help" : "email-help"}
+                        placeholder="you@example.com"
+                        onChange={e => emailProblem && setEmailProblem(emailError(e.target.value))}
+                      />
+                      {emailProblem && (
+                        <FieldError id="email-error" alert>
+                          {emailProblem}
+                        </FieldError>
+                      )}
+                      <small id="email-help" className={FIELD_HELP}>
+                        Add an email to check your request&apos;s status online.
+                      </small>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className={FIELDSET}>
+                  <Legend step={3}>Anything we should know?</Legend>
+                  <div className={FIELD}>
+                    <Label htmlFor="special-requests" className="gap-1">
+                      Special requests <span className={OPTIONAL}>optional</span>
+                    </Label>
+                    <Textarea
+                      id="special-requests"
+                      name="specialRequests"
+                      rows={4}
+                      maxLength={SPECIAL_REQUESTS_MAX}
+                      aria-describedby="special-requests-help special-requests-count"
+                      value={specialRequests}
+                      onChange={e => setSpecialRequests(e.target.value)}
+                      placeholder={
+                        type === "room"
+                          ? "Early check-in, a quiet room, an extra bed or accessibility needs"
+                          : type === "banquet"
+                            ? "The occasion, seating, décor or dietary needs"
+                            : "The time you'd like, the occasion, seating or dietary needs"
+                      }
+                    />
+                    <div className="flex justify-between gap-4">
+                      <small id="special-requests-help" className={FIELD_HELP}>
+                        Please do not include card or ID details.
+                      </small>
+                      <small
+                        id="special-requests-count"
+                        className={cn(
+                          FIELD_HELP,
+                          "shrink-0 tabular-nums transition-colors duration-300",
+                          specialLeft <= 50 && "font-semibold text-warning",
+                        )}
+                      >
+                        {specialRequests.length} / {SPECIAL_REQUESTS_MAX}
+                      </small>
+                    </div>
+                    {/* Announced only near the limit, so screen readers are not interrupted on every keystroke. */}
+                    <p className="sr-only" aria-live="polite">
+                      {specialLeft <= 50 ? `${specialLeft} characters left.` : ""}
                     </p>
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                      {banquetChoices.map(p => (
-                        <label key={p.value} className={CHOICE_CARD}>
-                          <input
-                            type="radio"
-                            name="packageChoice"
-                            value={p.value}
-                            checked={choice === p.value}
-                            onChange={() => choose(p.value)}
-                            aria-describedby={p.tooSmall ? "too-small-" + p.id : undefined}
-                            className={CHOICE_RADIO}
-                          />
-                          <span className="grid min-w-0 gap-1">
-                            <strong className="text-sm">{p.name}</strong>
-                            {p.detail && <small className="text-xs text-muted-foreground">{p.detail}</small>}
-                            {p.tooSmall && (
-                              <small
-                                id={"too-small-" + p.id}
-                                className={cn("text-xs font-semibold text-warning", FADE_IN)}
-                              >
-                                Holds fewer than {guests} guests
+                  </div>
+                  {/* Most guests have no code, so the field stays folded away unless a link brought one. It opens and
+                    closes smoothly (.m-details); the field is focusable as soon as it starts to open. */}
+                  <details
+                    className="group/offer m-details"
+                    open={codeOpen}
+                    onToggle={e => setCodeOpen(e.currentTarget.open)}
+                  >
+                    <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-semibold text-brand underline decoration-1 underline-offset-[0.25em] group-open/offer:mb-3 hover:decoration-2 [&::-webkit-details-marker]:hidden">
+                      Have an offer code?
+                    </summary>
+                    <div className={FIELD}>
+                      <Label htmlFor="coupon-code" className="gap-1">
+                        Offer code <span className={OPTIONAL}>optional</span>
+                      </Label>
+                      <Input
+                        id="coupon-code"
+                        name="couponCode"
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        maxLength={COUPON_MAX}
+                        aria-invalid={Boolean(couponProblem) || undefined}
+                        aria-describedby={couponProblem ? "coupon-code-error coupon-code-help" : "coupon-code-help"}
+                        value={couponCode}
+                        onChange={e => {
+                          setCouponCode(e.target.value.toUpperCase());
+                          setCouponProblem("");
+                        }}
+                        className="uppercase"
+                      />
+                      {couponProblem && (
+                        <FieldError id="coupon-code-error" alert>
+                          {couponProblem}
+                        </FieldError>
+                      )}
+                      <small id="coupon-code-help" className={FIELD_HELP}>
+                        We&apos;ll check the offer&apos;s dates and conditions when we confirm your rate, and apply it
+                        if your stay qualifies.
+                      </small>
+                    </div>
+                  </details>
+                </fieldset>
+              </form>
+            </section>
+
+            <aside className="flex min-w-0 flex-col gap-6" aria-label="Your request">
+              {/* On desktop the photo scrolls away and the summary card (and its send button) stays in view beside the
+                form until this wrapper ends, just above "Prefer to talk?". The column stretches to the form's length,
+                and the wrapper takes the room the column has left. */}
+              <div className="flex flex-1 flex-col">
+                {/* Keyed by the photo, so a newly chosen room or hall is unveiled from the bottom edge up and settles. */}
+                <figure
+                  className="slip-photo m-enter-unveil relative m-0 aspect-3/2 overflow-hidden rounded-t-sm border border-b-0 bg-band [--enter-i:1] max-md:hidden"
+                  key={photo?.src ?? "restaurant"}
+                >
+                  {photo ? (
+                    <>
+                      <Image
+                        src={photo.src}
+                        alt={photo.alt}
+                        width={420}
+                        height={280}
+                        sizes="(max-width:900px) 100vw, 420px"
+                        loading="eager"
+                        className="size-full object-cover"
+                      />
+                      {photo.label && (
+                        <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
+                          {photo.label}
+                        </Badge>
+                      )}
+                    </>
+                  ) : (
+                    <RestaurantPlaceholder className="aspect-auto size-full" />
+                  )}
+                </figure>
+                <Card className="m-enter gap-4 p-6 [--enter-i:2] md:sticky md:top-[calc(var(--header-h)+--spacing(6))] md:rounded-t-none">
+                  <h2 className="text-xl">Your request</h2>
+                  {/* Each value is keyed by what it shows, so the one the guest just changed rises into place. */}
+                  <SummaryList
+                    compact
+                    aria-live="polite"
+                    rows={[
+                      {
+                        label: CHOICE_LABEL[type],
+                        value: (
+                          <span key={choiceLabel} className={cn("block", CHANGED)}>
+                            {choiceLabel || "Choose a room"}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: WHEN_LABEL[type],
+                        placeholder: !checkin,
+                        value: (
+                          <span key={dateText + nights} className={cn("block", CHANGED)}>
+                            {dateText}
+                            {type === "room" && nights > 0 && (
+                              <small className="block text-xs font-normal text-muted-foreground">
+                                {nights} night{nights === 1 ? "" : "s"}
                               </small>
                             )}
                           </span>
-                          <CheckMark />
-                        </label>
-                      ))}
-                    </div>
-                    {/* Not an error: the request can still be sent, and the hotel suggests what fits. The live
-                        region stays in the page so screen readers announce the note when it appears; while
-                        empty it cancels the grid gap. */}
-                    <div aria-live="polite" className="empty:-mt-2">
-                      {chosenTooSmall && (
-                        <p className={cn(FIELD_HELP, "m-0", FADE_IN)}>
-                          {chosenTooSmall.name} holds up to {chosenTooSmall.capacity} guests, and you have {guests}.
-                          Choose another option, or send your request and we&apos;ll suggest what fits.
-                        </p>
+                        ),
+                      },
+                      ...(type === "room"
+                        ? [
+                            {
+                              label: "Rooms",
+                              value: (
+                                <span key={roomsRequested} className={cn("block", CHANGED)}>
+                                  {roomsRequested}
+                                </span>
+                              ),
+                            },
+                          ]
+                        : []),
+                      {
+                        label: "Guests",
+                        value: (
+                          <span key={guests} className={cn("block", CHANGED)}>
+                            {guests}
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+                  {type === "room" && estimate && (
+                    <div className={cn("slip-estimate grid gap-1", APPEAR)}>
+                      {/* The rate line and the amount are keyed by their text: an updated estimate rises into place. */}
+                      <span
+                        key={"rate " + rateLines(estimate.lines) + nights}
+                        className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
+                      >
+                        {rateLines(estimate.lines) +
+                          (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
+                      </span>
+                      {/* "₹12,000 + GST": the room charge only. The GST is never worked out on the site. */}
+                      <strong key={"amount " + subtotal} className={cn("num text-2xl", CHANGED)}>
+                        {inr(subtotal)}{" "}
+                        <span className="text-sm font-normal text-muted-foreground">{REQUEST_COPY.plusGst}</span>
+                      </strong>
+                      <small className="text-xs text-muted-foreground">{REQUEST_COPY.estimateNote}</small>
+                      {guests > 2 * roomsRequested && (
+                        <small className={cn("text-xs text-muted-foreground", APPEAR)}>
+                          This estimate allows up to two guests per room. We&apos;ll confirm how many rooms your group
+                          needs.
+                        </small>
                       )}
                     </div>
-                  </div>
-                )}
-              </fieldset>
-
-              <fieldset className={FIELDSET}>
-                <Legend step={2}>How can we reach you?</Legend>
-                <div className={FIELD}>
-                  <Label htmlFor="name">Full name</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    autoComplete="name"
-                    maxLength={100}
-                    required
-                    aria-invalid={Boolean(nameProblem) || undefined}
-                    aria-describedby={nameProblem ? "name-error" : undefined}
-                    placeholder="First and last name"
-                    onChange={e =>
-                      nameProblem && setNameProblem(e.target.value.trim() ? "" : "Please enter your full name.")
-                    }
-                    // The whole hint fits a 360px screen at the smaller size.
-                    className="max-xs:placeholder:text-sm"
-                  />
-                  {nameProblem && (
-                    <FieldError id="name-error" alert>
-                      {nameProblem}
-                    </FieldError>
                   )}
-                </div>
-                <div className={FIELD_ROW}>
-                  <div className={FIELD}>
-                    <Label htmlFor="mobile">Phone number</Label>
-                    <Input
-                      id="mobile"
-                      name="mobile"
-                      type="tel"
-                      autoComplete="tel"
-                      inputMode="tel"
-                      maxLength={PHONE_MAX_LENGTH}
-                      required
-                      aria-invalid={Boolean(phoneProblem) || undefined}
-                      aria-describedby={phoneProblem ? "mobile-error mobile-help" : "mobile-help"}
-                      placeholder="98765 43210"
-                      onChange={e => phoneProblem && setPhoneProblem(phoneError(e.target.value))}
-                    />
-                    {phoneProblem && (
-                      <FieldError id="mobile-error" alert>
-                        {phoneProblem}
-                      </FieldError>
-                    )}
-                    <small id="mobile-help" className={FIELD_HELP}>
-                      We&apos;ll reply on WhatsApp or by phone. Indian numbers don&apos;t need +91.
-                    </small>
-                  </div>
-                  <div className={FIELD}>
-                    <Label htmlFor="email" className="gap-1">
-                      Email <span className={OPTIONAL}>optional</span>
-                    </Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      maxLength={150}
-                      aria-invalid={Boolean(emailProblem) || undefined}
-                      aria-describedby={emailProblem ? "email-error email-help" : "email-help"}
-                      placeholder="you@example.com"
-                      onChange={e => emailProblem && setEmailProblem(emailError(e.target.value))}
-                    />
-                    {emailProblem && (
-                      <FieldError id="email-error" alert>
-                        {emailProblem}
-                      </FieldError>
-                    )}
-                    <small id="email-help" className={FIELD_HELP}>
-                      Add an email to check your request&apos;s status online.
-                    </small>
-                  </div>
-                </div>
-              </fieldset>
-
-              <fieldset className={FIELDSET}>
-                <Legend step={3}>Anything we should know?</Legend>
-                <div className={FIELD}>
-                  <Label htmlFor="special-requests" className="gap-1">
-                    Special requests <span className={OPTIONAL}>optional</span>
-                  </Label>
-                  <Textarea
-                    id="special-requests"
-                    name="specialRequests"
-                    rows={4}
-                    maxLength={SPECIAL_REQUESTS_MAX}
-                    aria-describedby="special-requests-help special-requests-count"
-                    value={specialRequests}
-                    onChange={e => setSpecialRequests(e.target.value)}
-                    placeholder={
-                      type === "room"
-                        ? "Early check-in, a quiet room, an extra bed or accessibility needs"
-                        : type === "banquet"
-                          ? "The occasion, seating, décor or dietary needs"
-                          : "The time you'd like, the occasion, seating or dietary needs"
-                    }
-                  />
-                  <div className="flex justify-between gap-4">
-                    <small id="special-requests-help" className={FIELD_HELP}>
-                      Please do not include card or ID details.
-                    </small>
-                    <small
-                      id="special-requests-count"
-                      className={cn(
-                        FIELD_HELP,
-                        "shrink-0 tabular-nums transition-colors duration-300",
-                        specialLeft <= 50 && "font-semibold text-warning",
-                      )}
-                    >
-                      {specialRequests.length} / {SPECIAL_REQUESTS_MAX}
-                    </small>
-                  </div>
-                  {/* Announced only near the limit, so screen readers are not interrupted on every keystroke. */}
-                  <p className="sr-only" aria-live="polite">
-                    {specialLeft <= 50 ? `${specialLeft} characters left.` : ""}
+                  <ul className="m-0 grid list-none gap-2 p-0 text-sm">
+                    {REQUEST_COPY.promises.map(promise => (
+                      // A champagne dot centred on the first line.
+                      <li
+                        key={promise}
+                        className="flex gap-2 before:mt-[0.55em] before:size-2 before:shrink-0 before:rounded-full before:bg-champagne before:content-['']"
+                      >
+                        {promise}
+                      </li>
+                    ))}
+                  </ul>
+                  {error && (
+                    <Alert variant="destructive">
+                      <AlertDescription className="gap-2">
+                        <p>{error}</p>
+                        {sendFailed && (
+                          <>
+                            <p>You can also call or WhatsApp us:</p>
+                            <ContactActions
+                              message="Hello, I tried to send a request on your website, but it didn't go through."
+                              className="grid gap-2 justify-self-stretch"
+                            />
+                          </>
+                        )}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {options === "failed" && (
+                    <Alert id="submit-status" variant="destructive">
+                      <AlertDescription className="gap-2">
+                        <p>
+                          We couldn&apos;t load the latest rooms, halls and packages, so your request can&apos;t be sent
+                          just now.
+                        </p>
+                        <p>
+                          <button
+                            type="button"
+                            className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2"
+                            onClick={() => {
+                              setOptions("loading");
+                              loadOptions();
+                            }}
+                          >
+                            Try again
+                          </button>
+                          , or call or WhatsApp us:
+                        </p>
+                        <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 justify-self-stretch" />
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  <Button
+                    className="w-full"
+                    form="booking-form"
+                    disabled={busy || options !== "ready"}
+                    aria-describedby={options === "ready" ? undefined : "submit-status"}
+                    type="submit"
+                  >
+                    {busy ? "Sending your request…" : options === "loading" ? "Loading…" : "Send request"}
+                  </Button>
+                  {options === "loading" && (
+                    <p id="submit-status" className="m-0 text-sm text-muted-foreground">
+                      Loading the latest rooms, halls and packages. This takes a moment.
+                    </p>
+                  )}
+                  <p className="m-0 text-sm text-muted-foreground">
+                    We use your details only to handle your request. See our <Link href="/privacy">privacy notice</Link>{" "}
+                    and <Link href="/guest-information">guest policies</Link>.
                   </p>
-                </div>
-                {/* Most guests have no code, so the field stays folded away unless a link brought one. It opens and
-                    closes smoothly (.m-details); the field is focusable as soon as it starts to open. */}
-                <details
-                  className="group/offer m-details"
-                  open={codeOpen}
-                  onToggle={e => setCodeOpen(e.currentTarget.open)}
-                >
-                  <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-semibold text-brand underline decoration-1 underline-offset-[0.25em] group-open/offer:mb-3 hover:decoration-2 [&::-webkit-details-marker]:hidden">
-                    Have an offer code?
-                  </summary>
-                  <div className={FIELD}>
-                    <Label htmlFor="coupon-code" className="gap-1">
-                      Offer code <span className={OPTIONAL}>optional</span>
-                    </Label>
-                    <Input
-                      id="coupon-code"
-                      name="couponCode"
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                      maxLength={COUPON_MAX}
-                      aria-invalid={Boolean(couponProblem) || undefined}
-                      aria-describedby={couponProblem ? "coupon-code-error coupon-code-help" : "coupon-code-help"}
-                      value={couponCode}
-                      onChange={e => {
-                        setCouponCode(e.target.value.toUpperCase());
-                        setCouponProblem("");
-                      }}
-                      className="uppercase"
-                    />
-                    {couponProblem && (
-                      <FieldError id="coupon-code-error" alert>
-                        {couponProblem}
-                      </FieldError>
-                    )}
-                    <small id="coupon-code-help" className={FIELD_HELP}>
-                      We&apos;ll check the offer&apos;s dates and conditions when we confirm your rate, and apply it if
-                      your stay qualifies.
-                    </small>
-                  </div>
-                </details>
-              </fieldset>
-            </form>
-          </section>
-
-          <aside className="flex min-w-0 flex-col gap-6" aria-label="Your request">
-            {/* On desktop the photo scrolls away and the summary card (and its send button) stays in view beside the
-                form until this wrapper ends, just above "Prefer to talk?". The column stretches to the form's length,
-                and the wrapper takes the room the column has left. */}
-            <div className="flex flex-1 flex-col">
-              {/* Keyed by the photo, so a newly chosen room or hall is unveiled from the bottom edge up and settles. */}
-              <figure
-                className="slip-photo m-enter-unveil relative m-0 aspect-3/2 overflow-hidden rounded-t-sm border border-b-0 bg-band [--enter-i:1] max-md:hidden"
-                key={photo?.src ?? "restaurant"}
-              >
-                {photo ? (
-                  <>
-                    <Image
-                      src={photo.src}
-                      alt={photo.alt}
-                      width={420}
-                      height={280}
-                      sizes="(max-width:900px) 100vw, 420px"
-                      loading="eager"
-                      className="size-full object-cover"
-                    />
-                    {photo.label && (
-                      <Badge variant="overlay" className="absolute bottom-3 left-3 z-1">
-                        {photo.label}
-                      </Badge>
-                    )}
-                  </>
-                ) : (
-                  <RestaurantPlaceholder className="aspect-auto size-full" />
-                )}
-              </figure>
-              <Card className="m-enter gap-4 p-6 [--enter-i:2] md:sticky md:top-[calc(var(--header-h)+--spacing(6))] md:rounded-t-none">
-                <h2 className="text-xl">Your request</h2>
-                {/* Each value is keyed by what it shows, so the one the guest just changed rises into place. */}
-                <SummaryList
-                  compact
-                  aria-live="polite"
-                  rows={[
-                    {
-                      label: CHOICE_LABEL[type],
-                      value: (
-                        <span key={choiceLabel} className={cn("block", CHANGED)}>
-                          {choiceLabel || "Choose a room"}
-                        </span>
-                      ),
-                    },
-                    {
-                      label: WHEN_LABEL[type],
-                      placeholder: !checkin,
-                      value: (
-                        <span key={dateText + nights} className={cn("block", CHANGED)}>
-                          {dateText}
-                          {type === "room" && nights > 0 && (
-                            <small className="block text-xs font-normal text-muted-foreground">
-                              {nights} night{nights === 1 ? "" : "s"}
-                            </small>
-                          )}
-                        </span>
-                      ),
-                    },
-                    ...(type === "room"
-                      ? [
-                          {
-                            label: "Rooms",
-                            value: (
-                              <span key={roomsRequested} className={cn("block", CHANGED)}>
-                                {roomsRequested}
-                              </span>
-                            ),
-                          },
-                        ]
-                      : []),
-                    {
-                      label: "Guests",
-                      value: (
-                        <span key={guests} className={cn("block", CHANGED)}>
-                          {guests}
-                        </span>
-                      ),
-                    },
-                  ]}
-                />
-                {type === "room" && estimate && (
-                  <div className={cn("slip-estimate grid gap-1", APPEAR)}>
-                    {/* The rate line and the amount are keyed by their text: an updated estimate rises into place. */}
-                    <span
-                      key={"rate " + rateLines(estimate.lines) + nights}
-                      className={cn("text-xs text-muted-foreground tabular-nums lining-nums", CHANGED)}
-                    >
-                      {rateLines(estimate.lines) +
-                        (nights > 0 ? " × " + nights + " night" + (nights === 1 ? "" : "s") : ", per night")}
-                    </span>
-                    {/* "₹12,000 + GST": the room charge only. The GST is never worked out on the site. */}
-                    <strong key={"amount " + subtotal} className={cn("num text-2xl", CHANGED)}>
-                      {inr(subtotal)}{" "}
-                      <span className="text-sm font-normal text-muted-foreground">{REQUEST_COPY.plusGst}</span>
-                    </strong>
-                    <small className="text-xs text-muted-foreground">{REQUEST_COPY.estimateNote}</small>
-                    {guests > 2 * roomsRequested && (
-                      <small className={cn("text-xs text-muted-foreground", APPEAR)}>
-                        This estimate allows up to two guests per room. We&apos;ll confirm how many rooms your group
-                        needs.
-                      </small>
-                    )}
-                  </div>
-                )}
-                <ul className="m-0 grid list-none gap-2 p-0 text-sm">
-                  {REQUEST_COPY.promises.map(promise => (
-                    // A champagne dot centred on the first line.
-                    <li
-                      key={promise}
-                      className="flex gap-2 before:mt-[0.55em] before:size-2 before:shrink-0 before:rounded-full before:bg-champagne before:content-['']"
-                    >
-                      {promise}
-                    </li>
-                  ))}
-                </ul>
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription className="gap-2">
-                      <p>{error}</p>
-                      {sendFailed && (
-                        <>
-                          <p>You can also call or WhatsApp us:</p>
-                          <ContactActions
-                            message="Hello, I tried to send a request on your website, but it didn't go through."
-                            className="grid gap-2 justify-self-stretch"
-                          />
-                        </>
-                      )}
-                    </AlertDescription>
-                  </Alert>
-                )}
-                {options === "failed" && (
-                  <Alert id="submit-status" variant="destructive">
-                    <AlertDescription className="gap-2">
-                      <p>
-                        We couldn&apos;t load the latest rooms, halls and packages, so your request can&apos;t be sent
-                        just now.
-                      </p>
-                      <p>
-                        <button
-                          type="button"
-                          className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-brand underline decoration-1 underline-offset-[0.25em] hover:decoration-2"
-                          onClick={() => {
-                            setOptions("loading");
-                            loadOptions();
-                          }}
-                        >
-                          Try again
-                        </button>
-                        , or call or WhatsApp us:
-                      </p>
-                      <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 justify-self-stretch" />
-                    </AlertDescription>
-                  </Alert>
-                )}
-                <Button
-                  className="w-full"
-                  form="booking-form"
-                  disabled={busy || options !== "ready"}
-                  aria-describedby={options === "ready" ? undefined : "submit-status"}
-                  type="submit"
-                >
-                  {busy ? "Sending your request…" : options === "loading" ? "Loading…" : "Send request"}
-                </Button>
-                {options === "loading" && (
-                  <p id="submit-status" className="m-0 text-sm text-muted-foreground">
-                    Loading the latest rooms, halls and packages. This takes a moment.
-                  </p>
-                )}
-                <p className="m-0 text-sm text-muted-foreground">
-                  We use your details only to handle your request. See our <Link href="/privacy">privacy notice</Link>{" "}
-                  and <Link href="/guest-information">guest policies</Link>.
-                </p>
-              </Card>
-            </div>
-            <Card className="m-enter gap-2 p-6 [--enter-i:3]">
-              <h3 className="text-lg">Prefer to talk?</h3>
-              <p className="m-0 text-sm text-muted-foreground">Call or WhatsApp us with your dates.</p>
-              {/* Two equal buttons side by side (16px side padding, so "Call us" fits the 400px column on one
+                </Card>
+              </div>
+              <Card className="m-enter gap-2 p-6 [--enter-i:3]">
+                <h3 className="text-lg">Prefer to talk?</h3>
+                <p className="m-0 text-sm text-muted-foreground">Call or WhatsApp us with your dates.</p>
+                {/* Two equal buttons side by side (16px side padding, so "Call us" fits the 400px column on one
                   line); full width, stacked, on phones. */}
-              <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 *:px-4 sm:grid-cols-2" />
-            </Card>
-          </aside>
-          {/* Phones: what the guest has chosen and the send button stay in reach while they scroll the form. It is the
+                <ContactActions message={CONTACT_MESSAGE} className="grid gap-2 *:px-4 sm:grid-cols-2" />
+              </Card>
+            </aside>
+            {/* Phones: what the guest has chosen and the send button stay in reach while they scroll the form. It is the
               last thing in the page, so at the end it rests on the bottom edge. Kept under 72px: the legacy
               html:has(.book-summary-bar) scroll-padding keeps focused fields clear of it. It rises into place as the
               page opens, and each part of the summary rises in again when it changes. */}
-          <div className="book-summary-bar night m-enter [--enter-i:2] sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(var(--shadow-rgb)/0.35)]">
-            {/* One line each; the hidden comma keeps it a sentence for screen readers. */}
-            <p className="m-0 grid min-w-0 text-sm leading-snug">
-              {summary.map((part, i) => (
-                <span key={part} className={cn(i ? "text-xs text-muted-foreground" : "num", CHANGED)}>
-                  {i > 0 && <span className="sr-only">, </span>}
-                  {part}
-                </span>
-              ))}
-            </p>
-            <Button className="shrink-0" form="booking-form" disabled={busy || options !== "ready"} type="submit">
-              {busy ? "Sending…" : "Send request"}
-            </Button>
-          </div>
-        </main>
+            <div className="book-summary-bar night m-enter [--enter-i:2] sticky bottom-0 z-(--z-sticky) -mx-gutter flex items-center justify-between gap-3 border-t border-night-line bg-night px-gutter pt-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))] md:hidden print:hidden theme-dark:bg-night-2 theme-dark:shadow-[0_-8px_24px_rgb(var(--shadow-rgb)/0.35)]">
+              {/* One line each; the hidden comma keeps it a sentence for screen readers. */}
+              <p className="m-0 grid min-w-0 text-sm leading-snug">
+                {summary.map((part, i) => (
+                  <span key={part} className={cn(i ? "text-xs text-muted-foreground" : "num", CHANGED)}>
+                    {i > 0 && <span className="sr-only">, </span>}
+                    {part}
+                  </span>
+                ))}
+              </p>
+              <Button className="shrink-0" form="booking-form" disabled={busy || options !== "ready"} type="submit">
+                {busy ? "Sending…" : "Send request"}
+              </Button>
+            </div>
+          </main>
+        </PageTransition>
       )}
     </div>
   );

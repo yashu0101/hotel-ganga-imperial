@@ -8,6 +8,7 @@ import { CONTACT_ICON } from "@/components/layout/ContactActions";
 import { GOLD_NAME } from "@/components/layout/gold-name";
 import SocialLinks from "@/components/layout/SocialLinks";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import BackToTop from "@/components/layout/BackToTop";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Separator } from "@/components/ui/separator";
@@ -168,7 +169,8 @@ export default async function Footer({ invite = true }: { invite?: boolean | "re
   return (
     <footer
       className={cn(
-        "night text-sm print:hidden",
+        // m-open: the forest panel widens to the full page as it scrolls in (motion.css block 12).
+        "night m-open text-sm print:hidden",
         // Without the invitation the footer follows the page's own forest request band: a champagne hairline and the
         // deeper green set the two apart.
         !invite && "border-t border-champagne/30",
@@ -312,7 +314,10 @@ export default async function Footer({ invite = true }: { invite?: boolean | "re
             <p className="eyebrow m-0 text-champagne-light">{HOTEL_TAGLINE}</p>
             {/* The light/dark switch lives here and in the menu: the navbar keeps only the name, the links and the
                 request button. */}
-            <ThemeToggle withLabel className="w-auto" />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <ThemeToggle withLabel className="w-auto" />
+              <BackToTop />
+            </div>
           </div>
         </Container>
       </div>

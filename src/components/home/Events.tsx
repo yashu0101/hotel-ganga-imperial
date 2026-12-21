@@ -27,7 +27,8 @@ export default function Events({ halls }: { halls: Hall[] }) {
       id="events"
       aria-labelledby="events-heading"
       // In the dark theme the page is the night colour too: a rule keeps this panel apart from Facilities.
-      className="theme-dark:border-t theme-dark:border-night-line"
+      // m-open: the panel widens to the full page as it scrolls in (motion.css block 12).
+      className="m-open theme-dark:border-t theme-dark:border-night-line"
     >
       <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
         <div>

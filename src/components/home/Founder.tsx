@@ -18,7 +18,12 @@ export default function Founder() {
   const f = FOUNDER;
   return (
     // In the dark theme the page is already night: rules keep the panel from running into its neighbours.
-    <Section night aria-labelledby="founder-heading" className="theme-dark:border-y theme-dark:border-night-line">
+    <Section
+      night
+      aria-labelledby="founder-heading"
+      // m-open: the panel widens to the full page as it scrolls in (motion.css block 12).
+      className="m-open theme-dark:border-y theme-dark:border-night-line"
+    >
       <Container className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
         <Image
           src={f.photo.src}
