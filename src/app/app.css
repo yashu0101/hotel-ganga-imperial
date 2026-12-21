@@ -157,6 +157,10 @@
   --color-champagne: var(--champagne);
   --color-champagne-light: var(--champagne-light);
   --color-champagne-deep: var(--champagne-deep);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-light: var(--gold-light);
   --color-sand: var(--sand);
   --color-line-subtle: var(--line-subtle);
   --color-beige: var(--beige);

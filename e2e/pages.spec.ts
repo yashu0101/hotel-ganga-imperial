@@ -38,7 +38,7 @@ test("every page's title and description fit in a search result", async ({ reque
     "/dining",
     "/banquet",
     "/banquet/halls/trisul",
-    "/banquet/halls/trang",
+    "/banquet/halls/tarang",
     "/banquet/packages",
     "/contact",
     "/guest-information",

@@ -41,6 +41,13 @@
   /* Champagne darkened to read as small text on a light surface at AA (eyebrows, the navbar's tagline), also once the
      scrolled bar's 84% ivory lies over the charcoal footer. */
   --champagne-deep: #6f5536;
+  /* Gold leaf: only the hotel's name, "Ganga Imperial", in the navbar and the footer (GOLD_NAME in
+     components/layout/gold-name.ts), the user's call of 21 December 2026. A gradient across the name, deep at the ends
+     and bright in the middle: deep and gold on a light surface, bright and light on night and in the dark theme. */
+  --gold-deep: #8c6420;
+  --gold: #b5862a;
+  --gold-bright: #d6b04c;
+  --gold-light: #f1da94;
   --sand: #e7ded0; /* borders; small accent sections; the secondary button's hover */
   --line-subtle: #eee9e0; /* the faintest rules, inside cards */
   --beige: #d9cbb8; /* warm beige: secondary text on dark panels */

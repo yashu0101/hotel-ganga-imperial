@@ -1358,7 +1358,7 @@ test("seeded sample offers ship switched off and every sample price is flagged",
   assert.deepEqual(config.SITE_CONFIG.rooms.find(r => r.name === "Premium Room").previousSlugs, ["superior-room"]);
 });
 
-test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/db.json agrees", () => {
+test("the built-in halls are the hotel's Trisul (300) and Tarang (150), and data/db.json agrees", () => {
   const config = load("src/lib/config.ts", {}, {});
   const seeded = JSON.parse(fs.readFileSync("data/db.json", "utf8"));
   for (const halls of [config.DEFAULT_HALLS, seeded.halls])
@@ -1366,7 +1366,7 @@ test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/
       halls.map(h => [h.id, h.name, h.slug, h.capacity]),
       [
         ["hall-fourth-floor", "Trisul", "trisul", "Up to 300 guests"],
-        ["hall-lower-level", "Trang", "trang", "Up to 150 guests"],
+        ["hall-lower-level", "Tarang", "tarang", "Up to 150 guests"],
       ],
     );
 });
@@ -2264,7 +2264,7 @@ test("the 18 December update keeps whatever staff changed, field by field", asyn
   assert.deepEqual(
     halls.filter(h => h.id !== "hall-fourth-floor").map(h => [h.name, h.slug]),
     [
-      ["Trang", "trang"],
+      ["Tarang", "tarang"],
       ["TRISUL", "trisul"],
     ],
   );
@@ -2277,6 +2277,31 @@ test("the 18 December update keeps whatever staff changed, field by field", asyn
   assert.deepEqual(
     [silver.price, silver.description],
     ["₹80,000", "Suited to birthday parties and smaller family gatherings."],
+  );
+});
+
+test("a store that took the hall name Trang on 18 December takes the hotel's spelling, Tarang (21 December 2026)", async () => {
+  const smaller = edit => async () => {
+    const db = productionStore(store => {
+      const hall = store.halls.find(h => h.id === "hall-lower-level");
+      Object.assign(hall, { name: "Trang", slug: "trang" });
+      edit(hall, store);
+    });
+    const hall = (await db.getHalls()).find(h => h.id === "hall-lower-level");
+    return [hall.name, hall.slug];
+  };
+  assert.deepEqual(await smaller(() => {})(), ["Tarang", "tarang"]);
+  assert.deepEqual(
+    await smaller(hall => (hall.name = "Tarang Hall"))(),
+    ["Tarang Hall", "tarang"],
+    "a name staff gave it stays; its misspelled address still moves (the old one redirects)",
+  );
+  assert.deepEqual(
+    await smaller((hall, store) =>
+      store.halls.push({ ...hall, id: "hall-staff", name: "TARANG", slug: "tarang", position: 3 }),
+    )(),
+    ["Trang", "trang"],
+    "a name or address another hall has is not taken",
   );
 });
 
@@ -2315,6 +2340,9 @@ test("Postgres makes the 18 December update with one statement per field, each g
     "UPDATE dining_options SET sample = false WHERE id = 'din-005' AND sample = true AND price = 'From ₹1,000 per plate'",
     "UPDATE offers SET active = false WHERE id = 'offer-001' AND active = true AND sample = true",
     `UPDATE team_members SET bio = ${text(md.bio)} WHERE id = 'team-managing-director' AND bio = ${text(SEEDED_MD_BIO)}`,
+    // 21 December 2026: from the 18 December spelling, "Trang", to the hotel's, "Tarang".
+    "UPDATE banquet_halls SET name = 'Tarang' WHERE id = 'hall-lower-level' AND name = 'Trang' AND NOT EXISTS (SELECT 1 FROM banquet_halls WHERE lower(name) = lower('Tarang'))",
+    "UPDATE banquet_halls SET slug = 'tarang' WHERE id = 'hall-lower-level' AND slug = 'trang' AND NOT EXISTS (SELECT 1 FROM banquet_halls WHERE lower(slug) = lower('tarang'))",
   ];
   for (const step of steps) assert.ok(queries.includes(step), "missing: " + step + "\n" + queries.join("\n"));
   // After the setup that adds the columns they change.
@@ -5022,7 +5050,7 @@ test("the /banquet opening line counts the halls and claims nothing new", () => 
   const { hallsLede } = venuesLib();
   const hall = name => ({ name });
   assert.equal(
-    hallsLede([hall("Trisul"), hall("Trang")]),
+    hallsLede([hall("Trisul"), hall("Tarang")]),
     "Two halls for weddings, receptions, corporate events and family functions, with in-house catering and rooms for your guests in the same building.",
   );
   assert.match(hallsLede([hall("Trisul")]), /^A hall for weddings/);

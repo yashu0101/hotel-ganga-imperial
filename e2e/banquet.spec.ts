@@ -3,7 +3,7 @@ import { hotelDate, signIn, uniqueGuest } from "./helpers";
 
 const HALLS = [
   { name: "Trisul", slug: "trisul", capacity: "Up to 300 guests" },
-  { name: "Trang", slug: "trang", capacity: "Up to 150 guests" },
+  { name: "Tarang", slug: "tarang", capacity: "Up to 150 guests" },
 ];
 
 test("the Banquet page lists both halls with their capacity and links to their pages and the packages", async ({
@@ -55,7 +55,7 @@ test("a hall page shows the hall's details and leaves out facts the hotel hasn't
   await expect(page.getByRole("heading", { name: /Seating/ })).toHaveCount(0);
   await expect(page.getByRole("term").filter({ hasText: "Area" })).toHaveCount(0);
   // Links on to the other hall and to the packages.
-  await expect(page.getByRole("link", { name: /Trang/ })).toHaveAttribute("href", "/banquet/halls/trang");
+  await expect(page.getByRole("link", { name: /Tarang/ })).toHaveAttribute("href", "/banquet/halls/tarang");
   await expect(page.getByRole("link", { name: /Compare banquet packages/ }).first()).toHaveAttribute(
     "href",
     "/banquet/packages",
@@ -134,9 +134,14 @@ test("old /celebrations links land on the same Banquet page", async ({ page }) =
     expect(response.status(), from).toBe(308);
     expect(response.headers().location, from).toBe(to);
   }
-  await page.goto("/celebrations/halls/trang");
-  await expect(page).toHaveURL(/\/banquet\/halls\/trang$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Trang" })).toBeVisible();
+  await page.goto("/celebrations/halls/tarang");
+  await expect(page).toHaveURL(/\/banquet\/halls\/tarang$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tarang" })).toBeVisible();
+  // The hall's address while its name was misspelled "Trang", also by way of /celebrations.
+  for (const old of ["/banquet/halls/trang", "/celebrations/halls/trang"]) {
+    await page.goto(old);
+    await expect(page).toHaveURL(/\/banquet\/halls\/tarang$/);
+  }
 });
 
 test("an unknown hall address is a 404", async ({ page }) => {
@@ -146,7 +151,7 @@ test("an unknown hall address is a 404", async ({ page }) => {
 });
 
 test("the party size comes before the halls, and a hall or package too small for it is flagged", async ({ page }) => {
-  await page.goto("/book?type=banquet&hall=trang");
+  await page.goto("/book?type=banquet&hall=tarang");
   await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
   const guests = page.getByLabel("Number of guests", { exact: true });
   const group = page.getByRole("radiogroup", { name: "Hall or package preference" });
@@ -156,11 +161,11 @@ test("the party size comes before the halls, and a hall or package too small for
   await expect(group.getByRole("radio", { name: /Silver Package/ })).toHaveAccessibleName(/Price on request/);
 
   await guests.fill("300");
-  const trang = group.getByRole("radio", { name: /Trang/ });
-  await expect(trang).toBeChecked();
-  await expect(trang).toHaveAccessibleDescription("Holds fewer than 300 guests");
+  const tarang = group.getByRole("radio", { name: /Tarang/ });
+  await expect(tarang).toBeChecked();
+  await expect(tarang).toHaveAccessibleDescription("Holds fewer than 300 guests");
   await expect(group.getByRole("radio", { name: /Trisul/ })).not.toHaveAccessibleDescription(/Fewer/);
-  await expect(page.getByText("Trang holds up to 150 guests, and you have 300.")).toBeVisible();
+  await expect(page.getByText("Tarang holds up to 150 guests, and you have 300.")).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Your request" })).toContainText("300");
 
   // A hall that fits clears the note; the request can be sent either way.

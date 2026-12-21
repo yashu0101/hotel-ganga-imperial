@@ -5,6 +5,7 @@ import { getSettings, getTeamMembers } from "@/lib/db";
 import { REQUEST_COPY } from "@/lib/request-copy";
 import Icon, { NewTabNote } from "@/components/ui/icon";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
+import { GOLD_NAME } from "@/components/layout/gold-name";
 import SocialLinks from "@/components/layout/SocialLinks";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -182,11 +183,19 @@ export default async function Footer({ invite = true }: { invite?: boolean | "re
           className="grid gap-x-12 gap-y-12 pt-16 pb-14 sm:grid-cols-[repeat(auto-fit,minmax(12.5rem,1fr))] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:pt-22 lg:pb-16"
         >
           <div className="sm:col-span-full lg:col-span-1">
+            {/* Gold leaf across the whole name (GOLD_NAME), "Imperial" still in italic, catching the light on hover and
+                focus like the navbar's (`group`). The gold is on an inline span, not the link: where the name wraps
+                onto two lines the link's box is the column's full width, but an inline span's background runs along
+                its own words as if they were one line, so the glint crosses "Ganga" and carries on through "Imperial"
+                in reading order at the navbar's pace. The end padding keeps the italic's last stroke inside the gold;
+                the duration is the glow's fade back out. */}
             <Link
               href="/"
-              className="inline-block font-heading text-[length:clamp(2.5rem,1.9rem+1.6vw,3.375rem)] leading-[1.05] text-foreground no-underline"
+              className="group inline-block font-heading text-[length:clamp(2.5rem,1.9rem+1.6vw,3.375rem)] leading-[1.05] no-underline"
             >
-              Ganga <em className="text-champagne-light italic">Imperial</em>
+              <span className={cn("pe-[0.08em]", GOLD_NAME, "duration-450 ease-(--m-ease)")}>
+                Ganga <em className="italic">Imperial</em>
+              </span>
             </Link>
             <p className="eyebrow mt-4 mb-0 text-champagne-light">{HOTEL_TAGLINE}</p>
             <p className="mt-5 mb-0 max-w-[34ch] text-muted-foreground">

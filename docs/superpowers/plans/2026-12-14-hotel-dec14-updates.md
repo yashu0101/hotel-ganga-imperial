@@ -24,7 +24,7 @@ command there.
 - Menu order and labels, exactly: `Rooms`, `Services`, `Re-Treat Bar`, `Dining`, `Banquet`, `Contact`.
 - `RESTAURANT_NAME = "Triveni"`, `RESTAURANT_FULL_NAME = "Triveni Multi-Cuisine Restaurant"`,
   `BAR_NAME = "Re-Treat Bar"`. Never print "Restaurant restaurant".
-- Halls: `Trisul` (slug `trisul`, up to 300 guests, fourth floor) and `Trang` (slug `trang`, up to 150 guests,
+- Halls: `Trisul` (slug `trisul`, up to 300 guests, fourth floor) and `Tarang` (slug `tarang`, up to 150 guests,
   lower level). Ids stay `hall-fourth-floor` and `hall-lower-level`.
 - Rates, single only, `doubleRate: ""`: Deluxe `₹4,000/night`, Premium `₹5,000/night`, Suite `₹7,500/night`, Family
   `₹6,000/night`. No room keeps `sampleRate`.
@@ -176,12 +176,12 @@ test("the menu's Re-Treat Bar and Services links land on their sections", async 
 - [ ] **Step 5: Commit** with the message "Menu: Rooms, Services, Re-Treat Bar, Dining, Banquet, Contact, with a bar
   section on /dining".
 
-### Task 3: Halls Trisul and Trang
+### Task 3: Halls Trisul and Tarang
 
 **Files:**
-- Modify: `src/lib/config.ts:144-180` (`DEFAULT_HALLS`): name/slug `Trisul`/`trisul` and `Trang`/`trang`.
+- Modify: `src/lib/config.ts:144-180` (`DEFAULT_HALLS`): name/slug `Trisul`/`trisul` and `Tarang`/`tarang`.
   Descriptions: "Trisul, our larger hall on the fourth floor, for weddings, receptions and large gatherings of up to
-  300 guests." and "Trang, a smaller hall on the lower level, for receptions, meetings and family functions of up to
+  300 guests." and "Tarang, a smaller hall on the lower level, for receptions, meetings and family functions of up to
   150 guests." Everything else stays.
 - Modify: `data/db.json` `halls`: the same names, slugs and descriptions.
 - Modify: `src/components/admin/collections.tsx:327,335` (placeholders `Trisul`, `trisul`),
@@ -190,8 +190,8 @@ test("the menu's Re-Treat Bar and Services links land on their sections", async 
   `e2e/booking-ways.spec.ts`, `e2e/pages.spec.ts`, `e2e/staff-tools.spec.ts`
 
 **Interfaces:**
-- Produces: hall pages `/celebrations/halls/trisul` and `/celebrations/halls/trang`. Request choices read
-  `Banquet hall - Trisul` and `Banquet hall - Trang`.
+- Produces: hall pages `/celebrations/halls/trisul` and `/celebrations/halls/tarang`. Request choices read
+  `Banquet hall - Trisul` and `Banquet hall - Tarang`.
 
 Unit tests that build their own fake halls ("Fourth-floor banquet hall" in a fake store) are arbitrary data. Leave
 them alone.
@@ -199,7 +199,7 @@ them alone.
 - [ ] **Step 1: Write the failing test.**
 
 ```js
-test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/db.json agrees", () => {
+test("the built-in halls are the hotel's Trisul (300) and Tarang (150), and data/db.json agrees", () => {
   const config = load("src/lib/config.ts", {}, {});
   const seeded = JSON.parse(readFileSync("data/db.json", "utf8"));
   for (const halls of [config.DEFAULT_HALLS, seeded.halls])
@@ -207,21 +207,21 @@ test("the built-in halls are the hotel's Trisul (300) and Trang (150), and data/
       halls.map(h => [h.id, h.name, h.slug, h.capacity]),
       [
         ["hall-fourth-floor", "Trisul", "trisul", "Up to 300 guests"],
-        ["hall-lower-level", "Trang", "trang", "Up to 150 guests"],
+        ["hall-lower-level", "Tarang", "tarang", "Up to 150 guests"],
       ],
     );
 });
 ```
 
   Use the file-reading helper the test file already imports, if it differs from `readFileSync`. In the e2e specs,
-  replace `Fourth-floor banquet hall` with `Trisul`, `Lower-level banquet hall` with `Trang`, `fourth-floor-hall`
-  with `trisul` and `lower-level-hall` with `trang`. Wherever a spec matched a partial name, check the new
+  replace `Fourth-floor banquet hall` with `Trisul`, `Lower-level banquet hall` with `Tarang`, `fourth-floor-hall`
+  with `trisul` and `lower-level-hall` with `tarang`. Wherever a spec matched a partial name, check the new
   exact-name match still finds one element.
 - [ ] **Step 2: Run `npm test`.** Expected: FAIL on the new test.
 - [ ] **Step 3: Implement** the config, `data/db.json`, the placeholders and the comment.
 - [ ] **Step 4: Run** `npm test` and `npx playwright test e2e/celebrations.spec.ts e2e/staff-tools.spec.ts e2e/navbar.spec.ts e2e/booking-ways.spec.ts`.
   Expected: PASS.
-- [ ] **Step 5: Commit** with the message "Name the halls Trisul (300 guests) and Trang (150 guests)".
+- [ ] **Step 5: Commit** with the message "Name the halls Trisul (300 guests) and Tarang (150 guests)".
 
 ### Task 4: Room rates, Premium, and the hotel's photos
 

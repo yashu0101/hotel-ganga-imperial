@@ -18,8 +18,9 @@
   3. Page-load entrances: .m-enter* (incl. .m-enter-line, a heading line rising in its mask), .m-dusk
   4. Hover and focus: .m-zoom, .m-lift, .m-rule, .m-nudge, .m-sweep, filled buttons
   5. Scroll-linked: .m-parallax; and .m-details, a smooth native <details>
-  6–11. One block per area, owned by its components (add area-specific rules there only); block 10 has the room
-     rows' second-photo crossfade (.room-row-alt) and the room photo's morph between pages
+  6–11. One block per area, owned by its components (add area-specific rules there only); block 9 has the gold
+     name's glint (.m-gilt, the navbar and the footer); block 10 has the room rows' second-photo crossfade
+     (.room-row-alt) and the room photo's morph between pages
   12. Keyframes
 */
 
@@ -647,6 +648,71 @@
   .m-menu-item {
     --m-rise: 12px;
     animation: m-rise 420ms var(--m-ease) calc(240ms + var(--enter-i, 0) * 35ms) backwards;
+  }
+}
+
+/* The hotel's name in gold leaf (GOLD_NAME in components/layout/gold-name.ts: the navbar's Wordmark, the footer)
+   catches the light on hover and keyboard focus: a glint crosses the letters once, left to right, and a warm glow
+   settles round them. The glint is a second background layer over the gold gradient (Tailwind's
+   `--tw-gradient-stops`, so the gradient's own stops and their fade between surfaces still come from GOLD_NAME), clipped
+   to the letters with it. Parked off the left edge, it crosses only in the hovered state and snaps back unseen from off
+   the right edge when the pointer leaves, like the filled button's sheen. A pale gold glint on a light surface (an
+   ivory one would cut the letters out of the bar); ivory on night and in the dark theme. The name sits in a link
+   marked `group` (the navbar's home link, the footer's); the phone menu's copy is not a link and stays still. The
+   glint moves at an even pace (linear): the system's soft landing would spend most of its travel in the first tenth
+   of a second. GOLD_NAME's transition carries `filter`, so the glow fades out at the name's own pace. */
+.m-gilt {
+  --gilt-glint: var(--gold-light);
+  --gilt-glow: color-mix(in srgb, var(--gold) 45%, transparent);
+  background-image:
+    linear-gradient(105deg, transparent 44%, var(--gilt-glint) 50%, transparent 56%),
+    linear-gradient(var(--tw-gradient-stops));
+  /* At 260% the slanted 44–56% band sits wholly outside the name at both ends of its travel, even at the corners of
+     the footer's large letters, and is over them for about 60% of it. */
+  background-size:
+    260% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-position:
+    100% 0,
+    0 0;
+}
+:where([data-theme="dark"], .night) .m-gilt {
+  --gilt-glint: var(--ivory);
+  --gilt-glow: color-mix(in srgb, var(--gold-bright) 55%, transparent);
+}
+.group:focus-visible .m-gilt {
+  filter: drop-shadow(0 0 12px var(--gilt-glow));
+}
+@media (hover: hover) {
+  .group:hover .m-gilt {
+    filter: drop-shadow(0 0 12px var(--gilt-glow));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:focus-visible .m-gilt {
+    background-position:
+      0% 0,
+      0 0;
+    transition:
+      background-position 1300ms linear,
+      filter 450ms var(--m-ease);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .m-gilt {
+    background-position:
+      0% 0,
+      0 0;
+    transition:
+      background-position 1300ms linear,
+      filter 450ms var(--m-ease);
+  }
+}
+/* Forced colours: plain text (GOLD_NAME's forced-colors:bg-none is a utility, which this layer would beat). */
+@media (forced-colors: active) {
+  .m-gilt {
+    background-image: none;
   }
 }
 

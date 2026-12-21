@@ -133,7 +133,7 @@ const liftBy = {
 };
 
 const lobby = PHOTOS.lobby;
-/** "Trisul and Trang". */
+/** "Trisul and Tarang". */
 const hallList = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 /**
