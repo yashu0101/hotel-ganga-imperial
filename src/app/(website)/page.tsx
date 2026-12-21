@@ -15,6 +15,8 @@ import Gallery from "@/components/home/Gallery";
 import Footer from "@/components/layout/Footer";
 import MotionEffects from "@/components/layout/MotionEffects";
 import MobileBar from "@/components/layout/MobileBar";
+import PageTransition from "@/components/layout/PageTransition";
+import SiteIntro from "@/components/home/SiteIntro";
 import { ROOM_REQUEST } from "@/lib/navigation";
 import { getHalls, getOffers, getRooms, getSettings, getTeamMembers } from "@/lib/db";
 import { GALLERY_IMAGES, GALLERY_MINIMUM, SITE_CONFIG } from "@/lib/config";
@@ -56,6 +58,7 @@ export default async function Home() {
         }}
       />
       <MotionEffects />
+      <SiteIntro />
       <a
         className="fixed top-2 left-2 z-(--z-dialog) -translate-y-[200%] rounded-sm border-2 border-brand bg-card px-4 py-3 font-semibold text-foreground focus:translate-y-0"
         href="#main"
@@ -63,23 +66,25 @@ export default async function Home() {
         Skip to content
       </a>
       <Header overlay />
-      <main id="main">
-        {/* What's on offer now, the rooms and prices, then everything else; where the hotel is comes last. */}
-        <Hero rooms={rooms} hallCount={halls.length} />
-        <PartnerStrip />
-        <Offers offers={offers} />
-        <Rooms rooms={rooms} />
-        <Facilities halls={halls} />
-        <Events halls={halls} />
-        <Dining hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
-        <RequestSteps responseTime={settings.responseTime} />
-        <Founder />
-        <Team members={team} band />
-        {realPhotos.length >= GALLERY_MINIMUM && <Gallery photos={realPhotos} />}
-        <FaqTeaser />
-        <Location />
-      </main>
-      <Footer />
+      <PageTransition>
+        <main id="main">
+          {/* What's on offer now, the rooms and prices, then everything else; where the hotel is comes last. */}
+          <Hero rooms={rooms} hallCount={halls.length} />
+          <PartnerStrip />
+          <Offers offers={offers} />
+          <Rooms rooms={rooms} />
+          <Facilities halls={halls} />
+          <Events halls={halls} />
+          <Dining hours={{ restaurant: settings.restaurantHours, bar: settings.barHours }} />
+          <RequestSteps responseTime={settings.responseTime} />
+          <Founder />
+          <Team members={team} band />
+          {realPhotos.length >= GALLERY_MINIMUM && <Gallery photos={realPhotos} />}
+          <FaqTeaser />
+          <Location />
+        </main>
+        <Footer />
+      </PageTransition>
       <MobileBar reserve={ROOM_REQUEST} />
     </>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/ui/section";
+import { Words } from "@/components/ui/words";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -71,8 +72,8 @@ export function PageCrumbs({ title, crumbs, className }: { title: string; crumbs
  * message (the 404 page).
  *
  * It is on screen when the page opens, so it plays a short entrance instead of a scroll reveal (motion.css section
- * 3): the breadcrumb fades in, the h1 rises, then the lede, while the aside photo is unveiled from its foot up; all
- * settled in about a second. Pages leave the aside's own entrance to this component.
+ * 3): the breadcrumb fades in, the h1 rises word by word (block 12), then the lede, while the aside photo is unveiled
+ * from its foot up; all settled in about a second. Pages leave the aside's own entrance to this component.
  */
 export default function PageIntro({
   title,
@@ -101,8 +102,16 @@ export default function PageIntro({
       <div className={aside ? "grid gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:gap-12" : undefined}>
         <div>
           {crumbed && <PageCrumbs title={title} crumbs={crumbs} className="m-enter-fade" />}
-          <h1 className={cn("m-enter max-w-[20ch]", crumbed ? "[--enter-i:1]" : "[--enter-i:0]", pageTitleClass)}>
-            {heading}
+          {/* A plain-text title rises word by word; one with markup inside rises as a whole. */}
+          <h1
+            className={cn(
+              typeof heading === "string" ? "m-enter-words" : "m-enter",
+              "max-w-[20ch]",
+              crumbed ? "[--enter-i:1]" : "[--enter-i:0]",
+              pageTitleClass,
+            )}
+          >
+            {typeof heading === "string" ? <Words text={heading} /> : heading}
           </h1>
           {children && (
             // Lede: its blocks (a paragraph, then hours or actions) sit 24px apart. The spacing is a zero-specificity

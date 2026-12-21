@@ -3,6 +3,7 @@ import { ROOM_REQUEST } from "@/lib/navigation";
 import MotionEffects from "@/components/layout/MotionEffects";
 import MobileBar from "@/components/layout/MobileBar";
 import Footer from "@/components/layout/Footer";
+import PageTransition from "@/components/layout/PageTransition";
 import type { ReserveAction } from "@/lib/types";
 
 /**
@@ -36,8 +37,10 @@ export default function InteriorShell({
         Skip to content
       </a>
       <Header reserve={reserve} overlay={overlay} />
-      <main id="main">{children}</main>
-      <Footer invite={footerInvite} />
+      <PageTransition>
+        <main id="main">{children}</main>
+        <Footer invite={footerInvite} />
+      </PageTransition>
       {mobileBar ?? <MobileBar reserve={reserve} whatsappText={whatsappText} />}
     </>
   );

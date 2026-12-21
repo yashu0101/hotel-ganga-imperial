@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
  * champagne hairline, with the hall's location, its capacity's number set large ("Up to / 300 / guests") or, when the
  * capacity has no number, the hall's name. Decorative: the words beside it say all of this.
  *
- * Hover or keyboard focus on the row (`group`) settles the number a little closer (.m-zoom).
+ * Hover or keyboard focus on the row (`group`) settles the number a little closer (.m-zoom). Below the fold the
+ * number counts up from zero as it comes into view (`data-count`, MotionEffects).
  */
 export default function HallPlate({
   hall,
@@ -34,7 +35,10 @@ export default function HallPlate({
         {parts ? (
           <span className="grid justify-items-center">
             {parts.before && <span className="font-heading text-2xl text-night-muted italic">{parts.before}</span>}
-            <span className="num font-heading text-[clamp(4.5rem,11vw,9rem)] leading-none font-normal tracking-[-0.03em] text-foreground">
+            <span
+              data-count
+              className="num font-heading text-[clamp(4.5rem,11vw,9rem)] leading-none font-normal tracking-[-0.03em] text-foreground"
+            >
               {parts.number}
             </span>
             {parts.after && <span className="eyebrow mt-3 text-night-muted">{parts.after}</span>}
