@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { BAR_MARK, RESTAURANT_MARK, VenueMark } from "@/components/dining/marks";
 import { DiningTitle } from "@/components/home/Dining";
@@ -16,6 +17,9 @@ import { cn } from "@/lib/utils";
  * into the page, as a tab runs into its folder. The other stays on the rail in muted ink, says where it leads
  * ("Visit the bar") with an arrow, and on hover or keyboard focus only brightens, its arrow moving on: the bar along
  * the top is the open tab's alone, so a hover never looks like a second open tab.
+ *
+ * Switching tabs, the champagne bar slides from the tab that was open to the one that opens (a shared
+ * <ViewTransition>, motion.css block 12), while the pages' content below changes over (DiningTabPage).
  *
  * Each tab is a link with `aria-current="page"` on the open one: the mark, then the name, the hours and where it
  * stands ("You are here" or where it leads) one under the other, so both tabs keep one height. Both stay side by side
@@ -69,12 +73,17 @@ export default function DiningSwitcher({
               className={cn(
                 "group relative -mb-px grid content-center justify-items-start gap-x-5 gap-y-3 px-4 py-5 no-underline sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:px-8 sm:py-7",
                 here
-                  ? // The open tab: the page's colour, its sides framed, a champagne bar along its top.
-                    "border-x border-b border-b-background bg-background text-foreground before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-champagne"
+                  ? // The open tab: the page's colour, its sides framed, a champagne bar along its top (data-tab-line).
+                    "border-x border-b border-b-background bg-background text-foreground"
                   : // The other only brightens on hover and focus; the bar stays the open tab's alone.
                     "border-x border-transparent text-muted-foreground transition-colors duration-300 hover:bg-background/40 hover:text-foreground focus-visible:bg-background/40 focus-visible:text-foreground",
               )}
             >
+              {here && (
+                <ViewTransition name="dining-tab-line" share="tab-line">
+                  <span aria-hidden="true" data-tab-line className="absolute inset-x-0 top-0 h-1 bg-champagne" />
+                </ViewTransition>
+              )}
               <span
                 className={cn(
                   "grid size-10 place-items-center rounded-full border transition-colors duration-300 sm:row-span-2 sm:size-14",

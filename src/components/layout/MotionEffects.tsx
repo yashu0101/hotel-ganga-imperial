@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /** Gap between elements that come into view together, and how many steps the stagger may grow to. */
 const STAGGER_MS = 90;
@@ -69,9 +70,11 @@ const COUNTABLE = /^\d{1,3}(,\d{2,3})*$|^\d+$/;
  * A heading that is plain text rises word by word as it is revealed (splitWords), then is put back as plain text.
  * A figure marked `data-count` below the fold counts up from zero as it comes into view and ends on its exact text.
  *
- * Rendered by each page (home, InteriorShell), so it runs again for every page the guest opens.
+ * Rendered by each page (home, InteriorShell), so it runs again for every page the guest opens; and again when the
+ * address changes under a layout that stays (the dining tabs), so the page that comes in reveals as it scrolls too.
  */
 export default function MotionEffects() {
+  const pathname = usePathname();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
 
@@ -183,6 +186,6 @@ export default function MotionEffects() {
         el.style.removeProperty("--reveal-delay");
       });
     };
-  }, []);
+  }, [pathname]);
   return null;
 }

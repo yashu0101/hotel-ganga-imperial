@@ -1,6 +1,7 @@
 import { canonical } from "@/lib/seo";
 import BookingWays, { DINING_REQUEST } from "@/components/booking/BookingWays";
 import BarTeaser from "@/components/dining/BarTeaser";
+import DiningTabPage from "@/components/dining/DiningTabPage";
 import MenuList from "@/components/dining/MenuList";
 import TableRequestPanel from "@/components/dining/TableRequestPanel";
 import { Container, EditorialHeader } from "@/components/ui/section";
@@ -28,7 +29,7 @@ export default async function Page() {
   // The bar's drinks are listed on the bar's own page, not on the restaurant's menu.
   const menu = options.filter(o => o.active && o.category !== "bar");
   return (
-    <>
+    <DiningTabPage side="left">
       <Container className="py-section">
         <div
           className={cn(
@@ -44,8 +45,9 @@ export default async function Page() {
               <MenuList items={menu} />
             </section>
           )}
-          {/* Beside the menu from 981px, staying in view as it scrolls; under it below that. */}
-          <div className="min-[981px]:col-start-2 min-[981px]:row-start-1">
+          {/* Beside the menu from 981px, staying in view as it scrolls; under it below that. Below the fold, it rises in
+              with the menu. */}
+          <div data-reveal="up" className="min-[981px]:col-start-2 min-[981px]:row-start-1">
             <TableRequestPanel
               responseTime={settings.responseTime}
               className="max-[980px]:max-w-xl min-[981px]:sticky min-[981px]:top-[calc(var(--header-h)+1.5rem)]"
@@ -69,6 +71,6 @@ export default async function Page() {
         whatsappText={`Hello, I'd like to request a table at ${RESTAURANT_NAME}, Hotel Ganga Imperial.`}
         note="Nothing is reserved until we confirm, and nothing is paid online."
       />
-    </>
+    </DiningTabPage>
   );
 }

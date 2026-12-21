@@ -847,7 +847,10 @@ test("/dining names both places under its opening and previews Re-Treat Bar, whi
   const look = (tab: typeof toBar) =>
     tab.evaluate(el => ({
       background: getComputedStyle(el).backgroundColor,
-      bar: getComputedStyle(el, "::before").backgroundColor,
+      bar: (() => {
+        const line = el.querySelector("[data-tab-line]");
+        return line ? getComputedStyle(line).backgroundColor : "rgba(0, 0, 0, 0)";
+      })(),
     }));
   const open = await look(restaurant);
   expect(open.bar).not.toBe("rgba(0, 0, 0, 0)");

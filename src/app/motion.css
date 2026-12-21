@@ -21,8 +21,8 @@
   6–11. One block per area, owned by its components (add area-specific rules there only); block 9 has the gold
      name's glint (.m-gilt, the navbar and the footer); block 10 has the room rows' second-photo crossfade
      (.room-row-alt) and the room photo's morph between pages
-  12. Site-wide moments: the home page's opening (.m-intro), page changes (PageTransition), headings word by word
-     (.m-word), night panels opening as they scroll in (.m-open), counters (data-count), smooth scrolling (Lenis)
+  12. Site-wide moments: the home page's opening (.m-intro), page changes (PageTransition), the dining tabs
+     (DiningSwitcher's sliding bar, DiningTabPage), headings word by word (.m-word), night panels opening as they scroll in (.m-open), counters (data-count), smooth scrolling (Lenis)
   13. Keyframes
 */
 
@@ -936,6 +936,41 @@
   }
 }
 
+/* The dining tabs (/dining and /dining/bar share a layout that stays, so no curtain): the champagne bar slides from
+   the tab that was open to the one that opens (DiningSwitcher's shared <ViewTransition name="dining-tab-line">), and
+   the content under the tabs changes over sideways (DiningTabPage): the last page's slips out towards its own tab's
+   side and fades, the next one's comes in from its tab's side. The opening's words change in place (the page's
+   crossfade). With reduced motion the tabs swap at once (block 10's rule). */
+::view-transition-group(.tab-line) {
+  z-index: 50;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.tab-line) {
+    animation-duration: 650ms;
+    animation-timing-function: var(--m-ease-in-out);
+  }
+  ::view-transition-old(.tab-to-left),
+  ::view-transition-old(.tab-to-right) {
+    animation: m-tab-out 260ms var(--m-ease-in-out) both;
+  }
+  ::view-transition-old(.tab-to-left) {
+    --tab-shift: -56px;
+  }
+  ::view-transition-old(.tab-to-right) {
+    --tab-shift: 56px;
+  }
+  ::view-transition-new(.tab-from-left),
+  ::view-transition-new(.tab-from-right) {
+    animation: m-tab-in 700ms var(--m-ease) 200ms both;
+  }
+  ::view-transition-new(.tab-from-left) {
+    --tab-shift: -72px;
+  }
+  ::view-transition-new(.tab-from-right) {
+    --tab-shift: 72px;
+  }
+}
+
 /* Headings word by word: each word rises out of its own mask in turn, like a line of type being set.
    - Scroll reveals (MotionEffects): a heading revealed itself (data-reveal on the h2) or as part of a revealed block
      (data-reveal="head") is split into words (.m-split) just before it plays, then put back as plain text once it
@@ -1177,5 +1212,17 @@ html.lenis.lenis-smooth {
   38%,
   100% {
     opacity: 1;
+  }
+}
+@keyframes m-tab-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--tab-shift, 0));
+  }
+}
+@keyframes m-tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tab-shift, 0));
   }
 }
