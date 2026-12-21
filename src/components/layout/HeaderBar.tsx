@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CONTACT_ICON } from "@/components/layout/ContactActions";
+import { GOLD_NAME } from "@/components/layout/gold-name";
 import { HOTEL_TAGLINE, SITE_CONFIG } from "@/lib/config";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { NAV_LINKS, ROOM_REQUEST, type HeaderMenu } from "@/lib/navigation";
@@ -46,15 +47,21 @@ const MENU_LINK_MOTION =
   "transition-[color,translate] duration-200 ease-out hover:text-champagne motion-safe:hover:translate-x-1 motion-safe:focus-visible:translate-x-1";
 
 /**
- * The hotel's name in spaced serif capitals, its tagline under it in small spaced capitals led by a champagne hairline
- * (champagne-deep on a light surface, where champagne is too faint to read; champagne on night). `compact` is the phone
- * size, without the tagline. Not a link: the navbar's home link wraps it and carries the spoken name.
+ * The hotel's name in spaced serif capitals, in gold leaf that changes with the bar (GOLD_NAME, SETTLE), its tagline
+ * under it in small spaced capitals led by a champagne hairline (champagne-deep on a light surface, where champagne is
+ * too faint to read; champagne on night). `compact` is the phone size, without the tagline. Not a link: the navbar's
+ * home link wraps it and carries the spoken name.
  */
 function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="grid gap-[7px] leading-none whitespace-nowrap">
       <span
-        className={cn("font-heading tracking-[0.16em] uppercase", compact ? "text-base" : "text-lg max-md:text-base")}
+        className={cn(
+          "font-heading tracking-[0.16em] uppercase",
+          GOLD_NAME,
+          SETTLE,
+          compact ? "text-base" : "text-lg max-md:text-base",
+        )}
       >
         Ganga Imperial
       </span>{" "}
@@ -156,7 +163,8 @@ export default function HeaderBar({
         <div className="flex flex-[1_0_auto] justify-start">
           <Link
             href="/"
-            className={cn("flex min-h-11 items-center text-foreground no-underline transition-colors", SETTLE)}
+            // `group`: the gold name catches the light while the link is hovered or focused (GOLD_NAME).
+            className={cn("group flex min-h-11 items-center text-foreground no-underline transition-colors", SETTLE)}
             aria-label={`Hotel Ganga Imperial, ${HOTEL_TAGLINE}, home`}
           >
             <Wordmark />
