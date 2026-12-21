@@ -303,28 +303,34 @@ const STORED_ROOMS: ContentUpdate = {
     },
   ],
 };
+const builtInHall = (id: string) => DEFAULT_HALLS.find(h => h.id === id) as Values | undefined;
 const STORED_HALLS: ContentUpdate = {
   unique: ["name", "slug"],
-  records: (
-    [
+  records: [
+    ...(
       [
-        "hall-fourth-floor",
-        "Fourth-floor banquet hall",
-        "fourth-floor-hall",
-        "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
-      ],
-      [
-        "hall-lower-level",
-        "Lower-level banquet hall",
-        "lower-level-hall",
-        "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
-      ],
-    ] as const
-  ).map(([key, name, slug, description]) => ({
-    key,
-    now: DEFAULT_HALLS.find(h => h.id === key) as Values | undefined,
-    was: { name, slug, description, features: ["In-house catering", "AV equipment", "Dedicated event coordination"] },
-  })),
+        [
+          "hall-fourth-floor",
+          "Fourth-floor banquet hall",
+          "fourth-floor-hall",
+          "Our larger hall, on the fourth floor, for weddings, receptions and large gatherings of up to 300 guests.",
+        ],
+        [
+          "hall-lower-level",
+          "Lower-level banquet hall",
+          "lower-level-hall",
+          "A smaller hall on the lower level for receptions, meetings and family functions of up to 150 guests.",
+        ],
+      ] as const
+    ).map(([key, name, slug, description]) => ({
+      key,
+      now: builtInHall(key),
+      was: { name, slug, description, features: ["In-house catering", "AV equipment", "Dedicated event coordination"] },
+    })),
+    // 21 December 2026: the hotel spells the smaller hall "Tarang". Stores that took "Trang" from the 18 December
+    // update move on to it (its old address redirects in next.config.ts); a name staff gave it stays.
+    { key: "hall-lower-level", now: builtInHall("hall-lower-level"), was: { name: "Trang", slug: "trang" } },
+  ],
 };
 // Banquet packages have no price until the hotel gives one ("Price on request").
 const STORED_PACKAGES: ContentUpdate = {

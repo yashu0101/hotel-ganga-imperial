@@ -15,7 +15,7 @@ redesign rebuilt, and the halls exist only on this branch.
 1. The menu reads **Rooms · Services · Re-Treat Bar · Dining · Banquet · Contact**.
 2. The restaurant is **Triveni Multi-Cuisine Restaurant** everywhere, and **Re-Treat** is the **bar**. Until now
    Re-Treat was the restaurant, from the hotel's answers of 10 December.
-3. The halls are **Trisul** (up to 300 guests, fourth floor) and **Trang** (up to 150 guests, lower level).
+3. The halls are **Trisul** (up to 300 guests, fourth floor) and **Tarang** (up to 150 guests, lower level).
 4. **Atlas Tour & Travels** appears as the hotel's travel partner, just below the home page hero.
 5. Rooms carry one rate each, shown with "+ GST": Deluxe ₹4,000, **Premium** ₹5,000 (renamed from Superior),
    Suite ₹7,500, Family ₹6,000. None of them is a sample any more.
@@ -74,8 +74,8 @@ photo, because the hotel hasn't sent one.
 1983". It doesn't link anywhere, because no web address for Atlas is known. It is a quiet band in the site's style
 and has nothing to do with booking.
 
-**Halls (`DEFAULT_HALLS`, `data/db.json`).** The names become Trisul and Trang, with web addresses `trisul` and
-`trang`. Ids, capacities, locations and the representative photo stay the same, since no hall photo has been sent.
+**Halls (`DEFAULT_HALLS`, `data/db.json`).** The names become Trisul and Tarang, with web addresses `trisul` and
+`tarang`. Ids, capacities, locations and the representative photo stay the same, since no hall photo has been sent.
 
 **Rooms (`SITE_CONFIG.rooms`, `data/db.json`).**
 
@@ -122,8 +122,8 @@ All the checks CLAUDE.md lists run, including `test:e2e`, because the menu and p
 
 ## Ask the hotel
 
-- The spelling of the hall names: "Trisul" or "Trishul"? "Trang" or "Tarang"? The names are used as written until
-  corrected.
+- The spelling of the hall names: "Trisul" or "Trishul"? "Trang" or "Tarang"? Answered for the smaller hall on
+  21 December 2026: "Tarang" (the names below now use it; db.ts moves stored "Trang" on).
 - Confirm which photos show which room, and the Family Room's beds.
 - The names and roles of the two people in the portraits.
 - Photos of the halls, restaurant, bar, pool and exterior, and a corridor shot with the light fittings in place.

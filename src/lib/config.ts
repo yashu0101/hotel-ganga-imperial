@@ -216,7 +216,8 @@ export const FOUNDER = {
 } as const;
 
 /**
- * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Trang.
+ * The halls shown until staff change them (Admin → Halls), named by the hotel on 14 December 2026: Trisul and Tarang
+ * (first written "Trang"; the hotel corrected the spelling on 21 December 2026, see STORED_HALLS in db.ts).
  * Otherwise they restate only what the site already says: two halls (up to 300 and up to 150 guests) and in-house
  * catering (AV equipment and event coordination were taken out on 17 December 2026 until the hotel confirms them).
  * Area, seating styles and real photos are unknown, so those stay empty and the photo is flagged as representative.
@@ -241,8 +242,8 @@ export const DEFAULT_HALLS: Hall[] = [
   },
   {
     id: "hall-lower-level",
-    name: "Trang",
-    slug: "trang",
+    name: "Tarang",
+    slug: "tarang",
     location: "Lower level",
     capacity: "Up to 150 guests",
     area: "",

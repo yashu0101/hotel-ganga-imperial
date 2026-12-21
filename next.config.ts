@@ -58,7 +58,9 @@ const nextConfig: NextConfig = {
       // The halls' first addresses, which the live site used until their stored content took the hotel's names
       // (18 December 2026, see STORED_HALLS in db.ts).
       { source: "/banquet/halls/fourth-floor-hall", destination: "/banquet/halls/trisul", permanent: true },
-      { source: "/banquet/halls/lower-level-hall", destination: "/banquet/halls/trang", permanent: true },
+      { source: "/banquet/halls/lower-level-hall", destination: "/banquet/halls/tarang", permanent: true },
+      // The smaller hall's address while its name was misspelled "Trang" (18–21 December 2026).
+      { source: "/banquet/halls/trang", destination: "/banquet/halls/tarang", permanent: true },
     ];
   },
   async headers() {

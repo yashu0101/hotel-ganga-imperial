@@ -113,16 +113,16 @@ test("both default halls are listed under Admin → Halls, and switching one off
   await expect(page.getByRole("heading", { name: "Halls", level: 1 })).toBeVisible();
   const fourth = page.getByRole("switch", { name: "On website: Trisul" });
   await expect(fourth).toBeVisible();
-  await expect(page.getByRole("switch", { name: "On website: Trang" })).toBeVisible();
-  expect(await hallNames()).toEqual(["Trisul", "Trang"]);
+  await expect(page.getByRole("switch", { name: "On website: Tarang" })).toBeVisible();
+  expect(await hallNames()).toEqual(["Trisul", "Tarang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "false");
-  await expect.poll(hallNames).toEqual(["Trang"]);
+  await expect.poll(hallNames).toEqual(["Tarang"]);
 
   await fourth.click();
   await expect(fourth).toHaveAttribute("aria-checked", "true");
-  await expect.poll(hallNames).toEqual(["Trisul", "Trang"]);
+  await expect.poll(hallNames).toEqual(["Trisul", "Tarang"]);
 });
 
 test("staff can download requests as CSV; signed-out visitors can't", async ({ page, request }) => {
@@ -153,7 +153,7 @@ test("staff can book a particular hall from the calendar, and Requests names the
     .click();
   const drawer = page.getByRole("dialog", { name: "New booking" });
   const events = drawer.getByRole("radiogroup", { name: "Events and dining" });
-  await expect(events.getByRole("radio", { name: /Trang/ })).toBeVisible();
+  await expect(events.getByRole("radio", { name: /Tarang/ })).toBeVisible();
   await events.locator("label", { hasText: "Trisul" }).click();
   await expect(events.getByRole("radio", { name: /Trisul/ })).toBeChecked();
   await expect(drawer.getByRole("region", { name: "Booking summary" })).toContainText("Trisul");
