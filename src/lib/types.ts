@@ -187,7 +187,8 @@ export interface DiningOption {
   name: string;
   description: string;
   price: string;
-  category: "breakfast" | "lunch" | "dinner" | "room-service" | "event-catering";
+  /** "bar": on Re-Treat Bar's drinks list (/dining#bar), not the restaurant's menu. */
+  category: "breakfast" | "lunch" | "dinner" | "room-service" | "event-catering" | "bar";
   active: boolean;
   /** Sample content the hotel has not approved yet (listed in the launch checklist). */
   sample?: boolean;
@@ -234,6 +235,8 @@ export interface HotelSettings {
   accessibility: string;
   /** Restaurant opening hours, e.g. "6 am – 10:30 pm" (house style, `houseHours()`); "" hides them. */
   restaurantHours: string;
+  /** Re-Treat Bar's opening hours, in the same house style; "" hides them. */
+  barHours: string;
   /** Typical time to reply to a request, e.g. "within 4 hours". */
   responseTime: string;
   /** Registered name of the business responsible for guest data. */

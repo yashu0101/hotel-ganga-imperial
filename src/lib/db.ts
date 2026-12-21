@@ -1764,7 +1764,7 @@ export async function bumpSessionVersion(): Promise<number> {
 // ============================================================
 const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof HotelSettings)[];
 /** Settings that hold a time or a range of times, kept in the house style ("12 noon", "6 am – 10:30 pm"). */
-const TIME_SETTINGS = new Set<keyof HotelSettings>(["checkIn", "checkOut", "restaurantHours"]);
+const TIME_SETTINGS = new Set<keyof HotelSettings>(["checkIn", "checkOut", "restaurantHours", "barHours"]);
 /**
  * The declared settings in `value`. Times are put in the house style here, on the way in and on the way out, so a
  * value saved before the format was fixed (18 December 2026) shows the same way as a new one.

@@ -15,13 +15,19 @@ export const HOTEL_TAGLINE = "Grandeur by the Ganges";
 
 /**
  * The hotel's multi-cuisine restaurant, as the hotel named it on 14 December 2026: the short name, used as
- * "the Triveni restaurant", and the full name. The hotel has no bar (confirmed 15 December 2026), so the site names
- * none.
+ * "the Triveni restaurant", and the full name.
  */
 export const RESTAURANT_NAME = "Triveni";
 export const RESTAURANT_FULL_NAME = "Triveni Multi-Cuisine Restaurant";
 /** How the dining page and the home page's dining section are headed, and the dining page's title: the full name. */
 export const DINING_TITLE = RESTAURANT_FULL_NAME;
+/**
+ * The hotel's bar, spelled as the hotel's notes spell it (14 December 2026). The site left it out from 14 to 21
+ * December 2026, while the hotel had decided not to show a bar; on 21 December it asked for the bar on /dining.
+ */
+export const BAR_NAME = "Re-Treat Bar";
+/** The bar's own page, under /dining as the restaurant's menu is (21 December 2026). */
+export const BAR_PATH = "/dining/bar";
 
 /** The hotel's postal address in parts, for search engines (the hotel's checklist answers, December 2026). */
 export const POSTAL_ADDRESS = {

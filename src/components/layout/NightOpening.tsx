@@ -25,6 +25,16 @@ export function OpeningLinkDown({ href, children }: { href: string; children: Re
 }
 
 /**
+ * A lamp's warmth behind a night panel's aside (on the right from 901px, below the words on phones), and the words'
+ * side kept dark enough to read. Laid inside an `absolute inset-0` layer behind the panel's content.
+ */
+export function NightGlow() {
+  return (
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_78%_55%,color-mix(in_srgb,var(--champagne)_20%,transparent),transparent_70%),linear-gradient(90deg,color-mix(in_srgb,var(--forest-deep)_92%,transparent)_0%,color-mix(in_srgb,var(--forest-deep)_70%,transparent)_50%,color-mix(in_srgb,var(--forest-deep)_45%,transparent)_100%)] max-md:bg-[radial-gradient(ellipse_80%_45%_at_50%_85%,color-mix(in_srgb,var(--champagne)_18%,transparent),transparent_70%),linear-gradient(0deg,color-mix(in_srgb,var(--forest-deep)_75%,transparent),color-mix(in_srgb,var(--forest-deep)_90%,transparent))]" />
+  );
+}
+
+/**
  * The frame round an opening's aside: an ivory mat with a gold hairline set off behind it, like a print laid on the
  * night panel. Its size is the aside's own (380px at most), so a small photo is never stretched.
  */
@@ -141,8 +151,7 @@ export default function NightOpening({
             </div>
           </div>
         )}
-        {/* A lamp's warmth behind the aside, and the words' side kept dark enough to read. */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_65%_at_78%_55%,color-mix(in_srgb,var(--champagne)_20%,transparent),transparent_70%),linear-gradient(90deg,color-mix(in_srgb,var(--forest-deep)_92%,transparent)_0%,color-mix(in_srgb,var(--forest-deep)_70%,transparent)_50%,color-mix(in_srgb,var(--forest-deep)_45%,transparent)_100%)] max-md:bg-[radial-gradient(ellipse_80%_45%_at_50%_85%,color-mix(in_srgb,var(--champagne)_18%,transparent),transparent_70%),linear-gradient(0deg,color-mix(in_srgb,var(--forest-deep)_75%,transparent),color-mix(in_srgb,var(--forest-deep)_90%,transparent))]" />
+        <NightGlow />
       </div>
       <Container
         className={cn(

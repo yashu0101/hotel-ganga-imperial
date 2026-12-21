@@ -138,6 +138,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.deleted": "Deleted.",
     "admin.deliveryConnection": "Delivery connection",
     "admin.deskHint": "Arrivals are confirmed requests checking in. Departures are guests marked as checked in.",
+    "admin.dining.bar": "Re-Treat Bar (drinks list)",
     "admin.dining.breakfast": "Breakfast",
     "admin.dining.dinner": "Dinner",
     "admin.dining.event-catering": "Event catering",
@@ -243,7 +244,7 @@ export const translations: Record<Lang, Record<string, string>> = {
       "Request volume and where requests stand. No payments are taken on the website, so there's no revenue here.",
     "admin.intro.banquet": "Event and celebration packages shown on the website and offered in the request form.",
     "admin.intro.calendar": "Every open request on the nights it covers. Click a day to add a booking.",
-    "admin.intro.dining": "Meals and catering shown on the dining page.",
+    "admin.intro.dining": "Meals and catering for the dining page, and Re-Treat Bar's drinks for the bar's page.",
     "admin.intro.enquiries": "Messages from the earlier contact form.",
     "admin.intro.offers": "Promotions shown on the website.",
     "admin.intro.requests":
@@ -489,8 +490,9 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.setting.restaurantHours": "Restaurant hours",
     "admin.setting.restaurantHoursHint":
       "Shown in the Dining section, for example “6 am – 10:30 pm”. Leave blank to hide.",
-    // No longer a setting (the hotel has no bar): kept so older activity-log entries still name the field.
     "admin.setting.barHours": "Bar hours",
+    "admin.setting.barHoursHint":
+      "Re-Treat Bar's hours, shown on the bar's page, on the Dining page and in the home page's dining section, for example “2 pm – 11 pm”. Leave blank to hide.",
     "admin.setting.responseTime": "Typical response time",
     "admin.setting.responseTimeHint": "How soon guests hear back, for example “within 4 hours, 8 am to 10 pm”.",
     "admin.setting.cancellation": "Cancellation",
@@ -662,6 +664,7 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.deleted": "हटा दिया गया।",
     "admin.deliveryConnection": "डिलीवरी कनेक्शन",
     "admin.deskHint": "आगमन वे पुष्ट अनुरोध हैं जिनका चेक-इन है। प्रस्थान वे अतिथि हैं जिन्हें चेक-इन किया गया है।",
+    "admin.dining.bar": "Re-Treat Bar (ड्रिंक्स सूची)",
     "admin.dining.breakfast": "नाश्ता",
     "admin.dining.dinner": "रात का खाना",
     "admin.dining.event-catering": "आयोजन कैटरिंग",
@@ -766,7 +769,7 @@ export const translations: Record<Lang, Record<string, string>> = {
       "अनुरोधों की संख्या और उनकी स्थिति। वेबसाइट पर कोई भुगतान नहीं लिया जाता, इसलिए यहाँ आय नहीं दिखती।",
     "admin.intro.banquet": "वेबसाइट पर दिखने वाले और अनुरोध फ़ॉर्म में मिलने वाले आयोजन व उत्सव पैकेज।",
     "admin.intro.calendar": "हर खुला अनुरोध उन रातों पर जिनमें वह है। नई बुकिंग जोड़ने के लिए किसी दिन पर क्लिक करें।",
-    "admin.intro.dining": "भोजन पेज पर दिखने वाले भोजन और कैटरिंग।",
+    "admin.intro.dining": "भोजन पेज के लिए भोजन और कैटरिंग, और बार के पेज के लिए Re-Treat Bar के ड्रिंक्स।",
     "admin.intro.enquiries": "पुराने संपर्क फ़ॉर्म के संदेश।",
     "admin.intro.offers": "वेबसाइट पर दिखने वाले प्रमोशन।",
     "admin.intro.requests":
@@ -1015,8 +1018,9 @@ export const translations: Record<Lang, Record<string, string>> = {
     "admin.setting.restaurantHours": "रेस्टोरेंट का समय",
     "admin.setting.restaurantHoursHint":
       "डाइनिंग सेक्शन में दिखता है, जैसे “6 am – 10:30 pm”। छिपाने के लिए खाली छोड़ें।",
-    // Kept for older activity-log entries (see the English entry).
     "admin.setting.barHours": "बार का समय",
+    "admin.setting.barHoursHint":
+      "Re-Treat Bar का समय, बार के पेज, डाइनिंग पेज और होम पेज के डाइनिंग सेक्शन में दिखता है, जैसे “2 pm – 11 pm”। छिपाने के लिए खाली छोड़ें।",
     "admin.setting.responseTime": "सामान्य जवाब समय",
     "admin.setting.responseTimeHint": "अतिथियों को कितनी जल्दी जवाब मिलता है, जैसे “within 4 hours, 8 am to 10 pm”।",
     "admin.setting.cancellation": "रद्दीकरण",
